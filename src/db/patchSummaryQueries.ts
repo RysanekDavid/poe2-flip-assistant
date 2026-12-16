@@ -207,6 +207,8 @@ export interface PatchListRow {
   publishedText: string;
   sourceUrl: string;
   bodyValid: boolean;
+  /** Forum post that only points at the new Patch Notes site; there is no body to read. */
+  movedUrl: string | null;
   disposition: "pending" | "no_gameplay_impact" | "data_refreshed" | null;
   summaryStatus: SummaryStatus | null;
   model: string | null;
@@ -222,7 +224,7 @@ type RawListRow = Omit<PatchListRow, "bodyValid" | "truncated"> & { bodyValid: n
 const LIST_SELECT = `
   SELECT p.thread_id AS threadId, p.source_order AS sourceOrder, p.title, p.version_text AS versionText,
     p.published_at AS publishedAt, p.published_text AS publishedText, p.source_url AS sourceUrl,
-    p.body_valid AS bodyValid, e.disposition,
+    p.body_valid AS bodyValid, p.moved_url AS movedUrl, e.disposition,
     CASE WHEN s.status = 'waiting' THEN NULL ELSE s.status END AS summaryStatus, s.model,
     s.prompt_version AS promptVersion, s.summarized_at AS summarizedAt, s.truncated,
     s.summary_json AS summaryJson, s.last_error AS lastError

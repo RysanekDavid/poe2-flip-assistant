@@ -88,7 +88,7 @@ function testOpportunityPick(): void {
 }
 
 function patch(title: string): PatchListItem {
-  return { threadId: 1, title, versionText: "0.5.5b", publishedAt: null, publishedText: "Sep 30", sourceUrl: "https://www.pathofexile.com/forum/view-thread/1", bodyValid: true, review: null, summary: null };
+  return { threadId: 1, title, versionText: "0.5.5b", publishedAt: null, publishedText: "Sep 30", sourceUrl: "https://www.pathofexile.com/forum/view-thread/1", bodyValid: true, movedUrl: null, review: null, summary: null };
 }
 
 function testSmallPicks(): void {

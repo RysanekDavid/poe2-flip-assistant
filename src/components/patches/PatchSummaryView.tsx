@@ -5,6 +5,7 @@ import artExchange from "../../assets/Currency_exchange.png";
 import type { PatchSummaryState } from "../../lib/patchesContract";
 import type { PatchSummary } from "../../sources/patchNotes/summaryContract";
 import { InfoTip } from "../ui/Tooltip";
+import { MovedPointerLine } from "./MovedNotices";
 import { PatchGroupCard } from "./PatchGroupCard";
 
 /** Provenance lives in the tooltip; model/prompt stay in the API for debugging, not on screen. */
@@ -73,8 +74,9 @@ function Skeleton({ tip }: { tip: string }) {
  * The summary is display-only text from a model reading untrusted forum content: rendered as plain
  * React text (never HTML, never links), with the official thread linked from the card header.
  */
-export function PatchSummaryView({ summary }: { summary: PatchSummaryState | null }) {
-  if (summary == null) return <MutedLine text="No stored text for this thread — read it on the forum." />;
+export function PatchSummaryView({ summary, movedUrl }: { summary: PatchSummaryState | null; movedUrl: string | null }) {
+  if (movedUrl != null) return <MovedPointerLine url={movedUrl} />;
+  if (summary == null) return <MutedLine text="No stored text for this thread — open it on the official site." />;
   if (summary.data) return <SummaryBody data={summary.data} summary={summary} />;
   if (summary.status === "failed") {
     return <MutedLine text="AI summary unavailable — read the forum thread." tip={summary.error ?? "The summary could not be produced."} />;

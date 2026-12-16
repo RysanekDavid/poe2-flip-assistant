@@ -125,7 +125,7 @@ def _pending_newer_patches(
     connection: sqlite3.Connection, baseline_thread_id: int, active_sha: str
 ) -> int:
     rows = connection.execute(
-        """SELECT p.body_valid, e.disposition, e.catalog_sha256
+        """SELECT p.body_valid, e.disposition, e.catalog_sha256, p.moved_url
         FROM official_patch p
         LEFT JOIN pending_patch_effect e ON e.thread_id = p.thread_id
         WHERE p.source_id = 'ggg_poe2_patch_notes'
@@ -137,8 +137,10 @@ def _pending_newer_patches(
 
 
 def _review_is_ready(row: tuple[object, ...], active_sha: str) -> bool:
-    body_valid, disposition, catalog_sha = row
-    if body_valid != 1:
+    body_valid, disposition, catalog_sha, moved_url = row
+    # A forum post that only points at the new Patch Notes site has no body to ingest; the owner
+    # reads the notes there and records the review, so a recorded review counts like any other.
+    if body_valid != 1 and moved_url is None:
         return False
     if disposition == "no_gameplay_impact":
         return True
