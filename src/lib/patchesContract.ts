@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { movedPatchUrlSchema } from "../sources/patchNotes/contracts";
 import {
   patchSummarySchema,
   SUMMARY_STATUSES,
@@ -31,6 +32,8 @@ export const patchListItemSchema = z.object({
   publishedText: z.string(),
   sourceUrl: z.string().url(),
   bodyValid: z.boolean(),
+  /** Set when GGG's forum post only points at the new Patch Notes site (pathofexile2.com). */
+  movedUrl: movedPatchUrlSchema.nullable(),
   review: patchReviewSchema,
   /** null = no job: the thread has no stored body (older than the watched range, or unparseable). */
   summary: patchSummaryStateSchema.nullable(),

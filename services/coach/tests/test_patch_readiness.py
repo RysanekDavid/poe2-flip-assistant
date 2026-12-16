@@ -73,6 +73,29 @@ def test_reviewed_patch_with_invalid_amended_body_is_not_ready(
     assert result.recommendations_ready is False
 
 
+def test_pointer_post_is_pending_until_the_owner_reviews_it(
+    item_catalog_manifest: Path, tmp_path: Path
+) -> None:
+    coverage, _ = _coverage(tmp_path, item_catalog_manifest)
+    moved = "https://pathofexile2.com/community/post/683"
+    pending = _database(
+        tmp_path, NOW - timedelta(minutes=10), disposition="pending", body_valid=0, moved_url=moved
+    )
+    result = read_patch_readiness(coverage, item_catalog_manifest, pending, 90, now=NOW)
+    assert result.pending_patch_reviews == 1
+    assert result.recommendations_ready is False
+    reviewed = _database(
+        tmp_path,
+        NOW - timedelta(minutes=10),
+        disposition="no_gameplay_impact",
+        body_valid=0,
+        moved_url=moved,
+    )
+    result = read_patch_readiness(coverage, item_catalog_manifest, reviewed, 90, now=NOW)
+    assert result.pending_patch_reviews == 0
+    assert result.recommendations_ready is True
+
+
 def test_data_refresh_review_must_match_active_catalog(
     item_catalog_manifest: Path, tmp_path: Path
 ) -> None:
@@ -174,6 +197,7 @@ def _database(
     disposition: str | None = None,
     review_sha: str | None = None,
     body_valid: int = 1,
+    moved_url: str | None = None,
     patch_thread_id: int = BASELINE_THREAD + 1,
 ) -> Path:
     path = directory / f"patches-{len(list(directory.glob('patches-*')))}.db"
@@ -192,8 +216,8 @@ def _database(
         )
         if disposition is not None:
             connection.execute(
-                "INSERT INTO official_patch VALUES (?, 'ggg_poe2_patch_notes', ?, '0.5.4e', ?)",
-                (patch_thread_id, patch_thread_id, body_valid),
+                "INSERT INTO official_patch VALUES (?, 'ggg_poe2_patch_notes', ?, '0.5.4e', ?, ?)",
+                (patch_thread_id, patch_thread_id, body_valid, moved_url),
             )
             connection.execute(
                 "INSERT INTO pending_patch_effect VALUES (?, ?, ?)",
@@ -228,7 +252,8 @@ def _schema(connection: sqlite3.Connection) -> None:
           source_id TEXT,
           source_order INTEGER,
           version_text TEXT,
-          body_valid INTEGER
+          body_valid INTEGER,
+          moved_url TEXT
         );
         CREATE TABLE pending_patch_effect (
           thread_id INTEGER PRIMARY KEY,

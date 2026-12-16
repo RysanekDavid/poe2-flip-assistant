@@ -96,6 +96,7 @@ export function migratePatchProvenance(db: Db): void {
     ]);
     addMigrationColumns(db, "source_sync_state", [["valid_index_parser_version", "TEXT"]]);
     addMigrationColumns(db, "source_sync_state", [["valid_index_validation_policy", "TEXT"]]);
+    addMigrationColumns(db, "official_patch", [["moved_url", "TEXT"]]);
     if (legacySnapshotNeedsRebuild(db)) rebuildLegacySourceSnapshots(db);
     seedPatchSource(db);
     retireOtherForumPatches(db);

@@ -392,6 +392,8 @@ CREATE TABLE IF NOT EXISTS official_patch (
   headings_json TEXT,
   list_items_json TEXT,
   body_text TEXT,
+  -- Set when the forum post is only a pointer to the new Patch Notes site (body_valid stays 0).
+  moved_url TEXT,
   first_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

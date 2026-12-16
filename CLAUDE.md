@@ -437,3 +437,18 @@ DB_PATH=./data/poe2flip.db
 - UI by mělo být dark theme (hráč má hru otevřenou vedle)
 - Žádná autentizace nepotřeba, lokální tool
 - Desktop notifikace jako primární alert (ne email/discord)
+
+## Stav projektu
+
+Rozpracované / otevřená rozhodnutí (patch notes):
+
+- **Zdroj patch notes se přesunul (2026-12-08).** GGG od 1.0.0 publikuje PoE2 patch notes jen na
+  `https://pathofexile2.com/community/patch-notes` (JS SPA, `robots.txt` zakazuje `/api/`, ToU 7(c)/7(f)
+  zakazují boty bez písemného souhlasu). Neexistuje žádný vyhovující strojově čitelný feed, proto
+  **tu stránku ani její `/api/` nescrapujeme**. Fórum 2212 drží už jen pointer post (1.0.0, vlákno
+  4023062); parser ho rozpozná (`PatchPointerError`), uloží `official_patch.moved_url`, `body_valid`
+  zůstane 0, sync nehlásí selhání a UI odkazuje na nový web.
+- Pointer vlákno dál čeká na ruční review (`npm run patch:review`), dokud owner nepřečte 1.0.0 na novém
+  webu; do té doby Coach hlásí `recommendations_ready = false` (poctivé: 1.0.0 mohlo změnit data).
+- **Čeká na rozhodnutí ownera:** (1) napsat GGG o feed/písemné povolení; (2) volitelný ingest
+  ručně vloženého textu patch notes (owner-paste), aby šlo dál generovat AI souhrny.

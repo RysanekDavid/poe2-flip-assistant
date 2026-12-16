@@ -10,6 +10,34 @@ export const PATCH_PARSER_NAME = "ggg-forum-patch-notes" as const;
 export const PATCH_PARSER_VERSION = "3" as const;
 export const PATCH_THREAD_VALIDATION_POLICY = "thread:structured-staff-body-english-v2" as const;
 
+/*
+ * Since 2026-12-08 GGG publishes PoE2 patch notes only on pathofexile2.com/community/patch-notes, a
+ * JS app whose robots.txt disallows /api/ and whose terms forbid bots without written approval.
+ * The forum keeps a one-line pointer post instead. We store its link for the UI and never fetch it.
+ */
+const MOVED_HOSTS: ReadonlySet<string> = new Set(["pathofexile2.com", "www.pathofexile2.com"]);
+const MOVED_PATH_PREFIX = "/community/";
+
+/** Normalised https link on the new patch-notes site, or null for anything else (incl. look-alike hosts). */
+export function parseMovedPatchUrl(href: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    // Not an absolute URL (e.g. "#top" or a relative path): not a pointer link.
+    return null;
+  }
+  const trusted = url.protocol === "https:" && MOVED_HOSTS.has(url.hostname)
+    && url.port === "" && url.username === "" && url.password === ""
+    && url.pathname.startsWith(MOVED_PATH_PREFIX);
+  return trusted ? url.href : null;
+}
+
+export const movedPatchUrlSchema = z.string().refine(
+  (value) => parseMovedPatchUrl(value) === value,
+  "expected an https pathofexile2.com /community/ link",
+);
+
 // The forum is part of the policy so a stored index from another forum never passes as current.
 export function patchIndexValidationPolicy(minimumEntries: number, baselineThreadId: number): string {
   return `index:forum=${PATCH_FORUM_ID};english-title;min-entries=${minimumEntries};baseline-thread=${baselineThreadId}`;

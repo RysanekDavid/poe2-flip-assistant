@@ -32,6 +32,7 @@ This is the working contract for coding agents and contributors. `README.md` cov
 | Recipe audit | `npm run craft:audit-recipes`, then commit `src/data/poe2/craft/recipe-audit.json` |
 | CX price shadow vs ninja | `npm run cx:shadow-report -- [--league "…"] [--hours 168] [--json]` (same data: owner-only `GET /api/system/cx-shadow`) |
 | Patch notes | `npm run patch:sync` · `patch:review` · `patch:summarize` |
+| Patch notes source | Forum 2212 only; since 1.0.0 (2026-12-08) it holds a pointer to `pathofexile2.com/community/patch-notes`, which must never be fetched or scraped (ToU, `robots.txt`). Pointers are stored as `official_patch.moved_url`. |
 | Craft route mining | `npm run research:validate` (schemas + cross-checks for `docs/research/craft-mining/**`, `src/data/poe2/craft/{routes,priors}`) |
 
 CI (`.github/workflows/deploy.yml`) runs the following. Run every one of them before you call a

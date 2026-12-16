@@ -9,6 +9,7 @@ import {
   insertSourceSnapshot,
   latestSourceSnapshot,
   markOfficialPatchBodyInvalid,
+  markOfficialPatchMoved,
   patchBodyTargets,
   recordSourceFailure,
   recordValidIndexCheck,
@@ -36,7 +37,7 @@ import {
   type PatchSyncResult,
   type PatchThreadFailure,
 } from "./contracts";
-import { parsePatchIndex, parsePatchThread } from "./parser";
+import { parsePatchIndex, parsePatchThread, PatchPointerError } from "./parser";
 
 interface SyncOptions {
   db?: Database.Database;
@@ -220,6 +221,8 @@ async function syncOneBody(threadId: number, url: string, options: SyncOptions):
   try {
     document = parsePatchThread(requiredHtml(response), threadId);
   } catch (error) {
+    // The pointer URL is only ever stored, never requested: GGG's terms forbid bots there.
+    if (error instanceof PatchPointerError) return recordMovedPointer(threadId, error.movedUrl, response, artifact, options);
     const message = errorMessage(error);
     insertSnapshot(
       response, artifact, "thread", String(threadId), false, message,
@@ -234,6 +237,25 @@ async function syncOneBody(threadId: number, url: string, options: SyncOptions):
   );
   updateOfficialPatchBody(document, snapshotId, options.db);
   return true;
+}
+
+/*
+ * Stored as an invalid snapshot on purpose: the policy stays v2 (bumping it would refetch every
+ * thread and risk resetting reviews), so the pointer thread's existing invalid snapshot keeps its
+ * identity. The cost is one plain re-fetch of this thread per sync, which never errors.
+ */
+function recordMovedPointer(
+  threadId: number,
+  movedUrl: string,
+  response: HtmlFetchResult,
+  artifact: ArtifactRecord,
+  options: SyncOptions,
+): boolean {
+  const snapshotId = insertSnapshot(
+    response, artifact, "thread", String(threadId), false, `pointer to the new Patch Notes site: ${movedUrl}`,
+    PATCH_THREAD_VALIDATION_POLICY, options.db,
+  );
+  return markOfficialPatchMoved(threadId, movedUrl, snapshotId, options.db);
 }
 
 export async function loadVerifiedPatchCoverage(projectRoot = process.cwd()): Promise<PatchCoverage> {

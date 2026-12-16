@@ -60,6 +60,8 @@ export interface OfficialPatchRecord {
   bodyValid: boolean;
   disposition: "pending" | ReviewDisposition | null;
   bodySnapshotId: number | null;
+  /** Set when the forum post only points at the new Patch Notes site. */
+  movedUrl: string | null;
 }
 
 export interface ConditionalRequest {
@@ -232,7 +234,7 @@ export function updateOfficialPatchBody(
       .get(snapshotId) as { contentHash: string } | undefined;
     if (!next) throw new Error(`source snapshot ${snapshotId} does not exist`);
     db.prepare(`
-      UPDATE official_patch SET body_snapshot_id = ?, body_valid = 1,
+      UPDATE official_patch SET body_snapshot_id = ?, body_valid = 1, moved_url = NULL,
         headings_json = ?, list_items_json = ?, body_text = ?, updated_at = CURRENT_TIMESTAMP
       WHERE thread_id = ?
     `).run(
@@ -262,10 +264,39 @@ export function updateOfficialPatchBody(
   apply();
 }
 
+/**
+ * Record that the forum post only points at the new Patch Notes site. Unlike an invalid body this
+ * is expected: no review is reset, no summary job is queued (a pointer has nothing to summarize),
+ * and the sync does not fail. body_valid stays 0 so nothing treats the pointer as patch text.
+ * A pointer that moves to a different link reopens the review: the notes the owner read may not
+ * be the ones linked now. Returns whether the stored pointer changed.
+ */
+export function markOfficialPatchMoved(
+  threadId: number,
+  movedUrl: string,
+  snapshotId: number,
+  db: Db = getDb(),
+): boolean {
+  const apply = db.transaction(() => {
+    const current = db.prepare("SELECT moved_url AS movedUrl FROM official_patch WHERE thread_id = ?")
+      .get(threadId) as { movedUrl: string | null } | undefined;
+    if (!current) throw new Error(`official patch ${threadId} does not exist`);
+    db.prepare(`
+      UPDATE official_patch SET body_snapshot_id = ?, body_valid = 0, moved_url = ?,
+        headings_json = NULL, list_items_json = NULL, body_text = NULL, updated_at = CURRENT_TIMESTAMP
+      WHERE thread_id = ?
+    `).run(snapshotId, movedUrl, threadId);
+    const changed = current.movedUrl !== movedUrl;
+    if (changed && current.movedUrl != null) ensurePendingReview(threadId, db);
+    return changed;
+  });
+  return apply();
+}
+
 export function markOfficialPatchBodyInvalid(threadId: number, db: Db = getDb()): void {
   const apply = db.transaction(() => {
     const result = db.prepare(`
-      UPDATE official_patch SET body_valid = 0, updated_at = CURRENT_TIMESTAMP
+      UPDATE official_patch SET body_valid = 0, moved_url = NULL, updated_at = CURRENT_TIMESTAMP
       WHERE thread_id = ?
     `).run(threadId);
     if (result.changes !== 1) throw new Error(`official patch ${threadId} does not exist`);
@@ -277,7 +308,8 @@ export function markOfficialPatchBodyInvalid(threadId: number, db: Db = getDb())
 export function officialPatch(threadId: number, db: Db = getDb()): OfficialPatchRecord | null {
   const row = db.prepare(`
     SELECT p.thread_id AS threadId, p.title, p.version_text AS versionText,
-      p.body_valid AS bodyValid, p.body_snapshot_id AS bodySnapshotId, e.disposition
+      p.body_valid AS bodyValid, p.body_snapshot_id AS bodySnapshotId, p.moved_url AS movedUrl,
+      e.disposition
     FROM official_patch p LEFT JOIN pending_patch_effect e ON e.thread_id = p.thread_id
     WHERE p.thread_id = ?
   `).get(threadId) as (Omit<OfficialPatchRecord, "bodyValid"> & { bodyValid: number }) | undefined;
@@ -325,7 +357,10 @@ export function reviewOfficialPatch(
   if (!reviewer.trim() || !note.trim()) throw new Error("reviewer and note are required");
   const patch = officialPatch(threadId, db);
   if (!patch) throw new Error(`official patch thread ${threadId} does not exist`);
-  if (!patch.bodyValid) throw new Error(`official patch thread ${threadId} has no valid staff body`);
+  // A pointer has no body to read here: the owner reads the notes on the new site and reviews by hand.
+  if (!patch.bodyValid && patch.movedUrl == null) {
+    throw new Error(`official patch thread ${threadId} has no valid staff body`);
+  }
   if (patch.disposition !== "pending") {
     throw new Error(`official patch thread ${threadId} is not pending review`);
   }

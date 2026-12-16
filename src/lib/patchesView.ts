@@ -1,4 +1,5 @@
 import type { PatchDetailRow, PatchListRow } from "../db/patchSummaryQueries";
+import { movedPatchUrlSchema } from "../sources/patchNotes/contracts";
 import { patchSummarySchema, type PatchSummary } from "../sources/patchNotes/summaryContract";
 import type { PatchDetail, PatchListItem, PatchSummaryState } from "./patchesContract";
 
@@ -37,6 +38,8 @@ export function toPatchListItem(row: PatchListRow, isOwner: boolean): PatchListI
     publishedText: row.publishedText,
     sourceUrl: row.sourceUrl,
     bodyValid: row.bodyValid,
+    // Re-validated on the way out: a stored value that is not a trusted link is a defect, never rendered.
+    movedUrl: row.movedUrl == null ? null : movedPatchUrlSchema.parse(row.movedUrl),
     review: row.disposition,
     summary: summaryState(row, isOwner),
   };
