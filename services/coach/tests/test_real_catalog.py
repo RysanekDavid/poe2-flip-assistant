@@ -11,10 +11,10 @@ Requires: 52 Level, 92 Intelligence.
 
 • Grants Skill: Enervating Nova
 • Gain (49–54)% of Damage as Extra Cold Damage — P2
-• (209–238)% increased Spell Damage — P1
+• (35–40)% more Spell Damage — P1
+• +(83–90) to maximum Mana — P1
 • Gain (49–54)% of Damage as Extra Fire Damage — P2
 • (90–109)% increased Critical Hit Chance for Spells — S1
-• +5 to Level of all Spell Skills — S1
 • (39–47)% increased Cast Speed — S1
 • Gain (11–16)% of Elemental Damage as Extra Cold Damage
 """
@@ -29,13 +29,12 @@ def test_committed_catalog_resolves_paralysing_staff() -> None:
     assert inspection.base_name == "Paralysing Staff"
     assert inspection.base_implicits == ["Grants Skill: Enervating Nova"]
     assert inspection.prefix_count == 3
-    assert inspection.suffix_count == 3
+    assert inspection.suffix_count == 2
     assert [modifier.id for modifier in inspection.modifiers] == [
         "SpellDamageGainedAsColdTwoHand5",
-        "SpellDamageOnTwoHandWeapon8",
+        "MoreSpellDamageAndManaOnTwoHandWeapon7",
         "SpellDamageGainedAsFireTwoHand5",
         "SpellCriticalStrikeChanceTwoHand6",
-        "EssenceSpellSkillLevel2H1",
         "AlloyCastSpeedDamageAsExtraColdHybrid1",
     ]
     assert [modifier.source for modifier in inspection.modifiers] == [
@@ -43,7 +42,6 @@ def test_committed_catalog_resolves_paralysing_staff() -> None:
         "natural",
         "natural",
         "natural",
-        "special",
         "special",
     ]
 

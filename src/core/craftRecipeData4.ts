@@ -7,7 +7,7 @@ import type { CraftRecipe } from "./craftRecipes";
  * Fourth batch (2026-09-30 expansion, armour + weapons): the Tiara ES helmet, the Vile Robe essence
  * flips, the putrefaction quiver and the Sovereign ballista crossbow. Candidates came from a
  * researcher pass over creator videos, the fixerpimp-gamer 0.5 compilation and secondary write-ups;
- * provenance lives in craftProvenanceData2.ts. Split from craftRecipeData3.ts for the 500-line cap.
+ * provenance lives in craftProvenanceData2.ts.
  *
  * Every base, tier and item level below was read from the committed RePoE snapshot
  * (src/data/poe2/craft/craft-catalog.json.gz + repoe base_items, game data 0.5.5b). qtyPerAttempt is
@@ -143,7 +143,7 @@ export const RECIPES_4: CraftRecipe[] = [
       minAskEx: CHEAP_BASE_FLOOR_EX, // honest price ~1–2 ex
       category: "armour.quiver",
       rarity: "rare",
-      ilvlMin: 81, // Damage with Bow Skills T1 (51–59%) is modifier level 81 on quivers (RePoE)
+      ilvlMin: 81, // Damage with Bow Skills T1 (41–45%) is modifier level 81 on quivers (RePoE)
       stats: [],
       note: "Cheapest rare ilvl 81+ quiver — prefer a 6-mod rare (same 1–2 ex), since the sources disagree on whether the omen needs 6 mods. Not corrupted and not desecrated (eyeball). Mods are wiped; the implicit stays — Primed (attack speed) or Visceral (crit) bases sell best.",
     },
@@ -154,10 +154,10 @@ export const RECIPES_4: CraftRecipe[] = [
       ilvlMin: 81,
       corrupted: true, // the putrefaction omen corrupts — uncorrupted listings are a different product
       stats: [
-        { text: "#% increased Damage with Bow Skills", min: 43, tier: 1 },
+        { text: "#% increased Damage with Bow Skills", min: 36, tier: 1 },
         { text: "#% increased Critical Damage Bonus for Attack Damage", min: 25, tier: 2 },
       ],
-      note: "Valued from instant-buyout CORRUPTED comparables: 43%+ Damage with Bow Skills (T2+), with a Critical Damage Bonus for Attacks line when enough are listed.",
+      note: "Valued from instant-buyout CORRUPTED comparables: 36%+ Damage with Bow Skills (T2+), with a Critical Damage Bonus for Attacks line when enough are listed.",
     },
     materials: [
       { material: MATS.omenPutrefaction, qtyPerAttempt: 1 },
@@ -189,10 +189,10 @@ export const RECIPES_4: CraftRecipe[] = [
       label: "Rare Siege Crossbow · +1 Ballista",
       type: "Siege Crossbow",
       rarity: "rare",
-      // ~400 pdps at 100% phys + the essence's flat phys + 20% quality (RePoE base 29–115, 1.65 aps)
-      pdpsMin: 350,
-      stats: [{ text: "+# to maximum number of Summoned Ballista Totems", group: "desecrated", tier: 1 }],
-      note: "Valued from instant-buyout comparables: 350+ pdps rare Siege Crossbow with the desecrated Ulaman '+1 to maximum number of Summoned Ballista Totems'. The compilation quotes 600+ DPS for a finished budget piece.",
+      // 1.0.0 base 24–114 at 1.55 aps and two-hand added damage −9%: the floor moved from 350 to 310
+      pdpsMin: 310,
+      stats: [{ text: "# to Ballista Totem Limit", group: "desecrated", tier: 1 }],
+      note: "Valued from instant-buyout comparables: 310+ pdps rare Siege Crossbow with the desecrated Ulaman '+1 to Ballista Totem Limit'. The compilation quotes 600+ DPS for a finished budget piece.",
     },
     materials: [
       { material: MATS.greaterEssenceAbrasion, qtyPerAttempt: 1, note: "Two-handers: Adds (23–35) to (39–59) Physical Damage (poe2db) — the lvl-60 flat-phys tier." },

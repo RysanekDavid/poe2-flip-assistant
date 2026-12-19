@@ -197,8 +197,8 @@ export const GUIDES_4: Record<string, CraftGuide> = {
   quiver_putrefaction: {
     goal: "Corrupted 6-mod rare quiver: Damage with Bow Skills + bow-attack suffixes. 1–2 ex base → 2–12 div per the compilation.",
     shopping:
-      "Cheapest RARE quiver, ilvl 81+ — Damage with Bow Skills' T1 (51–59%) is modifier level 81 (RePoE). The compilation names 'Citadel or Prime Quiver'; neither exists in the 0.5.5b base list — the closest is Primed Quiver ((7–10)% increased Attack Speed implicit). Visceral (crit chance) and Penetrating (pierce) are the other endgame implicits. Prefer a 6-mod rare (same 1–2 ex). Not corrupted, not desecrated.",
-    marketCheck: "~4 ex omen + ~1 ex Jawbone + a 1–2 ex base per try (compilation). Price corrupted quivers with 43%+ bow damage first.",
+      "Cheapest RARE quiver, ilvl 81+ — Damage with Bow Skills' T1 (41–45%) is modifier level 81 (RePoE). The compilation names 'Citadel or Prime Quiver'; neither exists in the 0.5.5b base list — the closest is Primed Quiver ((7–10)% increased Attack Speed implicit). Visceral (crit chance) and Penetrating (pierce) are the other endgame implicits. Prefer a 6-mod rare (same 1–2 ex). Not corrupted, not desecrated.",
+    marketCheck: "~4 ex omen + ~1 ex Jawbone + a 1–2 ex base per try (compilation). Price corrupted quivers with 36%+ bow damage first.",
     phases: [
       {
         title: "Putrefy",
@@ -221,7 +221,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
             do: "Well of Souls: reveal one slot at a time, picking as you go.",
             why: "A sellable quiver = high bow damage + an attack suffix buyers filter on.",
             pick: [
-              "prefix: (51–59)% increased Damage with Bow Skills — T1, modifier level 81",
+              "prefix: (41–45)% increased Damage with Bow Skills — T1, modifier level 81",
               "prefix: flat Physical or Lightning damage to Attacks",
               "prefix: 'Increases and Reductions to Projectile Speed also apply to Damage with Bows' (Ulaman, RePoE AbyssModQuiverUlamanPrefixIncreasesToProjectileSpeedApplyToDamage)",
               "suffix: +(41–60)% Surpassing chance to fire an additional Arrow — modifier level 80",
@@ -242,7 +242,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
   },
 
   crossbow_sovereign_ballista: {
-    goal: "Rare Siege Crossbow: 100%+ phys + the essence's flat phys + a desecrated '+1 to maximum number of Summoned Ballista Totems' + two suffixes. Ballista/mortar builds.",
+    goal: "Rare Siege Crossbow: 100%+ phys + the essence's flat phys + a desecrated '+1 to Ballista Totem Limit' + two suffixes. Ballista/mortar builds.",
     shopping:
       "MAGIC Siege Crossbow (drop level 79; RePoE) with 100%+ increased Physical Damage. A magic item holds one prefix, so the essence and the desecration get the other two. The mid-budget variant also wants '+ Level of all Projectile Skills' as the suffix (compilation crossbow_002).",
     marketCheck: "Price finished Siege Crossbows with the ballista line first — the buyers are ballista/mortar builds, the line is worth little elsewhere.",
@@ -252,7 +252,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Greater Essence of Abrasion.",
-            why: `Upgrades to rare and adds 'Adds (23—35) to (39—59) Physical Damage' on two-handers (poe2db) — RePoE's level-60 flat-phys tier. ${ESSENCE_KEEPS}`,
+            why: `Upgrades to rare and adds 'Adds (21—32) to (36—54) Physical Damage' on two-handers (poe2db) — RePoE's level-60 flat-phys tier. ${ESSENCE_KEEPS}`,
             mats: [MATS.greaterEssenceAbrasion],
             check: "Rare: %phys + flat phys, one prefix open.",
           },
@@ -280,9 +280,9 @@ export const GUIDES_4: Record<string, CraftGuide> = {
           {
             do: "Well of Souls: reveal the desecrated prefix; Omen of Abyssal Echoes rerolls the three options once if the ballista line is missing.",
             mats: [MATS.omenAbyssalEchoes],
-            pick: ["+1 to maximum number of Summoned Ballista Totems", "Attacks with this Weapon Penetrate (15–25)% Lightning Resistance (the other Ulaman prefix)"],
+            pick: ["+1 to Ballista Totem Limit", "Attacks with this Weapon Penetrate (15–25)% Lightning Resistance (the other Ulaman prefix)"],
             onFail:
-              "Penetration only → it still sells as a 350+ pdps crossbow; or strip it with Omen of Light + Orb of Annulment (the Annulment then removes only desecrated mods) and desecrate again.",
+              "Penetration only → it still sells as a 310+ pdps crossbow; or strip it with Omen of Light + Orb of Annulment (the Annulment then removes only desecrated mods) and desecrate again.",
             retryFrom: { phase: "Ulaman prefix", step: 1 },
           },
           {

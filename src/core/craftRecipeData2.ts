@@ -44,8 +44,8 @@ export const RECIPES_2: CraftRecipe[] = [
     guide: GUIDES_2.armour_putrefaction!,
   },
 
-  // 2) Alt/chaos-spam the +2, fracture-lock it (~1-in-3), finish with essence + desecration.
-  //    hitRate 0.2: the fracture is the dominant gate (~1-in-3) and the finish adds brick risk —
+  // 2) Alt/chaos-spam the +2, fracture-lock it (1-in-4), finish with essence + desecration.
+  //    hitRate 0.15: the fracture is the dominant gate and the finish adds brick risk —
   //    lower than the putrefaction slot machine because a missed fracture restarts the whole base.
   {
     key: "gloves_projectile_plus2",
@@ -75,16 +75,16 @@ export const RECIPES_2: CraftRecipe[] = [
     materials: [
       { material: MATS.chaos, qtyPerAttempt: 15, note: "Method 1: chaos-spam the rare toward +2 Projectile Skills." },
       { material: MATS.annul, qtyPerAttempt: 5, note: "Clear wrong mods between chaos passes — 50/50 gamble each with 2+ mods." },
-      // KB §2 (poe2-crafting-knowledge.md): fracture needs ≥4 mods; desecrated counts, can't be fractured
-      { material: MATS.fracturing, qtyPerAttempt: 1, note: "UNVERIFIED ordering (fracture with an unrevealed desecrated blocker). 1-in-3 to lock the +2 at exactly 4 mods (+2 + 2 junk + unrevealed desecrated blocker; ≥4 required). Miss = restart on a fresh base — the loss lives in hitRate." },
+      // 1.0.0: desecrated mods can't be fractured and the orb needs 4 fracturable mods (https://poe2db.tw/us/Version_1.0.0).
+      { material: MATS.fracturing, qtyPerAttempt: 1, note: "1-in-4 to lock the +2 at exactly 4 fracturable mods (+2 + 3 junk). Miss = restart on a fresh base — the loss lives in hitRate." },
       { material: MATS.essenceOfHysteria, qtyPerAttempt: 1, note: "Guaranteed suffix, straight 50/50 (Crit Spell Damage Bonus vs Cold Res)." },
-      { material: MATS.exalted, qtyPerAttempt: 2, note: "Fill the remaining prefix/suffix after the lock." },
+      { material: MATS.exalted, qtyPerAttempt: 3, note: "One for the 4th mod before the fracture, two to fill after the lock." },
       // KB §5: Ancient bone = modifier level 40+ floor; Preserved already works on any item level
-      { material: MATS.ancientRib, qtyPerAttempt: 1, note: "UNVERIFIED ordering: the fracture blocker, revealed afterwards as the finish (T1 flat Cold/Lightning/Physical, or Suppress). Ancient for its mod-level-40 reveal floor — not an ilvl need (Preserved works on any ilvl)." },
+      { material: MATS.ancientRib, qtyPerAttempt: 1, note: "Desecrated finish after the lock (T1 flat Cold/Lightning/Physical, or Suppress). Ancient for its mod-level-40 reveal floor." },
       { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "Reroll the desecration reveal options once." },
       { material: MATS.artificers, qtyPerAttempt: 1, note: "Socket for a rune (rune ~1 ex, not tracked)." },
     ],
-    hitRate: 0.2,
+    hitRate: 0.15,
     guide: GUIDES_2.gloves_projectile_plus2!,
   },
 
@@ -109,12 +109,13 @@ export const RECIPES_2: CraftRecipe[] = [
       rarity: "rare",
       ilvlMin: 80,
       stats: [
-        { text: "#% increased Spell Damage", min: 40, tier: 1 },
+        // 1.0.0 replaced "increased Spell Damage" on wands with "more" (MoreSpellDamageOnWeapon4 = 32–36%)
+        { text: "#% more Spell Damage", min: 32, tier: 1 },
         { text: "#% increased Cast Speed", min: 15, tier: 1 },
         { text: "#% increased Critical Hit Chance for Spells", tier: 1 },
         { text: "# to maximum Mana", tier: 2 },
       ],
-      note: "Valued from instant-buyout comparables: spell damage 40%+, cast speed 15%+ and crit for spells, plus a mana line when enough are listed. Typical sale ~80-100 div; the T1 'gain' tail sits above the band.",
+      note: "Valued from instant-buyout comparables: 32%+ more spell damage, cast speed 15%+ and crit for spells, plus a mana line when enough are listed. Typical sale ~80-100 div; the T1 'gain' tail sits above the band.",
     },
     materials: [
       { material: MATS.greaterEssenceSeeking, qtyPerAttempt: 1, note: "Guaranteed T3 crit chance suffix." },
@@ -183,7 +184,6 @@ export const RECIPES_2: CraftRecipe[] = [
     guide: GUIDES_2.amulet_giga_spirit!,
   },
 
-  // (5) the budget liquid-emotion jewel lives in craftRecipeData3.ts as `jewel_liquid_5mod_budget`.
   // 6) Quarterstaff desecrate-FIRST crit — no Amanamu pool for staffs, so a blind desecration with a
   //    hard stop-loss. hitRate 0.3: blind reveal from the weaker normal pool for a good crit/phys line,
   //    comparable to the bow craft but without the Liege-forced jackpot.
@@ -197,17 +197,17 @@ export const RECIPES_2: CraftRecipe[] = [
       rarity: "rare",
       ilvlMin: 80,
       stats: [{ text: "#% increased Physical Damage", min: 60 }],
-      note: "Rare quarterstaff bought near the TOP of its flat-roll range (~145-150+ of a ~130-150+ span), ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
+      note: "Rare quarterstaff bought near the TOP of its flat-roll range, ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
     },
     result: {
-      label: "Rare quarterstaff · ~550 pdps crit",
+      label: "Rare quarterstaff · ~490 pdps crit",
       category: "weapon.warstaff",
       rarity: "rare",
       ilvlMin: 80,
-      pdpsMin: 450,
+      pdpsMin: 400, // 1.0.0: top quarterstaff base dps −11%, two-hand added damage −9% (was 450)
       // weapon crit damage is the local "+#% to" stat; "#% increased Critical Damage Bonus" is the global one
       stats: [{ text: "#% to Critical Damage Bonus", tier: 2 }],
-      note: "Valued from instant-buyout comparables: 450+ pdps rare quarterstaff with a Crit Damage Bonus line when enough are listed (else pdps alone). Crit + 12% crit push real sales to 6-9+ div off a ~4 div base.",
+      note: "Valued from instant-buyout comparables: 400+ pdps rare quarterstaff with a Crit Damage Bonus line when enough are listed (else pdps alone). Crit Damage Bonus plus increased Critical Hit Chance push real sales to 6-9+ div off a ~4 div base.",
     },
     materials: [
       { material: MATS.greaterEssenceAbrasion, qtyPerAttempt: 1, note: "Guaranteed flat Physical (Fizz)." },
@@ -257,55 +257,4 @@ export const RECIPES_2: CraftRecipe[] = [
     guide: GUIDES_2.amulet_desecrated_beginner!,
   },
 
-  // 8) High-end attack ring (fractured T1 flat → whittle to double T1 res). SEASONAL: the source
-  //    video calls it a money printer EARLY league (whittles 3-4 div, attack meta) and a trap late
-  //    league — the EV number will say which regime we're in. hitRate 0.7: the whittle loop is
-  //    grind-until-done (no brick on suffix whittles), variance lives in COST, not in whether a
-  //    sellable ring comes out; the searched result (T1 flat + T1 res) lands on most completions.
-  {
-    key: "ring_fractured_t1res",
-    domain: "jewellery",
-    label: "Ring · fractured flat + T1 res (high-end)",
-    base: {
-      label: "ilvl82 Gold Ring · fractured T1 flat",
-      type: "Gold Ring",
-      rarity: "rare",
-      ilvlMin: 82,
-      stats: [{ text: "Adds # to # Cold Damage to Attacks", min: 20, group: "fractured" }],
-      note: "Must have a FRACTURED tier-one flat elemental — searched as the fractured stat itself (40% quality inflates T2 numbers, check the tier). Cold priced here; fire/lightning fractures work too.",
-    },
-    result: {
-      label: "Gold Ring · T1 flat + T1 res package",
-      type: "Gold Ring",
-      rarity: "rare",
-      ilvlMin: 82,
-      stats: [
-        { text: "Adds # to # Cold Damage to Attacks", min: 20, group: "fractured", tier: 1 },
-        { text: "#% to Lightning Resistance", min: 36, tier: 1 },
-        { text: "#% to Fire Resistance", min: 36, tier: 2 },
-      ],
-      note: "Valued from instant-buyout comparables: FRACTURED flat cold 20+ with T1 lightning res, plus a second T1 (fire) res when enough are listed (else one T1 res). Creator's 1:1 comp 625 div late league, 800-900 early.",
-    },
-    materials: [
-      { material: MATS.chaos, qtyPerAttempt: 500, note: "The second-T1-flat chaos spam (~400-600 expected; phys stays in the pool as a whittle out)." },
-      { material: MATS.omenDextralExaltation, qtyPerAttempt: 1 },
-      { material: MATS.exalted, qtyPerAttempt: 1 },
-      { material: MATS.essenceOfTheBreach, qtyPerAttempt: 1, note: "Breach-quality shuttle mod (moved out later by whittles)." },
-      { material: MATS.omenDextralCrystallisation, qtyPerAttempt: 1 },
-      { material: MATS.xophsCatalyst, qtyPerAttempt: 40, note: "Fire/lightning quality, applied TWICE (before each slam AND re-applied before whittling — skipping the re-quality bricked 3 rings)." },
-      { material: MATS.omenCatalysingExaltation, qtyPerAttempt: 2, note: "Two SINGLE perfect slams — two independent T1-res chances." },
-      { material: MATS.perfectExalted, qtyPerAttempt: 2 },
-      { material: MATS.omenWhittling, qtyPerAttempt: 22, note: "The cost core (~20-26 expected). Early league 3-4 div each = green light; expensive whittles kill the craft." },
-      { material: MATS.greaterChaos, qtyPerAttempt: 22, note: "One per whittle." },
-      // RePoE catalog: Omen of Light makes the next Annulment remove only Desecrated mods (a strip, not a
-      // reroll); reveal rerolls are Omen of Abyssal Echoes (KB §4). ~12 desecrations → ~12 reveals (one
-      // Echoes each) and ~10 misses, each stripped by Light + Annulment before re-desecrating.
-      { material: MATS.preservedCollarbone, qtyPerAttempt: 12, note: "Prefix desecrations: the ilvl-75 whittle shield + the final-prefix loop (~12 total)." },
-      { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 12, note: "One options reroll per reveal (~12 reveals)." },
-      { material: MATS.omenLight, qtyPerAttempt: 10, note: "Strip each missed desecration (~10): Light + Annulment removes only the desecrated mod." },
-      { material: MATS.annul, qtyPerAttempt: 10, note: "Paired with each Omen of Light strip." },
-    ],
-    hitRate: 0.7,
-    guide: GUIDES_2.ring_fractured_t1res!,
-  },
 ];

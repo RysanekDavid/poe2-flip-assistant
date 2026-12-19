@@ -90,23 +90,17 @@ export const GUIDES_5: Record<string, CraftGuide> = {
   },
 
   jewel_timelost_fractured_radius: {
-    goal: "Rare Time-Lost Sapphire with a FRACTURED 'Upgrades Radius to Large' + crit chance / crit damage / small- or notable-effect. ~9 div in → 50–60 div (Codex summary).",
+    goal: "Rare Time-Lost Sapphire with a FRACTURED 'Upgrades Radius to Large' + crit damage / small- or notable-effect.",
     shopping:
-      "Rare Time-Lost Sapphire with 'Upgrades Radius to Large' and exactly 3 mods (radius + two random), not fractured, corrupted or desecrated. ~25–40 ex each; buy three per expected lock.",
-    marketCheck: "Price fractured Large-radius Sapphires with a crit or notable-effect line first — the fracture is the only expensive gate.",
+      "Rare Time-Lost Sapphire with 'Upgrades Radius to Large' and all 4 mods (radius + three random), not fractured, corrupted or desecrated. Buy four per expected lock.",
+    marketCheck: "Price fractured Large-radius Sapphires with a notable-effect line first — the fracture is the only expensive gate.",
     phases: [
       {
-        title: "Blocker + fracture",
+        title: "Fracture",
         steps: [
           {
-            do: "Preserved Cranium on the 3-mod jewel — leave the desecrated mod UNREVEALED.",
-            why: "The Cranium 'Desecrates a Rare Jewel' (item text). The desecrated mod counts toward the 4-mod minimum but can't be fractured (KB §2). Four-mod jewel instead? The source adds Omen of Dextral Necromancy there, keeping the desecration on the suffix side, away from the radius prefix.",
-            mats: [MATS.preservedCranium],
-            check: "Exactly 4 mods: Large radius + two random + the unrevealed desecrated mod.",
-          },
-          {
             do: "Fracturing Orb at exactly 4 mods.",
-            why: "Needs a rare with at least 4 mods (item text); the blocker can't be picked → 1-in-3 to lock the radius (KB §2).",
+            why: "Needs 4 fracturable mods (item text); a jewel tops out at four and desecrated mods don't count (poe2db 1.0.0 patch notes) → 1-in-4 to lock the radius.",
             mats: [MATS.fracturing],
             onFail: "Wrong mod fractured → sell the jewel as-is, next base (the loss lives in hitRate).",
             unverified: RADIUS_FRACTURE,
@@ -121,10 +115,9 @@ export const GUIDES_5: Record<string, CraftGuide> = {
             why: "The fractured radius can't be removed, so each Chaos Orb swaps the one open mod (KB §1).",
             mats: [MATS.annul, MATS.chaos],
             pick: [
-              "(3–7)% increased Critical Hit Chance",
-              "(5–10)% increased Critical Damage Bonus",
-              "(15–25)% increased Effect of Notable Passive Skills in Radius",
-              "(15–25)% increased Effect of Small Passive Skills in Radius",
+              "(6–9)% increased Critical Damage Bonus",
+              "(16–24)% increased Effect of Notable Passive Skills in Radius",
+              "(16–24)% increased Effect of Small Passive Skills in Radius",
             ],
           },
           {
@@ -197,7 +190,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Omen of Sinistral Exaltation + Exalted Orb (a throwaway PREFIX), then Omen of Sinistral Crystallisation + Essence of the Breach.",
-            why: "Essence of the Breach 'Removes a random modifier and augments a Rare item with a new guaranteed modifier' (item text): '+20% to Maximum Quality', a prefix (RePoE EssenceBreach). With Sinistral Crystallisation it removes only a prefix, so the +3 (a suffix on amulets, RePoE) is safe and the throwaway goes. Forge of Exiles writes 'Perfect Essence of the Breach'; only 'Essence of the Breach' exists in the game data.",
+            why: "Essence of the Breach 'Removes a random modifier and augments a Rare item with a new guaranteed modifier' (item text): '+20% to Maximum Quality', a prefix (RePoE EssenceBreach). Since 1.0.0 the Breach mod is Fractured (item text): it is permanent and the amulet can't take a Fracturing Orb. With Sinistral Crystallisation the essence removes only a prefix, so the +3 (a suffix on amulets, RePoE) is safe and the throwaway goes. Forge of Exiles writes 'Perfect Essence of the Breach'; only 'Essence of the Breach' exists in the game data.",
             mats: [MATS.omenSinistralExaltation, MATS.exalted, MATS.omenSinistralCrystallisation, MATS.essenceOfTheBreach],
             warning: "Without the Sinistral omen the removal is random — it can take the +3 itself.",
             unverified: BREACH_CRYSTAL,

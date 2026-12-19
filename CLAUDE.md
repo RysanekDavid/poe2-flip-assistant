@@ -16,7 +16,20 @@ Rozpracované:
 - **Craft rework (schváleno 2026-12-19)** — herní okno itemu, ekonomika na pokus, výběr podle
   rozpočtu; plán a milníky M1–M5 v `docs/plans/craft-item-window.md`.
   - M1a (oprava „—“ bez důvodu ve scanneru receptů): PR `fix/craft-pricing-scanner`.
-  - M1b (data 1.0.0): navazující PR.
+  - M1b (data 1.0.0): PR `feat/craft-data-1.0` (mergovat po M1a). Katalog RePoE 1.0.0.5.3, 8 receptů
+    odstraněno (zbývá 34), všechny zbývající se ukazují jako „neověřené od 1.0.0“
+    (`patchVerified` se nezvedal).
+
+Známé problémy (1.0.0):
+
+- Planner (`src/core/tools/planner/`) pořád používá desecrated mod jako „blocker“ pro Fracturing
+  Orb; od 1.0.0 se desecrated mody do 4 fracturovatelných nepočítají → přepsat fracture pravidla.
+- `patch-coverage.json` je na 1.0.0, ale patch notes 1.0.0 neprošly `patch:review`; kalibrace
+  receptů proto nemá datum, od kterého staré pokusy vyřadit, dokud se 0.5.5b patch nenačte z DB.
+- Trade2 static 2026-12-19 neobsahoval žádné lineage gemy; 76 řádků přeneseno z minulého katalogu
+  (`sync:entities -- --carry lineage_gem`). Ověřit, zda jsou na Currency Exchange.
+- Coach parser: mody, které 1.0.0 vyřadila ze spawnu, už nerozpozná (staré itemy → „unmatched“).
+- `snipeProfiles` `staff_spell_levels` hledá +5 spell levels, což na nových staffech nejde.
 
 ## Co to dělá
 

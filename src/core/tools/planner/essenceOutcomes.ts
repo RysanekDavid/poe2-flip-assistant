@@ -4,7 +4,7 @@ import type { EssenceWrite } from "./types";
  * Curated essence → item class → the catalog mod it writes, for the planner's MVP classes (Rings,
  * Amulets, Belts, Jewels). RePoE ships no essence table (the Coach mirrors the Perfect/corrupted part
  * in services/coach/src/items/essence.py), so every row cites the poe2db page its text was read from
- * (accessed 2026-10-02) and the catalog mod whose text matches it exactly.
+ * (accessed 2026-10-02; Essence of the Body re-read 2026-12-19 after 1.0.0 raised its life ranges) and the catalog mod whose text matches it exactly.
  *
  * Deliberately NOT here (do not add without a source that settles them):
  *   - Jewels: no essence page lists a jewel class (all 44 pages checked) — the planner writes nothing
@@ -58,8 +58,8 @@ export const ESSENCE_OUTCOMES: readonly EssenceOutcomeRow[] = [
     ["Amulets", "ItemFoundRarityIncrease3", "(15-18)% increased Rarity of Items found"],
   ]),
   ...rows("greater-essence-of-the-body", "Greater Essence of the Body", "greater", "Greater_Essence_of_the_Body", [
-    ["Amulets", "IncreasedLife7", "+(85-99) to maximum Life"],
-    ["Belts", "IncreasedLife8", "+(100-119) to maximum Life"],
+    ["Amulets", "IncreasedLife7", "+(100-119) to maximum Life"],
+    ["Belts", "IncreasedLife8", "+(120-139) to maximum Life"],
   ]),
   ...rows("greater-essence-of-the-mind", "Greater Essence of the Mind", "greater", "Greater_Essence_of_the_Mind", [
     ["Rings", "IncreasedMana8", "+(90-104) to maximum Mana"],

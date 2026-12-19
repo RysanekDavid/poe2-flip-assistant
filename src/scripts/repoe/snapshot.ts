@@ -14,7 +14,9 @@ export const DATA_DIR = join(process.cwd(), "src", "data", "poe2");
 
 /** RePoE item-class ids the tool crafts on — equipment and jewels, nothing else. */
 export const CRAFTABLE_CLASS_IDS = new Set([
-  "Amulet", "Ring", "Belt", "Gloves", "Boots", "Body Armour", "Helmet", "Shield", "Buckler", "Focus", "Quiver",
+  "Amulet", "Ring", "Belt", "Gloves", "Boots", "Body Armour", "Helmet", "Buckler", "Focus", "Quiver",
+  // RePoE 1.0 split the old "Shield" class into these three
+  "TowerShield", "Targe", "CrestShield",
   "Claw", "Dagger", "Wand", "One Hand Sword", "One Hand Axe", "One Hand Mace", "Sceptre", "Spear", "Flail",
   "Bow", "Staff", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Warstaff", "Crossbow", "Talisman", "Jewel",
 ]);
@@ -36,7 +38,6 @@ export const RepoeModSchema = z.object({
   generation_type: z.string(),
   groups: z.array(z.string()),
   type: z.string().nullish(),
-  is_essence_only: z.boolean(),
   name: z.string().nullish(),
   required_level: z.number(),
   spawn_weights: z.array(SpawnWeightSchema),

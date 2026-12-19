@@ -40,18 +40,6 @@ const ok = (name: string, cond: boolean, extra = "") => {
   ok("every retry-style onFail has a retryFrom", missing.length === 0, missing.join(" | "));
 }
 
-// --- the owner's live case: fractured jewel Contempt miss → back to the second-suffix step ---
-{
-  const r = RECIPES.find((x) => x.key === "jewel_fractured_5mod");
-  if (!r) throw new Error("recipe jewel_fractured_5mod missing");
-  const flat = flattenGuide(r.guide);
-  const contempt = flat.findIndex((s) => s.phase === "Contempt + desecrated suffix" && s.stepInPhase === 1);
-  const second = flat.findIndex((s) => s.phase === "Second caster suffix" && s.stepInPhase === 1);
-  const res = resolveRetry(r.guide, contempt);
-  ok("fractured Contempt step resolves", res?.ok === true, res && !res.ok ? res.reason : "");
-  ok("…to the first 'Second caster suffix' step", res?.ok === true && second >= 0 && res.target.idx === second, `${res?.ok ? res.target.idx : "-"} vs ${second}`);
-}
-
 // --- a retry names its phase by title, so titles must be unique within each guide ---
 {
   const dupes = RECIPES.flatMap((r) => {

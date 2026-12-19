@@ -69,7 +69,9 @@ function testViolations(cat: CraftCatalog): void {
 
 function threePrefixes(cat: CraftCatalog, cls: string, base: string): PlanRequest["targets"] {
   const combo = Object.values(cat.classes[cls]!).find((c) => c.bases.includes(base))!;
-  return Object.entries(combo.prefix).slice(0, 3).map(([family, tiers]) => target(family, "prefix", Object.keys(tiers)[0]!));
+  // one family per mod group, so only the affix cap can be what rejects them
+  const byGroup = new Map(Object.entries(combo.prefix).map(([family, tiers]) => [cat.mods[Object.keys(tiers)[0]!]!.groups.join(), [family, Object.keys(tiers)[0]!] as const]));
+  return [...byGroup.values()].slice(0, 3).map(([family, modId]) => target(family, "prefix", modId));
 }
 
 /** Two essence-only targets: the curated table holds one per MVP class, so the rule is driven directly. */

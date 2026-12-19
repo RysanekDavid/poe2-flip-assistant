@@ -1,7 +1,8 @@
 # Craft rework: item window, per-try economics, budget pick
 
 Owner-approved 2026-12-19. Covers every craft recipe (42 at approval: 13 weapon, 12 armour,
-12 jewellery, 5 jewel; 39 craft-to-sell + 3 craft-to-use).
+12 jewellery, 5 jewel; 39 craft-to-sell + 3 craft-to-use). M1b removed 8 that 1.0.0 broke:
+34 remain.
 
 ## Target
 

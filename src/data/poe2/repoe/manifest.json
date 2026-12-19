@@ -1,61 +1,61 @@
 {
   "schema_version": 1,
   "payload_schema_version": 1,
-  "repoe_version": "4.5.5.2",
-  "synced_at": "2026-09-29T00:24:25.657Z",
+  "repoe_version": "1.0.0.5.3",
+  "synced_at": "2026-12-19T22:11:31.470Z",
   "upstream": "https://repoe-fork.github.io/poe2",
-  "artifact": "catalog-dbaf8e1f41e441b6.json.gz",
-  "artifact_bytes": 4988820,
-  "artifact_sha256": "dbaf8e1f41e441b642ac9ae38c88bd0a2471b689b586f782bc745210326c387f",
+  "artifact": "catalog-432a0b66c3ce4372.json.gz",
+  "artifact_bytes": 5065852,
+  "artifact_sha256": "432a0b66c3ce4372d1a2703f4bfd4d02184ef5c3e57ea67579ad2e5e95ed5f4e",
   "source_count": 24,
   "sources": {
     "active_skill_types": {
       "url": "https://repoe-fork.github.io/poe2/active_skill_types.min.json",
-      "bytes": 5414,
-      "records": 290,
-      "sha256": "ac7fb31001944b930fb9e0f472ea20a1653a12f95165ad0e246380b73a655f2e"
+      "bytes": 6021,
+      "records": 320,
+      "sha256": "d4367ce8784fd8562fd29adae07b85e8689120c363ab36f341e936af54bca21a"
     },
     "ascendancies": {
       "url": "https://repoe-fork.github.io/poe2/ascendancies.min.json",
-      "bytes": 3918078,
+      "bytes": 2064457,
       "records": 37,
-      "sha256": "190a53b812eac300aae1f7177894435d9f6398447c21af5474c418ffae652841"
+      "sha256": "fed271fbb710b876f8e4251dabe6316983a6cdc4834f19d416936da9a53a5b24"
     },
     "audio": {
       "url": "https://repoe-fork.github.io/poe2/audio.min.json",
-      "bytes": 12173833,
-      "records": 41424,
-      "sha256": "257677cf55deaabc56ec88ad1669f196dc67538bb3e73efebf7da78ef1c83094"
+      "bytes": 15596142,
+      "records": 53852,
+      "sha256": "ab1f53251ccfe7678f9886c23ac5e9ba28e5ebd7176386a280fbd130ccf8a6a8"
     },
     "augments": {
       "url": "https://repoe-fork.github.io/poe2/augments.min.json",
-      "bytes": 206170,
-      "records": 313,
-      "sha256": "8f39db1eec0f927c30bd944a3a5bf62d6ce74d9d4a655161a91fce3e85d76977"
+      "bytes": 211286,
+      "records": 318,
+      "sha256": "ba58d900ce1984eea0c11a687825f1eef1ece3e2d89b51016836f8b959a46b07"
     },
     "base_items": {
       "url": "https://repoe-fork.github.io/poe2/base_items.min.json",
-      "bytes": 3097514,
-      "records": 5496,
-      "sha256": "c95315f5198e37c162b154c167a4c2c7deed98d751c628e7fd4327286e430a9f"
+      "bytes": 3339202,
+      "records": 5921,
+      "sha256": "ce60b1216172fd108eb8ac4e975b42cd05c98d5ec47be7e79cc0da44c4a627df"
     },
     "buff_visuals": {
       "url": "https://repoe-fork.github.io/poe2/buff_visuals.min.json",
-      "bytes": 560314,
-      "records": 2907,
-      "sha256": "018a78d4109590c5a537326c801abbcac343a9eeb7c85adec46d9c7d1c82d5b3"
+      "bytes": 638038,
+      "records": 3293,
+      "sha256": "83aa0733ee776f90f3419ff41e4ee6ca155197c55b52253934bb45e6805f07c9"
     },
     "buffs": {
       "url": "https://repoe-fork.github.io/poe2/buffs.min.json",
-      "bytes": 852519,
-      "records": 3218,
-      "sha256": "2cbd5b48f767fc688b158b45cce1262dac8946c389330227ea6d7a8e53bd6056"
+      "bytes": 963713,
+      "records": 3665,
+      "sha256": "defddda5bd0a25a0cb4389a3f0c7c12286b5f60d77555823d660365c6edaa980"
     },
     "characters": {
       "url": "https://repoe-fork.github.io/poe2/characters.min.json",
-      "bytes": 5600,
+      "bytes": 5352,
       "records": 12,
-      "sha256": "4d198f5ac6d1077d5a2d46626d9efc88007e3d31102a113141f04f90ed4ca28d"
+      "sha256": "79fa548c1a065f0c2d10574eb703ff781ce443a5c1922eecf69319f393a10c02"
     },
     "cost_types": {
       "url": "https://repoe-fork.github.io/poe2/cost_types.min.json",
@@ -65,93 +65,93 @@
     },
     "default_monster_stats": {
       "url": "https://repoe-fork.github.io/poe2/default_monster_stats.min.json",
-      "bytes": 13270,
+      "bytes": 13272,
       "records": 100,
-      "sha256": "cc6a9b8c29b34ad1cc1dd122082a39f43ea7f711802a21751498a2494ac85ff2"
+      "sha256": "95cc5a2b8c1212d34dac77c0f4c08d26b88d755b5e323cb94dc6a09bd1a60e12"
     },
     "flavour": {
       "url": "https://repoe-fork.github.io/poe2/flavour.min.json",
-      "bytes": 420698,
-      "records": 3591,
-      "sha256": "ee3b24d5d721d96e913b9277303f1a52b206e6fc71f82e59fb40a1deab70f9c0"
+      "bytes": 443311,
+      "records": 3682,
+      "sha256": "c363220462af1f16cc9f18372a6ea0a65160046a4536f014127a4f1138be66ca"
     },
     "gem_tags": {
       "url": "https://repoe-fork.github.io/poe2/gem_tags.min.json",
-      "bytes": 1442,
-      "records": 67,
-      "sha256": "2f64de8d35b9572a090577ec93674355c5701d6cf60b05de303d235f870c98f7"
+      "bytes": 1594,
+      "records": 72,
+      "sha256": "30d5b9ad38c3846ea5ab9dddc2e74de5eb50fb5618535b309db92b19ce765a50"
     },
     "item_classes": {
       "url": "https://repoe-fork.github.io/poe2/item_classes.min.json",
-      "bytes": 8763,
-      "records": 118,
-      "sha256": "34971a7a2453d2ebcd77f4fd3a7b9251cab17534d8c215742101cb2437fbd380"
+      "bytes": 9150,
+      "records": 124,
+      "sha256": "3489e833f46601879ba22d51526e878ce26d1d11d414a9687456fe38dab2fdfb"
     },
     "keywords": {
       "url": "https://repoe-fork.github.io/poe2/keywords.min.json",
-      "bytes": 238286,
-      "records": 1030,
-      "sha256": "b9e854ee30a857687d93e9b6aaa334e458e7908abbc175e88c179be13c4e0803"
+      "bytes": 289656,
+      "records": 1174,
+      "sha256": "56abc45ae337645c404d713e5932265704940922e600766db9445d85cf12c053"
     },
     "mods": {
       "url": "https://repoe-fork.github.io/poe2/mods.min.json",
-      "bytes": 8704544,
-      "records": 16784,
-      "sha256": "de686180c7250dcde389358fbf251611b0b677d7672cc66def0dc8f3bd3f481d"
+      "bytes": 9625265,
+      "records": 18698,
+      "sha256": "4ca69f94f02ea5257cf91410ebbe124638d439abb66a80a6e2cd53346adb51dc"
     },
     "mods_by_base": {
       "url": "https://repoe-fork.github.io/poe2/mods_by_base.min.json",
-      "bytes": 3652143,
-      "records": 82,
-      "sha256": "f7b36482847fad7ab3c518b5e641b64422716968aa737ced9c61e0fafe0f374c"
+      "bytes": 4293107,
+      "records": 85,
+      "sha256": "61418c3e7df83195d5c24ba6176599e7ac6498d7bed278c119a283b064999fdc"
     },
     "skill_gems": {
       "url": "https://repoe-fork.github.io/poe2/skill_gems.min.json",
-      "bytes": 956783,
-      "records": 1191,
-      "sha256": "dd8cadab68eabc4d4b5bb9c7450fb3131d2d9ffe5ea17e795daf770ac62ec57d"
+      "bytes": 1246666,
+      "records": 1492,
+      "sha256": "35a7e75cc7ffec55ad1ae646d0788e1cb680c9d3e3f6f50441e01ed549200c3d"
     },
     "skills": {
       "url": "https://repoe-fork.github.io/poe2/skills.min.json",
-      "bytes": 14370249,
-      "records": 8349,
-      "sha256": "6e8af6bbe410c1e1ac7eb3fef05da139016f08189fa1cfa4a091bb54caa24e54"
+      "bytes": 18963609,
+      "records": 9976,
+      "sha256": "38424b4e5abeb001a4558c750d83b90a4b4df1c3a4cecba18ec7b0ca59193e76"
     },
     "stat_value_handlers": {
       "url": "https://repoe-fork.github.io/poe2/stat_value_handlers.min.json",
-      "bytes": 289509,
-      "records": 74,
-      "sha256": "251749c118b8cf3b4b00f816df73e3fb10788b1f50acfde892f8eb3d91f20114"
+      "bytes": 335173,
+      "records": 93,
+      "sha256": "4320cc14d1990c2084b63dbf149c3c64af7c60ccce731740107f4baf2684b2ac"
     },
     "stats_by_file": {
       "url": "https://repoe-fork.github.io/poe2/stats_by_file.min.json",
-      "bytes": 9523647,
-      "records": 26184,
-      "sha256": "97d8babed5680497888bd74bd7ca40e09623b52b71e2dbe8e36938e8dd9ad83d"
+      "bytes": 2,
+      "records": 0,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     },
     "tag_details": {
       "url": "https://repoe-fork.github.io/poe2/tag_details.min.json",
-      "bytes": 74756,
-      "records": 1339,
-      "sha256": "8f5444f0b547ee3cce600a443a6d4ca4abf6ba5b67fbf93d9404c93e4cb9402a"
+      "bytes": 76194,
+      "records": 1364,
+      "sha256": "2b6bbf451807c083f5495b24ebd47038edb8540a074466c69850f1b3ea1aa904"
     },
     "tags": {
       "url": "https://repoe-fork.github.io/poe2/tags.min.json",
-      "bytes": 25084,
-      "records": 1339,
-      "sha256": "9240cf83b237ca1b80e41940477d91128ffd64a89ec27f23de33762de714ef30"
+      "bytes": 25597,
+      "records": 1364,
+      "sha256": "de7e57e0105ef4a21f45ca9cd05acfd915b767de8b034a75353b2be0536565e6"
     },
     "uniques": {
       "url": "https://repoe-fork.github.io/poe2/uniques.min.json",
-      "bytes": 114983,
-      "records": 449,
-      "sha256": "66b7ef63b533f79eb315e979dc30aa643b205dd82a7625f00d419e73ec0ddfd6"
+      "bytes": 132776,
+      "records": 517,
+      "sha256": "89dcee30f09789d98a90082c5bce7a20b90c770126b801fb1c7a381131c053de"
     },
     "world_areas": {
       "url": "https://repoe-fork.github.io/poe2/world_areas.min.json",
-      "bytes": 1078563,
-      "records": 442,
-      "sha256": "b3ad275a7fe9e75b57c6c21286ba42727d5dbaddc8e4a093ce4ac531fd9a16f2"
+      "bytes": 1276618,
+      "records": 558,
+      "sha256": "2253d7d5ebcd5a8bc75180fe83ec90128e1dc5a069f68d21bf6222e780852eff"
     }
   }
 }

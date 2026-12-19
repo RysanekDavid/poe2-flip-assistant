@@ -48,5 +48,5 @@ Item Level: 82
 +104 to maximum Life
 Adds 22 to 34 Fire damage to Attacks
 +38% to Cold Resistance
-21% increased Cast Speed
+19% increased Cast Speed
 --------`;

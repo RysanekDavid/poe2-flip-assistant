@@ -134,7 +134,7 @@ const tabletPool = JSON.parse(readFileSync("src/data/poe2/regex/tablet.json", "u
   mods: PoolMod[];
 };
 
-// --- tablet mods: exact 0.5.5b pool text, the pool's side, and a band the base can roll ---
+// --- tablet mods: exact current pool text, the pool's side, and a band the base can roll ---
 const poolText = new Map<string, { side: string; bands: string[] }>();
 for (const m of tabletPool.mods) {
   for (const tier of m.tiers) {
@@ -158,14 +158,14 @@ for (const s of strategies) {
         continue;
       }
       const pool = poolText.get(mod.text);
-      assert.ok(pool, `${s.id}: "${mod.text}" is not a 0.5.5b tablet pool text`);
+      assert.ok(pool, `${s.id}: "${mod.text}" is not a current tablet pool text`);
       assert.equal(mod.side, pool.side, `${s.id}: "${mod.text}" is a ${pool.side}`);
       const bands = tabletPool.baseBands[t.type] ?? [];
       assert.ok(bands.some((b) => pool.bands.includes(b)), `${s.id}: "${mod.text}" cannot roll on ${t.type}`);
     }
   }
 }
-console.log("PASS  tablet mods: exact 0.5.5b pool text, pool side (prefix/suffix), rollable on the tablet's base; unique mods marked unique");
+console.log("PASS  tablet mods: exact current pool text, pool side (prefix/suffix), rollable on the tablet's base; unique mods marked unique");
 assert.deepEqual(Object.keys(TABLET_BASE_ART).sort(), [...tabletPool.bases].sort(), "art for every tablet base in the RePoE pool");
 for (const file of [...Object.values(TABLET_BASE_ART), ...Object.values(TABLET_UNIQUE_ART)]) {
   assert.ok(existsSync(join("src/assets/items", file)), `self-hosted tablet art ${file} exists`);

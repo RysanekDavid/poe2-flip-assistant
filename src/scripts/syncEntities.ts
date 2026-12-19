@@ -2,11 +2,12 @@
  * Build the entity catalog (src/data/poe2/entities.json.gz) from the committed RePoE snapshot plus
  * two offline fetches (trade2 data/static art, poe2scout unique art). Re-run after every
  * `npm run sync:poe2-data` — test:coach fails while the stamp differs from repoe/manifest.json.
- * Run: npm run sync:entities [-- --cache <dir>]   (--cache reuses earlier fetched bodies)
+ * Run: npm run sync:entities [-- --cache <dir>] [--carry <kind,kind>]
+ * --cache reuses earlier fetched bodies; --carry keeps a kind the trade list stopped carrying.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import {
   ENTITY_CATALOG_SCHEMA_VERSION,
   ENTITY_KINDS,
@@ -16,6 +17,7 @@ import {
 } from "../core/entities/schema";
 import { DATA_DIR, parseSnapshotShape, readSnapshot } from "./repoe/snapshot";
 import { entityRepoeSchema } from "./entities/repoeText";
+import { withCarriedKinds } from "./entities/carryOver";
 import { assertCatalogIntegrity, exchangeRows, uniqueRows } from "./entities/rows";
 import { loadEntitySources } from "./entities/sources";
 
@@ -27,6 +29,19 @@ function cacheDirArg(argv: string[]): string | null {
   const dir = argv[index + 1];
   if (!dir) throw new Error("--cache needs a directory");
   return dir;
+}
+
+function carryArg(argv: string[]): string[] {
+  const index = argv.indexOf("--carry");
+  if (index < 0) return [];
+  const kinds = argv[index + 1];
+  if (!kinds) throw new Error("--carry needs a comma-separated list of entity kinds");
+  return kinds.split(",");
+}
+
+function previousRows(): EntityRow[] {
+  const text = gunzipSync(readFileSync(ENTITY_CATALOG_PATH)).toString("utf8");
+  return entityCatalogSchema.parse(JSON.parse(text) as unknown).entities;
 }
 
 const kindOrder = (row: EntityRow): number => ENTITY_KINDS.indexOf(row.kind);
@@ -51,7 +66,8 @@ async function main(): Promise<void> {
   const sources = await loadEntitySources(cacheDirArg(process.argv.slice(2)));
   const exchange = exchangeRows(sources, repoe);
   const uniques = uniqueRows(sources, repoe, new Set(exchange.map((r) => r.name)));
-  const rows = [...exchange, ...uniques].sort((a, b) => kindOrder(a) - kindOrder(b) || a.name.localeCompare(b.name));
+  const fresh = [...exchange, ...uniques];
+  const rows = withCarriedKinds(previousRows(), fresh, carryArg(process.argv.slice(2)), repoe).sort((a, b) => kindOrder(a) - kindOrder(b) || a.name.localeCompare(b.name));
   assertCatalogIntegrity(rows);
   const catalog: EntityCatalog = entityCatalogSchema.parse({
     schema_version: ENTITY_CATALOG_SCHEMA_VERSION,

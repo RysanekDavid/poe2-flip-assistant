@@ -68,8 +68,10 @@ ESSENCE_ITEM_CLASSES: dict[str, frozenset[str]] = {
     "EssencePhysicalDamageTakenAsChaos1": frozenset({"body armour"}),
     "EssenceAttackSkillLevel1H1": _LOWER_MARTIAL,
     "EssenceAttackSkillLevel2H1": _HIGHER_MARTIAL,
-    "EssenceSpellSkillLevel1H1": frozenset({"wand"}),
-    "EssenceSpellSkillLevel2H1": frozenset({"staff"}),
+    # 1.0.0 moved Perfect Essence of Sorcery to a prefix (poe2db, read 2026-12-19); the suffix
+    # records are legacy now.
+    "EssenceSpellSkillLevel1HPrefix1": frozenset({"wand"}),
+    "EssenceSpellSkillLevel2HPrefix1": frozenset({"staff"}),
     "EssenceOnslaughtonKill1": _MARTIAL_WEAPONS,
     "EssenceManaCostReduction": frozenset({"focus", "wand"}),
     "EssenceManaCostReduction2H": frozenset({"staff"}),
@@ -103,12 +105,13 @@ _FISTS_REPLACED_ESSENCE_IDS = frozenset(
     }
 )
 
-# RePoE also carries 160 zero-weight legacy PoE1 Essence modifiers. They are deliberately
-# unusable in PoE2. Pinning their set makes a data update fail loudly instead of letting a newly
-# added outcome silently fall through the generic affix-family matcher.
-_LEGACY_ESSENCE_COUNT = 160
+# RePoE also carries 163 zero-weight Essence modifiers no live essence writes (legacy PoE1 ones,
+# the pre-1.0.0 Sorcery suffixes and an assassin coin). Pinning their set makes a data update
+# fail loudly instead of letting a newly added outcome silently fall through the generic
+# affix-family matcher.
+_LEGACY_ESSENCE_COUNT = 163
 _LEGACY_ESSENCE_SHA256 = (
-    "c5075ff8ac7e2e8456df116dca56eaff5f88df36c3b2084ff48f69ce8c460c9c"
+    "ff14ee2f3e13199d34e38a9ae889d1a0ea9918c073a3c4b07c4cedff3244bb8d"
 )
 
 

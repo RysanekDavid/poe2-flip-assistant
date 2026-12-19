@@ -20,7 +20,7 @@ const SPEAR_INFUSER =
 const WAND_ONLY_PREFIX =
   "The creator calls increased Elemental Damage the Amanamu wand prefix to take (cold-wand video 18:05–19:20). RePoE lists THREE Amanamu wand prefixes (increased Elemental Damage, Spell Damage with Spells that cost Life, a Minion + Spell Damage hybrid), so the reveal may not always offer it.";
 const ILVL80_GATES =
-  "Tiers from the committed RePoE snapshot (Dueling Wand): +4 to Level of all Spell Skills is modifier level 78, T1 (105–119)% Spell Damage and T1 gain-as-extra are 80, every +5 element-spell suffix is 81. That the creator's ilvl-80 choice keeps later Whittles safe is his reasoning (lottery video 3:50–5:56).";
+  "Tiers from the committed RePoE snapshot (1.0.0, Dueling Wand): +3 to Level of all Spell Skills is modifier level 60, T1 (52–57)% more Spell Damage and T1 gain-as-extra are 80. The source video predates 1.0.0; that ilvl 80 still keeps later Whittles safe is not re-checked.";
 const INFUSER_ODDS =
   "Creator's estimate only: each 1% over maximum quality is a 5% chance to corrupt, about 1 base in 11–15 reaches 30% (lottery video 9:47–15:05). The item text says only 'with a chance of Corrupting it'.";
 
@@ -95,9 +95,9 @@ export const GUIDES_8: Record<string, CraftGuide> = {
   },
 
   wand_cold_skills_sorcery_desecrate: {
-    goal: "Cold-spell wand for your own character: + levels of Cold Spell Skills, gain-as-cold, essence Spell Damage and Amanamu's (74–89)% increased Elemental Damage prefix, then two exalted suffixes.",
+    goal: "Cold-spell wand for your own character: + levels of Cold Spell Skills, essence Spell Damage and Amanamu's (74–89)% increased Elemental Damage prefix, then two exalted suffixes.",
     shopping:
-      "MAGIC wand, ilvl 65+ (Amanamu's elemental prefix is modifier level 65, RePoE), with + to Level of all Cold Spell Skills (suffix) and a 'Gain …% of Damage as Extra Cold Damage' prefix — a mid tier is fine (video 16:39–17:11).",
+      "MAGIC wand, ilvl 65+ (Amanamu's elemental prefix is modifier level 65, RePoE), with + to Level of all Cold Spell Skills — a prefix since 1.0.0 (RePoE), so a magic wand can't also carry the gain-as-cold prefix the video used (16:39–17:11).",
     marketCheck: "Craft to use: no margin is computed. Compare with buying a finished wand first.",
     phases: [
       {
@@ -105,9 +105,9 @@ export const GUIDES_8: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Greater Essence of Sorcery on the magic wand.",
-            why: `Adds increased Spell Damage (prefix) and makes it rare (item text; the creator rolled a T3, video 17:39–17:56). ${ESSENCE_KEEPS} Cast speed, spell crit or +spell-level essences are the alternatives he names.`,
+            why: `Adds (42–46)% more Spell Damage (prefix) and makes it rare (poe2db Wands; video 17:39–17:56). ${ESSENCE_KEEPS} Cast speed, spell crit or +spell-level essences are the alternatives he names.`,
             mats: [MATS.greaterEssenceSorcery],
-            check: "Rare: gain-as-cold + Spell Damage prefixes, the +cold levels suffix.",
+            check: "Rare: +cold levels + Spell Damage prefixes, one prefix open.",
           },
         ],
       },
@@ -140,7 +140,7 @@ export const GUIDES_8: Record<string, CraftGuide> = {
   },
 
   wand_ilvl80_perfect_orb_lottery: {
-    goal: "A MAGIC ilvl-80 2-socket Dueling Wand carrying T1 (105–119)% increased Spell Damage — a fracture base for crafters. Spell crit, +4 spell levels and cast speed are the other hits.",
+    goal: "A MAGIC ilvl-80 2-socket Dueling Wand carrying T1 (52–57)% more Spell Damage — a fracture base for crafters. Spell crit, +3 spell levels and cast speed are the other hits.",
     shopping:
       "NORMAL exceptional 2-socket Dueling Wand at item level EXACTLY 80 (video 0:06–1:08). Fresh bases beat Annul + Augment on one base (video 1:10–2:01).",
     marketCheck: "The EV on this card is the live T1-spell-damage wand price against the base and the two Perfect orbs; the other hit kinds are upside it does not count.",
@@ -162,7 +162,7 @@ export const GUIDES_8: Record<string, CraftGuide> = {
             do: "Perfect Orb of Transmutation, then a Perfect Orb of Augmentation.",
             why: "Both have a modifier-level-70 floor (KB §1), so on an ilvl-80 base each roll is a level 70–80 tier.",
             mats: [MATS.perfectTransmute, MATS.perfectAug],
-            pick: ["(105–119)% increased Spell Damage", "(60–73)% increased Critical Hit Chance for Spells", "+4 to Level of all Spell Skills", "(29–35)% increased Cast Speed"],
+            pick: ["(52–57)% more Spell Damage", "(60–73)% increased Critical Hit Chance for Spells", "+3 to Level of all Spell Skills", "(28–30)% increased Cast Speed"],
             unverified: ILVL80_GATES,
             onFail: "No hit → the next base; a miss can go to the infuser branch below.",
           },

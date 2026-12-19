@@ -73,12 +73,13 @@ function toCatalogMod(m: RepoeMod, family: string, side: "prefix" | "suffix", do
     text,
     name: m.name?.trim() ?? "",
     family,
-    groups: m.groups,
+    // RePoE 1.0 lists a desecrated mod with no group; its family is the only exclusivity known
+    groups: m.groups.length > 0 ? m.groups : [family],
     tags: m.implicit_tags,
     side,
     domain,
     level: m.required_level,
-    craftedOnly: m.is_essence_only || (domain === "item" && /Essence/.test(familyOf(m) + m.groups.join())),
+    craftedOnly: domain === "item" && /Essence/.test(familyOf(m) + m.groups.join()),
     stats: m.stats,
   };
 }
@@ -148,7 +149,7 @@ function addCraftedOnlyMods(repoe: Repoe, sink: ModSink): number {
   let added = 0;
   for (const [modId, src] of Object.entries(repoe.mods)) {
     if (!POOL_DOMAINS.has(src.domain) || !isSide(src.generation_type) || sink.mods[modId]) continue;
-    const essence = src.domain === "item" && (src.is_essence_only || /Essence/.test(modId));
+    const essence = src.domain === "item" && /Essence/.test(modId);
     const alloy = src.domain === "item" && /^Alloy/.test(modId);
     const liquid = src.domain === "misc" && /^CraftedJewel/.test(modId);
     if (!(essence || alloy || liquid) || src.spawn_weights.some((w) => w.weight > 0)) continue;

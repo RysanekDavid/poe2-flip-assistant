@@ -70,6 +70,7 @@ export function HitRateChip({ h, live }: { h: HitRateView; live: HitRateView }) 
 
 export function staleText(reason: StaleReason): string {
   if (reason.kind === "patch") return `${reason.version} patch notes name ${reason.items.join(", ")}`;
+  if (reason.kind === "game-data") return `not re-checked since the ${reason.version} game data`;
   return `game data changed for ${reason.entities.join(", ")}`;
 }
 

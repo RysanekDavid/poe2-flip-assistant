@@ -67,12 +67,12 @@ const ok = (name: string, cond: boolean, extra = "") => {
   const CATALOG: StatOption[] = [
     { id: "explicit.stat_phys", text: "#% increased Physical Damage", group: "explicit" },
     { id: "explicit.stat_as_local", text: "#% increased Attack Speed (Local)", group: "explicit" },
-    { id: "explicit.stat_crit_local", text: "#% to Critical Hit Chance", group: "explicit" },
+    { id: "explicit.stat_crit_local", text: "#% increased Critical Hit Chance", group: "explicit" },
   ];
   const idx = buildStatIndex(CATALOG);
   const bow = RECIPES.find((r) => r.key === "bow_amanamu")!;
   const { query: q, unresolved } = legToQuery(bow.result, idx);
-  ok("bow result carries pdpsMin 400", q.pdpsMin === 400, String(q.pdpsMin));
+  ok("bow result carries pdpsMin 360", q.pdpsMin === 360, String(q.pdpsMin));
   ok("bow result category weapon.bow", q.category === "weapon.bow", q.category);
   ok("bow result reports no unresolved stats", unresolved.length === 0, unresolved.join(","));
   // the %phys stat lives on the BASE leg (you buy a %phys base; the result is valued by pdps)
@@ -124,6 +124,13 @@ const ok = (name: string, cond: boolean, extra = "") => {
   const fallback = q([{ text: "# to Level of all Projectile Skills", group: "fractured", min: 2 }]);
   ok("missing fractured twin → searched as explicit", fallback.query.stats?.[0]?.id === "explicit.proj");
   ok("…and surfaced as unresolved (gates the report), never silent", fallback.unresolved.length === 1 && /no fractured stat/.test(fallback.unresolved[0] ?? ""), fallback.unresolved.join(","));
+  const twins = buildStatIndex([
+    { id: "explicit.local", text: "#% increased Critical Hit Chance", group: "explicit" },
+    { id: "explicit.global", text: "#% increased Critical Hit Chance", group: "explicit" },
+  ]);
+  const either = legToQuery({ label: "x", stats: [{ text: "#% increased Critical Hit Chance", min: 37 }], note: "" }, twins).query;
+  const ids = either.anyOf?.[0]?.filters.map((f) => `${f.id}:${f.min}`).join();
+  ok("one text naming two trade stats asks for either, never picks one", either.stats?.length === 0 && either.anyOf?.[0]?.min === 1 && ids === "explicit.local:37,explicit.global:37", ids);
 }
 
 // --- result queries: strict = every stat at the recipe's own mins; relaxed = tier-1 only; always
@@ -216,9 +223,9 @@ async function noRatesIsTransient(): Promise<void> {
   ok("near-miss on a zero median → leg-failed, not a throw", zeroMedian.report.status === "leg-failed" && /engine error/.test(zeroMedian.report.error ?? ""));
 }
 
-// --- recipe integrity: 42 recipes, valid hitRate, every material has a positive expected qty ---
+// --- recipe integrity: 34 recipes, valid hitRate, every material has a positive expected qty ---
 {
-  ok("42 curated recipes", RECIPES.length === 42, String(RECIPES.length));
+  ok("34 curated recipes", RECIPES.length === 34, String(RECIPES.length));
   const badRate = RECIPES.filter((r) => !(r.hitRate > 0 && r.hitRate <= 1));
   ok("all hitRates in (0,1]", badRate.length === 0, badRate.map((r) => r.key).join(","));
   const badQty = RECIPES.flatMap((r) => r.materials).filter((m) => !(m.qtyPerAttempt > 0));

@@ -93,7 +93,8 @@ function testBreachRing(cat: CraftCatalog): void {
 }
 
 /**
- * ring_fractured_t1res. PR-C: on a Gold Ring (20% cap) the creators' ×2 (not the community ×5) makes
+ * The fractured double-res ring (the curated recipe was removed with 1.0.0; the planner's own
+ * fracture rules are still the 0.5.x ones this case pins). PR-C: on a Gold Ring (20% cap) the creators' ×2 (not the community ×5) makes
  * the curated catalysed slam for both resistances dearer than an Erasure-steered Chaos loop for one
  * and an Ancient desecration (with an Echoes reroll) for the other; the curated catalysed-slam
  * materials drop out of the plan.
@@ -112,9 +113,6 @@ function testFracturedResRing(cat: CraftCatalog): void {
     assert.ok(mats.has(id), `fractured-res plan uses ${id}`);
   }
   for (const id of ["perfect-exalted-orb", "omen-of-catalysing-exaltation", "eshs-catalyst", "xophs-catalyst"]) assert.ok(!mats.has(id), `fractured-res plan skips the catalysed slam's ${id}`);
-  // ≥ 7 before PR-C: the curated Xoph's Catalyst, Catalysing omen and Perfect Exalt left with the slam (6 shared now)
-  const shared = curatedMats("ring_fractured_t1res").filter((id) => mats.has(id));
-  assert.ok(shared.length >= 6, `most curated materials reappear (${shared.join(", ")})`);
   // the magic loop's quantities are paid once per fracture attempt: ×3 before the 1-in-3
   const loop = stepOf(p, /^magic-loop/);
   const transmute = loop.materials.find((m) => /transmutation/.test(m.id));

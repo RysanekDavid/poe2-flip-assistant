@@ -52,7 +52,6 @@ def test_recipe_identity_matches_the_typescript_recipe_data() -> None:
     for name in (
         "craftRecipeData.ts",
         "craftRecipeData2.ts",
-        "craftRecipeData3.ts",
         "craftRecipeData4.ts",
         "craftRecipeData5.ts",
         "craftRecipeData6.ts",

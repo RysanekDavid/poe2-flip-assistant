@@ -208,7 +208,7 @@ export const EXPANSION_PROVENANCE: Record<string, RecipeProvenance> = {
     patchVerified: "0.5.5b",
     status: "draft",
     sources: [CODEX_SCORPIUS, SCORPIUS],
-    hitRateBasis: { basis: "creator_claim", n: null, note: "Codex summary of Scorpius: ≈1-in-3 to lock the radius with the desecration present — KB §2's odds with a blocker." },
+    hitRateBasis: { basis: "unknown", n: null, note: "1 in 4 on a 4-mod jewel. The Codex summary's ≈1-in-3 used a desecrated blocker, which 1.0.0 no longer allows." },
     extraEntityRefs: [],
     kbRuleRefs: ["§1", "§2", "§5", "§6"],
   },

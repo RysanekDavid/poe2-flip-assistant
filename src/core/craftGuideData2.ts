@@ -6,10 +6,6 @@ import type { CraftGuide } from "./craftRecipes";
  * items 1-5,7,8). Split out of craftGuideData.ts to keep both files under the 500-line cap.
  * Same DOMAIN-CONTENT contract: tight prose, wallet-warnings inline, mechanics cited from the KB.
  */
-// Gloves reorder (desecrate → fracture) is derived from KB §2, not from the source video.
-const UNREVEALED_BLOCKER =
-  "The creator video fractures BEFORE desecrating; fracturing with an UNREVEALED desecrated blocker (then revealing it as the finish) is our reordering from KB §2 — the KB confirms a desecrated mod counts and can't be fractured, but not that an unrevealed one behaves the same.";
-
 export const GUIDES_2: Record<string, CraftGuide> = {
   armour_putrefaction: {
     goal: "6-mod body armour: high flat/% ES (or Evasion) + two 30%+ resistances (± Spirit/rarity jackpot).",
@@ -81,26 +77,16 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         title: "Roll + lock the +2",
         steps: [
           {
-            do: "Chaos/Annulment-spam the base toward +2 to Level of all Projectile Skills, stopping at exactly 3 mods: the +2 + 2 junk.",
-            why: "The value driver. The desecrated blocker next makes it the 4th mod.",
-            mats: [MATS.chaos, MATS.annul],
+            do: "Chaos/Annulment-spam the base toward +2 to Level of all Projectile Skills, stopping at exactly 4 mods: the +2 + 3 junk (an Exalted Orb adds the 4th).",
+            why: "The value driver.",
+            mats: [MATS.chaos, MATS.annul, MATS.exalted],
             warning: "Annulment with 2+ mods is a real coinflip — it can strip the +2 before you lock it.",
           },
           {
-            // KB §2 (poe2-crafting-knowledge.md): fracture needs ≥4 mods; desecrated counts, can't be fractured.
-            // KB §5: Ancient bone = modifier level 40+ floor (Preserved already works on any ilvl).
-            do: "Ancient Rib desecration — leave it UNREVEALED as the blocker.",
-            why: "Counts toward the 4-mod minimum but can't be fractured. Ancient = mod level 40+ reveals (cuts low tiers), not an ilvl need — Preserved works on any ilvl.",
-            mats: [MATS.ancientRib],
-            check: "Exactly 4 mods: +2 keeper + 2 junk + unrevealed desecrated blocker.",
-            unverified: UNREVEALED_BLOCKER,
-          },
-          {
             do: "Fracturing Orb at exactly 4 mods.",
-            why: "Needs ≥4 mods; the blocker can't be picked → 1-in-3 to lock the +2 forever → an unbrickable craft base.",
+            why: "Needs 4 fracturable mods; desecrated mods can't be fractured and don't count (poe2db 1.0.0 patch notes) → 1-in-4 to lock the +2 forever.",
             mats: [MATS.fracturing],
             onFail: "Wrong mod fractured → sell as a normal rare, restart on a fresh base (loss lives in hitRate).",
-            unverified: UNREVEALED_BLOCKER,
           },
         ],
       },
@@ -108,9 +94,9 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         title: "Finish prefixes + suffixes",
         steps: [
           {
-            do: "Well of Souls: reveal the desecrated blocker; keep an Abyssal Echoes for one reroll of the options.",
-            why: "The blocker becomes the finish — target T1 flat Lightning/Cold/Physical or Suppress Chance.",
-            mats: [MATS.omenAbyssalEchoes],
+            do: "Annul a junk mod, then Ancient Rib desecration; reveal at the Well of Souls and keep an Abyssal Echoes for one reroll.",
+            why: "The desecrated finish — target T1 flat Lightning/Cold/Physical or Suppress Chance. Ancient bones floor the tier at modifier level 40 (KB §5).",
+            mats: [MATS.annul, MATS.ancientRib, MATS.omenAbyssalEchoes],
             pick: ["T1 flat Cold/Lightning/Physical (32+ phys breakpoint)", "Suppress Chance"],
           },
           {
@@ -129,7 +115,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   },
 
   wand_alloy_crystallisation: {
-    goal: "Budget caster wand: T3+ crit suffix + guaranteed cast-speed (alloy) prefix + T1-ish spell damage. ~10-30 div in, ~80-100 div sale.",
+    goal: "Budget caster wand: T3+ crit suffix + guaranteed cast-speed (alloy) suffix + T1-ish spell damage. ~10-30 div in, ~80-100 div sale.",
     shopping:
       "Cheap any-rarity wand (~5 div) with 2 open suffixes OR an existing T3+ crit mod, ilvl 80+. Prefix content is irrelevant — the alloy overwrites it.",
     marketCheck: "Self-crafting a ~50 div wand for ~10 div is the whole point. Price finished cast-speed/spell-damage wands; one lucky triple hit turned a 30 div craft into a 400 div sale, but price the floor.",
@@ -262,7 +248,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             do: "Preserved Jawbone at the Well of Souls — inspect the offered options and pick the best (Abyssal Echoes to reroll once).",
             why: "No mod-lock omen exists for staffs, so this is blind — you roll from the normal (weaker) desecrated pool. Look for ~32% Fizz or Crit Damage Bonus over a lesser Fire mod.",
             mats: [MATS.preservedJawbone, MATS.omenAbyssalEchoes],
-            pick: ["Crit Damage Bonus (T2+)", "high flat Physical", "12% crit chance"],
+            pick: ["Crit Damage Bonus (T2+)", "high flat Physical", "increased Critical Hit Chance"],
             onFail: "Bad desecration → STOP. Don't keep exalting a dead staff; sell as-is or scrap.",
           },
         ],
@@ -274,7 +260,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             do: "1-2 Exalted Orb slams ONLY if the desecration result is already good, then Artificer socket + Greater Iron Rune.",
             why: "The stop-loss is the whole edge here — exalts are wasted on a staff that didn't hit.",
             mats: [MATS.exalted, MATS.artificers],
-            check: "~550 pdps tooltip → list it. Rune ~1 ex, not tracked.",
+            check: "~490 pdps tooltip → list it. Rune ~1 ex, not tracked.",
           },
         ],
       },
@@ -317,88 +303,4 @@ export const GUIDES_2: Record<string, CraftGuide> = {
     brick: "Guaranteed T1 Rarity means almost every attempt is sellable — hence the high hitRate. The jackpot is gravy, not the plan.",
   },
 
-  ring_fractured_t1res: {
-    goal: "Mirror-adjacent attack ring: fractured T1 flat + second T1 flat + two T1 resistances (ilvl 82, whittle-proof) + a premium settle (all-res / rarity / T1 res). Sells 550–900 div; EARLY LEAGUE ONLY.",
-    shopping:
-      "ilvl 82 GOLD ring with a FRACTURED tier-one flat elemental (cold preferred), not corrupted, not sanctified (~60–70 div). Check the TIER carefully — 40% catalyst quality inflates a T2 into T1-looking numbers.",
-    marketCheck:
-      "This craft is SEASONAL: ~300–400 div in, sells 550–900 early league when attack builds dominate and whittles cost 3–4 div. Late league the rings sit at 4–500 with dead liquidity — the creator explicitly says do NOT profit-craft it then. Check finished-ring asks + whittle price first.",
-    phases: [
-      {
-        title: "Second T1 flat",
-        steps: [
-          {
-            do: "Chaos-spam for a second tier-one flat elemental — fire or lightning, whichever hits first.",
-            why: "NOT phys: phys has the highest weighting and must stay in the pool as an ‘out’ for the Omen of Light phase. Expect ~400–600 chaos (~50–70 div).",
-            mats: [MATS.chaos],
-            warning: "Take EITHER fire or lightning — rolling over one hunting the other burned a player 2,000 chaos.",
-            check: "Two T1 flats: the fractured one + fire/lightning.",
-          },
-        ],
-      },
-      {
-        title: "Quality shuttle",
-        steps: [
-          {
-            do: "Dextral Exaltation + Exalted Orb (any suffix), then Essence of the Breach + Omen of Dextral Crystallisation to eat that suffix into the breach QUALITY mod.",
-            why: "Plants a disposable mod that later shuttles out via whittles — it exists to be moved, not kept.",
-            mats: [MATS.omenDextralExaltation, MATS.exalted, MATS.essenceOfTheBreach, MATS.omenDextralCrystallisation],
-          },
-          {
-            do: "Fire/lightning catalysts, then TWO SINGLE Perfect Exalted Orb slams under Omen of Catalysing Exaltation (re-catalyse between slams).",
-            why: "Singles give two independent shots at a T1 resistance — each hit saves ~5–7 whittles. A Greater double-slam saves one perfect exalt but pushes toward all-res.",
-            mats: [MATS.xophsCatalyst, MATS.omenCatalysingExaltation, MATS.perfectExalted],
-            warning: "Never cold catalysts here.",
-          },
-          {
-            do: "RE-APPLY catalyst quality now, BEFORE any whittling.",
-            warning: "“Quality slam, quality slam, quality” — the creator bricked THREE rings by whittling with the attack quality missing.",
-          },
-        ],
-      },
-      {
-        title: "Whittle + shield",
-        steps: [
-          {
-            do: "Whittle (Omen of Whittling + Chaos Orb) the breach quality mod until it returns as a SUFFIX — 50/50 per whittle.",
-            mats: [MATS.omenWhittling, MATS.chaos],
-            onFail: "Tiny full-brick window here (~1 in 80–200) — priced into the variance.",
-          },
-          {
-            // RePoE catalog: Omen of Light = next Annulment removes only Desecrated mods (a strip);
-            // Abyssal Echoes = one reroll of the reveal options (KB §4)
-            do: "Desecrate the open prefix (Preserved Collarbone), reveal with Abyssal Echoes (one options reroll); no item-level-75 mod (T1 mana, a flat, T1 %damage)? Omen of Light + Orb of Annulment strips just the desecrated mod — re-desecrate with a fresh Collarbone.",
-            why: "Whittling removes the LOWEST modifier level — an ilvl-75 desecrated prefix shields the prefixes so every further whittle lands on suffixes (‘whittle in peace’). An ilvl-65 pick works until whittles reach it again.",
-            mats: [MATS.preservedCollarbone, MATS.omenAbyssalEchoes, MATS.omenLight, MATS.annul],
-          },
-          {
-            do: "Whittle suffixes to TWO tier-one resistances (~1 in 5 each), then settle the third.",
-            why: "T1 res is ilvl 82 — once landed it’s blocked, whittle-proof. NO bricks on suffix whittles (an ilvl-75 mana regen forces off via the suffix-chaos omen + whittle).",
-            mats: [MATS.omenWhittling, MATS.greaterChaos],
-            pick: [
-              "settle: all-res or rarity (best)",
-              "settle: third T1 single res",
-              "settle: T1 chaos res (ilvl 81)",
-              "settle: damage leeched as mana — attack builds buy it",
-            ],
-            check: "Two T1 resistances locked + one premium settle suffix.",
-          },
-        ],
-      },
-      {
-        title: "Final prefix",
-        steps: [
-          {
-            do: "Collarbone loop on the desecrated prefix until T1 phys flat, T1 fire flat, or rarity: reveal with Abyssal Echoes; a miss → Omen of Light + Orb of Annulment strips only the desecrated mod, re-desecrate.",
-            why: "Each reveal shows three options and Echoes rerolls them once — real odds much better than the raw 1/30–1/60 weights. Light only strips the desecrated mod.",
-            mats: [MATS.preservedCollarbone, MATS.omenAbyssalEchoes, MATS.omenLight, MATS.annul],
-          },
-          {
-            do: "Price by the PACKAGE: weighted flat total + res spread. All-res versions sell at a premium (pairs with a mirrored Kalandra ring for 90 res).",
-          },
-        ],
-      },
-    ],
-    brick: "Variance craft: 200–700 div realized range around the ~350 expected. Prefix-rarity intermediate states already sell. Whittles cheap = green light; whittles expensive = walk away.",
-  },
 };

@@ -200,7 +200,8 @@ export type RecipeAuditFile = z.infer<typeof recipeAuditFileSchema>;
 
 export type StaleReason =
   | { kind: "patch"; version: string; threadId: number; title: string; items: string[] }
-  | { kind: "repoe"; entities: string[] };
+  | { kind: "repoe"; entities: string[] }
+  | { kind: "game-data"; version: string };
 
 export interface HitRateView {
   /** The curated estimate from the recipe data. */

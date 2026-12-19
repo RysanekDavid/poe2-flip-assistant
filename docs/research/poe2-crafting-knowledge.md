@@ -7,6 +7,12 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
+**Corrections 2026-12-19 (partial, game 1.0.0):** §2 — the Fracturing Orb needs 4 FRACTURABLE mods
+and desecrated mods can't be fractured, so the desecrated-blocker trick is dead; Essence of the
+Breach and (Ancient) Potent Liquid Contempt now add Fractured mods. Source:
+[poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0) and the entity catalog (game data 1.0.0).
+Everything else in this file is still 0.5.x and unre-checked.
+
 **Corrections 2026-09-29 (partial):** the Orb of Alchemy and Orb of Annulment targets (§1) and the
 Lesser/regular/Greater essence target (§7) were added from datamined item text in the entity catalog `src/data/poe2/entities.json.gz` (game data 0.5.5b)
 and poe2db. The rest of the file is unchanged.
@@ -122,6 +128,11 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
   [poe2db Orb_of_Annulment](https://poe2db.tw/us/Orb_of_Annulment), accessed 2026-09-29]
 
 ## 2. Fracturing Orb (CONFIRMED, unanimous)
+
+> **1.0.0 (2026-12-19):** "Fracturing Orbs can now only be used on a Rare item with at least 4
+> Fracturable Modifiers (previously 4 Modifiers)" and "Desecrated Modifiers now state that they
+> cannot be Fractured" ([poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0)). A desecrated mod
+> no longer counts toward the minimum: odds are 1/4 at best. The blocker bullets below describe 0.5.x.
 
 - Target must be **RARE with ≥4 modifiers**; never unique/magic/normal/already-fractured. Item
   text: "Fracture a random modifier on a rare item with at least 4 modifiers" [verified-primary —

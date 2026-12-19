@@ -59,9 +59,10 @@ export function buildVendor(repoe: Repoe, stamp: Stamp): VendorData {
   const classes = classNames(repoe);
   const lines = new Set<string>();
   poolLines(repoe, new Set(classes.values()), lines);
-  for (const m of Object.values(repoe.mods)) {
+  for (const [modId, m] of Object.entries(repoe.mods)) {
     const desecrated = m.domain === "desecrated" && SIDES.has(m.generation_type) && m.spawn_weights.some((w) => w.weight > 0);
-    const essence = m.domain === "item" && m.is_essence_only && SIDES.has(m.generation_type);
+    // RePoE 1.0 dropped the essence-only flag; essence mods are identified by their id
+    const essence = m.domain === "item" && /Essence/.test(modId) && SIDES.has(m.generation_type);
     if (desecrated || essence) addLines(lines, m);
   }
   const bases = new Set<string>();

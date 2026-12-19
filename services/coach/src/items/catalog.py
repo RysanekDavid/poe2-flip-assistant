@@ -223,6 +223,7 @@ class ItemCatalog:
             if mod.generation_type in {"prefix", "suffix"}
             and mod.spawn_weights
             and not any(weight.weight > 0 for weight in mod.spawn_weights)
+            and not _switched_off_natural_roll(mod)
             and _special_family_matches_base(
                 base_id, self.bases[base_id], mod_id, mod, natural_groups
             )
@@ -264,7 +265,6 @@ class ItemCatalog:
             for _, mod in self.mods_for_base(base_id)
             if mod.generation_type == target.generation_type
             and same_family(mod)
-            and not mod.is_essence_only
         }
         ordered = sorted(levels, reverse=True)
         if target.required_level not in ordered:
@@ -394,6 +394,11 @@ def _forced_mod_matches_base(
         if one_hand_variant in mods:
             return False
     return True
+
+
+def _switched_off_natural_roll(mod: RepoeMod) -> bool:
+    """A forced outcome only weights "default"; a class tag at 0 is a roll the game removed."""
+    return mod.domain == "item" and any(weight.tag != "default" for weight in mod.spawn_weights)
 
 
 def _special_family_matches_base(

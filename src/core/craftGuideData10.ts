@@ -1,6 +1,5 @@
 import { MATS } from "./craftMaterials";
 import type { CraftGuide } from "./craftRecipes";
-import { UNREVEALED_BLOCKER } from "./craftGuideData9";
 
 /**
  * Tenth batch of craft playbooks (2026-10-01 creator-video wave, part 3): the Gold Ring rarity ring
@@ -107,7 +106,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         ],
       },
       {
-        title: "Essence, blocker and fracture",
+        title: "Essence and fracture",
         steps: [
           {
             do: "Greater Essence of Enhancement.",
@@ -115,17 +114,15 @@ export const GUIDES_10: Record<string, CraftGuide> = {
             mats: [MATS.greaterEssenceEnhancement],
           },
           {
-            do: "A Preserved Rib, no omen.",
-            why: "'Desecrates a Rare Armour' (item text): the 4th mod, a blocker the fracture can't pick (KB §2).",
-            mats: [MATS.preservedRib],
-            warning: "Ignore 'omen of sanctification' at 4:49 of the video: it is a misspeak. That omen makes the next Divine Orb sanctify the item (item text), and a Divine follows right here.",
-            check: "Exactly 4 mods: flat Armour, essence %, one suffix, the desecrated mod.",
+            do: "An Exalted Orb for the 4th mod.",
+            why: "The Fracturing Orb needs 4 fracturable mods; a desecrated mod no longer counts or fractures (poe2db 1.0.0 patch notes).",
+            mats: [MATS.exalted],
+            check: "Exactly 4 mods: flat Armour, essence %, and two others — none desecrated.",
           },
           {
-            do: "Divine Orbs until the flat Armour rolls high, then a Fracturing Orb (it needs at least 4 mods — the shield has exactly 4).",
-            why: "Fractured values are Divine-proof (KB §2), so roll the value first. 1 in 3 to lock the flat Armour.",
+            do: "Divine Orbs until the flat Armour rolls high, then a Fracturing Orb (it needs 4 fracturable mods — the shield has exactly 4).",
+            why: "Fractured values are Divine-proof (KB §2), so roll the value first. 1 in 4 to lock the flat Armour.",
             mats: [MATS.divine, MATS.fracturing],
-            unverified: UNREVEALED_BLOCKER,
             onFail: "Another mod fractured → sell the shield as is or take a new base.",
           },
         ],
@@ -179,38 +176,6 @@ export const GUIDES_10: Record<string, CraftGuide> = {
     brick: "A corrupting infuser or a missed fracture are the losses; after the fracture the Light loop only costs currency.",
   },
 
-  jewel_liquid_fear_4mod_budget: {
-    goal: "Rare Emerald with three build mods plus the crafted attack Critical Damage Bonus suffix from Concentrated Liquid Fear.",
-    shopping:
-      "RARE Emerald (no other colour) with 4 mods: 3 you want — 2 prefixes and 1 suffix — and 1 junk suffix; no crafted mod, not corrupted (video 4:51–5:08, 7:25–7:39).",
-    marketCheck: "The EV prices the finished jewel against the base and one liquid at a 50% hit. Meta-build mods cost more and sell for more.",
-    phases: [
-      {
-        title: "Liquid Fear",
-        steps: [
-          {
-            do: "Concentrated Liquid Fear on the Emerald.",
-            why: "'Removes a random modifer and Augments a Rare Basic Jewel with a new guaranteed Crafted modifier' (item text). On an Emerald the crafted mod is a Critical Damage Bonus for Attack Damage SUFFIX (poe2db; a Sapphire gets spell crit damage, a Ruby warcry speed).",
-            mats: [MATS.concentratedLiquidFear],
-            warning: "Emerald only, and never a Time-Lost jewel: they take only the Ancient liquids (KB §6) — the creator's 'Time-Lost works as well' (4:04) contradicts the item text.",
-            unverified: FEAR_REMOVAL,
-            onFail: "The liquid removed your good suffix → the jewel still has 3 good mods; resell it and buy the next base.",
-          },
-        ],
-      },
-      {
-        title: "Finish",
-        steps: [
-          {
-            do: "Optional: Divine Orbs before you list it.",
-            why: "Rerolls every value within its tier (KB §1).",
-            mats: [MATS.divine],
-          },
-        ],
-      },
-    ],
-    brick: "A lost 50/50 leaves a 3-good-mod jewel worth about what you paid for the base.",
-  },
 
   boots_es_ms_spirit_fracture: {
     goal: "Energy shield boots for mana stackers: 35% Movement Speed, T1 mana and ES prefixes, a fractured T1 resistance/rarity/Intelligence suffix and two crafted suffixes (Spirit, socketed-augment effect).",
@@ -247,10 +212,9 @@ export const GUIDES_10: Record<string, CraftGuide> = {
             mats: [MATS.perfectRegal],
           },
           {
-            do: "Omen of Sinistral Necromancy + a Preserved Rib, then a Fracturing Orb (it needs at least 4 mods — the boots have exactly 4).",
-            why: "The desecrated prefix is the blocker (KB §2); the creator accepts any useful fracture (video 5:27–6:12).",
-            mats: [MATS.omenSinistralNecromancy, MATS.preservedRib, MATS.fracturing],
-            unverified: UNREVEALED_BLOCKER,
+            do: "An Exalted Orb for the 4th mod, then a Fracturing Orb (it needs 4 fracturable mods — the boots have exactly 4).",
+            why: "A desecrated mod no longer counts or fractures (poe2db 1.0.0 patch notes); the creator accepts any useful fracture (video 5:27–6:12).",
+            mats: [MATS.exalted, MATS.fracturing],
             onFail: "A useless mod fractured → the next base.",
           },
         ],
@@ -259,26 +223,19 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         title: "Prefixes",
         steps: [
           {
-            do: "Omen of Abyssal Echoes active, reveal the desecrated prefix: T1 mana, T1 ES or 35% MS.",
-            why: "Any of the three is a keeper (video 6:42–6:54).",
-            mats: [MATS.omenAbyssalEchoes],
-            pick: ["35% increased Movement Speed", "T1 maximum Mana", "T1 Energy Shield"],
-            onFail: "No keeper → Omen of Light + an Orb of Annulment removes only the desecrated mod; then go on to the next step with the desecration slot free.",
-          },
-          {
-            do: "Orbs of Annulment on the unwanted NON-desecrated prefixes, then Omen of Sinistral Exaltation + Omen of Greater Exaltation + a Perfect Exalted Orb until the prefixes you want are in.",
+            do: "Orbs of Annulment on the unwanted unfractured prefixes, then Omen of Sinistral Exaltation + Omen of Greater Exaltation + a Perfect Exalted Orb until the prefixes you want are in.",
             why: "The creator prefers Perfect slams to Chaos here (video 7:22–8:23, 11:33–12:58).",
             mats: [MATS.annul, MATS.omenSinistralExaltation, MATS.omenGreaterExaltation, MATS.perfectExalted],
-            warning: "An Orb of Annulment picks a random mod: with a kept desecrated keeper on the item, each Annulment can take it too.",
+            warning: "An Orb of Annulment picks a random mod: it can take a prefix you wanted to keep.",
           },
           {
-            do: "Only when the first desecration was stripped: Omen of Sinistral Necromancy + Omen of Abyssal Echoes active, then an Ancient Rib for the missing prefix; reveal. With a kept desecrated keeper, Perfect-slam the third prefix instead (Omen of Sinistral Exaltation + a Perfect Exalted Orb).",
-            why: "An Ancient bone floors the tier at modifier level 40 (KB §5); the creator's Ancient Rib round comes after the first desecration was annulled away (video 8:26–8:46, 14:28–17:24).",
+            do: "Omen of Sinistral Necromancy + Omen of Abyssal Echoes active, then an Ancient Rib for the missing prefix; reveal.",
+            why: "An Ancient bone floors the tier at modifier level 40 (KB §5); the creator's Ancient Rib round (video 8:26–8:46, 14:28–17:24).",
             mats: [MATS.omenSinistralNecromancy, MATS.omenAbyssalEchoes, MATS.ancientRib, MATS.omenSinistralExaltation, MATS.perfectExalted],
             warning: "An item with a Desecrated modifier can't be desecrated again (one per item, KB §5).",
             pick: ["35% increased Movement Speed", "T1 maximum Mana", "T1 Energy Shield"],
             onFail: "Wrong prefix → Omen of Light + an Orb of Annulment removes only the desecrated mod; repeat this step.",
-            retryFrom: { phase: "Prefixes", step: 3 },
+            retryFrom: { phase: "Prefixes", step: 2 },
           },
         ],
       },

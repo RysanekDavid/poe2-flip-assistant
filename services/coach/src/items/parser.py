@@ -296,7 +296,6 @@ def _modifier_match(
     identity = f"{candidate.mod_id} {mod.name} {mod.type}".casefold()
     special = (
         candidate.forced
-        or mod.is_essence_only
         or "alloy" in identity
         or mod.generation_type not in {"prefix", "suffix"}
     )

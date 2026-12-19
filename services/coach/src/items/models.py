@@ -2,7 +2,9 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+_SHIELD_CLASSES = frozenset({"TowerShield", "Targe", "CrestShield"})
 
 
 class RepoeBaseItem(BaseModel):
@@ -18,6 +20,12 @@ class RepoeBaseItem(BaseModel):
     implicits: list[str] = Field(default_factory=list)
     skills_granted: list[str] = Field(default_factory=list)
     drop_level: int = 0
+
+    @field_validator("item_class")
+    @classmethod
+    def _one_shield_class(cls, value: str) -> str:
+        """RePoE 1.0 split Shield into three classes; the essence and alloy tables say shield."""
+        return "Shield" if value in _SHIELD_CLASSES else value
 
 
 class RepoeModStat(BaseModel):
@@ -57,7 +65,6 @@ class RepoeMod(BaseModel):
     stats: list[RepoeModStat] = Field(default_factory=list)
     text: str | None = None
     type: str = ""
-    is_essence_only: bool = False
 
 
 class ModifierMatch(BaseModel):
