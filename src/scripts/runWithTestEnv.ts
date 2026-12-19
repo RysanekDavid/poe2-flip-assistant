@@ -51,6 +51,8 @@ process.env.APP_DISABLE_DOTENV = "1";
 process.env.OWNER_PASSWORD = "test-only-owner-password";
 process.env.AUTH_SECRET = "test-only-auth-secret";
 process.env.DB_PATH = resolve("data", `tmp-${target}-test.db`);
+// the craft-scanner cases run trade2 code paths (against a stubbed transport), which refuse to run without a contact
+if (target === "craft") process.env.DATA_SOURCE_CONTACT = "test@example.invalid";
 
 import(pathToFileURL(resolve(targets[target])).href).catch((error: unknown) => {
   console.error(error);

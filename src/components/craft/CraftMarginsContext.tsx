@@ -3,14 +3,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RecipeView } from "./craftView";
 import type { AuditStatus } from "../../core/craftProvenance/schema";
+import type { CraftScanner } from "../../lib/craftScannerContract";
 
 /** The /api/craft/margins payload every Craft-tab panel renders from. */
 export interface MarginsResp {
   enabled: boolean;
   computedLeague: string;
   intervalMin: number;
-  canRefresh: boolean;
+  canRefresh: boolean; // owner: may queue a re-price while the scanner works
+  scanner: CraftScanner; // why recipes are not being priced, when they are not
   exaltPerDivine: number | null;
+  chaosPerDivine: number | null;
   icons: Record<string, string>;
   audit: AuditStatus; // is the committed recipe audit built from the game data the app runs on
   recipes: RecipeView[];

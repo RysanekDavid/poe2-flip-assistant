@@ -11,6 +11,7 @@ import { buildTradeQuery } from "../lib/tradeLink";
 import { getDb } from "../db/database";
 import type { CraftRecipe, LegReport, RecipeMarginReport, RecipeStatSpec } from "../core/craftRecipes";
 import { assembleReport, buildReport } from "../core/craftMargin";
+import { runScannerCases } from "./craftScannerCases";
 import type { MaterialPrice } from "../db/craftQueries";
 import type { StatOption } from "../api/tradeMeta";
 
@@ -258,6 +259,7 @@ async function noRatesIsTransient(): Promise<void> {
 }
 
 noRatesIsTransient()
+  .then(() => runScannerCases(ok))
   .then(() => {
     console.log(fail === 0 ? "\nALL PASS" : `\n${fail} FAILED`);
     process.exit(fail === 0 ? 0 : 1);

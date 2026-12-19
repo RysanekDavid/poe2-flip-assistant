@@ -1,4 +1,5 @@
 import { createSearch, fetchListings, type TradeCred } from "../api/tradeClient";
+import { TradeAuthError } from "../api/tradeErrors";
 import type { Listing } from "../api/tradeListing";
 import type { StatIndex } from "./statResolver";
 import type { MaterialPrice } from "../db/craftQueries";
@@ -196,11 +197,13 @@ export interface LegFailure {
 }
 
 /** Price one leg with `price`, turning a failure into a classified LegFailure instead of an
- *  exception. Only LegFloorError is a market verdict; everything else is transient. */
+ *  exception. Only LegFloorError is a market verdict; everything else is transient — except a
+ *  rejected cookie, which fails every later search too and so must stop the whole scan. */
 export async function tryLeg(price: () => Promise<LegReport>): Promise<LegReport | LegFailure> {
   try {
     return await price();
   } catch (e) {
+    if (e instanceof TradeAuthError) throw e;
     return { error: e instanceof Error ? e.message : String(e), transient: !(e instanceof LegFloorError) };
   }
 }

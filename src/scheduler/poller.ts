@@ -1,13 +1,14 @@
 import cron from "node-cron";
 import { config } from "../config/env";
-import { pruneStaleRecipeReports, consumeCraftRefresh } from "../db/craftQueries";
+import { pruneStaleRecipeReports } from "../db/craftQueries";
 import { credForUser } from "../auth/credForUser";
 import { POLLER_MAX_INLINE_WAIT_MS, setMaxInlineWaitMs, type TradeCred } from "../api/tradeClient";
 import { runCycle } from "./marketCycle";
 import { runAutoSnipe, drainScanRequests } from "./tradeScans";
 import { SNIPE_PROFILES } from "../core/snipeProfiles";
-import { refreshStalestRecipe, refreshAllRecipes } from "../core/craftMargin";
 import { SCANNED_RECIPES } from "../core/craftRecipes";
+import { CRAFT_SCAN_OWNER } from "../core/craftScanner";
+import { startCraftMargin } from "./craftLoop";
 import { withHeartbeat } from "../core/heartbeat";
 import { startPatchNotesWatcher } from "../sources/patchNotes/watcher";
 import { startLeagueWatcher } from "./leagueWatcher";
@@ -20,7 +21,7 @@ import { getUserById } from "../db/userQueries";
 import { runSnipeOutcomeChecks, snipeOutcomesProblem } from "../core/snipeOutcomes/run";
 import { SNIPE_OUTCOMES_INTERVAL_MIN } from "../core/subsystems";
 
-const OWNER_ID = 1; // seeded owner; the autosnipe, craft-margin and unique-trade scans run under the owner's cred
+const OWNER_ID = CRAFT_SCAN_OWNER.id; // seeded owner; the autosnipe, craft-margin and unique-trade scans run under the owner's cred
 
 const errText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -42,7 +43,8 @@ function start(): void {
   startTradeScans();
   startAutoSnipe(ownerCred);
   startSnipeOutcomes(ownerCred);
-  startCraftMargin(ownerCred);
+  // resolves the cookie per scan, so one saved after boot starts pricing without a restart
+  startCraftMargin(() => credForUser(CRAFT_SCAN_OWNER));
   startBalanceLoop();
   startScoutValues(); // poe2scout unique + lineage-gem prices for every polled league
   // trade2 prices for the boss uniques scout leaves at 0 or unlisted: shared scan, owner's cookie
@@ -130,67 +132,6 @@ function startSnipeOutcomes(ownerCred: TradeCred | null): void {
         checking = false;
       });
   });
-}
-
-function startCraftMargin(ownerCred: TradeCred | null): void {
-  if (!config.craftMargin.enabled) return;
-  if (!ownerCred) {
-    console.warn("[craft-margin] CRAFT_MARGIN_ENABLED=true but owner POESESSID missing — engine stays off");
-    return;
-  }
-  // Craft-margin engine — ranks curated recipes by live EV/attempt. Shared market scan under the
-  // owner's cred (like autosnipe); ONE recipe per tick (the stalest) so ≤3 searches + 8 fetches is
-  // the whole per-tick cost through the shared trade2 limiter.
-  console.log(`[craft-margin] refreshing 1/${SCANNED_RECIPES.length} recipes (stalest) every ${config.craftMargin.intervalMin}m`);
-  // One craft scan at a time: the tick skips while a manual sweep runs, and a queued manual
-  // sweep waits for the tick (its flag stays set until consumed), so no recipe is scanned twice.
-  let craftRefreshing = false;
-  const exclusive = (run: () => Promise<void>): void => {
-    craftRefreshing = true;
-    // craftTick/craftSweep catch their own errors today; this catch keeps a future throw from
-    // becoming an unhandled rejection that takes the whole poller down.
-    run()
-      .catch((e) => console.error("[craft-margin] run failed:", errText(e)))
-      .finally(() => {
-        craftRefreshing = false;
-      });
-  };
-  cron.schedule(`*/${config.craftMargin.intervalMin} * * * *`, () => {
-    if (craftRefreshing) return;
-    exclusive(() => craftTick(ownerCred));
-  });
-
-  // Manual "refresh all" from the web POST is a flag, not an inline call — the web process shares
-  // this account+IP's rate budget, so we consume the flag here and run the sweep on THIS limiter.
-  setInterval(() => {
-    if (craftRefreshing || !consumeCraftRefresh()) return;
-    exclusive(() => craftSweep(ownerCred));
-  }, 20_000);
-}
-
-async function craftTick(ownerCred: TradeCred): Promise<void> {
-  try {
-    const r = await withHeartbeat("craft-margin", "", () => refreshStalestRecipe(ownerCred), {
-      problem: (res) => (res?.kept ? `${res.key}: kept previous report — ${res.error}` : null),
-    });
-    if (!r) return;
-    if (r.kept) console.warn(`[craft-margin] ${r.key}: transient failure, kept previous report — ${r.error}`);
-    else console.log(`[craft-margin] ${r.key}: ${r.report.status} · EV ${r.report.evDiv.toFixed(1)} div · ${r.report.marginPct.toFixed(0)}%`);
-  } catch (e: unknown) {
-    console.error("[craft-margin] refresh failed:", errText(e));
-  }
-}
-
-async function craftSweep(ownerCred: TradeCred): Promise<void> {
-  console.log("[craft-margin] manual refresh dequeued — refreshing all recipes");
-  try {
-    const rs = await withHeartbeat("craft-sweep", "", () => refreshAllRecipes(ownerCred), {
-      problem: (all) => (all.length > 0 && all.every((r) => r.kept) ? `every recipe kept its previous report` : null),
-    });
-    console.log(`[craft-margin] manual refresh done — ${rs.length} recipe(s), ${rs.filter((r) => r.kept).length} kept previous after a transient failure`);
-  } catch (e: unknown) {
-    console.error("[craft-margin] manual refresh failed:", errText(e));
-  }
 }
 
 function startBalanceLoop(): void {
