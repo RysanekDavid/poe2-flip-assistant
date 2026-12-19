@@ -1,4 +1,4 @@
-/* Pins the KB §2 (Fracturing Orb) wording the planner's fracture, blocker and self-fracture rest on,
+/* Pins the KB §2 (Fracturing Orb) wording the planner's fracture and self-fracture rest on,
  * and checks the creator quote against its transcript — like KB6_FACTS for the liquid rules. A KB
  * edit that changes one of these facts fails here, so the planner is re-read instead of silently
  * drifting. Imported by testCraftPlanner.ts. */
@@ -13,10 +13,8 @@ export const KB2_FACTS: ReadonlyArray<{ rule: string; text: string }> = [
   { rule: "uniform pick (assumption)", text: "A uniform pick among the eligible (non-desecrated) mods is the standard community assumption, never tested [unverified]" },
   { rule: "one fracture", text: "**One fracture per item, ever.**" },
   { rule: "crafted fracturable", text: "**Crafted mods can be fractured** [single-source" },
-  { rule: "blocker counts", text: "**Desecrated mods can't be fractured and do NOT count toward the 4-mod minimum**" },
+  { rule: "desecrated don't count", text: "**Desecrated mods can't be fractured and do NOT count toward the 4-mod minimum**" },
   { rule: "self-fracture source", text: "Alohaa, docs/kb/sources/transcripts/32 (kPBToE_G5t8) at 0:51–1:46" },
-  { rule: "self-fracture blocker", text: "(3) add one desecrated mod → 4 mods, 3 the orb can pick" },
-  { rule: "self-fracture odds", text: "(4) Fracturing Orb → \"a one in three chance to hit\" the flat; a miss means a new base" },
   { rule: "self-fracture chaos", text: "(5) remove the two loose mods, then Chaos Orb ~200–300 times for the second tier-1 flat" },
   { rule: "planner shape", text: "fracture a LANDED wanted mod, never the last one" },
   { rule: "owner ban kept", text: "never Greater Exaltation (owner rule)" },
@@ -41,7 +39,7 @@ export function captionsBetween(file: string, from: number, to: number): string 
 /** The quoted creator words really sit inside the cited window. */
 function testTranscriptQuotes(): void {
   const alohaa = captionsBetween("32-endgame-ring-amulet-attack-crafting-alohaa.txt", 51, 106);
-  for (const quote of ["a desecrated modifier cannot be fractured", "I have three mods right here and if I use a fracturing orb, I have a one in three chance to hit", "roughly 200 to 300 chaos on average"]) {
+  for (const quote of ["a desecrated modifier cannot be fractured", "roughly 200 to 300 chaos on average"]) {
     assert.ok(alohaa.includes(quote), `Alohaa 0:51–1:46 says: ${quote}`);
   }
   const belton = captionsBetween("25-plus-6-to-plus-8-spellslinger-wand-belton.txt", 114, 167).toLowerCase();

@@ -22,8 +22,9 @@ Rozpracované:
 
 Známé problémy (1.0.0):
 
-- Planner (`src/core/tools/planner/`) pořád používá desecrated mod jako „blocker“ pro Fracturing
-  Orb; od 1.0.0 se desecrated mody do 4 fracturovatelných nepočítají → přepsat fracture pravidla.
+- Planner a craft moves mají fracture pravidla 1.0.0 (PR `fix/craft-planner-fracture`, po M1b).
+  Creator routes v `src/data/poe2/craft/routes/` a golden sady jsou dál 0.5.x (blocker), slouží jen
+  k vyhodnocení.
 - `patch-coverage.json` je na 1.0.0, ale patch notes 1.0.0 neprošly `patch:review`; kalibrace
   receptů proto nemá datum, od kterého staré pokusy vyřadit, dokud se 0.5.5b patch nenačte z DB.
   `official_patch_thread_id` / `_published_at` pořád patří 0.5.5b — opravit dřív, než se některý

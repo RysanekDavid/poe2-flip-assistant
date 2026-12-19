@@ -38,6 +38,8 @@ export const PLANNER_METHOD_IDS = [
   "strip-desecrated",
   "blocker",
 ] as const;
+/** 0.5.x moves the planner dropped with 1.0.0 (desecrated mods no longer count for a fracture); creator routes still name them. */
+export const RETIRED_METHOD_IDS = ["strip-desecrated", "blocker"] as const;
 export const plannerMethodIdSchema = z.enum(PLANNER_METHOD_IDS);
 export type PlannerMethodId = z.infer<typeof plannerMethodIdSchema>;
 

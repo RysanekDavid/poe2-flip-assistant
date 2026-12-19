@@ -84,7 +84,7 @@ function testReveal(cat: CraftCatalog): void {
   assert.ok(near(qtyOf(move, "omenAbyssalEchoes"), attempts * (1 - liege.first)), "Echoes only when the first options miss");
 }
 
-/** Omen of Light is verified by its item text: neither the reveal loop nor the slot clear calls it unconfirmed. */
+/** Omen of Light is verified by its item text: the reveal loop doesn't call it unconfirmed. */
 function testLightVerified(cat: CraftCatalog): void {
   const light = ALL_RULES.find((r) => r.id === "omen-light");
   assert.ok(light?.verified && light.source.endsWith("§4"), `omen-light verified against KB §4: ${light?.source}`);
@@ -92,9 +92,6 @@ function testLightVerified(cat: CraftCatalog): void {
   assert.doesNotMatch(move.unverified ?? "", /Light/, "the reveal loop's unverified text no longer names Omen of Light");
   const echoes = move.steps.find((s) => s.mats.some((m) => m.id === mat("omenAbyssalEchoes").id))!;
   assert.match(echoes.why, /Arm it before the first reveal; arming it after a reveal can eat it unused \(forum 3861139\)/);
-  const spent = rare([...state.affixes.filter((a) => a.side !== "prefix"), junk("prefix", "desecrated")]);
-  const strip = DESECRATE_METHODS.find((m) => m.id === "strip-desecrated")!.moves(spent, ctx)[0];
-  assert.ok(strip && strip.unverified === null && strip.grade === "vp", `a revealed throwaway is cleared on verified rules: ${strip?.unverified}`);
 }
 
 /** Verbatim KB fragments (whitespace-normalised) behind the verified floors and Omen of Light. */

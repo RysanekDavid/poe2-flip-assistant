@@ -142,14 +142,12 @@ const CHAOS: MoveRule[] = tiers(
 function fractureCheck(s: ItemState): Verdict {
   if (!isRare(s)) return null;
   if (s.slots.fractured > 0) return { block: `already fractured — one fracture per item, ever (${S2})` };
-  if (s.affixes.length < 4) {
+  const fracturable = s.affixes.length - s.slots.desecrated;
+  if (fracturable < 4) {
     const why = s.unmatched.length > 0 ? " readable (an unreadable line might be the 4th)" : "";
-    return { block: `needs at least 4 mods (desecrated count), has ${s.affixes.length}${why}` };
+    return { block: `needs at least 4 fracturable mods (desecrated ones don't count), has ${fracturable}${why}` };
   }
-  const notes = s.slots.desecrated > 0
-    ? [`desecrated mods can't be fractured but count toward the 4 — the fracture lands on one of the other ${s.affixes.length - s.slots.desecrated} mods (${S2})`]
-    : [];
-  if (s.slots.unrevealed > 0) notes.push("whether an UNREVEALED desecrated mod counts like a revealed one is not in the KB");
+  const notes = s.slots.desecrated > 0 ? [`the fracture can't land on a desecrated mod — it picks one of the other ${fracturable} (${S2})`] : [];
   return { pass: true, notes };
 }
 
@@ -213,7 +211,7 @@ const SINGLES: MoveRule[] = [
     label: "Fracturing Orb",
     family: "currency",
     materials: ["fracturing"],
-    requires: "rare, at least 4 mods (desecrated count), none fractured yet",
+    requires: "rare, at least 4 fracturable mods (desecrated ones don't count), none fractured yet",
     effect: "permanently locks one random existing mod; its values become Divine-proof",
     warnings: ["one fracture per item, ever"],
     source: S2,
