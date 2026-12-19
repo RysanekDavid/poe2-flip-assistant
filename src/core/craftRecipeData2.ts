@@ -73,16 +73,17 @@ export const RECIPES_2: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables with a FRACTURED +2 Projectile Skills (the recipe's lock), plus a flat cold finish (Ice Shot buyers) when enough are listed (else the fractured +2 alone). A lower T3 flat-damage pair sold 250 div, full BiS ~500.",
     },
     materials: [
-      { material: MATS.chaos, qtyPerAttempt: 15, note: "Method 1: chaos-spam the rare toward +2 Projectile Skills." },
+      { material: MATS.chaos, qtyPerAttempt: 15, note: "Method 1: chaos-spam the rare toward +2 Projectile Skills, with Kolr's Hunt socketed." },
       { material: MATS.annul, qtyPerAttempt: 5, note: "Clear wrong mods between chaos passes — 50/50 gamble each with 2+ mods." },
       // 1.0.0: desecrated mods can't be fractured and the orb needs 4 fracturable mods (https://poe2db.tw/us/Version_1.0.0).
       { material: MATS.fracturing, qtyPerAttempt: 1, note: "1-in-4 to lock the +2 at exactly 4 fracturable mods (+2 + 3 junk). Miss = restart on a fresh base — the loss lives in hitRate." },
-      { material: MATS.essenceOfHysteria, qtyPerAttempt: 1, note: "Guaranteed suffix, straight 50/50 (Crit Spell Damage Bonus vs Cold Res)." },
+      { material: MATS.essenceOfHysteria, qtyPerAttempt: 1, note: "On gloves the one outcome is (25–29)% increased Critical Damage Bonus (poe2db). It removes a random modifier first." },
       { material: MATS.exalted, qtyPerAttempt: 3, note: "One for the 4th mod before the fracture, two to fill after the lock." },
       // KB §5: Ancient bone = modifier level 40+ floor; Preserved already works on any item level
-      { material: MATS.ancientRib, qtyPerAttempt: 1, note: "Desecrated finish after the lock (T1 flat Cold/Lightning/Physical, or Suppress). Ancient for its mod-level-40 reveal floor." },
+      { material: MATS.ancientRib, qtyPerAttempt: 1, note: "Desecrated finish after the lock (T1 flat Cold/Lightning/Physical). Ancient for its mod-level-40 reveal floor." },
       { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "Reroll the desecration reveal options once." },
-      { material: MATS.artificers, qtyPerAttempt: 1, note: "Socket for a rune (rune ~1 ex, not tracked)." },
+      { material: MATS.artificers, qtyPerAttempt: 1, note: "Socket for Kolr's Hunt, before rolling." },
+      { material: MATS.kolrsHunt, qtyPerAttempt: 1, note: "Gloves can roll +Level of Projectile Skills only with this rune in them (RePoE, 'Can roll Marksman modifiers')." },
     ],
     hitRate: 0.15,
     guide: GUIDES_2.gloves_projectile_plus2!,
@@ -121,8 +122,8 @@ export const RECIPES_2: CraftRecipe[] = [
       { material: MATS.greaterEssenceSeeking, qtyPerAttempt: 1, note: "Guaranteed T3 crit chance suffix." },
       // RePoE catalog lists Astrid's Creativity as a SoulCore (Augment socket), and 0.5 has no crafting bench
       { material: MATS.astridsCreativity, qtyPerAttempt: 1, note: "UNVERIFIED: guide calls it the 'additional crafted modifier' orb (~4-5 div) for a final bench craft — RePoE says it's a Soul Core for an Augment socket, and 0.5 has no bench." },
-      { material: MATS.omenSinistralCrystallisation, qtyPerAttempt: 1, note: "Prefix Crystallisation — forces the alloy onto a prefix." },
-      { material: MATS.transcendentAlloy, qtyPerAttempt: 1, note: "Converts a prefix into its guaranteed near-min-tier mod (cast speed)." },
+      { material: MATS.omenSinistralCrystallisation, qtyPerAttempt: 1, note: "The alloy then removes a prefix, so it cannot strip the crit suffix." },
+      { material: MATS.transcendentAlloy, qtyPerAttempt: 1, note: "On wands a SUFFIX: (26–31)% increased Cast Speed + (7–11)% of Elemental Damage as Extra Cold (poe2db)." },
       { material: MATS.essenceOfTheAbyss, qtyPerAttempt: 1, note: "Mana-block route: marks a mod for the Jawbone conversion." },
       { material: MATS.preservedJawbone, qtyPerAttempt: 1.5, note: "Converts the mark to a Desecrated slot — the conversion bug needs repeat attempts (~1.5 avg)." },
       { material: MATS.omenGreaterExaltation, qtyPerAttempt: 1 },
@@ -184,9 +185,9 @@ export const RECIPES_2: CraftRecipe[] = [
     guide: GUIDES_2.amulet_giga_spirit!,
   },
 
-  // 6) Quarterstaff desecrate-FIRST crit — no Amanamu pool for staffs, so a blind desecration with a
-  //    hard stop-loss. hitRate 0.3: blind reveal from the weaker normal pool for a good crit/phys line,
-  //    comparable to the bow craft but without the Liege-forced jackpot.
+  // 6) Quarterstaff desecrate-FIRST crit — a staff's Amanamu mods are fire, combo, penetration and Spirit
+  //    efficiency, none crit or physical, so no Omen of the Liege: blind desecration with a hard stop-loss.
+  //    hitRate 0.3: comparable to the bow craft but without the Liege-forced jackpot.
   {
     key: "quarterstaff_desecrate_crit",
     domain: "weapon",
@@ -210,8 +211,8 @@ export const RECIPES_2: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables: 400+ pdps rare quarterstaff with a Crit Damage Bonus line when enough are listed (else pdps alone). Crit Damage Bonus plus increased Critical Hit Chance push real sales to 6-9+ div off a ~4 div base.",
     },
     materials: [
-      { material: MATS.greaterEssenceAbrasion, qtyPerAttempt: 1, note: "Guaranteed flat Physical (Fizz)." },
-      { material: MATS.preservedJawbone, qtyPerAttempt: 1, note: "Desecrate FIRST — no mod-lock omen exists for staffs, so it's blind from the weaker normal pool." },
+      { material: MATS.greaterEssenceAbrasion, qtyPerAttempt: 1, note: "Guaranteed flat Physical." },
+      { material: MATS.preservedJawbone, qtyPerAttempt: 1, note: "Desecrate FIRST, without Omen of the Liege: the staff's Amanamu mods carry no crit or physical damage." },
       { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "Reroll the desecration options once." },
       { material: MATS.exalted, qtyPerAttempt: 1.5, note: "1-2 slams ONLY if the desecration hit — the stop-loss is the edge (~1.5 expected)." },
       { material: MATS.artificers, qtyPerAttempt: 1, note: "Socket for a Greater Iron Rune (rune ~1 ex, not tracked)." },
@@ -242,7 +243,7 @@ export const RECIPES_2: CraftRecipe[] = [
       ilvlMin: 75,
       // No tier-2 Spirit / 2nd-Rarity stat: hitRate 0.5 is the GUARANTEED T1-rarity outcome, and
       // pricing the ~1-in-15 jackpot archetype at that rate would overstate EV several-fold.
-      stats: [{ text: "#% increased Rarity of Items found", min: 25, tier: 1 }],
+      stats: [{ text: "#% increased Rarity of Items found", min: 15, tier: 1 }],
       note: "Valued from instant-buyout comparables with the guaranteed T1 Rarity — the ~1-in-15 Spirit/Rarity desecration jackpot is upside NOT priced in. Rarity is low-value very early league.",
     },
     materials: [

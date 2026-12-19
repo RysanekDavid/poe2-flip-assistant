@@ -17,6 +17,7 @@ const WAVE3 = [
   "wand_ilvl80_perfect_orb_lottery",
   "ring_gold_rarity_opulence",
   "shield_armour_fracture",
+  "jewel_liquid_fear_4mod_budget",
   "boots_es_ms_spirit_fracture",
 ] as const;
 const CRAFT_TO_USE = ["spear_bleed_abrasion_necro", "wand_cold_skills_sorcery_desecrate", "ring_gold_rarity_opulence"];
@@ -31,7 +32,7 @@ const uses = (s: GuideStep, id: string): boolean => (s.mats ?? []).some((m) => m
 
 function testPurpose(): void {
   const missing = WAVE3.filter((k) => !RECIPES.some((r) => r.key === k));
-  ok("all six wave-3 recipes are registered", missing.length === 0, missing.join(","));
+  ok("all seven wave-3 recipes are registered", missing.length === 0, missing.join(","));
   const use = RECIPES.filter((r) => recipePurpose(r) === "use").map((r) => r.key).sort();
   ok("exactly the three craft-to-use recipes are purpose 'use'", use.join(",") === [...CRAFT_TO_USE].sort().join(","), use.join(","));
   ok("the scanner never prices a craft-to-use recipe", SCANNED_RECIPES.every((r) => recipePurpose(r) === "sell") && SCANNED_RECIPES.length === RECIPES.length - 3);

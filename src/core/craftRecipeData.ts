@@ -39,11 +39,11 @@ export const RECIPES: CraftRecipe[] = [
     domain: "weapon",
     label: "Bow · phys crit + Amanamu AS",
     base: {
-      label: "%phys bow base (Obliterator/Warmonger)",
+      label: "%phys bow base (Warmonger/Obliterator)",
       category: "weapon.bow",
       ilvlMin: 75,
       stats: [{ text: "#% increased Physical Damage", min: 60 }],
-      note: "Magic/rare %phys base, ilvl 75+ (82 for T1 %phys, pricier). Obliterator > Warmonger. AUG a one-mod magic base first for double essence effect.",
+      note: "Magic/rare %phys base, ilvl 75+ (82 for T1 %phys, pricier). Warmonger base physical DPS is 84 to the Obliterator's 80.5 (1.0.0); the Obliterator keeps its Bow Rain implicit. AUG a one-mod magic base first for double essence effect.",
     },
     result: {
       label: "Rare bow · 360+ pdps",
@@ -93,7 +93,7 @@ export const RECIPES: CraftRecipe[] = [
       ilvlMin: 75,
       stats: [
         { text: "Adds # to # Cold Damage to Attacks", min: 15, tier: 1 },
-        { text: "#% increased Rarity of Items found", min: 20, tier: 1 },
+        { text: "#% increased Rarity of Items found", min: 15, tier: 1 },
         { text: "+#% total Elemental Resistance", min: 30, group: "pseudo", tier: 2 },
       ],
       note: "Valued from instant-buyout comparables: flat-cold + rarity rare ring with 30%+ total elemental res when enough are listed (else flat cold + rarity alone). Double-flat pieces sell above the band.",

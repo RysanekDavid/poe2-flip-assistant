@@ -195,7 +195,7 @@ export const RECIPES_4: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables: 310+ pdps rare Siege Crossbow with the desecrated Ulaman '+1 to Ballista Totem Limit'. The compilation quotes 600+ DPS for a finished budget piece.",
     },
     materials: [
-      { material: MATS.greaterEssenceAbrasion, qtyPerAttempt: 1, note: "Two-handers: Adds (23–35) to (39–59) Physical Damage (poe2db) — the lvl-60 flat-phys tier." },
+      { material: MATS.greaterEssenceAbrasion, qtyPerAttempt: 1, note: "Two-handers: Adds (21–32) to (36–54) Physical Damage (poe2db) — the lvl-60 flat-phys tier." },
       { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 1, note: "Forces the desecration onto the open prefix." },
       { material: MATS.omenTheSovereign, qtyPerAttempt: 1, note: "Guarantees an Ulaman mod (item text) — on a crossbow prefix that is the ballista or lightning penetration." },
       { material: MATS.preservedJawbone, qtyPerAttempt: 1 },

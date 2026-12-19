@@ -68,7 +68,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   },
 
   gloves_projectile_plus2: {
-    goal: "+2 to Level of all Projectile Skills gloves (Ice Shot/Twisters) + Suppress/flat ele. Comparables 250-500 div.",
+    goal: "+2 to Level of all Projectile Skills gloves (Ice Shot/Twisters) + flat damage. Comparables 250-500 div.",
     shopping:
       "Rare glove base, HIGH ilvl (82+ for the T1 flat-damage finish). Method 1 (this playbook) chaos/annul-spams the +2 onto a rare; the magic-base alt-spam route is cheaper but slower to hit.",
     marketCheck: "Price finished +2 Projectile gloves NOW. A lower T3 flat-damage pair sold 250 div, full BiS ~500 — but ~30 currency items go into one, so confirm the ask covers it.",
@@ -76,6 +76,12 @@ export const GUIDES_2: Record<string, CraftGuide> = {
       {
         title: "Roll + lock the +2",
         steps: [
+          {
+            do: "Artificer's Orb if the gloves have no socket, then socket Kolr's Hunt.",
+            why: "'+ to Level of all Projectile Skills' is a Marksman modifier: gloves roll it only with this rune (RePoE RuneWarpingMarksmanInfluence, 'Can roll Marksman modifiers'; +2 is modifier level 65).",
+            mats: [MATS.artificers, MATS.kolrsHunt],
+            warning: "Once socketed it cannot be retrieved or replaced.",
+          },
           {
             do: "Chaos/Annulment-spam the base toward +2 to Level of all Projectile Skills, stopping at exactly 4 mods: the +2 + 3 junk (an Exalted Orb adds the 4th).",
             why: "The value driver.",
@@ -95,18 +101,17 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Annul a junk mod, then Ancient Rib desecration; reveal at the Well of Souls and keep an Abyssal Echoes for one reroll.",
-            why: "The desecrated finish — target T1 flat Lightning/Cold/Physical or Suppress Chance. Ancient bones floor the tier at modifier level 40 (KB §5).",
+            why: "The desecrated finish — target T1 flat Lightning/Cold/Physical. Ancient bones floor the tier at modifier level 40 (KB §5).",
             mats: [MATS.annul, MATS.ancientRib, MATS.omenAbyssalEchoes],
-            pick: ["T1 flat Cold/Lightning/Physical (32+ phys breakpoint)", "Suppress Chance"],
+            pick: ["T1 flat Cold/Lightning/Physical (32+ phys breakpoint)"],
           },
           {
             do: "Exalted Orb for a prefix, Essence of Hysteria for a suffix.",
-            why: "Hysteria is a straight 50/50 reforge (e.g. Crit Spell Damage Bonus vs Cold Res) — no omen needed.",
+            why: "On gloves Hysteria has one outcome, (25–29)% increased Critical Damage Bonus (poe2db); it removes a random modifier first, so check what you can afford to lose.",
             mats: [MATS.exalted, MATS.essenceOfHysteria],
           },
           {
-            do: "Artificer socket + a rune, then list.",
-            mats: [MATS.artificers],
+            do: "List it.",
           },
         ],
       },
@@ -139,11 +144,12 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         ],
       },
       {
-        title: "Alloy prefix + mana block",
+        title: "Cast speed alloy + mana block",
         steps: [
           {
             do: "Omen of Sinistral Crystallisation, then slam a Transcendent Alloy.",
-            why: "Prefix Crystallisation forces the alloy to convert a prefix into its guaranteed near-min-tier mod (cast speed).",
+            why: "On wands the alloy writes a suffix, (26–31)% increased Cast Speed + (7–11)% of Elemental Damage as Extra Cold (poe2db). Sinistral Crystallisation makes it remove a prefix, so the crit suffix survives.",
+            check: "An open suffix before you slam it.",
             mats: [MATS.omenSinistralCrystallisation, MATS.transcendentAlloy],
           },
           {
@@ -226,16 +232,16 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   },
 
   quarterstaff_desecrate_crit: {
-    goal: "~550 flat Physical (Fizz) + 12% crit + Crit Damage Bonus quarterstaff. ~4 div base + ~1 div mats → 6-9+ div sale.",
+    goal: "~490 pdps quarterstaff with flat Physical, Critical Hit Chance and Critical Damage Bonus. ~4 div base + ~1 div mats → 6-9+ div sale.",
     shopping:
       "Rare quarterstaff bought near the TOP of its observed flat-roll range (e.g. 145-150+ of a ~130-150+ span), ilvl 80+, ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
-    marketCheck: "Quarterstaffs have NO Amanamu group — this is a genuinely separate recipe from the bow craft. Price finished ~550-phys crit staves first.",
+    marketCheck: "A staff's Amanamu mods carry no crit or physical damage, so this is a separate recipe from the bow craft. Price finished 400+ pdps crit staves first.",
     phases: [
       {
         title: "Flat phys",
         steps: [
           {
-            do: "Greater Essence of Abrasion for guaranteed flat Physical (Fizz).",
+            do: "Greater Essence of Abrasion for guaranteed flat Physical.",
             mats: [MATS.greaterEssenceAbrasion],
             check: "Staff has flat phys + your top-roll base range.",
           },
@@ -246,7 +252,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Preserved Jawbone at the Well of Souls — inspect the offered options and pick the best (Abyssal Echoes to reroll once).",
-            why: "No mod-lock omen exists for staffs, so this is blind — you roll from the normal (weaker) desecrated pool. Look for ~32% Fizz or Crit Damage Bonus over a lesser Fire mod.",
+            why: "No Omen of the Liege here: it works on a staff, but its Amanamu mods are Fire damage, Combo, Fire penetration and Spirit efficiency (RePoE). Look for Critical Damage Bonus or physical damage over a Fire mod.",
             mats: [MATS.preservedJawbone, MATS.omenAbyssalEchoes],
             pick: ["Crit Damage Bonus (T2+)", "high flat Physical", "increased Critical Hit Chance"],
             onFail: "Bad desecration → STOP. Don't keep exalting a dead staff; sell as-is or scrap.",
@@ -265,7 +271,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Bad desecrate = you stop early, out only the essence — the cheapest weapon flip in the set.",
+    brick: "Bad desecrate = you stop early, out the essence, the bone and the omen.",
   },
 
   amulet_desecrated_beginner: {

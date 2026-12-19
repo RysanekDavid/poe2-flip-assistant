@@ -176,6 +176,38 @@ export const GUIDES_10: Record<string, CraftGuide> = {
     brick: "A corrupting infuser or a missed fracture are the losses; after the fracture the Light loop only costs currency.",
   },
 
+  jewel_liquid_fear_4mod_budget: {
+    goal: "Rare Emerald with three build mods plus the crafted Critical Damage Bonus suffix from Concentrated Liquid Fear.",
+    shopping:
+      "RARE Emerald (no other colour) with 4 mods: 3 you want — 2 prefixes and 1 suffix — and 1 junk suffix; no crafted mod, not corrupted (video 4:51–5:08, 7:25–7:39). The video keeps a critical hit chance suffix, which no longer rolls on jewels in 1.0.0; the app searches an Attack Speed suffix instead.",
+    marketCheck: "The EV prices the finished jewel against the base and one liquid at a 50% hit. Meta-build mods cost more and sell for more.",
+    phases: [
+      {
+        title: "Liquid Fear",
+        steps: [
+          {
+            do: "Concentrated Liquid Fear on the Emerald.",
+            why: "'Removes a random modifer and Augments a Rare Basic Jewel with a new guaranteed Crafted modifier' (item text). In 1.0.0 the crafted mod is a (12–18)% increased Critical Damage Bonus SUFFIX on Ruby, Sapphire and Emerald alike (poe2db).",
+            mats: [MATS.concentratedLiquidFear],
+            warning: "Never a Time-Lost jewel: they take only the Ancient liquids (KB §6) — the creator's 'Time-Lost works as well' (4:04) contradicts the item text.",
+            unverified: FEAR_REMOVAL,
+            onFail: "The liquid removed your good suffix → the jewel still has 3 good mods; resell it and buy the next base.",
+          },
+        ],
+      },
+      {
+        title: "Finish",
+        steps: [
+          {
+            do: "Optional: Divine Orbs before you list it.",
+            why: "Rerolls every value within its tier (KB §1).",
+            mats: [MATS.divine],
+          },
+        ],
+      },
+    ],
+    brick: "A lost 50/50 leaves a 3-good-mod jewel worth about what you paid for the base.",
+  },
 
   boots_es_ms_spirit_fracture: {
     goal: "Energy shield boots for mana stackers: 35% Movement Speed, T1 mana and ES prefixes, a fractured T1 resistance/rarity/Intelligence suffix and two crafted suffixes (Spirit, socketed-augment effect).",

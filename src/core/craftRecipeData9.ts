@@ -87,7 +87,36 @@ export const RECIPES_9: CraftRecipe[] = [
     guide: GUIDES_10.shield_armour_fracture!,
   },
 
-
+  // 3) Liquid Fear Emerald (LilBotQ budget section). hitRate 0.5: the creator's 50/50, KB §6 (a) model.
+  {
+    key: "jewel_liquid_fear_4mod_budget",
+    domain: "jewel",
+    label: "Emerald · Liquid Fear 4-mod (budget)",
+    base: {
+      label: "Rare Emerald · 2 prefixes + attack speed + a junk suffix",
+      type: "Emerald",
+      rarity: "rare",
+      stats: [
+        { text: "#% increased Attack Speed" },
+        { text: "# Prefix Modifiers", min: 2, group: "pseudo" },
+        { text: "# Suffix Modifiers", min: 2, group: "pseudo" },
+      ],
+      note: "RARE Emerald with attack speed as the one wanted suffix (crit chance no longer rolls on jewels in 1.0.0), two prefixes and a second suffix. The search can't exclude crafted mods; the creator filters crafted = no and corrupted = no.",
+    },
+    result: {
+      label: "Rare Emerald · crafted Critical Damage Bonus + attack speed",
+      type: "Emerald",
+      rarity: "rare",
+      stats: [
+        { text: "#% increased Critical Damage Bonus", group: "crafted", tier: 1 },
+        { text: "#% increased Attack Speed", tier: 2 },
+      ],
+      note: "Valued from instant-buyout comparables: Emeralds with the crafted Critical Damage Bonus, with attack speed when enough are listed.",
+    },
+    materials: [{ material: MATS.concentratedLiquidFear, qtyPerAttempt: 1, note: "The crafted (12–18)% increased Critical Damage Bonus suffix (poe2db)." }],
+    hitRate: 0.5,
+    guide: GUIDES_10.jewel_liquid_fear_4mod_budget!,
+  },
 
   // 5) 35% MS ES boots (ASaVeQ). hitRate 0.26: the creator keeps most fractures (1.0.0: 4 natural mods); the prefix loops add cost.
   {

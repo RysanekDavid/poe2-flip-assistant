@@ -223,9 +223,9 @@ async function noRatesIsTransient(): Promise<void> {
   ok("near-miss on a zero median → leg-failed, not a throw", zeroMedian.report.status === "leg-failed" && /engine error/.test(zeroMedian.report.error ?? ""));
 }
 
-// --- recipe integrity: 34 recipes, valid hitRate, every material has a positive expected qty ---
+// --- recipe integrity: 35 recipes, valid hitRate, every material has a positive expected qty ---
 {
-  ok("34 curated recipes", RECIPES.length === 34, String(RECIPES.length));
+  ok("35 curated recipes", RECIPES.length === 35, String(RECIPES.length));
   const badRate = RECIPES.filter((r) => !(r.hitRate > 0 && r.hitRate <= 1));
   ok("all hitRates in (0,1]", badRate.length === 0, badRate.map((r) => r.key).join(","));
   const badQty = RECIPES.flatMap((r) => r.materials).filter((m) => !(m.qtyPerAttempt > 0));

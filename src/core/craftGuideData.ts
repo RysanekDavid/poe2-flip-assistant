@@ -11,9 +11,9 @@ import type { CraftGuide } from "./craftRecipes";
 export const GUIDES: Record<string, CraftGuide> = {
 
   bow_amanamu: {
-    goal: "360+ pdps crit bow: %phys + flat phys + guaranteed T3+ Attack Speed + essence crit.",
+    goal: "360+ pdps crit bow: %phys + flat phys + essence crit + an Amanamu suffix (Attack Speed 12–18% is the target, not guaranteed).",
     shopping:
-      "Obliterator (best) or Warmonger %phys base, ilvl 75+ (82 for T1 %phys). Magic one-mod base: AUG first. Recycle junk 3-to-1 at the bench.",
+      "Warmonger or Obliterator %phys base (in 1.0.0 the Warmonger has the higher base physical DPS), ilvl 75+ (82 for T1 %phys). Magic one-mod base: AUG first. Recycle junk 3-to-1 at the bench.",
     marketCheck: "Price finished 360+ dps crit bows first. If they sell under base + ~1 div mats, buy instead of crafting.",
     phases: [
       {
@@ -64,7 +64,7 @@ export const GUIDES: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Missed AS or junk exalts → still a sellable mid bow, list cheap. Spear = same craft; quarterstaff has NO Amanamu — prefix desecration instead.",
+    brick: "Missed AS or junk exalts → still a sellable mid bow, list cheap. Spear = same craft; a quarterstaff's Amanamu mods are a different pool (fire, combo), so desecrate it without the Liege.",
   },
 
   ring_catalysing_exalt: {

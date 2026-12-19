@@ -90,6 +90,7 @@ RECIPES: dict[str, RecipeMeta] = {
         "Ring · Gold Ring triple rarity (craft to use)", "jewellery", "use"
     ),
     "shield_armour_fracture": RecipeMeta("Shield · fractured flat Armour Tower Shield", "armour"),
+    "jewel_liquid_fear_4mod_budget": RecipeMeta("Emerald · Liquid Fear 4-mod (budget)", "jewel"),
     "boots_es_ms_spirit_fracture": RecipeMeta("Boots · ES 35% MS + Spirit, fractured", "armour"),
 }
 

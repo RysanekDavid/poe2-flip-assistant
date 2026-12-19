@@ -180,7 +180,7 @@ const quarterstaffGuide: CraftGuide = {
       steps: [
         {
           do: "Greater Essence of Flames — the compilation also names 'ice' and 'storm'; the 0.5.5b cold and lightning ones are Greater Essence of Ice and of Electricity (RePoE ids …Cold / …Lightning).",
-          why: `Upgrades to rare and adds 'Adds (56—70) to (84—107) Fire Damage' on quarterstaves (poe2db) — the compilation's own example. ${ESSENCE_KEEPS}`,
+          why: `Upgrades to rare and adds 'Adds (51—64) to (77—98) Fire Damage' on quarterstaves (poe2db) — the compilation's own example. ${ESSENCE_KEEPS}`,
           mats: [MATS.greaterEssenceFlames],
           check: "Rare: the base's % line + flat fire, one prefix open.",
         },
@@ -295,7 +295,7 @@ const bodyGuide: CraftGuide = {
       steps: [
         {
           do: "Greater Essence of the Body.",
-          why: `Adds '+(100—119) to maximum Life' on body armours (poe2db) and upgrades to rare. ${ESSENCE_KEEPS}`,
+          why: `Adds '+(120—139) to maximum Life' on body armours (poe2db) and upgrades to rare. ${ESSENCE_KEEPS}`,
           mats: [MATS.greaterEssenceTheBody],
           check: "Rare: % EV/ES + life.",
         },

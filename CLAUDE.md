@@ -16,8 +16,8 @@ Rozpracované:
 - **Craft rework (schváleno 2026-12-19)** — herní okno itemu, ekonomika na pokus, výběr podle
   rozpočtu; plán a milníky M1–M5 v `docs/plans/craft-item-window.md`.
   - M1a (oprava „—“ bez důvodu ve scanneru receptů): PR `fix/craft-pricing-scanner`.
-  - M1b (data 1.0.0): PR `feat/craft-data-1.0` (mergovat po M1a). Katalog RePoE 1.0.0.5.3, 8 receptů
-    odstraněno (zbývá 34), všechny zbývající se ukazují jako „neověřené od 1.0.0“
+  - M1b (data 1.0.0): PR `feat/craft-data-1.0` (mergovat po M1a). Katalog RePoE 1.0.0.5.3, 7 receptů
+    odstraněno (zbývá 35; čísla v receptech hlídá `testCraftNumbers.ts`), všechny zbývající se ukazují jako „neověřené od 1.0.0“
     (`patchVerified` se nezvedal).
 
 Známé problémy (1.0.0):

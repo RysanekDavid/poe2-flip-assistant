@@ -629,6 +629,7 @@
         "essence-of-hysteria",
         "exalted",
         "fracturing-orb",
+        "kolrs-hunt",
         "omen-of-abyssal-echoes"
       ],
       "baselinePatch": "0.5.5b",
@@ -640,6 +641,7 @@
         "essence-of-hysteria": "d2e69e08cf535d35",
         "exalted": "3b6942816e615f60",
         "fracturing-orb": "62844bf1ecff4fa7",
+        "kolrs-hunt": "4ee765f53444d8b7",
         "omen-of-abyssal-echoes": "ade6ae704af55982"
       },
       "repoeChanged": [
@@ -680,18 +682,6 @@
               "verdict": "ok",
               "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
-            },
-            {
-              "kind": "floor",
-              "verdict": "ok",
-              "detail": "Ancient Rib cannot roll tiers below modifier level 40; base ilvl 82+ clears it",
-              "source": "poe2-crafting-knowledge.md §5"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
             }
           ]
         },
@@ -704,6 +694,18 @@
               "verdict": "ok",
               "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Rib cannot roll tiers below modifier level 40; base ilvl 82+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
+              "source": "poe2-crafting-knowledge.md §4"
             }
           ]
         },
@@ -3542,6 +3544,45 @@
               "verdict": "unknown",
               "detail": "no rule covers Omen of Sanctification",
               "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        }
+      ]
+    },
+    "jewel_liquid_fear_4mod_budget": {
+      "entityRefs": [
+        "concentrated-liquid-fear",
+        "divine"
+      ],
+      "baselinePatch": "0.5.5b",
+      "baselineDigests": {
+        "concentrated-liquid-fear": "2df371f66cd92e97",
+        "divine": "11ec3678a86eb46a"
+      },
+      "repoeChanged": [],
+      "verdict": "ok",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.0 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.0 game data",
+              "source": "entity catalog"
             }
           ]
         }

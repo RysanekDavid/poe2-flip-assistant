@@ -12,7 +12,7 @@ import type { CraftGuide } from "./craftRecipes";
 const RING_UNSOURCED =
   "No reviewed source walks this craft step by step (the 0.5.5 videos by SaVeQ and WesDesu cover it, but we have not reviewed their content), so this step rests on the cited game text and KB alone.";
 const RADIUS_FRACTURE =
-  "Single secondary source (the Codex summary of Scorpius). RePoE lists 'Upgrades Radius to Large' as an ordinary spawnable prefix (JewelRadiusLargeSize), but an unfetched Reddit snippet says the radius can't be fractured; KB §6 also leaves the rare Time-Lost affix cap open. The source does not say whether the blocker was revealed; leaving it unrevealed is our choice — KB §2 confirms a desecrated mod counts, not that an unrevealed one behaves the same.";
+  "Single secondary source (the Codex summary of Scorpius). RePoE lists 'Upgrades Radius to Large' as an ordinary spawnable prefix (JewelRadiusLargeSize), but an unfetched Reddit snippet says the radius can't be fractured; KB §6 also leaves the rare Time-Lost affix cap open.";
 const COMPILATION_ONLY = "Only the community compilation gives this step (the Mobalytics snippet stops at the essence).";
 const QUALITY_PLUS4 =
   "KB conflict K4: that catalyst quality scales a '+N to Level of all Spell Skills' mod, and that ~34% turns +3 into +4, is claimed by the compilation; Forge's title claims +4 but shows no tooltip. K4 stays open — test on one cheap amulet before spending.";
@@ -90,7 +90,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
   },
 
   jewel_timelost_fractured_radius: {
-    goal: "Rare Time-Lost Sapphire with a FRACTURED 'Upgrades Radius to Large' + crit damage / small- or notable-effect.",
+    goal: "Rare Time-Lost Sapphire with a FRACTURED 'Upgrades Radius to Large' + crit damage / notable effect. The Large-radius mod itself carries '25% reduced Effect of Small Passive Skills in Radius' (RePoE JewelRadiusLargeSize).",
     shopping:
       "Rare Time-Lost Sapphire with 'Upgrades Radius to Large' and all 4 mods (radius + three random), not fractured, corrupted or desecrated. Buy four per expected lock.",
     marketCheck: "Price fractured Large-radius Sapphires with a notable-effect line first — the fracture is the only expensive gate.",
@@ -117,7 +117,6 @@ export const GUIDES_5: Record<string, CraftGuide> = {
             pick: [
               "(6–9)% increased Critical Damage Bonus",
               "(16–24)% increased Effect of Notable Passive Skills in Radius",
-              "(16–24)% increased Effect of Small Passive Skills in Radius",
             ],
           },
           {
@@ -128,7 +127,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Two out of three bases miss the fracture and resell below cost; the Cranium is the sunk part (~1.6 div). A locked radius is never bricked — chaos just keeps swapping.",
+    brick: "Three out of four bases miss the fracture and resell below cost. A locked radius is never bricked — chaos just keeps swapping.",
   },
 
   amulet_plus3_spirit_chaos: {

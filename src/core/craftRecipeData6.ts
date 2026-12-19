@@ -144,7 +144,7 @@ export const RECIPES_6: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables: rare quarterstaff with 110%+ physical damage. The essence's flat line and the reveal are upside the leg does not search. The compilation's headline is '1000+ DPS'.",
     },
     materials: [
-      { material: MATS.greaterEssenceFlames, qtyPerAttempt: 1, note: "Two-hander flat fire, Adds (56–70) to (84–107) (poe2db) — the compilation's example essence." },
+      { material: MATS.greaterEssenceFlames, qtyPerAttempt: 1, note: "Two-hander flat fire, Adds (51–64) to (77–98) (poe2db) — the compilation's example essence." },
       { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 1 },
       { material: MATS.preservedJawbone, qtyPerAttempt: 1 },
       { material: MATS.artificers, qtyPerAttempt: 2, note: "Two sockets (runes not tracked)." },
@@ -229,7 +229,7 @@ export const RECIPES_6: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables: rare EV/ES chest with the essence's 100+ life, with 40%+ total elemental res when enough are listed. The compilation: '~12 ex in → ~1 div out'.",
     },
     materials: [
-      { material: MATS.greaterEssenceTheBody, qtyPerAttempt: 1, note: "'+(100—119) to maximum Life' on body armours (poe2db)." },
+      { material: MATS.greaterEssenceTheBody, qtyPerAttempt: 1, note: "'+(120—139) to maximum Life' on body armours (poe2db)." },
       { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 1, note: "Optional in the compilation; forces the prefix." },
       { material: MATS.preservedRib, qtyPerAttempt: 1 },
       { material: MATS.exalted, qtyPerAttempt: 2, note: "The compilation's 'Exalted Orb x2' for the open slots." },

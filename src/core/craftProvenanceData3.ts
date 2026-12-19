@@ -170,6 +170,25 @@ const OTHERS: Record<string, RecipeProvenance> = {
       said(SHIELD, "9:21–9:43", "The whole craft cost him ~20 div; a comparable shield with full resistances lists at 228 div."),
     ],
   }),
+  jewel_liquid_fear_4mod_budget: draft({
+    sources: [JEWELS],
+    hitRateBasis: { basis: "creator_claim", n: null, note: "The creator: 'a 50% chance' that the liquid keeps your good suffix (3:17–3:25, 8:30–8:35)." },
+    kbRuleRefs: ["§6"],
+    durability: {
+      why_it_works:
+        "A 4-mod jewel with one junk mod sells like a 3-mod jewel. Concentrated Liquid Fear adds a crafted Critical Damage Bonus suffix and — on the creator's footage — removes one of the two suffixes 50/50, so about half the attempts turn the junk into a fourth good mod.",
+      breaks_when: [
+        "The liquid costs more than half the uplift from a 3-mod to a 4-mod jewel.",
+        "A patch changes which mod a Liquid Emotion removes (KB §6 (a) is still unverified).",
+        "Critical Damage Bonus builds fall out of the meta.",
+      ],
+      claim: { v: "uv", src: [`${POE2DB}Concentrated_Liquid_Fear`], note: "The item text is verified; the same-side 50/50 removal is the creator's footage and KB §6 (a)'s unverified model." },
+    },
+    creatorClaims: [
+      said(JEWELS, "8:36–9:11", "A 100-exalt base plus a ~40-exalt liquid became a 6–7 div jewel; about half a divine per attempt."),
+      said(JEWELS, "22:14–22:21", "Budget jewels sold for 2–5 div."),
+    ],
+  }),
   boots_es_ms_spirit_fracture: draft({
     sources: [BOOTS],
     hitRateBasis: { basis: "unknown", n: null, note: "Curated: a useless fracture drops the base, and a finished pair must still carry the 35% MS + mana the leg searches; the prefix loops add cost, not misses." },

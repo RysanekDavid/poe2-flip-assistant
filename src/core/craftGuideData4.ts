@@ -159,7 +159,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
               "(39–42)% increased Energy Shield + (42–49) to maximum Life — the hybrid T1, modifier level 78",
               "(39–42)% increased Energy Shield + (33–39) to maximum Mana",
               // the helmet's desecrated-only mods are all suffixes, so a Sinistral reveal draws from the normal prefix pool
-              "+(150–174) to maximum Life (normal-pool prefix, modifier level 65)",
+              "+(160–179) to maximum Life (normal-pool prefix, modifier level 65)",
             ],
           },
           {

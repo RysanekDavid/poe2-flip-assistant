@@ -13,7 +13,7 @@ export const KB2_FACTS: ReadonlyArray<{ rule: string; text: string }> = [
   { rule: "uniform pick (assumption)", text: "A uniform pick among the eligible (non-desecrated) mods is the standard community assumption, never tested [unverified]" },
   { rule: "one fracture", text: "**One fracture per item, ever.**" },
   { rule: "crafted fracturable", text: "**Crafted mods can be fractured** [single-source" },
-  { rule: "blocker counts", text: "**Desecrated mods can't be fractured but DO count toward the 4-mod minimum**" },
+  { rule: "blocker counts", text: "**Desecrated mods can't be fractured and do NOT count toward the 4-mod minimum**" },
   { rule: "self-fracture source", text: "Alohaa, docs/kb/sources/transcripts/32 (kPBToE_G5t8) at 0:51–1:46" },
   { rule: "self-fracture blocker", text: "(3) add one desecrated mod → 4 mods, 3 the orb can pick" },
   { rule: "self-fracture odds", text: "(4) Fracturing Orb → \"a one in three chance to hit\" the flat; a miss means a new base" },
