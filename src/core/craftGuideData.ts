@@ -9,83 +9,12 @@ import type { CraftGuide } from "./craftRecipes";
  * so the player can verify before continuing).
  */
 export const GUIDES: Record<string, CraftGuide> = {
-  jewel_suffix_push: {
-    goal: "5-mod caster jewel: Crit Chance for Spells + Crit Damage Bonus suffixes, Spell Damage prefixes, high rolls.",
-    shopping:
-      "RARE Time-Lost jewel (Ancient liquids only work on rare — regal a magic one) with 2 caster suffixes + max ONE junk prefix, decent item level (Alt tooltip). Buy several — bases die on bad liquid rolls. Emerald = attack variant, same structure.",
-    marketCheck:
-      "Price FINISHED 5-mod caster jewels first (cheapest asks). 100+ div → craft. 20–30 div → saturated market, don't craft.",
-    phases: [
-      {
-        title: "Push +1 suffix",
-        steps: [
-          {
-            do: "Slam Ancient Potent Liquid Contempt.",
-            why: "Removes a random mod and grants “+1 Suffix Modifier allowed” OR the prefix version — 50/50 which side you get.",
-            mats: [MATS.ancientPotentLiquidContempt],
-            onFail: "Prefix version (or it ate a good suffix) → this base is done, take the next one. That's why you bought several.",
-            check: "Item shows “+1 Suffix Modifier allowed”, caster suffixes intact.",
-          },
-        ],
-      },
-      {
-        title: "Desecrated suffix",
-        steps: [
-          {
-            do: "Activate Omen of Dextral Necromancy, slam a Preserved Cranium.",
-            why: "Forces the hidden desecrated mod onto a suffix.",
-            mats: [MATS.omenDextralNecromancy, MATS.preservedCranium],
-          },
-          {
-            do: "Well of Souls: have Omen of Abyssal Echoes in the inventory, then reveal and pick.",
-            why: "Echoes = ONE reroll of the three offered options — insurance for a bad set, not a guarantee.",
-            mats: [MATS.omenAbyssalEchoes],
-            pick: [
-              "% increased Critical Hit Chance for Spells",
-              "% increased Critical Spell Damage Bonus",
-              "% increased Cast Speed",
-            ],
-            onFail:
-              "Both option sets bad → Omen of Light + Orb of Annulment strips JUST the revealed desecrated mod (rest of the item untouched), then desecrate again with a fresh cranium.",
-            retryFrom: { phase: "Desecrated suffix", step: 1 },
-            check: "3 caster suffixes + the +1-suffix mod.",
-          },
-        ],
-      },
-      // (removed) Ancient Potent Liquid Ferocity step: on Time-Lost jewels it grants a radius
-      // resistance, not "Effect of Suffixes" (poe2db + RePoE, KB §6, 2026-09-28).
-      {
-        title: "Fill prefixes",
-        steps: [
-          {
-            do: "Omen of Sinistral Annulment + Orb of Annulment — pull the “+1 Suffix Modifier allowed” mod out.",
-            why: "It sits on the PREFIX side; Sinistral restricts the annul to prefixes, so it can't touch your suffixes. The 3 suffixes stay (over-cap is kept) and the prefix slots open up for exalts.",
-            mats: [MATS.omenSinistralAnnulment, MATS.annul],
-            check: "All 3 suffixes intact, “+1 Suffix Modifier allowed” gone, prefixes open.",
-            unverified:
-              "That the over-cap 3rd suffix survives pulling the +1 mod is creator-demonstrated on BASIC jewels only — docs/kb/desecration-abyss.md keeps it as a stop condition, and nobody has shown it on a Time-Lost jewel.",
-          },
-          {
-            do: "Fill the open prefixes with Exalted Orbs, fishing Spell Damage / Elemental Damage.",
-            why: "Exalts only ADD mods. PoE2 Chaos removes a random EXISTING mod first — it can eat a suffix; reroll a bad prefix only under Omen of Sinistral Erasure.",
-            mats: [MATS.exalted],
-          },
-          {
-            do: "Divine at the very end — and only if EVERY mod is worth rerolling.",
-            why: "Divine rerolls ALL numeric values, suffixes included — it can't target just the prefixes. Stop on a good roll.",
-            mats: [MATS.divine],
-          },
-        ],
-      },
-    ],
-    brick: "Bad liquid roll → sell as 3–4 mod, next base. One desecrated mod per item — annul it before re-desecrating.",
-  },
 
   bow_amanamu: {
-    goal: "400+ pdps crit bow: %phys + flat phys + guaranteed T3+ Attack Speed + essence crit.",
+    goal: "360+ pdps crit bow: %phys + flat phys + essence crit + an Amanamu suffix (Attack Speed 12–18% is the target, not guaranteed).",
     shopping:
-      "Obliterator (best) or Warmonger %phys base, ilvl 75+ (82 for T1 %phys). Magic one-mod base: AUG first. Recycle junk 3-to-1 at the bench.",
-    marketCheck: "Price finished 400+ dps crit bows first. If they sell under base + ~1 div mats, buy instead of crafting.",
+      "Warmonger or Obliterator %phys base (in 1.0.0 the Warmonger has the higher base physical DPS), ilvl 75+ (82 for T1 %phys). Magic one-mod base: AUG first. Recycle junk 3-to-1 at the bench.",
+    marketCheck: "Price finished 360+ dps crit bows first. If they sell under base + ~1 div mats, buy instead of crafting.",
     phases: [
       {
         title: "Guarantee crit",
@@ -130,12 +59,12 @@ export const GUIDES: Record<string, CraftGuide> = {
             do: "Artificer sockets + Greater Iron Runes.",
             why: "Flat phys from runes scales your %phys. Runes ~1 ex each.",
             mats: [MATS.artificers],
-            check: "400+ pdps tooltip → list it.",
+            check: "360+ pdps tooltip → list it.",
           },
         ],
       },
     ],
-    brick: "Missed AS or junk exalts → still a sellable mid bow, list cheap. Spear = same craft; quarterstaff has NO Amanamu — prefix desecration instead.",
+    brick: "Missed AS or junk exalts → still a sellable mid bow, list cheap. Spear = same craft; a quarterstaff's Amanamu mods are a different pool (fire, combo), so desecrate it without the Liege.",
   },
 
   ring_catalysing_exalt: {
@@ -209,7 +138,7 @@ export const GUIDES: Record<string, CraftGuide> = {
     goal: "FRACTURED +3 skills amulet = permanent craft base, ~40–60 div on hit.",
     shopping:
       "MAGIC amulet ITEM LEVEL 75+ that already rolled the +levels mod (the essence step needs it magic). Stellar/gold base sells best; open prefix worth ~1 div extra. Low ilvl guts the pool for Perfect currency (Perfect Aug floor = mod level 70, Perfect Exalt = 50).",
-    marketCheck: "Check fractured +3 asks NOW. Under ~30 div → fracture EV collapses (1-in-3 hit must cover orb + base ×3).",
+    marketCheck: "Check fractured +3 asks NOW. Under ~30 div → fracture EV collapses (1-in-4 hit must cover orb + base ×4).",
     phases: [
       {
         title: "Prep",
@@ -226,15 +155,14 @@ export const GUIDES: Record<string, CraftGuide> = {
             mats: [MATS.greaterEssenceOpulence],
           },
           {
-            do: "Omen of Sinistral Necromancy + Preserved Collarbone → prefix desecration.",
-            why: "The desecrated mod can't be fractured but counts toward the 4-mod minimum — it's the blocker.",
-            mats: [MATS.omenSinistralNecromancy, MATS.preservedCollarbone],
+            do: "Exalted Orb for a 4th mod.",
+            why: "The Fracturing Orb needs 4 fracturable mods and a desecrated mod no longer counts or fractures (poe2db 1.0.0 patch notes).",
+            mats: [MATS.exalted],
           },
           {
-            // KB §2 (poe2-crafting-knowledge.md): fracture needs a rare with ≥4 mods; desecrated counts, can't be fractured
             do: "Count the mods before fracturing.",
-            why: "Non-desecrated mods = N → fracture odds 1/N. The item needs ≥4 mods total (the desecrated one counts).",
-            check: "Exactly 4 mods: +3 keeper + desecrated blocker + 2 others → 1-in-3. More mods = worse odds.",
+            why: "N fracturable mods → fracture odds 1/N.",
+            check: "Exactly 4 non-desecrated mods: +3 keeper + 3 others → 1-in-4. More mods = worse odds.",
           },
         ],
       },
@@ -243,9 +171,9 @@ export const GUIDES: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Fracturing Orb.",
-            why: "1-in-3 at exactly 4 mods (≥4 required) to lock the +3 forever → unbrickable craft base worth 40+ div bare.",
+            why: "1-in-4 at exactly 4 fracturable mods (the minimum) to lock the +3 forever → unbrickable craft base worth 40+ div bare.",
             mats: [MATS.fracturing],
-            warning: "Needs at least 4 mods. One fracture per item, ever. No re-rolls.",
+            warning: "Needs at least 4 fracturable mods. One fracture per item, ever. No re-rolls.",
             onFail: "Wrong mod fractured → sell as a normal +3, only the orb is lost.",
           },
         ],
@@ -268,42 +196,6 @@ export const GUIDES: Record<string, CraftGuide> = {
     brick: "Miss = sell the +3 unfractured, most of the base comes back.",
   },
 
-  focus_rathpith_gamble: {
-    goal: "God-roll Rathpith Globe: both per-100-Mana damage/crit cultivated lines (mana-stacker caster shield) — reddit-reported ~600 div for a clean double; the video called mirror-tier for perfect ones.",
-    shopping:
-      "Cheapest CORRUPTED Rathpith Globes (it's a Vaal unique — cultivation only works on corrupted Vaal uniques; an UNCORRUPTED copy would be a wasted 3-div orb, tooltip-confirmed trap). A copy that already rolled one mana line is worth a premium.",
-    marketCheck:
-      "Vaal Cultivation Orb ~3 div — the orb IS the bet, and reddit reports 300+ div dry streaks. Price double-line Rathpiths first (trade link on the result leg); the ~600 div tail is what pays, mids only soften variance.",
-    phases: [
-      {
-        title: "The gamble",
-        steps: [
-          {
-            do: "Slam a Vaal Cultivation Orb on the CORRUPTED Rathpith.",
-            why: "Randomly replaces 1–2 existing mods with cultivated-pool mods: Life Cost Efficiency (8–15%, nerfed in 0.5.0), Ailment Magnitude per 100 Life, or the chase — Damage per 100 Mana / Crit per 100 Mana (these replace the base per-100-Life lines). Repeat slams chase both mana lines.",
-            mats: [MATS.vaalCultivation],
-            warning: "On a NON-corrupted unique the orb instead transforms it into a random different corrupted unique of the class — documented 2-div+ losses. Corrupted Vaal unique ONLY.",
-            onFail: "Bad cultivated roll → slam again or sell the husk; the orb cost dominates, so decide per copy how deep you gamble.",
-            retryFrom: { phase: "The gamble", step: 1 },
-            check: "Both “per 100 maximum Mana” lines present, NO “costs an additional % of maximum Life” line.",
-          },
-        ],
-      },
-      {
-        title: "Polish + sell",
-        steps: [
-          {
-            do: "Divine only a hit — it rerolls ALL variable values at once.",
-            mats: [MATS.divine],
-          },
-          {
-            do: "List against the double-line comparables; undercut the 2-div mids, hold true god rolls for offers.",
-          },
-        ],
-      },
-    ],
-    brick: "Most slams brick — that's the shape of the trade. The tail (clean double-mana god roll) carried mirror-tier prices in the source video; the EV shown here prices only the visible floor, not the tail.",
-  },
 
   boots_putrefaction: {
     goal: "35% Movement Speed + ES/res boots. 30% MS is the floor, 35% the chase.",

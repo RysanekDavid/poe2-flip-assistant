@@ -29,7 +29,7 @@ export const RECIPES_7: CraftRecipe[] = [
       label: "Magic belt · life + a resistance (ilvl 65+)",
       category: "accessory.belt",
       rarity: "magic",
-      ilvlMin: 65, // top belt life tier +(150–174) is modifier level 65 (RePoE)
+      ilvlMin: 65, // top belt life tier +(160–179) is modifier level 65 (RePoE)
       stats: [{ text: "# to maximum Life", min: 100 }], // matches the result leg
       note: "MAGIC belt with 100+ maximum Life (our minimum, matching the result leg) and one resistance. The compilation names no base, life roll or item level; ilvl 65+ is where the top life tier opens.",
     },

@@ -44,17 +44,19 @@ def _failed(key: str, error: str) -> dict[str, object]:
 
 def test_picks_rank_first_by_ev_then_near_misses(craft_db: Path, market_league: str) -> None:
     add_craft(craft_db, market_league, "bow_amanamu", craft_report("bow_amanamu", 1.2))
-    add_craft(craft_db, market_league, "jewel_suffix_push", craft_report("jewel_suffix_push", 3.4))
+    jewel = "jewel_timelost_fractured_radius"
+    add_craft(craft_db, market_league, jewel, craft_report(jewel, 3.4))
     thin = craft_report("amulet_giga_spirit", 9.9, result=leg(6.0, samples=3, total=6))
     add_craft(craft_db, market_league, "amulet_giga_spirit", thin)
 
     result = _invoke(market_league)
 
     keys = [recipe["key"] for recipe in result["recipes"]]
-    assert keys == ["jewel_suffix_push", "bow_amanamu", "amulet_giga_spirit"]
+    assert keys == ["jewel_timelost_fractured_radius", "bow_amanamu", "amulet_giga_spirit"]
     top, _, gated = result["recipes"]
     assert top["verdict"] == "pick" and "blocking" not in top
-    assert top["label"] == "Time-Lost jewel · +1 suffix push" and top["domain"] == "jewel"
+    assert top["label"] == "Time-Lost Sapphire · fractured Large radius"
+    assert top["domain"] == "jewel"
     assert top["hit_rate_curated_estimate"] == 0.35
     assert top["result_median_div"] == 6.0 and top["result_band_div"] == [4.8, 7.2]
     assert top["confidence"] == "high"
@@ -77,8 +79,8 @@ def test_near_misses_are_ordered_by_margin_when_no_recipe_is_a_pick(
         )
 
     add_craft(craft_db, market_league, "bow_amanamu", losing("bow_amanamu", -0.9, -60.0, "high"))
-    jewel = losing("jewel_suffix_push", -0.3, -20.0, "low")
-    add_craft(craft_db, market_league, "jewel_suffix_push", jewel)
+    jewel = losing("jewel_timelost_fractured_radius", -0.3, -20.0, "low")
+    add_craft(craft_db, market_league, "jewel_timelost_fractured_radius", jewel)
     add_craft(
         craft_db,
         market_league,
@@ -92,7 +94,7 @@ def test_near_misses_are_ordered_by_margin_when_no_recipe_is_a_pick(
     keys = [recipe["key"] for recipe in result["recipes"]]
     assert keys == [
         "ring_catalysing_exalt",  # -20 %, medium beats low on a margin tie
-        "jewel_suffix_push",
+        "jewel_timelost_fractured_radius",
         "bow_amanamu",
         "armour_putrefaction",  # unpriced always last
     ]
@@ -120,7 +122,8 @@ def test_domain_filter_counts_exclusions_and_lists_failed_scans(
     )
     failed = _failed("quarterstaff_desecrate_crit", "Rare quarterstaff: only 2 comparables")
     add_craft(craft_db, market_league, "quarterstaff_desecrate_crit", failed)
-    add_craft(craft_db, market_league, "jewel_suffix_push", craft_report("jewel_suffix_push", 3.4))
+    jewel = "jewel_timelost_fractured_radius"
+    add_craft(craft_db, market_league, jewel, craft_report(jewel, 3.4))
 
     result = _invoke(market_league, domain="weapon")
 
@@ -146,13 +149,13 @@ def test_legacy_valuation_and_flagged_return_block_the_pick(
 ) -> None:
     # 10 result listings clear the base depth gate but not the flagged-return one (12).
     report = craft_report(
-        "ring_fractured_t1res",
+        "ring_catalysing_exalt",
         4.0,
         valuation="floor-percentile",
         returnFlagged=True,
         result=leg(6.0, total=10),
     )
-    add_craft(craft_db, market_league, "ring_fractured_t1res", report)
+    add_craft(craft_db, market_league, "ring_catalysing_exalt", report)
 
     recipe = _invoke(market_league)["recipes"][0]
 
@@ -234,14 +237,15 @@ def test_malformed_row_beside_good_ones_is_counted_and_skipped(
 ) -> None:
     caplog.set_level(logging.WARNING, logger="uvicorn.error")
     add_craft(craft_db, market_league, "bow_amanamu", "[1, 2")
-    add_craft(craft_db, market_league, "jewel_suffix_push", craft_report("jewel_suffix_push", 3.4))
+    jewel = "jewel_timelost_fractured_radius"
+    add_craft(craft_db, market_league, jewel, craft_report(jewel, 3.4))
     # A number stored as text is corrupt in the app's zod schema too.
     corrupt = craft_report("amulet_giga_spirit", 2.0, evDiv="2.0")
     add_craft(craft_db, market_league, "amulet_giga_spirit", corrupt)
 
     result = _invoke(market_league)
 
-    assert [recipe["key"] for recipe in result["recipes"]] == ["jewel_suffix_push"]
+    assert [recipe["key"] for recipe in result["recipes"]] == ["jewel_timelost_fractured_radius"]
     assert result["excluded"]["unreadable"] == 2
     # Loud but bounded: the first unreadable row per call is logged, not every one.
     assert caplog.text.count("coach_craft_report_unreadable") == 1

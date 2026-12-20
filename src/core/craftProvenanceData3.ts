@@ -107,12 +107,12 @@ const WEAPONS: Record<string, RecipeProvenance> = {
     kbRuleRefs: ["§1", "§3"],
     durability: {
       why_it_works:
-        "Perfect orbs never roll below modifier level 70, so on an ilvl-80 Dueling Wand every roll is a high tier, and ilvl 80 is the last item level before the ilvl-81 tiers (+5 element-spell suffixes) that would spoil later Whittles. A hit is a fracture base other crafters pay for.",
+        "Perfect orbs never roll below modifier level 70, so on an ilvl-80 Dueling Wand every roll is a high tier, and the source buys ilvl 80 to keep later Whittles safe (his pre-1.0.0 reasoning). A hit is a fracture base other crafters pay for.",
       breaks_when: [
         "Dueling Wand base prices rise — the creator says his own videos cause short spikes (29:17–30:00).",
         "Perfect Transmutation or Augmentation prices rise.",
         "Fewer crafters buy ilvl-80 fracture bases.",
-        "A patch moves the ilvl-80/81 tier gates or the Perfect-orb floors.",
+        "A patch moves the wand tier gates or the Perfect-orb floors.",
       ],
       claim: {
         v: "syn",
@@ -126,26 +126,6 @@ const WEAPONS: Record<string, RecipeProvenance> = {
       said(LOTTERY, "18:28–18:59", "The cheapest T1 Spell Damage wands list at 80 div; he calls 100 the baseline."),
       said(LOTTERY, "21:58–22:06", "30%-quality bases list at 55, 70 and 100 div."),
       said(LOTTERY, "25:31–26:57", "His summary: about 70 div spent for a ~245 div profit, in about an hour."),
-    ],
-  }),
-  wand_plus4_alloy_fracture: draft({
-    sources: [PLUS4],
-    hitRateBasis: { basis: "unknown", n: null, note: "KB §2: 1 in 3 per mod with a desecrated blocker; the leg prices only the fractured +4." },
-    kbRuleRefs: ["§1", "§2", "§4", "§5", "§7"],
-    durability: {
-      why_it_works:
-        "Astrid's Creativity lets two crafted alloy mods sit next to the +4, and a desecrated blocker makes the fracture 1 in 3 per mod, so every outcome is a sellable fractured wand. It rests on two demonstrated, undocumented interactions: Omen of Crystallisation steering an alloy, and a fracture landing on a crafted mod.",
-      breaks_when: [GGG_ALLOY_BUG, "Fracturing a crafted mod gets blocked.", "Astrid's Creativity or alloy prices rise.", "+level spell wands lose demand."],
-      claim: {
-        v: "uv",
-        src: [FORUM_ALLOY, `${POE2DB}Astrids_Creativity`],
-        note: "Astrid's 'Can have 1 additional Crafted Modifiers' is verified; Crystallisation on alloys is creator/player-demonstrated (forum 3949532) and fracturing a crafted mod is creator-only.",
-      },
-    },
-    creatorClaims: [
-      said(PLUS4, "0:31–0:40", "Paid 61 div for the magic +4 base."),
-      said(PLUS4, "21:09–22:05", "Making the +4 base yourself costs ~186 Perfect Augs + ~93 Annuls, about 75 div."),
-      said(PLUS4, "25:59–26:58", "Fractured +4 ≈ 400 div, fractured +1/mana ≈ 150 div, fractured cast speed ≈ 55 div — 'even if you miss you basically make your money back'."),
     ],
   }),
 };
@@ -172,11 +152,11 @@ const OTHERS: Record<string, RecipeProvenance> = {
   }),
   shield_armour_fracture: draft({
     sources: [SHIELD],
-    hitRateBasis: { basis: "unknown", n: null, note: "KB §2's 1 in 3 with a blocker, shaded for corrupting infusers. The creator calls his run unrepeatably lucky." },
+    hitRateBasis: { basis: "unknown", n: null, note: "1 in 4 on 4 fracturable mods (1.0.0), shaded for corrupting infusers. The creator calls his run unrepeatably lucky." },
     kbRuleRefs: ["§1", "§2", "§4", "§5", "§7"],
     durability: {
       why_it_works:
-        "Shield Wall adds '5 to 7 Physical Damage per 15 Armour on Shield' (RePoE), so Shield Wall builds pay for shield Armour. The blocker makes the fracture 1 in 3, and rolling the flat Armour before the fracture keeps the best value, because fractured values are Divine-proof.",
+        "Shield Wall adds '5 to 7 Physical Damage per 15 Armour on Shield' (RePoE), so Shield Wall builds pay for shield Armour. With four fracturable mods the fracture is 1 in 4, and rolling the flat Armour before the fracture keeps the best value, because fractured values are Divine-proof.",
       breaks_when: [
         "Shield Wall's damage per shield Armour is nerfed.",
         "Ancient Rib or Omen of Light prices spike.",
@@ -196,43 +176,17 @@ const OTHERS: Record<string, RecipeProvenance> = {
     kbRuleRefs: ["§6"],
     durability: {
       why_it_works:
-        "A 4-mod jewel with one junk mod sells like a 3-mod jewel. Concentrated Liquid Fear adds a crafted attack Critical Damage Bonus suffix and — on the creator's footage — removes one of the two suffixes 50/50, so about half the attempts turn the junk into a fourth good mod.",
+        "A 4-mod jewel with one junk mod sells like a 3-mod jewel. Concentrated Liquid Fear adds a crafted Critical Damage Bonus suffix and — on the creator's footage — removes one of the two suffixes 50/50, so about half the attempts turn the junk into a fourth good mod.",
       breaks_when: [
         "The liquid costs more than half the uplift from a 3-mod to a 4-mod jewel.",
         "A patch changes which mod a Liquid Emotion removes (KB §6 (a) is still unverified).",
-        "Attack-crit builds fall out of the meta.",
+        "Critical Damage Bonus builds fall out of the meta.",
       ],
       claim: { v: "uv", src: [`${POE2DB}Concentrated_Liquid_Fear`], note: "The item text is verified; the same-side 50/50 removal is the creator's footage and KB §6 (a)'s unverified model." },
     },
     creatorClaims: [
       said(JEWELS, "8:36–9:11", "A 100-exalt base plus a ~40-exalt liquid became a 6–7 div jewel; about half a divine per attempt."),
       said(JEWELS, "22:14–22:21", "Budget jewels sold for 2–5 div."),
-    ],
-  }),
-  ring_dusk_four_flat: draft({
-    sources: [DUSK],
-    hitRateBasis: { basis: "creator_claim", n: 8, note: "2 of 8 fractures hit in the video (7:36–8:45); KB §2 gives 1 in 3." },
-    kbRuleRefs: ["§1", "§2", "§4", "§5", "§8"],
-    durability: {
-      why_it_works:
-        "The Dusk Ring is the only ring with a fourth prefix slot ('+1 Prefix Modifier allowed / -1 Suffix Modifier allowed'), so only it carries four flat attack prefixes. A fractured T1 flat and a desecrated 4th flat make two of them deterministic, and Reaver quality with Catalysing Exaltation biases a third.",
-      breaks_when: [
-        GGG_ALLOY_BUG,
-        "The Dusk Ring implicit changes.",
-        "Ancient Collarbone or Omen of Light prices spike — the 4th-flat loop took the creator ~10 tries.",
-        "Attack builds move away from flat added damage.",
-      ],
-      claim: {
-        v: "uv",
-        src: [FORUM_ALLOY],
-        note: "The Dusk Ring implicit is verified (item text); the Breach-essence and Swift Alloy steps rely on Crystallisation steering, creator/player-demonstrated only (forum 3949532).",
-      },
-    },
-    creatorClaims: [
-      said(DUSK, "0:56–1:13", "Sold one for 500 div; a normal run costs about 100 div."),
-      said(DUSK, "4:33–4:40", "Paid about one Exalted Orb per ilvl-79 Dusk Ring base."),
-      said(DUSK, "7:36–8:45", "Missed 6 fractures in a row before 2 of 8 hit; his league record is 16 misses."),
-      said(DUSK, "17:30–19:03", "Listed this ring at 599 div; perfect ones sell around 1k; fractured T1-flat Dusk bases ~150 div; this run cost 500+ div."),
     ],
   }),
   boots_es_ms_spirit_fracture: draft({

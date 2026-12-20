@@ -249,21 +249,34 @@ function toLines(raw: readonly RawTier[], tierNo: Map<string, number>, bandOrder
   return { lines, tiers };
 }
 
+/** One row per family. RePoE 1.0 files some families on both sides (a jewel prefix and its radius
+ *  suffix); each side is its own selectable row, so only those ids carry the side. */
+function rowsByFamily(tiers: Iterable<RawTier>): Map<string, RawTier[]> {
+  const families = new Map<string, Map<string, RawTier[]>>();
+  for (const t of tiers) {
+    const variants = families.get(t.family) ?? new Map<string, RawTier[]>();
+    const variant = t.desecrated ? `${t.side}_desecrated` : t.side;
+    variants.set(variant, [...(variants.get(variant) ?? []), t]);
+    families.set(t.family, variants);
+  }
+  const rows = new Map<string, RawTier[]>();
+  for (const [family, variants] of families) {
+    for (const [variant, raw] of variants) rows.set(variants.size === 1 ? family : `${family}_${variant}`, raw);
+  }
+  return rows;
+}
+
 function collapse(tab: PoolTab, tiers: Iterable<RawTier>, bandOrder: readonly string[]): PoolMod[] {
-  const families = new Map<string, RawTier[]>();
-  for (const t of tiers) families.set(t.family, [...(families.get(t.family) ?? []), t]);
   const mods: PoolMod[] = [];
-  for (const [family, raw] of families) {
+  for (const [id, raw] of rowsByFamily(tiers)) {
     const first = raw[0];
-    if (!first || family === "") throw new Error(`${tab}: mod ${first?.modId ?? "?"} has no family`);
-    if (raw.some((t) => t.side !== first.side || t.desecrated !== first.desecrated)) {
-      throw new Error(`${tab}: family ${family} mixes sides or desecrated/regular tiers — give it distinct ids`);
-    }
+    if (!first || first.family === "") throw new Error(`${tab}: mod ${first?.modId ?? "?"} has no family`);
+    const { family } = first;
     const { lines, tiers: poolTiers } = toLines(raw, numberTiers(raw), bandOrder);
     const bands = new Set(raw.flatMap((t) => [...t.bands]));
     const combos = new Set(raw.flatMap((t) => [...t.combos]));
     mods.push({
-      id: family,
+      id,
       side: first.side,
       name: [...raw].sort((a, b) => a.level - b.level)[0]?.name ?? "",
       group: groupOf(tab, { family, desecrated: first.desecrated, bands, combos }),

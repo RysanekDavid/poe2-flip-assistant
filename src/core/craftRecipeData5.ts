@@ -61,37 +61,36 @@ export const RECIPES_5: CraftRecipe[] = [
     guide: GUIDES_5.ring_breach_mana_stacker!,
   },
 
-  // 2) Fractured Large-radius Time-Lost Sapphire. hitRate 0.33: the 1-in-3 fracture with a desecrated
-  //    blocker (KB §2; the Codex summary of Scorpius says the same). Post-fracture lines are ×1/3.
+  // 2) Fractured Large-radius Time-Lost Sapphire. hitRate 0.25: 1-in-4 on four natural mods; a desecrated
+  //    blocker no longer counts (1.0.0, https://poe2db.tw/us/Version_1.0.0). Post-fracture lines are ×1/4.
   {
     key: "jewel_timelost_fractured_radius",
     domain: "jewel",
     label: "Time-Lost Sapphire · fractured Large radius",
     base: {
-      label: "Rare Time-Lost Sapphire · Large radius, 3 mods",
+      label: "Rare Time-Lost Sapphire · Large radius, 4 mods",
       type: "Time-Lost Sapphire",
       rarity: "rare",
       stats: [{ text: "Upgrades Radius to Large" }],
-      note: "Rare Time-Lost Sapphire with 'Upgrades Radius to Large' (RePoE JewelRadiusLargeSize, a prefix) and exactly 3 mods; not fractured, corrupted or desecrated (eyeball). ~25–40 ex each (Codex summary).",
+      note: "Rare Time-Lost Sapphire with 'Upgrades Radius to Large' (RePoE JewelRadiusLargeSize, a prefix) and all 4 mods (2 prefixes + 2 suffixes; eyeball); not fractured, corrupted or desecrated.",
     },
     result: {
-      label: "Time-Lost Sapphire · fractured Large radius + crit/notable",
+      label: "Time-Lost Sapphire · fractured Large radius + notable",
       type: "Time-Lost Sapphire",
       rarity: "rare",
       stats: [
         { text: "Upgrades Radius to Large", group: "fractured", tier: 1 },
         { text: "#% increased Effect of Notable Passive Skills in Radius", tier: 2 },
       ],
-      note: "Valued from instant-buyout comparables with a FRACTURED Large radius, plus a notable-effect line when enough are listed. The Codex example cost ~9 div and price-checked at 50–60 div.",
+      note: "Valued from instant-buyout comparables with a FRACTURED Large radius, plus a notable-effect line when enough are listed.",
     },
     materials: [
-      { material: MATS.preservedCranium, qtyPerAttempt: 1, note: "The blocker (~1.6 div): the 4th mod, can't be fractured (KB §2). Cranium = rare jewel (bone text)." },
-      { material: MATS.fracturing, qtyPerAttempt: 1, note: "At exactly 4 mods (≥4 required) with the desecrated blocker: 1-in-3 on the radius. Miss = next base." },
-      { material: MATS.annul, qtyPerAttempt: 0.7, note: "~2 per locked jewel: strip to the fractured radius + one mod." },
-      { material: MATS.chaos, qtyPerAttempt: 5, note: "~15 per locked jewel swapping the one open mod — our estimate, the sources give no count." },
-      { material: MATS.divine, qtyPerAttempt: 0.3, note: "Optional: nudge a good roll (fractured values are Divine-proof, KB §2)." },
+      { material: MATS.fracturing, qtyPerAttempt: 1, note: "At exactly 4 fracturable mods: 1-in-4 on the radius. Miss = next base." },
+      { material: MATS.annul, qtyPerAttempt: 0.5, note: "~2 per locked jewel: strip to the fractured radius + one mod." },
+      { material: MATS.chaos, qtyPerAttempt: 4, note: "~15 per locked jewel swapping the one open mod — our estimate, the sources give no count." },
+      { material: MATS.divine, qtyPerAttempt: 0.25, note: "Optional: nudge a good roll (fractured values are Divine-proof, KB §2)." },
     ],
-    hitRate: 0.33,
+    hitRate: 0.25,
     guide: GUIDES_5.jewel_timelost_fractured_radius!,
   },
 

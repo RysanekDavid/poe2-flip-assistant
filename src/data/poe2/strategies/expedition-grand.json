@@ -274,7 +274,7 @@
           }
         },
         {
-          "text": "Expeditions contain (1–2) Additional Bosses encased in ice in Map",
+          "text": "Expeditions contain 1 Additional Boss encased in ice in Map",
           "side": "suffix",
           "trade_stat_id": "explicit.stat_1183698646",
           "claim": {
@@ -283,7 +283,7 @@
               "https://poe2db.tw/us/Expedition_Tablet",
               "https://www.pathofexile.com/api/trade2/data/stats"
             ],
-            "note": "trade2 words this stat for a single boss; the search matches the mod at any roll."
+            "note": "The mod adds exactly 1 boss in the 1.0.0 game data (it rolled 1–2 before)."
           }
         },
         {

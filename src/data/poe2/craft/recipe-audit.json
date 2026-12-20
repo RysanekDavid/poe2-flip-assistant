@@ -1,128 +1,9 @@
 {
   "schema_version": 1,
-  "artifact_sha256": "dbaf8e1f41e441b642ac9ae38c88bd0a2471b689b586f782bc745210326c387f",
-  "repoe_version": "4.5.5.2",
-  "game_data_patch": "0.5.5b",
+  "artifact_sha256": "432a0b66c3ce4372d1a2703f4bfd4d02184ef5c3e57ea67579ad2e5e95ed5f4e",
+  "repoe_version": "1.0.0.5.3",
+  "game_data_patch": "1.0.0",
   "recipes": {
-    "jewel_suffix_push": {
-      "entityRefs": [
-        "ancient-potent-liquid-contempt",
-        "annul",
-        "divine",
-        "exalted",
-        "omen-of-abyssal-echoes",
-        "omen-of-dextral-necromancy",
-        "omen-of-light",
-        "omen-of-sinistral-annulment",
-        "preserved-cranium"
-      ],
-      "baselinePatch": "0.5.5b",
-      "baselineDigests": {
-        "ancient-potent-liquid-contempt": "11611d51b93ef29e",
-        "annul": "70028b2010483187",
-        "divine": "11ec3678a86eb46a",
-        "exalted": "3b6942816e615f60",
-        "omen-of-abyssal-echoes": "ade6ae704af55982",
-        "omen-of-dextral-necromancy": "b5f8fa92b8de24a3",
-        "omen-of-light": "150083b22c736919",
-        "omen-of-sinistral-annulment": "f83df2a7df892208",
-        "preserved-cranium": "bc2cdb7baf3f7c3f"
-      },
-      "repoeChanged": [],
-      "verdict": "unknown",
-      "steps": [
-        {
-          "idx": 0,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 1,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Dextral Necromancy pairing matches verified rule omen-dextral-necromancy",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 2,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 3,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "unknown",
-              "detail": "Omen of Sinistral Annulment pairing matches only the unverified rule omen-sinistral-annulment",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §1; docs/kb/currency-core.md §1, §5"
-            }
-          ]
-        },
-        {
-          "idx": 4,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        }
-      ]
-    },
     "bow_amanamu": {
       "entityRefs": [
         "artificers",
@@ -155,7 +36,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -167,7 +48,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -191,7 +72,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -209,7 +90,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -239,7 +120,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -282,7 +163,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -306,7 +187,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -318,7 +199,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -330,7 +211,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -366,7 +247,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -384,7 +265,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -402,7 +283,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -411,27 +292,27 @@
     },
     "amulet_fracture_plus3": {
       "entityRefs": [
+        "exalted",
         "fracturing-orb",
         "greater-essence-of-opulence",
         "omen-of-catalysing-exaltation",
         "omen-of-greater-exaltation",
-        "omen-of-sinistral-necromancy",
         "perfect-exalted-orb",
-        "perfect-orb-of-augmentation",
-        "preserved-collarbone"
+        "perfect-orb-of-augmentation"
       ],
       "baselinePatch": "0.5.5b",
       "baselineDigests": {
+        "exalted": "3b6942816e615f60",
         "fracturing-orb": "62844bf1ecff4fa7",
         "greater-essence-of-opulence": "6c652dc3eac67ad6",
         "omen-of-catalysing-exaltation": "a576a0c93afd6dd0",
         "omen-of-greater-exaltation": "b3a56bc362a5d642",
-        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
         "perfect-exalted-orb": "9cd3b59ea993c8e9",
-        "perfect-orb-of-augmentation": "c68b77de64b20acb",
-        "preserved-collarbone": "ba212d890ee28451"
+        "perfect-orb-of-augmentation": "c68b77de64b20acb"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "fracturing-orb"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -441,7 +322,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -465,7 +346,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -477,14 +358,8 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
-              "source": "poe2-crafting-knowledge.md §4"
             }
           ]
         },
@@ -495,7 +370,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -507,7 +382,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -533,47 +408,6 @@
               "verdict": "ok",
               "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
               "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        }
-      ]
-    },
-    "focus_rathpith_gamble": {
-      "entityRefs": [
-        "divine",
-        "unique-rathpith-globe",
-        "vaal-cultivation-orb"
-      ],
-      "baselinePatch": "0.5.5b",
-      "baselineDigests": {
-        "divine": "11ec3678a86eb46a",
-        "unique-rathpith-globe": "5181157298226801",
-        "vaal-cultivation-orb": "faeeadc8044efccf"
-      },
-      "repoeChanged": [],
-      "verdict": "ok",
-      "steps": [
-        {
-          "idx": 0,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 1,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
             }
           ]
         }
@@ -605,7 +439,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -617,7 +451,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -635,7 +469,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -674,7 +508,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -686,7 +520,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -704,7 +538,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -743,7 +577,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -755,7 +589,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -773,7 +607,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -795,6 +629,7 @@
         "essence-of-hysteria",
         "exalted",
         "fracturing-orb",
+        "kolrs-hunt",
         "omen-of-abyssal-echoes"
       ],
       "baselinePatch": "0.5.5b",
@@ -806,9 +641,12 @@
         "essence-of-hysteria": "d2e69e08cf535d35",
         "exalted": "3b6942816e615f60",
         "fracturing-orb": "62844bf1ecff4fa7",
+        "kolrs-hunt": "4ee765f53444d8b7",
         "omen-of-abyssal-echoes": "ade6ae704af55982"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "fracturing-orb"
+      ],
       "verdict": "ok",
       "steps": [
         {
@@ -818,7 +656,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -830,14 +668,8 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
-            },
-            {
-              "kind": "floor",
-              "verdict": "ok",
-              "detail": "Ancient Rib cannot roll tiers below modifier level 40; base ilvl 82+ clears it",
-              "source": "poe2-crafting-knowledge.md §5"
             }
           ]
         },
@@ -848,7 +680,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -860,8 +692,14 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Rib cannot roll tiers below modifier level 40; base ilvl 82+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
             },
             {
               "kind": "pairing",
@@ -878,19 +716,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -921,7 +747,9 @@
         "preserved-jawbone": "d6dc5065e20fc30e",
         "transcendent-alloy": "bc0a47847a40026a"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "omen-of-sinistral-crystallisation"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -931,7 +759,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -943,7 +771,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -955,7 +783,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -973,7 +801,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -985,7 +813,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1015,7 +843,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -1052,7 +880,9 @@
         "preserved-collarbone": "ba212d890ee28451",
         "xophs-catalyst": "3ba6f489d8b918af"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "omen-of-dextral-crystallisation"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -1062,7 +892,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -1074,7 +904,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1110,7 +940,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1152,7 +982,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1191,7 +1021,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -1203,7 +1033,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1221,7 +1051,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -1256,7 +1086,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1280,7 +1110,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1298,7 +1128,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1306,499 +1136,6 @@
               "verdict": "ok",
               "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
               "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        }
-      ]
-    },
-    "ring_fractured_t1res": {
-      "entityRefs": [
-        "annul",
-        "chaos",
-        "essence-of-the-breach",
-        "exalted",
-        "greater-chaos-orb",
-        "omen-of-abyssal-echoes",
-        "omen-of-catalysing-exaltation",
-        "omen-of-dextral-crystallisation",
-        "omen-of-dextral-exaltation",
-        "omen-of-light",
-        "omen-of-whittling",
-        "perfect-exalted-orb",
-        "preserved-collarbone",
-        "xophs-catalyst"
-      ],
-      "baselinePatch": "0.5.5b",
-      "baselineDigests": {
-        "annul": "70028b2010483187",
-        "chaos": "c0d7b88f7b2c5646",
-        "essence-of-the-breach": "7e442b1ce3992008",
-        "exalted": "3b6942816e615f60",
-        "greater-chaos-orb": "b07ce516e49a4602",
-        "omen-of-abyssal-echoes": "ade6ae704af55982",
-        "omen-of-catalysing-exaltation": "a576a0c93afd6dd0",
-        "omen-of-dextral-crystallisation": "eda8b98a53102fdb",
-        "omen-of-dextral-exaltation": "aa8fa2c01e4de1ae",
-        "omen-of-light": "150083b22c736919",
-        "omen-of-whittling": "5177583fdab841c7",
-        "perfect-exalted-orb": "9cd3b59ea993c8e9",
-        "preserved-collarbone": "ba212d890ee28451",
-        "xophs-catalyst": "3ba6f489d8b918af"
-      },
-      "repoeChanged": [],
-      "verdict": "unknown",
-      "steps": [
-        {
-          "idx": 0,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 1,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Dextral Exaltation pairing matches verified rule omen-dextral-exaltation",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Dextral Crystallisation pairing matches verified rule omen-dextral-crystallisation",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §7"
-            }
-          ]
-        },
-        {
-          "idx": 2,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "floor",
-              "verdict": "ok",
-              "detail": "Perfect Exalted cannot roll tiers below modifier level 50; base ilvl 82+ clears it",
-              "source": "poe2-crafting-knowledge.md §1"
-            },
-            {
-              "kind": "rarity",
-              "verdict": "unknown",
-              "detail": "Perfect Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
-              "source": "poe2-crafting-knowledge.md §1"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Catalysing Exaltation pairing matches verified rule omen-catalysing-exaltation",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §8"
-            }
-          ]
-        },
-        {
-          "idx": 4,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Whittling pairing matches verified rule omen-whittling",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Light pairing matches verified rule omen-light",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 6,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "unknown",
-              "detail": "Omen of Whittling is not paired here as any rule expects (omen-whittling, omen-whittling-sinistral, omen-whittling-dextral)",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 7,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Light pairing matches verified rule omen-light",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        }
-      ]
-    },
-    "jewel_liquid_5mod_budget": {
-      "entityRefs": [
-        "annul",
-        "chaos",
-        "exalted",
-        "omen-of-abyssal-echoes",
-        "omen-of-dextral-necromancy",
-        "omen-of-sinistral-annulment",
-        "potent-liquid-contempt",
-        "potent-liquid-ferocity",
-        "preserved-cranium"
-      ],
-      "baselinePatch": "0.5.5b",
-      "baselineDigests": {
-        "annul": "70028b2010483187",
-        "chaos": "c0d7b88f7b2c5646",
-        "exalted": "3b6942816e615f60",
-        "omen-of-abyssal-echoes": "ade6ae704af55982",
-        "omen-of-dextral-necromancy": "b5f8fa92b8de24a3",
-        "omen-of-sinistral-annulment": "f83df2a7df892208",
-        "potent-liquid-contempt": "1ebedfa5a495a955",
-        "potent-liquid-ferocity": "46fff5054ac7a9be",
-        "preserved-cranium": "bc2cdb7baf3f7c3f"
-      },
-      "repoeChanged": [],
-      "verdict": "unknown",
-      "steps": [
-        {
-          "idx": 0,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 1,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Dextral Necromancy pairing matches verified rule omen-dextral-necromancy",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 2,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 3,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "unknown",
-              "detail": "Omen of Sinistral Annulment pairing matches only the unverified rule omen-sinistral-annulment",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §1; docs/kb/currency-core.md §1, §5"
-            }
-          ]
-        },
-        {
-          "idx": 4,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 6,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        }
-      ]
-    },
-    "jewel_fractured_5mod": {
-      "entityRefs": [
-        "annul",
-        "chaos",
-        "divine",
-        "exalted",
-        "fracturing-orb",
-        "omen-of-abyssal-echoes",
-        "omen-of-light",
-        "omen-of-sinistral-annulment",
-        "omen-of-sinistral-necromancy",
-        "potent-liquid-contempt",
-        "potent-liquid-ferocity",
-        "preserved-cranium"
-      ],
-      "baselinePatch": "0.5.5b",
-      "baselineDigests": {
-        "annul": "70028b2010483187",
-        "chaos": "c0d7b88f7b2c5646",
-        "divine": "11ec3678a86eb46a",
-        "exalted": "3b6942816e615f60",
-        "fracturing-orb": "62844bf1ecff4fa7",
-        "omen-of-abyssal-echoes": "ade6ae704af55982",
-        "omen-of-light": "150083b22c736919",
-        "omen-of-sinistral-annulment": "f83df2a7df892208",
-        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
-        "potent-liquid-contempt": "1ebedfa5a495a955",
-        "potent-liquid-ferocity": "46fff5054ac7a9be",
-        "preserved-cranium": "bc2cdb7baf3f7c3f"
-      },
-      "repoeChanged": [],
-      "verdict": "unknown",
-      "steps": [
-        {
-          "idx": 0,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 1,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 2,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 3,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 4,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 6,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "unknown",
-              "detail": "Omen of Sinistral Annulment pairing matches only the unverified rule omen-sinistral-annulment",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §1; docs/kb/currency-core.md §1, §5"
-            }
-          ]
-        },
-        {
-          "idx": 7,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 8,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 9,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
             }
           ]
         }
@@ -1836,7 +1173,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1860,7 +1197,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1884,7 +1221,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -1896,7 +1233,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1914,7 +1251,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1932,7 +1269,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -1989,7 +1326,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2001,7 +1338,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2037,7 +1374,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2049,7 +1386,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2067,7 +1404,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2106,7 +1443,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2118,7 +1455,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2154,7 +1491,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2166,7 +1503,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2184,7 +1521,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2213,7 +1550,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2231,7 +1568,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2278,7 +1615,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2290,7 +1627,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2314,7 +1651,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2344,7 +1681,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2362,7 +1699,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2403,7 +1740,9 @@
         "preserved-collarbone": "ba212d890ee28451",
         "xophs-catalyst": "3ba6f489d8b918af"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "omen-of-dextral-crystallisation"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -2413,7 +1752,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2425,7 +1764,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2449,7 +1788,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2473,7 +1812,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2491,7 +1830,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2521,7 +1860,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2539,18 +1878,18 @@
         "annul",
         "chaos",
         "divine",
-        "fracturing-orb",
-        "preserved-cranium"
+        "fracturing-orb"
       ],
       "baselinePatch": "0.5.5b",
       "baselineDigests": {
         "annul": "70028b2010483187",
         "chaos": "c0d7b88f7b2c5646",
         "divine": "11ec3678a86eb46a",
-        "fracturing-orb": "62844bf1ecff4fa7",
-        "preserved-cranium": "bc2cdb7baf3f7c3f"
+        "fracturing-orb": "62844bf1ecff4fa7"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "fracturing-orb"
+      ],
       "verdict": "ok",
       "steps": [
         {
@@ -2560,7 +1899,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2572,7 +1911,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2584,19 +1923,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 3,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2631,7 +1958,9 @@
         "preserved-collarbone": "ba212d890ee28451",
         "xophs-catalyst": "3ba6f489d8b918af"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "omen-of-dextral-crystallisation"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -2641,7 +1970,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2653,7 +1982,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2689,7 +2018,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2719,7 +2048,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2762,7 +2091,10 @@
         "preserved-collarbone": "ba212d890ee28451",
         "sibilant-catalyst": "61a120d76474f779"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "essence-of-the-breach",
+        "omen-of-sinistral-crystallisation"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -2772,7 +2104,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2796,7 +2128,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2808,7 +2140,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2863,7 +2195,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2875,7 +2207,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2887,7 +2219,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2928,7 +2260,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -2940,7 +2272,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2958,7 +2290,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -2976,7 +2308,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3029,7 +2361,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3041,7 +2373,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3059,7 +2391,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3077,7 +2409,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3128,7 +2460,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3140,7 +2472,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3158,7 +2490,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3203,7 +2535,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3215,7 +2547,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3239,7 +2571,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3269,7 +2601,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3293,7 +2625,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3328,7 +2660,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3340,7 +2672,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3358,7 +2690,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3370,7 +2702,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3403,7 +2735,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3415,7 +2747,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3439,7 +2771,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3478,7 +2810,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3490,7 +2822,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3514,7 +2846,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3544,7 +2876,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3599,7 +2931,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3611,7 +2943,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3629,7 +2961,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3647,7 +2979,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3677,7 +3009,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3689,7 +3021,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3724,7 +3056,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3736,7 +3068,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3766,7 +3098,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3797,7 +3129,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -3809,7 +3141,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -3845,177 +3177,8 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
-            }
-          ]
-        }
-      ]
-    },
-    "wand_plus4_alloy_fracture": {
-      "entityRefs": [
-        "astrids-creativity",
-        "celestial-alloy",
-        "exalted",
-        "fracturing-orb",
-        "greater-essence-of-sorcery",
-        "omen-of-abyssal-echoes",
-        "omen-of-sinistral-crystallisation",
-        "omen-of-sinistral-exaltation",
-        "omen-of-sinistral-necromancy",
-        "omen-of-the-liege",
-        "perfect-exalted-orb",
-        "preserved-jawbone",
-        "transcendent-alloy"
-      ],
-      "baselinePatch": "0.5.5b",
-      "baselineDigests": {
-        "astrids-creativity": "e122b841422c843b",
-        "celestial-alloy": "c118cb4ed70ffaa4",
-        "exalted": "3b6942816e615f60",
-        "fracturing-orb": "62844bf1ecff4fa7",
-        "greater-essence-of-sorcery": "76b2892e16a687a0",
-        "omen-of-abyssal-echoes": "ade6ae704af55982",
-        "omen-of-sinistral-crystallisation": "7a4c6cdcffc7b9dd",
-        "omen-of-sinistral-exaltation": "1dc11d17798ec5ab",
-        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
-        "omen-of-the-liege": "e2abcc61d1d995e8",
-        "perfect-exalted-orb": "9cd3b59ea993c8e9",
-        "preserved-jawbone": "d6dc5065e20fc30e",
-        "transcendent-alloy": "bc0a47847a40026a"
-      },
-      "repoeChanged": [],
-      "verdict": "unknown",
-      "steps": [
-        {
-          "idx": 0,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 1,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "unknown",
-              "detail": "Omen of Sinistral Crystallisation is not paired here as any rule expects (omen-sinistral-crystallisation)",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 2,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Exaltation pairing matches verified rule omen-sinistral-exaltation",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "unknown",
-              "detail": "Omen of Sinistral Crystallisation is not paired here as any rule expects (omen-sinistral-crystallisation)",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 3,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of the Liege pairing matches verified rule omen-liege",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §5"
-            }
-          ]
-        },
-        {
-          "idx": 4,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 6,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "floor",
-              "verdict": "ok",
-              "detail": "Perfect Exalted cannot roll tiers below modifier level 50; base ilvl 80+ clears it",
-              "source": "poe2-crafting-knowledge.md §1"
-            },
-            {
-              "kind": "rarity",
-              "verdict": "unknown",
-              "detail": "Perfect Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
-              "source": "poe2-crafting-knowledge.md §1"
             }
           ]
         }
@@ -4045,7 +3208,9 @@
         "preserved-collarbone": "ba212d890ee28451",
         "tuls-catalyst": "9495f9194e902322"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "chilling-flux"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -4055,7 +3220,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4067,7 +3232,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4091,7 +3256,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4127,7 +3292,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4140,6 +3305,7 @@
         "annul",
         "chaos",
         "divine",
+        "exalted",
         "fracturing-orb",
         "greater-essence-of-enhancement",
         "iron-rune",
@@ -4152,7 +3318,6 @@
         "perfect-exalted-orb",
         "perfect-orb-of-augmentation",
         "perfect-orb-of-transmutation",
-        "preserved-rib",
         "scrap",
         "vaal-armourers-infuser"
       ],
@@ -4162,6 +3327,7 @@
         "annul": "70028b2010483187",
         "chaos": "c0d7b88f7b2c5646",
         "divine": "11ec3678a86eb46a",
+        "exalted": "3b6942816e615f60",
         "fracturing-orb": "62844bf1ecff4fa7",
         "greater-essence-of-enhancement": "29bb622c326d7510",
         "iron-rune": "3cd5920a4be72bf4",
@@ -4174,11 +3340,13 @@
         "perfect-exalted-orb": "9cd3b59ea993c8e9",
         "perfect-orb-of-augmentation": "c68b77de64b20acb",
         "perfect-orb-of-transmutation": "f206add958bbeacf",
-        "preserved-rib": "a9abfc1318aab64f",
         "scrap": "7ed163a8694f87b6",
         "vaal-armourers-infuser": "48d24749052145c8"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "fracturing-orb",
+        "iron-rune"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -4188,7 +3356,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4200,7 +3368,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4224,7 +3392,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4248,7 +3416,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4260,7 +3428,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4272,7 +3440,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4284,7 +3452,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4296,7 +3464,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4326,7 +3494,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4338,7 +3506,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4368,7 +3536,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4401,7 +3569,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4413,269 +3581,8 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
-            }
-          ]
-        }
-      ]
-    },
-    "ring_dusk_four_flat": {
-      "entityRefs": [
-        "ancient-collarbone",
-        "annul",
-        "chaos",
-        "essence-of-the-breach",
-        "exalted",
-        "fracturing-orb",
-        "omen-of-abyssal-echoes",
-        "omen-of-catalysing-exaltation",
-        "omen-of-dextral-crystallisation",
-        "omen-of-dextral-exaltation",
-        "omen-of-greater-exaltation",
-        "omen-of-light",
-        "omen-of-sinistral-exaltation",
-        "omen-of-sinistral-necromancy",
-        "omen-of-whittling",
-        "perfect-exalted-orb",
-        "preserved-collarbone",
-        "reaver-catalyst",
-        "swift-alloy",
-        "vaal-catalysing-infuser"
-      ],
-      "baselinePatch": "0.5.5b",
-      "baselineDigests": {
-        "ancient-collarbone": "8875dfe18d52b83c",
-        "annul": "70028b2010483187",
-        "chaos": "c0d7b88f7b2c5646",
-        "essence-of-the-breach": "7e442b1ce3992008",
-        "exalted": "3b6942816e615f60",
-        "fracturing-orb": "62844bf1ecff4fa7",
-        "omen-of-abyssal-echoes": "ade6ae704af55982",
-        "omen-of-catalysing-exaltation": "a576a0c93afd6dd0",
-        "omen-of-dextral-crystallisation": "eda8b98a53102fdb",
-        "omen-of-dextral-exaltation": "aa8fa2c01e4de1ae",
-        "omen-of-greater-exaltation": "b3a56bc362a5d642",
-        "omen-of-light": "150083b22c736919",
-        "omen-of-sinistral-exaltation": "1dc11d17798ec5ab",
-        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
-        "omen-of-whittling": "5177583fdab841c7",
-        "perfect-exalted-orb": "9cd3b59ea993c8e9",
-        "preserved-collarbone": "ba212d890ee28451",
-        "reaver-catalyst": "f68006190fbe516d",
-        "swift-alloy": "c5f597c90af52d3d",
-        "vaal-catalysing-infuser": "bc7949032ebdf61a"
-      },
-      "repoeChanged": [],
-      "verdict": "unknown",
-      "steps": [
-        {
-          "idx": 0,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 1,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Exaltation pairing matches verified rule omen-sinistral-exaltation",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 2,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 3,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 4,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Dextral Exaltation pairing matches verified rule omen-dextral-exaltation",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Dextral Crystallisation pairing matches verified rule omen-dextral-crystallisation",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §7"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "floor",
-              "verdict": "ok",
-              "detail": "Perfect Exalted cannot roll tiers below modifier level 50; base ilvl 79+ clears it",
-              "source": "poe2-crafting-knowledge.md §1"
-            },
-            {
-              "kind": "rarity",
-              "verdict": "unknown",
-              "detail": "Perfect Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
-              "source": "poe2-crafting-knowledge.md §1"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Exaltation pairing matches verified rule omen-sinistral-exaltation",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Catalysing Exaltation pairing matches verified rule omen-catalysing-exaltation",
-              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §8"
-            }
-          ]
-        },
-        {
-          "idx": 6,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 7,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Whittling pairing matches verified rule omen-whittling",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 8,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "floor",
-              "verdict": "ok",
-              "detail": "Ancient Collarbone cannot roll tiers below modifier level 40; base ilvl 79+ clears it",
-              "source": "poe2-crafting-knowledge.md §5"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
-              "source": "poe2-crafting-knowledge.md §4"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 9,
-          "verdict": "unknown",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "floor",
-              "verdict": "ok",
-              "detail": "Perfect Exalted cannot roll tiers below modifier level 50; base ilvl 79+ clears it",
-              "source": "poe2-crafting-knowledge.md §1"
-            },
-            {
-              "kind": "rarity",
-              "verdict": "unknown",
-              "detail": "Perfect Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
-              "source": "poe2-crafting-knowledge.md §1"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "unknown",
-              "detail": "Omen of Dextral Crystallisation is not paired here as any rule expects (omen-dextral-crystallisation)",
-              "source": "poe2-crafting-knowledge.md §4"
             }
           ]
         }
@@ -4703,7 +3610,6 @@
         "perfect-orb-of-augmentation",
         "perfect-orb-of-transmutation",
         "perfect-regal-orb",
-        "preserved-rib",
         "scrap"
       ],
       "baselinePatch": "0.5.5b",
@@ -4728,10 +3634,13 @@
         "perfect-orb-of-augmentation": "c68b77de64b20acb",
         "perfect-orb-of-transmutation": "f206add958bbeacf",
         "perfect-regal-orb": "8d7cafb4d6c14191",
-        "preserved-rib": "a9abfc1318aab64f",
         "scrap": "7ed163a8694f87b6"
       },
-      "repoeChanged": [],
+      "repoeChanged": [
+        "fracturing-orb",
+        "omen-of-dextral-crystallisation",
+        "perfect-iron-rune"
+      ],
       "verdict": "unknown",
       "steps": [
         {
@@ -4741,7 +3650,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4765,7 +3674,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4789,7 +3698,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
@@ -4801,7 +3710,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4825,43 +3734,19 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
-              "source": "poe2-crafting-knowledge.md §4"
             }
           ]
         },
         {
           "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
-              "source": "entity catalog"
-            },
-            {
-              "kind": "pairing",
-              "verdict": "ok",
-              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
-              "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 6,
           "verdict": "unknown",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4891,13 +3776,13 @@
           ]
         },
         {
-          "idx": 7,
+          "idx": 6,
           "verdict": "unknown",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4939,13 +3824,13 @@
           ]
         },
         {
-          "idx": 8,
+          "idx": 7,
           "verdict": "ok",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4957,13 +3842,13 @@
           ]
         },
         {
-          "idx": 9,
+          "idx": 8,
           "verdict": "ok",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {
@@ -4975,25 +3860,25 @@
           ]
         },
         {
-          "idx": 10,
+          "idx": 9,
           "verdict": "ok",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             }
           ]
         },
         {
-          "idx": 11,
+          "idx": 10,
           "verdict": "unknown",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 0.5.5b game data",
+              "detail": "every material exists in the 1.0.0 game data",
               "source": "entity catalog"
             },
             {

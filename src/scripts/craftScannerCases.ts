@@ -8,6 +8,7 @@ import { craftMarginRows } from "../core/craftMarginView";
 import { RECIPES, SCANNED_RECIPES } from "../core/craftRecipes";
 import { craftScannerStatus, CRED_REJECTED_ERROR, NO_OWNER_CRED_ERROR } from "../core/craftScanner";
 import { buildStatIndex } from "../core/statResolver";
+import { getDb } from "../db/database";
 import { insertSnapshots } from "../db/marketQueries";
 import { deleteHeartbeat, listHeartbeats, type HeartbeatRow } from "../db/heartbeatQueries";
 import { scannerBlockedReason } from "../lib/craftScannerContract";
@@ -86,6 +87,8 @@ function materialsNeedNoScan(ok: Check): void {
     row.liveMaterials.length === recipe.materials.length && row.liveMaterials.every((l) => l.unitDiv === 0.5 && l.source === "ninja"),
     JSON.stringify(row.liveMaterials.map((l) => l.unitDiv)),
   );
+  // the craft test DB outlives the run; leftover rows would trip the material-id gate next time
+  getDb().prepare("DELETE FROM price_snapshots WHERE league = ?").run(league);
 }
 
 export async function runScannerCases(ok: Check): Promise<void> {

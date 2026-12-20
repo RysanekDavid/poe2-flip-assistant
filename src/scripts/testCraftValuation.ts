@@ -98,9 +98,7 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
         "boots_putrefaction_ev",
         "gloves_projectile_plus2",
         "helmet_tiara_es",
-        "jewel_liquid_5mod_budget",
         "quiver_putrefaction",
-        "ring_dusk_four_flat",
       ].join(","),
     legFloors,
   );

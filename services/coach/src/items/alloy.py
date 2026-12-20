@@ -25,9 +25,10 @@ _WARD_ARMOUR = frozenset(
 )
 
 # RePoE exposes the modifier records but not their Alloy target tables. These class sets mirror
-# the 13 current PoE2DB Alloy tables; exact IDs and ranges still come from the pinned RePoE data.
+# the 13 current PoE2DB Alloy tables (Celestial re-read 2026-12-19); exact IDs and ranges
+# still come from the pinned RePoE data.
 ALLOY_ITEM_CLASSES: dict[str, frozenset[str]] = {
-    "AlloyAccuracyAttackSpeedHybrid1": _MARTIAL_WEAPONS,
+    "AlloyAccuracyCritChanceHybrid1": _MARTIAL_WEAPONS,
     "AlloyAilmentMagnitude1": _MARTIAL_WEAPONS,
     "AlloyArchonDuration1": frozenset({"helmet"}),
     "AlloyAttackAreaOfEffect1": frozenset({"gloves"}),
@@ -80,6 +81,7 @@ ALLOY_ITEM_CLASSES: dict[str, frozenset[str]] = {
 # These records exist in the current data files but do not appear in any live Alloy target table.
 UNUSED_ALLOY_MOD_IDS = frozenset(
     {
+        "AlloyAccuracyAttackSpeedHybrid1",  # Celestial Alloy grants the crit hybrid since 1.0.0
         "AlloyLocalWardIncreasePercent2",
         "AlloyManaNearbyAllyAttackSpeedHybrid1",
         "AlloySpiritPresenceAreaOfEffectHybrid1",

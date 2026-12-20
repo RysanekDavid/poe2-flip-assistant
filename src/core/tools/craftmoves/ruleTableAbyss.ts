@@ -16,7 +16,7 @@ const WEAPONS = new Set([
   "Bows", "Staves", "Two Hand Swords", "Two Hand Axes", "Two Hand Maces", "Quarterstaves", "Crossbows", "Talismans",
 ]);
 const BODY_ARMOUR = new Set(["Gloves", "Boots", "Body Armours", "Helmets"]);
-const OFF_HAND = new Set(["Shields", "Bucklers", "Foci"]);
+const OFF_HAND = new Set(["Tower Shields", "Targes", "Crest Shields", "Bucklers", "Foci"]);
 const JEWELLERY = new Set(["Amulets", "Rings"]);
 
 interface SlotMapping {

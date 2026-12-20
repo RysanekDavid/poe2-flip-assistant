@@ -44,6 +44,7 @@ export function legToQuery(
   opts: { tier1Only?: boolean } = {},
 ): { query: TradeQuery; unresolved: string[] } {
   const filters: StatFilter[] = [];
+  const anyOf: NonNullable<TradeQuery["anyOf"]> = [];
   const unresolved: string[] = [];
   for (const s of leg.stats) {
     if (opts.tier1Only && s.tier === 2) continue;
@@ -54,7 +55,11 @@ export function legToQuery(
     }
     const { pick, exact } = pickStat(s, matches);
     if (!exact) unresolved.push(`${s.text} [no ${s.group} stat — searched as ${pick.group}]`);
-    filters.push({ id: pick.id, min: s.min });
+    // one text can name several trade stats (local vs global crit, per-class "more Spell Damage"):
+    // picking one would search the wrong stat for this item class, so ask for any of them
+    const twins = matches.filter((m) => m.group === pick.group);
+    if (twins.length > 1) anyOf.push({ min: 1, filters: twins.map((m) => ({ id: m.id, min: s.min })) });
+    else filters.push({ id: pick.id, min: s.min });
   }
   const query: TradeQuery = {
     name: leg.name,
@@ -72,6 +77,7 @@ export function legToQuery(
     corrupted: leg.corrupted === "any" ? undefined : (leg.corrupted ?? false),
     online: true,
     stats: filters,
+    ...(anyOf.length > 0 ? { anyOf } : {}),
   };
   return { query, unresolved };
 }

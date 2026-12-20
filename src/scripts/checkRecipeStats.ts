@@ -26,7 +26,8 @@ function checkLeg(key: string, side: string, leg: RecipeLegSpec, catalog: readon
   const idx = buildStatIndex([...catalog]);
   const { query, unresolved } = legToQuery(leg, idx);
   const byId = new Map(catalog.map((s) => [s.id, s]));
-  for (const [i, f] of (query.stats ?? []).entries()) {
+  const filters = [...(query.stats ?? []), ...(query.anyOf ?? []).flatMap((g) => g.filters)];
+  for (const [i, f] of filters.entries()) {
     const s = byId.get(f.id);
     console.log(`  ok   ${key}.${side}[${i}] ${s?.group}: "${s?.text}" ${f.min != null ? `≥${f.min}` : "(presence)"} → ${f.id}`);
   }

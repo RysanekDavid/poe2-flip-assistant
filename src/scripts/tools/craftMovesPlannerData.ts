@@ -41,8 +41,8 @@ const RING_RARE = { ...RING, rarity: "Rare" as const, ilvl: 82 };
 function testCrystallisationText(): void {
   const rows = loadEntityCatalog().entities;
   const text = (id: string) => rows.find((r) => r.exchange_id === id)?.summary ?? "";
-  assert.match(text("omen-of-sinistral-crystallisation"), /next Perfect or Corrupted Essence will remove only Prefix modifiers/);
-  assert.match(text("omen-of-dextral-crystallisation"), /next Perfect or Corrupted Essence will remove only Suffix modifiers/);
+  assert.match(text("omen-of-sinistral-crystallisation"), /next Alloy, Perfect or Corrupted Essence will remove only Prefix modifiers/);
+  assert.match(text("omen-of-dextral-crystallisation"), /next Alloy, Perfect or Corrupted Essence will remove only Suffix modifiers/);
   const essences = rows.filter((r) => r.kind === "essence" && r.exchange_id != null);
   const corrupted = essences.filter((r) => /CorruptedEssence/.test(r.repoe_id ?? "")).map((r) => r.exchange_id!);
   assert.ok(corrupted.length >= 6, "the corrupted essences are in the entity catalog");

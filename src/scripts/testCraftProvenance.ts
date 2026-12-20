@@ -15,7 +15,7 @@ import { checkStep, type StepBase } from "../core/craftProvenance/legality";
 import { effectiveHitRate, poolAttempts, type AttemptRow } from "../core/craftProvenance/calibration";
 import { calibrationStats } from "../core/craftProvenance/samples";
 import { patchStaleness, PATCH_STALE_TTL_MS, recipePatchStaleness, resetPatchStaleCache } from "../core/craftProvenance/patchStale";
-import { provenanceViews } from "../core/craftProvenance/view";
+import { gameDataStale, provenanceViews } from "../core/craftProvenance/view";
 import { recipeSourceSchema } from "../core/craftProvenance/schema";
 import { assembleReport } from "../core/craftMargin";
 import type { EntityRow } from "../core/entities/schema";
@@ -75,10 +75,10 @@ function testProvenanceData(): void {
   const estimateWithN = RECIPES.filter((r) => provenanceFor(r.key).hitRateBasis.basis === "unknown" && provenanceFor(r.key).hitRateBasis.n !== null);
   ok("an estimate never claims a creator sample", estimateWithN.length === 0, estimateWithN.map((r) => r.key).join(","));
   ok("the S9 bow is credited to XTheFarmerX (oEmbed), not Fubgun", provenanceFor("bow_amanamu").sources[0]?.creator === "XTheFarmerX");
-  // only the 33 recipes that predate durability (craftRecipeData 1-7, listed first) may lack it
-  const LEGACY = 33;
+  // only the 28 recipes that predate durability (craftRecipeData 1-7, listed first) may lack it
+  const LEGACY = 28;
   const noDurability = RECIPES.slice(LEGACY).filter((r) => !provenanceFor(r.key).durability).map((r) => r.key);
-  ok("every recipe after the 33 legacy ones has why_it_works + breaks_when", noDurability.length === 0, noDurability.join(","));
+  ok("every recipe after the 28 legacy ones has why_it_works + breaks_when", noDurability.length === 0, noDurability.join(","));
 }
 
 /** Every linked video's creator is the committed oEmbed author_name for that URL. */
@@ -119,8 +119,9 @@ function testAuditArtifact(): AuditDeps {
   ok("recipe-audit.json matches a fresh audit (recipe data or game data changed?)", JSON.stringify(fresh) === JSON.stringify(committed), "run npm run craft:audit-recipes");
   const violations = Object.entries(committed.recipes).flatMap(([k, r]) => r.steps.filter((s) => s.verdict === "violation").map((s) => `${k}#${s.idx}`));
   ok("no curated recipe step breaks a verified rule", violations.length === 0, violations.join(","));
-  const stale = Object.entries(committed.recipes).filter(([, r]) => r.repoeChanged.length > 0).map(([k]) => k);
-  ok("no shipped recipe is stale against the committed game data", stale.length === 0, stale.join(","));
+  // a recipe verified on an older release is expected to read stale; one claiming this release is not
+  const stale = Object.entries(committed.recipes).filter(([k, r]) => r.repoeChanged.length > 0 && gameDataStale(committed.game_data_patch, provenanceFor(k).patchVerified).length === 0).map(([k]) => k);
+  ok("no recipe verified on the committed game data is stale against it", stale.length === 0, stale.join(","));
   return deps;
 }
 
@@ -184,18 +185,18 @@ function testPairing(deps: AuditDeps): void {
 
 // --- RePoE change: a changed entity text makes the recipe stale until it is re-verified ---
 function testRepoeChange(deps: AuditDeps): void {
-  const r = recipe("ring_fractured_t1res");
+  const r = recipe("boots_putrefaction");
   const prov = provenanceFor(r.key);
   const first = buildRecipeAudit(r, prov, deps, null, false);
   ok("a first audit has no RePoE change", first.repoeChanged.length === 0);
-  const whittling = deps.byId("omen-of-whittling");
-  if (!whittling) throw new Error("fixture: Omen of Whittling missing from the entity catalog");
-  const changedText: EntityRow = { ...whittling, summary: "Removes the HIGHEST level modifier" };
-  const changedDeps: AuditDeps = { ...deps, byId: (id) => (id === whittling.id ? changedText : deps.byId(id)) };
+  const putrefaction = deps.byId("omen-of-putrefaction");
+  if (!putrefaction) throw new Error("fixture: Omen of Putrefaction missing from the entity catalog");
+  const changedText: EntityRow = { ...putrefaction, summary: "Removes the HIGHEST level modifier" };
+  const changedDeps: AuditDeps = { ...deps, byId: (id) => (id === putrefaction.id ? changedText : deps.byId(id)) };
   const after = buildRecipeAudit(r, prov, changedDeps, first, false);
-  ok("changed Omen of Whittling text → repoeChanged lists it", after.repoeChanged.join() === "omen-of-whittling", after.repoeChanged.join());
+  ok("changed Omen of Putrefaction text → repoeChanged lists it", after.repoeChanged.join() === "omen-of-putrefaction", after.repoeChanged.join());
   const carried = buildRecipeAudit(r, prov, changedDeps, after, false);
-  ok("the change persists across re-runs until re-verified", carried.repoeChanged.join() === "omen-of-whittling");
+  ok("the change persists across re-runs until re-verified", carried.repoeChanged.join() === "omen-of-putrefaction");
   ok("--rebaseline accepts the new text", buildRecipeAudit(r, prov, changedDeps, after, true).repoeChanged.length === 0);
   ok("bumping patchVerified re-baselines", buildRecipeAudit(r, { ...prov, patchVerified: "0.5.6" }, changedDeps, after, false).repoeChanged.length === 0);
 }
@@ -239,13 +240,15 @@ function resetDb(): void {
 function testPatchStaleDb(): void {
   resetDb();
   resetPatchStaleCache();
-  seedPatch(9001, "0.5.5", ["Omen of Whittling was adjusted."]);
-  seedPatch(9002, "0.5.6B", ["Omen of Whittling now removes the lowest tier modifier.", "Exalted Orb drop rate increased."]);
+  seedPatch(9001, "0.5.5", ["Omen of Putrefaction was adjusted."]);
+  seedPatch(9002, "0.5.6B", ["Omen of Putrefaction now keeps one modifier.", "Exalted Orb drop rate increased."]);
   const { views } = provenanceViews(RECIPES, new Map());
-  const ring = views.get("ring_fractured_t1res");
-  ok("ring_fractured_t1res (uses Whittling) reads stale after the 0.5.6b notes", ring?.status === "stale" && ring.stale.some((s) => s.kind === "patch" && s.version === "0.5.6b"), JSON.stringify(ring?.stale));
+  const boots = views.get("boots_putrefaction");
+  ok("boots_putrefaction (uses the Omen of Putrefaction) reads stale after the 0.5.6b notes", boots?.status === "stale" && boots.stale.some((s) => s.kind === "patch" && s.version === "0.5.6b"), JSON.stringify(boots?.stale));
   const bow = views.get("bow_amanamu");
-  ok("an Exalted Orb mention alone does not stale a recipe", bow?.status === "reviewed" && bow.stale.length === 0, JSON.stringify(bow?.stale));
+  ok("an Exalted Orb mention alone adds no patch reason", bow !== undefined && !bow.stale.some((s) => s.kind === "patch"), JSON.stringify(bow?.stale));
+  ok("a recipe not re-checked since the 1.0.0 game data reads stale", bow?.status === "stale" && bow.stale.some((s) => s.kind === "game-data" && s.version === "1.0.0"));
+  ok("a hotfix letter or the same release is not game-data stale", gameDataStale("1.0.0c", "1.0.0").length === 0 && gameDataStale("1.0.0", "1.0.0b").length === 0);
 
   const liege = [{ key: "bow_amanamu", patchVerified: "0.5.5b", names: ["Omen of the Liege"] }];
   const now = Date.now();
@@ -263,7 +266,7 @@ const row = (userId: number, outcome: "hit" | "brick", costDiv = 1, createdAt = 
 
 function testShrinkage(): void {
   const r = { hitRate: 0.3 };
-  const prov = provenanceFor("jewel_liquid_5mod_budget");
+  const prov = provenanceFor("wand_ilvl80_perfect_orb_lottery");
   ok("no attempts → model, measured null", effectiveHitRate(r, prov, undefined).effective === 0.3 && effectiveHitRate(r, prov, undefined).measured === null);
   const at = effectiveHitRate(r, prov, { closed: 20, hits: 5, users: 3 });
   ok("n=20, 25% measured → (5 + 20·0.3)/40 = 27.5%, basis measured", Math.abs(at.effective - 0.275) < 1e-9 && at.basis === "measured", String(at.effective));
@@ -305,9 +308,12 @@ function testCalibrationDb(): void {
     [5, "brick", 1, "2026-09-20 10:00:00"],
     [1, "open", 1, "2026-09-20 10:00:00"],
     [3, "hit", 0, "2026-09-20 10:00:00"], // zero cost
-    [4, "hit", 1, "2026-08-01 10:00:00"], // before 0.5.5b went live (patch-coverage.json)
+    [4, "hit", 1, "2026-08-01 10:00:00"], // before 0.5.5b went live (its official patch thread)
   ];
   for (const [user, outcome, cost, at] of rows) insert.run(user, "bow_amanamu", outcome, cost, 0, at);
+  // the coverage record names a newer release now, so 0.5.5b's go-live comes from its patch thread
+  seedPatch(4004106, "0.5.5b", []);
+  getDb().prepare("UPDATE official_patch SET published_at = '2026-09-11T03:39:22Z' WHERE thread_id = 4004106").run();
   const stats = calibrationStats(RECIPES).get("bow_amanamu");
   ok("DB pooling: 3 users, open/zero-cost/pre-patch attempts skipped", stats?.closed === 4 && stats.hits === 2 && stats.users === 3, JSON.stringify(stats));
 }

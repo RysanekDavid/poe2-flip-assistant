@@ -31,11 +31,9 @@ class RecipeMeta:
 
 
 RECIPES: dict[str, RecipeMeta] = {
-    "jewel_suffix_push": RecipeMeta("Time-Lost jewel · +1 suffix push", "jewel"),
     "bow_amanamu": RecipeMeta("Bow · phys crit + Amanamu AS", "weapon"),
     "ring_catalysing_exalt": RecipeMeta("Ring · Tul's catalysed exalt", "jewellery"),
     "amulet_fracture_plus3": RecipeMeta("Amulet · fracture the +3", "jewellery"),
-    "focus_rathpith_gamble": RecipeMeta("Rathpith Globe · cultivation gamble", "weapon"),
     "boots_putrefaction": RecipeMeta("Boots · putrefaction ES (caster)", "armour"),
     "boots_putrefaction_ev": RecipeMeta("Boots · putrefaction EV (attack)", "armour"),
     "armour_putrefaction": RecipeMeta("Body Armour · putrefaction ES", "armour"),
@@ -44,9 +42,6 @@ RECIPES: dict[str, RecipeMeta] = {
     "amulet_giga_spirit": RecipeMeta("Amulet · giga Spirit", "jewellery"),
     "quarterstaff_desecrate_crit": RecipeMeta("Quarterstaff · desecrate-first crit", "weapon"),
     "amulet_desecrated_beginner": RecipeMeta("Amulet · beginner desecrated", "jewellery"),
-    "ring_fractured_t1res": RecipeMeta("Ring · fractured flat + T1 res (high-end)", "jewellery"),
-    "jewel_liquid_5mod_budget": RecipeMeta("Sapphire · Contempt 5-mod (budget)", "jewel"),
-    "jewel_fractured_5mod": RecipeMeta("Sapphire · fractured 5-mod (high-end)", "jewel"),
     "helmet_tiara_es": RecipeMeta("Helmet · Tiara ES essence + desecrated", "armour"),
     "armour_vile_robe_spirit": RecipeMeta("Body Armour · Vile Robe Spirit essence", "armour"),
     "armour_vile_robe_es": RecipeMeta("Body Armour · Vile Robe ES essence", "armour"),
@@ -91,13 +86,11 @@ RECIPES: dict[str, RecipeMeta] = {
     "wand_ilvl80_perfect_orb_lottery": RecipeMeta(
         "Wand · ilvl-80 Perfect-orb lottery (T1 spell damage)", "weapon"
     ),
-    "wand_plus4_alloy_fracture": RecipeMeta("Wand · +4 spells, two alloys, fractured", "weapon"),
     "ring_gold_rarity_opulence": RecipeMeta(
         "Ring · Gold Ring triple rarity (craft to use)", "jewellery", "use"
     ),
     "shield_armour_fracture": RecipeMeta("Shield · fractured flat Armour Tower Shield", "armour"),
     "jewel_liquid_fear_4mod_budget": RecipeMeta("Emerald · Liquid Fear 4-mod (budget)", "jewel"),
-    "ring_dusk_four_flat": RecipeMeta("Ring · Dusk Ring four flat attack prefixes", "jewellery"),
     "boots_es_ms_spirit_fracture": RecipeMeta("Boots · ES 35% MS + Spirit, fractured", "armour"),
 }
 

@@ -81,14 +81,14 @@ export const RECIPES_6: CraftRecipe[] = [
     label: "Bow · Abrasion + desecrated prefix (non-crit)",
     base: bowBase("The essence takes the second prefix, the desecration the third."),
     result: {
-      label: "Rare bow · %phys + flat phys, 300+ pdps",
+      label: "Rare bow · %phys + flat phys, 270+ pdps",
       category: "weapon.bow",
       rarity: "rare",
       ilvlMin: 75,
-      // Obliterator (62–115, 1.1 aps) with 135% phys + the essence's flat ≈ 300 pdps before quality
-      pdpsMin: 300,
+      // Obliterator (49–91, 1.15 aps in 1.0.0) with 135% phys + the essence's flat, about 10% under the old floor
+      pdpsMin: 270,
       stats: [{ text: "#% increased Physical Damage", min: 110, tier: 1 }],
-      note: "Valued from instant-buyout comparables: rare bow with 110%+ physical and 300+ pdps. Flat elemental from the reveal is upside the leg does not search.",
+      note: "Valued from instant-buyout comparables: rare bow with 110%+ physical and 270+ pdps. Flat elemental from the reveal is upside the leg does not search.",
     },
     materials: bowMats(MATS.greaterEssenceAbrasion),
     hitRate: 0.5,
@@ -102,16 +102,16 @@ export const RECIPES_6: CraftRecipe[] = [
     label: "Bow · Seeking + desecrated prefix (crit)",
     base: bowBase("The essence takes a suffix, the desecration the second prefix."),
     result: {
-      label: "Rare bow · %phys + 3%+ crit",
+      label: "Rare bow · %phys + 37%+ crit",
       category: "weapon.bow",
       rarity: "rare",
       ilvlMin: 75,
-      pdpsMin: 250,
+      pdpsMin: 225,
       stats: [
-        { text: "+#% to Critical Hit Chance", min: 3.1, tier: 1 },
+        { text: "#% increased Critical Hit Chance", min: 37, tier: 1 }, // the Greater Essence of Seeking roll is (37–46)% in 1.0.0
         { text: "#% increased Physical Damage", min: 110, tier: 2 },
       ],
-      note: "Valued from instant-buyout comparables: rare bow with the essence's +3.1%+ crit and 250+ pdps, with 110%+ physical when enough are listed.",
+      note: "Valued from instant-buyout comparables: rare bow with the essence's 37%+ increased crit and 225+ pdps, with 110%+ physical when enough are listed.",
     },
     materials: bowMats(MATS.greaterEssenceSeeking),
     hitRate: 0.5,
@@ -144,7 +144,7 @@ export const RECIPES_6: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables: rare quarterstaff with 110%+ physical damage. The essence's flat line and the reveal are upside the leg does not search. The compilation's headline is '1000+ DPS'.",
     },
     materials: [
-      { material: MATS.greaterEssenceFlames, qtyPerAttempt: 1, note: "Two-hander flat fire, Adds (56–70) to (84–107) (poe2db) — the compilation's example essence." },
+      { material: MATS.greaterEssenceFlames, qtyPerAttempt: 1, note: "Two-hander flat fire, Adds (51–64) to (77–98) (poe2db) — the compilation's example essence." },
       { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 1 },
       { material: MATS.preservedJawbone, qtyPerAttempt: 1 },
       { material: MATS.artificers, qtyPerAttempt: 2, note: "Two sockets (runes not tracked)." },
@@ -229,7 +229,7 @@ export const RECIPES_6: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables: rare EV/ES chest with the essence's 100+ life, with 40%+ total elemental res when enough are listed. The compilation: '~12 ex in → ~1 div out'.",
     },
     materials: [
-      { material: MATS.greaterEssenceTheBody, qtyPerAttempt: 1, note: "'+(100—119) to maximum Life' on body armours (poe2db)." },
+      { material: MATS.greaterEssenceTheBody, qtyPerAttempt: 1, note: "'+(120—139) to maximum Life' on body armours (poe2db)." },
       { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 1, note: "Optional in the compilation; forces the prefix." },
       { material: MATS.preservedRib, qtyPerAttempt: 1 },
       { material: MATS.exalted, qtyPerAttempt: 2, note: "The compilation's 'Exalted Orb x2' for the open slots." },

@@ -46,7 +46,7 @@ const BOW: Record<BowVariant, BowText> = {
   },
   seeking: {
     essence: "Greater Essence of Seeking",
-    mod: "the SUFFIX '+(3.11—3.8)% to Critical Hit Chance' on bows (poe2db lists it as a suffix on every class) — RePoE's third-highest of six crit tiers, matching the compilation's 'T3 crit'",
+    mod: "the SUFFIX '(37—46)% increased Critical Hit Chance' on bows (poe2db) — RePoE's third-highest of six local crit tiers, matching the compilation's 'T3 crit'",
     slots: "Keep a suffix open for the essence; the second prefix takes the desecration; Greater Exaltation fills the third prefix and third suffix.",
     check: "Rare: %phys + crit + the base's suffix, two prefixes open.",
     fill: "One prefix and one suffix are open, so one lands on each side.",
@@ -66,7 +66,7 @@ function bowGuide(variant: BowVariant): CraftGuide {
     goal: `Rare bow: high % Physical + the essence's ${crit ? "T3 crit" : "T3 flat phys"} + a desecrated prefix + two exalted mods. ${crit ? "Crit" : "Non-crit"} Deadeye/Ice Shot bows.`,
     shopping:
       `MAGIC bow, ilvl 75+ (the %phys T7 is modifier level 75, T8 is 82; RePoE), with high % increased Physical Damage and one suffix. The compilation hunts it with Perfect Transmutation/Augmentation; buying one is the same start. ${v.slots}`,
-    marketCheck: `Price finished ${crit ? "crit bows (%phys + 3%+ crit)" : "phys bows with flat elemental"} before buying. The compilation rates it 'medium' budget with 'RNG on the final slam'.`,
+    marketCheck: `Price finished ${crit ? "crit bows (%phys + 37%+ crit)" : "phys bows with flat elemental"} before buying. The compilation rates it 'medium' budget with 'RNG on the final slam'.`,
     phases: [
       {
         title: "Essence → rare",
@@ -180,7 +180,7 @@ const quarterstaffGuide: CraftGuide = {
       steps: [
         {
           do: "Greater Essence of Flames — the compilation also names 'ice' and 'storm'; the 0.5.5b cold and lightning ones are Greater Essence of Ice and of Electricity (RePoE ids …Cold / …Lightning).",
-          why: `Upgrades to rare and adds 'Adds (56—70) to (84—107) Fire Damage' on quarterstaves (poe2db) — the compilation's own example. ${ESSENCE_KEEPS}`,
+          why: `Upgrades to rare and adds 'Adds (51—64) to (77—98) Fire Damage' on quarterstaves (poe2db) — the compilation's own example. ${ESSENCE_KEEPS}`,
           mats: [MATS.greaterEssenceFlames],
           check: "Rare: the base's % line + flat fire, one prefix open.",
         },
@@ -295,7 +295,7 @@ const bodyGuide: CraftGuide = {
       steps: [
         {
           do: "Greater Essence of the Body.",
-          why: `Adds '+(100—119) to maximum Life' on body armours (poe2db) and upgrades to rare. ${ESSENCE_KEEPS}`,
+          why: `Adds '+(120—139) to maximum Life' on body armours (poe2db) and upgrades to rare. ${ESSENCE_KEEPS}`,
           mats: [MATS.greaterEssenceTheBody],
           check: "Rare: % EV/ES + life.",
         },

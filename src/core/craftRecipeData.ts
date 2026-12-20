@@ -32,53 +32,6 @@ export const PUTREFACTION_MATS: CraftRecipe["materials"] = [
 ];
 
 export const RECIPES: CraftRecipe[] = [
-  // 1) +1-suffix push on a caster Time-Lost Sapphire (chat transcript: Contempt → +1 suffix →
-  //    cranium → annul → safe chaos phase).
-  {
-    key: "jewel_suffix_push",
-    domain: "jewel",
-    // user preference: the emerald jewel art reads better on the card than the sapphire
-    heroIcon:
-      "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NwZWNpYWxFbWVyYWxkSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/9acdb9443b/SpecialEmeraldJewel.png",
-    label: "Time-Lost jewel · +1 suffix push",
-    base: {
-      label: "Sapphire · caster suffix",
-      type: "Time-Lost Sapphire",
-      // Time-Lost jewel mods are the "Notable Passive Skills in Radius also grant …" variants;
-      // numeric mins on them return 0 results (roll value isn't indexed) — filter by presence only.
-      stats: [{ text: "Notable Passive Skills in Radius also grant #% increased Critical Hit Chance for Spells" }],
-      note: "Cheapest Time-Lost Sapphire with the crit-for-spells grant, 2 caster suffixes + ≤1 junk prefix ideal (search can't see affix structure — eyeball). Must be RARE for the Ancient liquids — regal a magic one.",
-    },
-    result: {
-      label: "Rare Sapphire · crit spell dmg grant",
-      type: "Time-Lost Sapphire",
-      rarity: "rare",
-      stats: [
-        { text: "Notable Passive Skills in Radius also grant #% increased Critical Spell Damage Bonus", tier: 1 },
-        { text: "Notable Passive Skills in Radius also grant #% increased Critical Hit Chance for Spells", tier: 1 },
-      ],
-      // no "Effect of Suffixes" support stat: that is the POTENT (basic-jewel) Ferocity mod; Ancient
-      // Ferocity grants a radius resistance on Time-Lost jewels (poe2db + RePoE, KB §6, 2026-09-28)
-      note: "Valued from instant-buyout comparables: rare Time-Lost Sapphire with BOTH caster grants (Crit Spell Damage + Crit Chance for Spells). Jewel roll mins aren't searchable — presence only.",
-    },
-    materials: [
-      {
-        material: MATS.ancientPotentLiquidContempt,
-        qtyPerAttempt: 1,
-        note: "Ancient tier — the only one that works on (rare) Time-Lost jewels. Removes a random mod + grants '+1 Suffix Modifier allowed' OR the prefix version; prefix result = discard the base (loss lives in hitRate).",
-      },
-      { material: MATS.omenDextralNecromancy, qtyPerAttempt: 1, note: "Forces the cranium's desecration onto a suffix." },
-      { material: MATS.preservedCranium, qtyPerAttempt: 1 },
-      { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "One reroll of the three reveal options — insurance, not a guarantee." },
-      { material: MATS.omenSinistralAnnulment, qtyPerAttempt: 1, note: "Core step: restricts the Annulment to prefixes — pulls the '+1 Suffix Modifier allowed' mod so the prefixes can be exalted (suffixes stay over-cap)." },
-      { material: MATS.omenLight, qtyPerAttempt: 0.5, note: "Fail path only: makes the Annulment strip ONLY the revealed desecrated mod, then desecrate again (~half the runs)." },
-      { material: MATS.annul, qtyPerAttempt: 1.5, note: "1× the +1-suffix pull + ~0.5× the Omen-of-Light fail path." },
-      { material: MATS.exalted, qtyPerAttempt: 2, note: "Fill open prefixes — exalts only ADD; PoE2 chaos removes a random existing mod and can eat a suffix." },
-      { material: MATS.divine, qtyPerAttempt: 1, note: "Final rolls — rerolls ALL values incl. suffixes." },
-    ],
-    hitRate: 0.35,
-    guide: GUIDES.jewel_suffix_push!,
-  },
 
   // 2) Guaranteed-attack-speed phys bow: essence crit + Liege-forced Amanamu suffix.
   {
@@ -86,24 +39,24 @@ export const RECIPES: CraftRecipe[] = [
     domain: "weapon",
     label: "Bow · phys crit + Amanamu AS",
     base: {
-      label: "%phys bow base (Obliterator/Warmonger)",
+      label: "%phys bow base (Warmonger/Obliterator)",
       category: "weapon.bow",
       ilvlMin: 75,
       stats: [{ text: "#% increased Physical Damage", min: 60 }],
-      note: "Magic/rare %phys base, ilvl 75+ (82 for T1 %phys, pricier). Obliterator > Warmonger. AUG a one-mod magic base first for double essence effect.",
+      note: "Magic/rare %phys base, ilvl 75+ (82 for T1 %phys, pricier). Warmonger base physical DPS is 84 to the Obliterator's 80.5 (1.0.0); the Obliterator keeps its Bow Rain implicit. AUG a one-mod magic base first for double essence effect.",
     },
     result: {
-      label: "Rare bow · 400+ pdps",
+      label: "Rare bow · 360+ pdps",
       category: "weapon.bow",
       rarity: "rare",
       ilvlMin: 75,
-      pdpsMin: 400,
+      pdpsMin: 360, // 1.0.0: Obliterator base dps about −16%, Warmonger unchanged (was 400)
       stats: [
         // weapon attack speed is the LOCAL stat; the plain text is the global (jewel/glove) mod
         { text: "#% increased Attack Speed (Local)", min: 12, tier: 1 },
-        { text: "+#% to Critical Hit Chance", tier: 2 },
+        { text: "#% increased Critical Hit Chance", tier: 2 }, // 1.0.0: martial crit mods are local % increased
       ],
-      note: "Valued from instant-buyout comparables: 400+ pdps rare bow with the Amanamu-tier 12%+ attack speed, plus a crit line when enough are listed (else pdps + attack speed alone).",
+      note: "Valued from instant-buyout comparables: 360+ pdps rare bow with the Amanamu-tier 12%+ attack speed, plus a crit line when enough are listed (else pdps + attack speed alone).",
     },
     materials: [
       { material: MATS.greaterEssenceSeeking, qtyPerAttempt: 1, note: "Guaranteed crit mod (crit-swap enabler)." },
@@ -140,7 +93,7 @@ export const RECIPES: CraftRecipe[] = [
       ilvlMin: 75,
       stats: [
         { text: "Adds # to # Cold Damage to Attacks", min: 15, tier: 1 },
-        { text: "#% increased Rarity of Items found", min: 20, tier: 1 },
+        { text: "#% increased Rarity of Items found", min: 15, tier: 1 },
         { text: "+#% total Elemental Resistance", min: 30, group: "pseudo", tier: 2 },
       ],
       note: "Valued from instant-buyout comparables: flat-cold + rarity rare ring with 30%+ total elemental res when enough are listed (else flat cold + rarity alone). Double-flat pieces sell above the band.",
@@ -161,7 +114,7 @@ export const RECIPES: CraftRecipe[] = [
     guide: GUIDES.ring_catalysing_exalt!,
   },
 
-  // 4) Fracture the +3-levels mod behind a desecration block (1-in-3), then finish out of profit.
+  // 4) Fracture the +3-levels mod (1-in-4), then finish out of profit.
   {
     key: "amulet_fracture_plus3",
     domain: "jewellery",
@@ -171,7 +124,7 @@ export const RECIPES: CraftRecipe[] = [
     // much the same. You are going to use a perfect AUG if you have an open prefix … We're going to
     // greater opulence guarantee the rarity". Greater Essence of Opulence "Upgrades a Magic item to a
     // Rare item" (entity catalog) and Augmentation needs a magic item (KB §1), so both steps only work
-    // on a magic base; the mod count then matches the 1-in-3: +3, aug roll, rarity, desecrated blocker.
+    // on a magic base; +3, aug roll and rarity plus one exalt give the four fracturable mods.
     base: {
       label: "Magic amulet · +3 spell skills",
       type: "Stellar Amulet",
@@ -195,51 +148,14 @@ export const RECIPES: CraftRecipe[] = [
       { material: MATS.perfectAug, qtyPerAttempt: 1, note: "Only on open-prefix bases (the magic base's second affix, KB §1). Skip it when the prefix is taken." },
       { material: MATS.greaterEssenceOpulence, qtyPerAttempt: 1, note: "Guaranteed T1 rarity." },
       // KB §2 (poe2-crafting-knowledge.md): fracture needs ≥4 mods; desecrated counts, can't be fractured
-      { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 1, note: "Prefix desecration — the blocker: counts toward the 4-mod minimum but can't be fractured." },
-      { material: MATS.preservedCollarbone, qtyPerAttempt: 1 },
-      { material: MATS.fracturing, qtyPerAttempt: 1, note: "The 1-in-3 at exactly 4 mods (+3 + blocker + 2 others; ≥4 required). Miss = base survives as a normal +3 (resellable), only the orb is burned." },
+      { material: MATS.exalted, qtyPerAttempt: 1, note: "The 4th mod. A desecrated blocker no longer counts (1.0.0)." },
+      { material: MATS.fracturing, qtyPerAttempt: 1, note: "1-in-4 at exactly 4 fracturable mods (the minimum). Miss = base survives as a normal +3 (resellable), only the orb is burned." },
     ],
-    // 1/3 = odds at exactly 4 mods with one desecrated blocker (KB §2); more mods on the item = lower odds
-    hitRate: 0.33,
+    // 1.0.0: desecrated mods can't be fractured and the orb needs 4 fracturable mods (https://poe2db.tw/us/Version_1.0.0).
+    hitRate: 0.25,
     guide: GUIDES.amulet_fracture_plus3!,
   },
 
-  // 5) Rathpith Globe unique gamble ("wrath pit" from the Blood Mage video, decoded): Vaal
-  //    Cultivation Orb re-rolls the unique until the double per-100-Mana lines land. Mechanic
-  //    detail is partially UNVERIFIED — the guide says to test one cheap copy first.
-  {
-    key: "focus_rathpith_gamble",
-    domain: "weapon",
-    label: "Rathpith Globe · cultivation gamble",
-    base: {
-      label: "Rathpith Globe (corrupted)",
-      name: "Rathpith Globe",
-      corrupted: true,
-      stats: [],
-      note: "Vaal Cultivation only works on CORRUPTED Vaal uniques — buy the cheapest corrupted copies. Mods vary per copy; one wanted mana line already present = better start.",
-    },
-    result: {
-      label: "Rathpith · double per-100-Mana lines",
-      name: "Rathpith Globe",
-      corrupted: "any",
-      stats: [
-        { text: "Non-Channelling Spells deal #% increased Damage per 100 maximum Mana" },
-        // live trade2 wording (craft:check-stats): "Skills have … Spell Critical Hit Chance", not "Spells have … Critical Hit Chance"
-        { text: "Non-Channelling Skills have #% increased Spell Critical Hit Chance per 100 maximum Mana" },
-      ],
-      note: "Valued at the visible double-line floor (thin market). Reddit-reported: clean double-mana no-life-cost pieces ~600 div; players also report 300+ div spent dry — the tail is NOT in this number.",
-    },
-    materials: [
-      {
-        material: MATS.vaalCultivation,
-        qtyPerAttempt: 1,
-        note: "The bet (~3 div): replaces 1–2 mods with cultivated-pool mods (Life Cost Efficiency 8–15%, Ailment Magnitude per 100 Life, Damage per 100 Mana, Crit per 100 Mana).",
-      },
-      { material: MATS.divine, qtyPerAttempt: 0.1, note: "Value reroll on hits only." },
-    ],
-    hitRate: 0.05,
-    guide: GUIDES.focus_rathpith_gamble!,
-  },
 
   // 6) Putrefaction slot machine on cheap rare boots — quality+sockets BEFORE the corrupting omen.
   //    Two variants sharing the process: ES bases (caster buyers) and EV bases (attack buyers) —

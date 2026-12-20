@@ -76,7 +76,7 @@ export const GUIDES_7: Record<string, CraftGuide> = {
   belt_life_res_desecrated_hybrid: {
     goal: "Rare belt: life + two resistances + a desecrated elemental + chaos resistance hybrid, optionally flat Armour.",
     shopping:
-      "MAGIC belt with maximum Life (prefix) and a resistance (suffix), ilvl 65+ — the top belt life tier +(150–174) is modifier level 65 (RePoE); the compilation names no base or item level.",
+      "MAGIC belt with maximum Life (prefix) and a resistance (suffix), ilvl 65+ — the top belt life tier +(160–179) is modifier level 65 (RePoE); the compilation names no base or item level.",
     marketCheck: "Price rare belts with life + 60%+ resistances before buying the omens. The compilation rates it 'medium-high' difficulty.",
     phases: [
       ...resOpening("belt"),

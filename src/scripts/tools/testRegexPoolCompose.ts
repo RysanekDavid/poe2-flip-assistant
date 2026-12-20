@@ -213,7 +213,7 @@ function testJewelFixtures(jewel: RegexPool): void {
   const anyFive = composePool(jewel, POOL_HEADERS.jewel, { ...emptyPoolSelection("jewel"), mods: Object.fromEntries(five.map((id) => [id, "want" as const])) }, { maxChars: 250 });
   assert.equal(anyFive.reason, null);
   for (const chunk of anyFive.chunks) assert.doesNotThrow(() => compileSearch(chunk.text), `chunk compiles: ${chunk.text}`);
-  for (const id of ["HybridAbyssModJewelBleedChanceAndMagnitude", "HybridAbyssModJewelPoisonChanceAndMagnitude", "HybridAbyssModJewelWarcryBuffEffectAndDamage"]) {
+  for (const id of ["HybridAbyssModJewelAbyssalWastingEffect", "HybridAbyssModJewelElementalExposureEffect", "HybridAbyssModJewelWarcryBuffEffectAndDamage"]) {
     const all = composePool(jewel, POOL_HEADERS.jewel, { ...emptyPoolSelection("jewel"), mods: { [id]: "want" }, match: "all" }, { maxChars: 250 });
     assert.deepEqual(all.tokens.map((t) => t.alsoMatches), [[]], `${id}: "all" picks a fragment no other mod shows (${all.tokens.map((t) => t.text).join()})`);
   }

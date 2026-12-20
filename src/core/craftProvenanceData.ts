@@ -66,14 +66,6 @@ const PUTREFACTION_BOOTS: RecipeProvenance = {
 };
 
 const DATA: Record<string, RecipeProvenance> = {
-  jewel_suffix_push: {
-    patchVerified: "0.5.5b",
-    status: "draft",
-    sources: [anecdote("guide", "Crafting chat transcript (Contempt → +1 suffix → cranium → annul → chaos prefixes)", null)],
-    hitRateBasis: { basis: "unknown", n: null, note: "Curated estimate: the chat names no odds; Ancient Contempt's suffix-vs-prefix grant is the main gate (KB §6)." },
-    extraEntityRefs: [],
-    kbRuleRefs: ["§5", "§6"],
-  },
   bow_amanamu: {
     patchVerified: "0.5.5b",
     status: "reviewed",
@@ -95,20 +87,9 @@ const DATA: Record<string, RecipeProvenance> = {
     // base leg corrected to MAGIC on 2026-09-29; the finish still leans on an unconfirmed catalyst claim
     status: "draft",
     sources: [S11],
-    hitRateBasis: { basis: "creator_claim", n: null, note: "S11: ~1-in-3 to lock the +3 with a desecrated blocker at exactly 4 mods; KB §2 confirms the mechanic." },
+    hitRateBasis: { basis: "unknown", n: null, note: "1 in 4 on exactly 4 fracturable mods. S11's ~1-in-3 used a desecrated blocker, which 1.0.0 no longer allows." },
     extraEntityRefs: [],
     kbRuleRefs: ["§2", "§4", "§5"],
-  },
-  focus_rathpith_gamble: {
-    patchVerified: "0.5.5b",
-    status: "draft",
-    sources: [
-      anecdote("video", "Blood Mage showcase video (double-mana \"wrath pit\" Rathpith), video not located", null),
-      { kind: "kb", title: "Rathpith Globe cultivated mod pool", url: "https://www.poe2wiki.net/wiki/Rathpith_Globe", creator: null, date: null, datePrecision: null, tier: "secondary", ref: "docs/kb/breach.md" },
-    ],
-    hitRateBasis: { basis: "unknown", n: null, note: "Curated long-shot estimate; players report 300+ div spent without the double-mana hit." },
-    extraEntityRefs: ["unique-rathpith-globe"],
-    kbRuleRefs: ["§1"],
   },
   boots_putrefaction: PUTREFACTION_BOOTS,
   boots_putrefaction_ev: PUTREFACTION_BOOTS,
@@ -117,7 +98,7 @@ const DATA: Record<string, RecipeProvenance> = {
     patchVerified: "0.5.5b",
     status: "draft",
     sources: [S5],
-    hitRateBasis: { basis: "creator_claim", n: null, note: "S5: the fracture locks the +2 about 1-in-3; 0.2 folds in the finish's brick risk." },
+    hitRateBasis: { basis: "unknown", n: null, note: "Curated 0.15: 1-in-4 on 4 fracturable mods (1.0.0; S5's 1-in-3 used a desecrated blocker) folded with the finish's brick risk." },
     extraEntityRefs: [],
     kbRuleRefs: ["§2", "§5"],
   },
@@ -152,30 +133,6 @@ const DATA: Record<string, RecipeProvenance> = {
     hitRateBasis: { basis: "unknown", n: null, note: "Greater Essence of Opulence guarantees the T1-rarity result the leg searches; the Spirit jackpot is unpriced upside." },
     extraEntityRefs: [],
     kbRuleRefs: ["§1", "§4", "§5", "§7"],
-  },
-  ring_fractured_t1res: {
-    patchVerified: "0.5.5b",
-    status: "reviewed",
-    sources: [S21],
-    hitRateBasis: { basis: "unknown", n: null, note: "Curated estimate: the whittle loop runs until done, so variance sits in cost rather than in the hit." },
-    extraEntityRefs: [],
-    kbRuleRefs: ["§2", "§3", "§4", "§5"],
-  },
-  jewel_liquid_5mod_budget: {
-    patchVerified: "0.5.5b",
-    status: "draft",
-    sources: [S20, S4],
-    hitRateBasis: { basis: "creator_claim", n: 3, note: "S20: Contempt is \"always fifty-fifty\" (won 2 of 3), times a ~0.6 usable caster reveal." },
-    extraEntityRefs: [],
-    kbRuleRefs: ["§5", "§6", "§7"],
-  },
-  jewel_fractured_5mod: {
-    patchVerified: "0.5.5b",
-    status: "draft",
-    sources: [S20, S4],
-    hitRateBasis: { basis: "creator_claim", n: 5, note: "S20 locked 2 of 5 fractures, in line with KB §2's 1-in-3 with a blocker." },
-    extraEntityRefs: [],
-    kbRuleRefs: ["§2", "§5", "§6"],
   },
   // single compilation source for the quiver itself; the putrefaction mechanics are our own test (KB §9)
   quiver_putrefaction: {

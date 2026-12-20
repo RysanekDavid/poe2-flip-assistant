@@ -7,6 +7,14 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
+**Corrections 2026-12-20 (partial, game 1.0.0):** §2 — the blocker bullets now say what 1.0.0 does.
+
+**Corrections 2026-12-19 (partial, game 1.0.0):** §2 — the Fracturing Orb needs 4 FRACTURABLE mods
+and desecrated mods can't be fractured, so the desecrated-blocker trick is dead; Essence of the
+Breach and (Ancient) Potent Liquid Contempt now add Fractured mods. Source:
+[poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0) and the entity catalog (game data 1.0.0).
+Everything else in this file is still 0.5.x and unre-checked.
+
 **Corrections 2026-09-29 (partial):** the Orb of Alchemy and Orb of Annulment targets (§1) and the
 Lesser/regular/Greater essence target (§7) were added from datamined item text in the entity catalog `src/data/poe2/entities.json.gz` (game data 0.5.5b)
 and poe2db. The rest of the file is unchanged.
@@ -123,6 +131,11 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
 
 ## 2. Fracturing Orb (CONFIRMED, unanimous)
 
+> **1.0.0 (2026-12-19):** "Fracturing Orbs can now only be used on a Rare item with at least 4
+> Fracturable Modifiers (previously 4 Modifiers)" and "Desecrated Modifiers now state that they
+> cannot be Fractured" ([poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0)). A desecrated mod
+> no longer counts toward the minimum: odds are 1/4 at best. The blocker bullets below describe 0.5.x.
+
 - Target must be **RARE with ≥4 modifiers**; never unique/magic/normal/already-fractured. Item
   text: "Fracture a random modifier on a rare item with at least 4 modifiers" [verified-primary —
   entity catalog, game data 0.5.5b]. A uniform pick among the eligible (non-desecrated) mods is the
@@ -135,12 +148,12 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
   item already has a crafted mod.", because the fractured mod had been crafted by Concentrated Liquid
   Fear [community — [forum 3967316](https://www.pathofexile.com/forum/view-thread/3967316), 2026-06-17,
   n=1]. Fracturing a crafted mod uses up the one crafted-mod slot (§7) for good.
-- Creators fracture with the desecrated blocker still UNREVEALED (four 2026 videos,
-  docs/kb/sources/transcripts/25, 27, 28, 30). The "counts toward 4" rule below is confirmed for a
-  desecrated mod; that an unrevealed one behaves the same is creator-demonstrated only.
-- **Desecrated mods can't be fractured but DO count toward the 4-mod minimum** → the
-  1/4→1/3 odds trick (keeper + 2 junk + 1 desecrated) is real and optimal.
-- **Self-fracture of the wanted mod behind a desecrated blocker** [creator-demonstrated — Alohaa,
+- **Desecrated mods can't be fractured and do NOT count toward the 4-mod minimum** (1.0.0): the orb
+  needs 4 fracturable mods, so the best odds are 1-in-4 on exactly four of them
+  ([poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0)).
+- **0.5.x only, no longer works: the desecrated blocker** (keeper + 2 junk + 1 desecrated, 1-in-3).
+  Kept as a record because older videos teach it (docs/kb/sources/transcripts/25, 27, 28, 30).
+- **0.5.x only, no longer works: self-fracture of the wanted mod behind a desecrated blocker** [creator-demonstrated — Alohaa,
   docs/kb/sources/transcripts/32 (kPBToE_G5t8) at 0:51–1:46, item-level 82 Breach Ring]:
   (1) Annulment and re-roll until a tier-1 "to Attacks" flat lands; (2) Omen of Greater Exaltation
   + Greater Exalted Orb → two more mods; (3) add one desecrated mod → 4 mods, 3 the orb can pick;

@@ -1,6 +1,5 @@
 import { MATS } from "./craftMaterials";
 import { GUIDES_8 } from "./craftGuideData8";
-import { GUIDES_9 } from "./craftGuideData9";
 import type { CraftRecipe } from "./craftRecipes";
 
 /**
@@ -62,12 +61,12 @@ export const RECIPES_8: CraftRecipe[] = [
     purpose: "use",
     label: "Wand · cold spells + Liege elemental damage (craft to use)",
     base: {
-      label: "Magic wand · + cold spell levels + gain as cold (ilvl 65+)",
+      label: "Magic wand · + cold spell levels (ilvl 65+)",
       category: "weapon.wand",
       rarity: "magic",
       ilvlMin: 65, // Amanamu's (74–89)% increased Elemental Damage wand prefix is modifier level 65 (RePoE)
       stats: [{ text: "# to Level of all Cold Spell Skills", min: 1 }],
-      note: `${USE_NOTE} MAGIC wand with + to Level of all Cold Spell Skills and a gain-as-extra-cold prefix.`,
+      note: `${USE_NOTE} MAGIC wand with + to Level of all Cold Spell Skills.`,
     },
     result: {
       label: "Rare wand · cold levels + spell + elemental damage",
@@ -103,7 +102,7 @@ export const RECIPES_8: CraftRecipe[] = [
       type: "Dueling Wand",
       rarity: "normal",
       ilvlMin: 80,
-      ilvlMax: 80, // ilvl 81 opens the +5 element-spell suffixes (RePoE) — a different product
+      ilvlMax: 80, // the source's choice; 1.0.0 tops the wand spell-damage tier at modifier level 80
       stats: [],
       note: "NORMAL Dueling Wand at item level exactly 80. The creator buys the exceptional 2-socket ones; this search can't filter sockets, so the price is the cheapest ilvl-80 Dueling Wand.",
     },
@@ -113,8 +112,8 @@ export const RECIPES_8: CraftRecipe[] = [
       rarity: "magic",
       ilvlMin: 80,
       ilvlMax: 80,
-      stats: [{ text: "#% increased Spell Damage", min: 105, tier: 1 }],
-      note: "Valued from instant-buyout comparables: magic ilvl-80 Dueling Wands with T1 (105–119)% increased Spell Damage. Spell crit, +4 spell levels and 30%-quality misses also sell; the EV does not count them.",
+      stats: [{ text: "#% more Spell Damage", min: 52, tier: 1 }],
+      note: "Valued from instant-buyout comparables: magic ilvl-80 Dueling Wands with T1 (52–57)% more Spell Damage. Spell crit, +3 spell levels and 30%-quality misses also sell; the EV does not count them.",
     },
     materials: [
       { material: MATS.etcher, qtyPerAttempt: 20, note: "Quality to 20% — worst-case count." },
@@ -125,49 +124,4 @@ export const RECIPES_8: CraftRecipe[] = [
     guide: GUIDES_8.wand_ilvl80_perfect_orb_lottery!,
   },
 
-  // 4) +4 wand with two alloys, sold right after the fracture (Belton). hitRate 1/3: the fracture picks
-  //    one of three mods; the leg prices the best outcome (fractured +4).
-  {
-    key: "wand_plus4_alloy_fracture",
-    domain: "weapon",
-    label: "Wand · +4 spells, two alloys, fractured",
-    base: {
-      label: "Magic wand · +4 spell levels, open prefix (ilvl 80)",
-      category: "weapon.wand",
-      rarity: "magic",
-      ilvlMin: 80,
-      ilvlMax: 80, // the craft's later Whittles rely on no ilvl-81 mods (video 8:33–8:42)
-      stats: [
-        { text: "# to Level of all Spell Skills", min: 4 },
-        { text: "# Empty Prefix Modifiers", min: 1, group: "pseudo" },
-      ],
-      note: "MAGIC ilvl-80 wand with +4 to Level of all Spell Skills and an open prefix. Sockets are not filtered.",
-    },
-    result: {
-      label: "Rare ilvl-80 wand · FRACTURED +4 spell levels",
-      category: "weapon.wand",
-      rarity: "rare",
-      ilvlMin: 80,
-      stats: [
-        { text: "# to Level of all Spell Skills", min: 4, group: "fractured", tier: 1 },
-        { text: "#% increased Cast Speed", group: "crafted", tier: 2 }, // the Transcendent Alloy's crafted line
-      ],
-      note: "Valued from instant-buyout comparables: rare wands with a fractured +4 to Level of all Spell Skills, with cast speed when enough are listed. A fractured alloy mod (the other two outcomes) also sells; the EV does not count it.",
-    },
-    materials: [
-      { material: MATS.greaterEssenceSorcery, qtyPerAttempt: 1, note: "Spell Damage prefix; makes the wand rare." },
-      { material: MATS.astridsCreativity, qtyPerAttempt: 1, note: "'Can have 1 additional Crafted Modifiers' (poe2db)." },
-      { material: MATS.omenSinistralCrystallisation, qtyPerAttempt: 2, note: "One per alloy — activate after the essence." },
-      { material: MATS.transcendentAlloy, qtyPerAttempt: 1, note: "Crafted cast speed + gain as extra cold (suffix)." },
-      { material: MATS.omenSinistralExaltation, qtyPerAttempt: 1, note: "Forces the throwaway prefix the Celestial Alloy replaces." },
-      { material: MATS.exalted, qtyPerAttempt: 1, note: "The throwaway prefix." },
-      { material: MATS.celestialAlloy, qtyPerAttempt: 1, note: "Crafted +1 spell levels + maximum Mana (prefix)." },
-      { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 1, note: "The blocker goes on the prefix side." },
-      { material: MATS.omenTheLiege, qtyPerAttempt: 1, note: "Makes the later reveal an Amanamu mod." },
-      { material: MATS.preservedJawbone, qtyPerAttempt: 1, note: "The fracture blocker." },
-      { material: MATS.fracturing, qtyPerAttempt: 1, note: "1 in 3 per mod with the blocker (KB §2)." },
-    ],
-    hitRate: 0.33,
-    guide: GUIDES_9.wand_plus4_alloy_fracture!,
-  },
 ];

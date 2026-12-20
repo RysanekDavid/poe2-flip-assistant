@@ -83,7 +83,7 @@ export const MATS = {
   greaterEssenceRuin: { id: "greater-essence-of-ruin", label: "Greater Essence of Ruin", group: "essence" },
   // poe2db: armour/belt/jewellery "+(31—35)% to Cold Resistance" suffix (RePoE CurrencyGreaterEssenceColdResist)
   greaterEssenceThawing: { id: "greater-essence-of-thawing", label: "Greater Essence of Thawing", group: "essence" },
-  // poe2db: quarterstaves "Adds (56—70) to (84—107) Fire Damage" prefix (RePoE CurrencyGreaterEssenceFire)
+  // poe2db: two-hand weapons incl. quarterstaves "Adds (51—64) to (77—98) Fire Damage" prefix (RePoE CurrencyGreaterEssenceFire)
   greaterEssenceFlames: { id: "greater-essence-of-flames", label: "Greater Essence of Flames", group: "essence" },
   // poe2db: "(68—79)% increased Armour, Evasion and Energy Shield" prefix on helmets/body armours/…
   greaterEssenceEnhancement: { id: "greater-essence-of-enhancement", label: "Greater Essence of Enhancement", group: "essence" },
@@ -170,6 +170,8 @@ export const MATS = {
   // --- runes (ninja category "Runes") ---
   // Gloves only: "Can roll Decay modifiers" (RePoE RuneWarpingDecayInfluence); cannot be retrieved or replaced.
   katlasGloom: { id: "katlas-gloom", label: "Katla's Gloom", group: "rune" },
+  // Gloves only: "Can roll Marksman modifiers" (RePoE RuneWarpingMarksmanInfluence); cannot be retrieved or replaced.
+  kolrsHunt: { id: "kolrs-hunt", label: "Kolr's Hunt", group: "rune" },
   ironRune: { id: "iron-rune", label: "Iron Rune", group: "rune" },
   perfectIronRune: { id: "perfect-iron-rune", label: "Perfect Iron Rune", group: "rune" },
   // "Place into an Augment Socket containing any tiered Rune to upgrade that Rune" (item text).
