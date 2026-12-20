@@ -7,7 +7,8 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
-**Corrections 2026-12-20 (partial, game 1.0.0):** §2 — the blocker bullets now say what 1.0.0 does.
+**Corrections 2026-12-20 (partial, game 1.0.0):** §2 and top rule 7 — the blocker no longer works, and
+the bullets say what 1.0.0 does.
 
 **Corrections 2026-12-19 (partial, game 1.0.0):** §2 — the Fracturing Orb needs 4 FRACTURABLE mods
 and desecrated mods can't be fractured, so the desecrated-blocker trick is dead; Essence of the
@@ -136,10 +137,10 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
 > cannot be Fractured" ([poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0)). A desecrated mod
 > no longer counts toward the minimum: odds are 1/4 at best. The blocker bullets below describe 0.5.x.
 
-- Target must be **RARE with ≥4 modifiers**; never unique/magic/normal/already-fractured. Item
+- Target must be **RARE with ≥4 fracturable modifiers** (1.0.0); never unique/magic/normal/already-fractured. Item
   text: "Fracture a random modifier on a rare item with at least 4 modifiers" [verified-primary —
   entity catalog, game data 0.5.5b]. A uniform pick among the eligible (non-desecrated) mods is the
-  standard community assumption, never tested [unverified]; 1-in-3-style odds rest on it.
+  standard community assumption, never tested [unverified]; 1-in-4-style odds rest on it.
 - **One fracture per item, ever.**
 - **Crafted mods can be fractured** [single-source — creator-only: a Fracturing Orb landed on a
   crafted alloy mod (cast speed) on Belton's +4 wand, docs/kb/sources/transcripts/25 at 1:54–2:47
@@ -150,7 +151,10 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
   n=1]. Fracturing a crafted mod uses up the one crafted-mod slot (§7) for good.
 - **Desecrated mods can't be fractured and do NOT count toward the 4-mod minimum** (1.0.0): the orb
   needs 4 fracturable mods, so the best odds are 1-in-4 on exactly four of them
-  ([poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0)).
+  ([poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0)). The craft planner and craft moves
+  apply this: they fracture a LANDED wanted mod, never the last one, on four fracturable mods —
+  never Greater Exaltation (owner rule); a crafted or alloy keeper would be fracturable too (Belton,
+  transcript 25 at 1:54–2:47).
 - **0.5.x only, no longer works: the desecrated blocker** (keeper + 2 junk + 1 desecrated, 1-in-3).
   Kept as a record because older videos teach it (docs/kb/sources/transcripts/25, 27, 28, 30).
 - **0.5.x only, no longer works: self-fracture of the wanted mod behind a desecrated blocker** [creator-demonstrated — Alohaa,
@@ -158,11 +162,7 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
   (1) Annulment and re-roll until a tier-1 "to Attacks" flat lands; (2) Omen of Greater Exaltation
   + Greater Exalted Orb → two more mods; (3) add one desecrated mod → 4 mods, 3 the orb can pick;
   (4) Fracturing Orb → "a one in three chance to hit" the flat; a miss means a new base;
-  (5) remove the two loose mods, then Chaos Orb ~200–300 times for the second tier-1 flat. The
-  craft planner plans the same shape (fracture a LANDED wanted mod, never the last one) with its own
-  clicks to 3 mods — never Greater Exaltation (owner rule). The 1-in-3 rests on the uniform-pick
-  assumption above; a crafted or alloy keeper would be fracturable too (Belton, transcript 25 at
-  1:54–2:47).
+  (5) remove the two loose mods, then Chaos Orb ~200–300 times for the second tier-1 flat.
 - Fractured mod **values are Divine-proof** (bug fixed 0.2.0e). 0.5.1 hotfixes closed every
   un-fracture bypass (Runeforging; Fluxes; Passion/Breath/Ire/Betrayal of Aldur transforms).
 
@@ -575,8 +575,8 @@ Source: creator league review (single-source, practitioner-grade — the "zero t
    Buying the wrong tier = pure loss.
 6. **Putrefaction corrupts** — quality + sockets FIRST; base's existing mods are irrelevant
    (buy the cheapest correct-defence-type rare).
-7. **Fracture with a desecrated blocker**: 4-mod rare incl. 1 desecrated → 1-in-3 on the
-   keeper instead of 1-in-4. One fracture per item, ever; fractured values are Divine-proof.
+7. **Fracturing needs 4 fracturable mods** (1.0.0): desecrated mods neither count nor get picked,
+   so the old blocker trick is dead. One fracture per item, ever; fractured values are Divine-proof.
 8. **PoE2 Chaos ≠ reroll** — it eats one random EXISTING mod. Filling empty slots = Exalts;
    removals under Sinistral/Dextral Erasure omens only.
 9. **One crafted mod + one desecrated mod per item** — plan the whole sequence around those

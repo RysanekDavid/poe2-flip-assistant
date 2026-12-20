@@ -16,7 +16,7 @@ import { entityById } from "../core/entities/load";
 import { CRAFT_MINING_DIR, loadCraftMining, readCraftMining } from "../core/research/craftMining/load";
 import { OUT_OF_PATCH } from "../core/research/craftMining/outOfPatch";
 import { craftVideoExtractionSchema, priorsFileSchema, routeFileSchema } from "../core/research/craftMining/schema";
-import { PLANNER_METHOD_IDS } from "../core/research/craftMining/schemaParts";
+import { PLANNER_METHOD_IDS, RETIRED_METHOD_IDS } from "../core/research/craftMining/schemaParts";
 import { ALL_METHODS } from "../core/tools/planner/methods";
 import { VALID_EXTRACTION, VALID_PRIORS, VALID_ROUTE_FILE } from "./craftMiningFixtures";
 
@@ -52,8 +52,8 @@ ok("committed craft-mining tree parses with every cross-check", () => {
   assert.ok(groups.some((g) => g.count === 3 && g.anyOf.some((m) => m.family === "PhysicalDamage")), "attack flats are an any-of group incl. phys");
 });
 
-ok("method vocabulary equals the planner's ALL_METHODS ids", () => {
-  assert.deepEqual([...PLANNER_METHOD_IDS].sort(), ALL_METHODS.map((m) => m.id).sort());
+ok("method vocabulary equals the planner's ALL_METHODS ids plus the retired ones", () => {
+  assert.deepEqual([...PLANNER_METHOD_IDS].sort(), [...ALL_METHODS.map((m) => m.id), ...RETIRED_METHOD_IDS].sort());
 });
 
 ok("out-of-patch table: entities exist, patch-notes threads are the ones the crafting KB cites", () => {

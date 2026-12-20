@@ -109,9 +109,9 @@ function assertBoundsAdmissible(ctx: PlanCtx, states: readonly PlanState[], name
  * catalysed slams cost more, so more cheaper-looking states are expanded before the plan settles.
  */
 const PINS: ReadonlyArray<Case & { expanded: number }> = [
-  { name: "owner flat ring", req: OWNER_FLAT_RING, prices: pricesWithoutCatalysts, expanded: 1628 },
-  { name: "six singles T9 flats + cast/rarity/fire", req: SIX_T9_MIX, prices: fixturePrices, expanded: 2724 },
-  { name: "six singles T8 flats + cast + fire/cold", req: SIX_T8_MIX, prices: fixturePrices, expanded: 1557 },
+  { name: "owner flat ring", req: OWNER_FLAT_RING, prices: pricesWithoutCatalysts, expanded: 1184 },
+  { name: "six singles T9 flats + cast/rarity/fire", req: SIX_T9_MIX, prices: fixturePrices, expanded: 2045 },
+  { name: "six singles T8 flats + cast + fire/cold", req: SIX_T8_MIX, prices: fixturePrices, expanded: 1485 },
 ];
 
 function testBudgetPins(cat: CraftCatalog): void {
@@ -125,18 +125,17 @@ function testBudgetPins(cat: CraftCatalog): void {
 }
 
 const rare = (affixes: PlanAffix[]): PlanState => canonical({ rarity: "Rare", affixes, quality: 0, catalyst: null });
-const blockerP: PlanAffix = { ...junk("prefix", "desecrated"), unrevealed: true };
 
-/** A crafted keeper (the alloy) is lockable like an explicit one: the blocker comes, then the fracture. */
+/** A crafted keeper (the alloy) is lockable like an explicit one: a fourth mod, then the fracture. */
 function testCraftedKeeper(cat: CraftCatalog): void {
   const req: PlanRequest = { itemClass: "Rings", base: "Ruby Ring", ilvl: 82, targets: [target("PhysicalDamage", "prefix", "AddedPhysicalDamage7"), target("IncreasedAttackSpeedNoCastSpeed", "suffix", "AlloyAttackSpeedRing1")], includeUnverified: true, quality: null };
   const { ctx } = buildCtx(req, deps(cat, fixturePrices()));
   const alloy = targetAffix("suffix", 1, "crafted");
   const three = rare([alloy, junk("prefix"), junk("suffix")]);
-  assert.ok(movesFrom(three, ctx).some((m) => /^blocker-/.test(m.move.methodId)), "3 mods holding the crafted alloy, the flat missing: the blocker makes the 4th");
-  const fr = movesFrom(rare([alloy, junk("suffix"), junk("prefix"), blockerP]), ctx).filter((m) => m.move.methodId === "fracture");
+  assert.ok(movesFrom(three, ctx).some((m) => m.move.methodId.startsWith("plant-junk")), "3 mods holding the crafted alloy, the flat missing: a throwaway makes the 4th");
+  const fr = movesFrom(rare([alloy, junk("suffix"), junk("prefix"), junk("suffix")]), ctx).filter((m) => m.move.methodId === "fracture");
   assert.equal(fr.length, 1, "the alloy is the one fracture aim");
-  assert.equal(fr[0]!.move.odds.point, 1 / 3, "4 mods, the blocker can't be picked → 1/3");
+  assert.equal(fr[0]!.move.odds.point, 1 / 4, "4 fracturable mods → 1/4");
 }
 
 /** P keeps counting another wanted mod as a miss; the text says so and tells the player to keep that item. */
@@ -144,7 +143,7 @@ function testFractureMissText(cat: CraftCatalog): void {
   const { ctx } = buildCtx(OWNER_POOL_RING({ kind: "clean" }, null, 9), deps(cat, fixturePrices()));
   const flat0 = targetAffix("prefix", 0, "explicit", 0);
   const flat1 = targetAffix("prefix", 1, "explicit", 1);
-  const lone = movesFrom(rare([flat0, junk("suffix"), junk("suffix"), blockerP]), ctx).find((m) => m.move.methodId === "fracture")!.move;
+  const lone = movesFrom(rare([flat0, junk("suffix"), junk("suffix"), junk("prefix")]), ctx).find((m) => m.move.methodId === "fracture")!.move;
   assert.match(lone.steps[0]!.onFail ?? "", /^A throwaway fractured → .*start over on a new base/);
   assert.doesNotMatch(lone.steps[0]!.onFail ?? "", /Another wanted mod/, "no other wanted mod: one miss case");
   assert.doesNotMatch(lone.odds.formula, /count/, "no other wanted mod: nothing to explain");

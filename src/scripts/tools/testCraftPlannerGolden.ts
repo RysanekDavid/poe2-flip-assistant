@@ -2,7 +2,7 @@
  * recipe's macro sequence, materials and retry structure. Owner rule (2026-10-02): the planner
  * never buys a base that already carries a target, so the two recipes that START from a bought
  * fractured target (ring_fractured_t1res, amulet_fracture_plus3) are rebuilt with the planner's own
- * fracture (blocker + 1-in-3) in front — the rest must match. Imported by testCraftPlanner.ts. */
+ * fracture (1-in-4 on four fracturable mods) in front — the rest must match. Imported by testCraftPlanner.ts. */
 import assert from "node:assert/strict";
 import { RECIPES } from "../../core/craftRecipes";
 import { flattenGuide, resolveRetry } from "../../core/craftRetry";
@@ -101,33 +101,33 @@ function testBreachRing(cat: CraftCatalog): void {
  */
 function testFracturedResRing(cat: CraftCatalog): void {
   const p = plan(cat, FRACTURED_T1RES_RING);
-  assertInOrder(methods(p), ["acquire-normal", /^magic-loop/, /^blocker-/, "fracture", "strip-junk", "chaos-loop", "erasure-loop-suffix", /^desecrate-/], "ring_fractured_t1res");
+  assertInOrder(methods(p), ["acquire-normal", /^magic-loop/, "fracture", "strip-junk", "chaos-loop", "erasure-loop-suffix", /^desecrate-/], "ring_fractured_t1res");
   assert.ok(!methods(p).some((m) => m.endsWith("-catalysing")), `no catalysed slam at the creators' ×2: ${methods(p).join(", ")}`);
   const fracture = stepOf(p, /^fracture$/);
   assert.equal(fracture.odds.basis, "exact");
-  assert.equal(fracture.odds.point, 1 / 3, "4 mods, 1 desecrated blocker → 1/3");
-  assert.equal(fracture.restartP, 1 / 3);
+  assert.equal(fracture.odds.point, 1 / 4, "4 mods, no blocker → 1/4");
+  assert.equal(fracture.restartP, 1 / 4);
   assert.deepEqual(fracture.instructions[0]!.retryTo, { phase: p.steps[0]!.phase, step: 1 }, "a missed fracture restarts on a new base");
   const mats = guideMats(p);
-  for (const id of ["chaos", "exalted", "omen-of-dextral-erasure", "preserved-collarbone", "annul", "fracturing-orb"]) {
+  for (const id of ["chaos", "exalted", "omen-of-dextral-erasure", "ancient-collarbone", "annul", "fracturing-orb"]) {
     assert.ok(mats.has(id), `fractured-res plan uses ${id}`);
   }
   for (const id of ["perfect-exalted-orb", "omen-of-catalysing-exaltation", "eshs-catalyst", "xophs-catalyst"]) assert.ok(!mats.has(id), `fractured-res plan skips the catalysed slam's ${id}`);
-  // the magic loop's quantities are paid once per fracture attempt: ×3 before the 1-in-3
+  // the magic loop's quantities are paid once per fracture attempt: ×4 before the 1-in-4
   const loop = stepOf(p, /^magic-loop/);
   const transmute = loop.materials.find((m) => /transmutation/.test(m.id));
-  assert.equal(transmute?.qty.point, 3, "pre-fracture work is bought 3 times on average");
+  assert.equal(transmute?.qty.point, 4, "pre-fracture work is bought 4 times on average");
   assertRetries(p);
 }
 
 function testFracturePlus3(cat: CraftCatalog): void {
   const p = plan(cat, FRACTURE_PLUS3_AMULET);
-  assertInOrder(methods(p), ["acquire-normal", /^magic-loop/, "essence-greater:greater-essence-of-opulence", /^blocker-/, "fracture"], "amulet_fracture_plus3");
+  assertInOrder(methods(p), ["acquire-normal", /^magic-loop/, "essence-greater:greater-essence-of-opulence", "fracture"], "amulet_fracture_plus3");
   assert.equal(methods(p).at(-1), "fracture", "the fracture is the last step: the +3 and the rarity are then both done");
   const fracture = stepOf(p, /^fracture$/);
-  assert.equal(fracture.odds.point, 1 / 3, "+3, rarity, a throwaway and the blocker → 1-in-3 (KB §2)");
+  assert.equal(fracture.odds.point, 1 / 4, "+3, rarity and two throwaways → 1-in-4 (KB §2)");
   const mats = guideMats(p);
-  for (const id of ["greater-essence-of-opulence", "preserved-collarbone", "fracturing-orb"]) assert.ok(mats.has(id), `amulet plan uses ${id}`);
+  for (const id of ["greater-essence-of-opulence", "exalted", "fracturing-orb"]) assert.ok(mats.has(id), `amulet plan uses ${id}`);
   const essence = stepOf(p, /^essence-greater/);
   assert.equal(essence.odds.basis, "exact");
   assertRetries(p);

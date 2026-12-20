@@ -14,6 +14,7 @@ import { readGoldenEntries, readPriceSnapshot } from "../../core/research/craftM
 import { buildSnapshot, priceSnapshotSchema } from "../../core/research/craftMining/goldenPrices";
 import { goldenEntrySchema, GOLDEN_TAGS, type GoldenEntryInput } from "../../core/research/craftMining/goldenSchema";
 import { macroOf, MACRO_METHOD_IDS, METHOD_TAGS, planTags, START_METHOD_IDS, stepTags, STEP_PATTERNS } from "../../core/research/craftMining/goldenTags";
+import { RETIRED_METHOD_IDS } from "../../core/research/craftMining/schemaParts";
 import { BREACH_RING, FOUR_FLAT_DUSK, FRACTURE_PLUS3_AMULET, FRACTURED_T1RES_RING, OWNER_FLAT_RING, OWNER_POOL_RING, fixturePrices } from "../tools/plannerFixtures";
 import { runBenchmarkCases } from "./craftEvalBenchmarkCases";
 import { runScoreCases } from "./craftEvalScoreCases";
@@ -111,7 +112,7 @@ ok("price snapshot: keeps planner materials only, lists the unpriced, derives Ex
 });
 
 ok("tag table: one row per planner method and start move, each with exactly one step pattern", () => {
-  const ids = [...ALL_METHODS.map((m) => m.id), ...START_METHOD_IDS].sort();
+  const ids = [...ALL_METHODS.map((m) => m.id), ...START_METHOD_IDS, ...RETIRED_METHOD_IDS].sort();
   assert.deepEqual(Object.keys(METHOD_TAGS).sort(), ids);
   assert.deepEqual([...MACRO_METHOD_IDS].sort(), ids);
   for (const id of ids) assert.ok(STEP_PATTERNS.some(([, m]) => m === id), `${id} has a step pattern`);

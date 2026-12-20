@@ -129,6 +129,18 @@ function testDesecrated(cat: CraftCatalog): void {
   assert.equal(putre.label, "Omen of Putrefaction + Preserved Collarbone");
 }
 
+/** 1.0.0: the Fracturing Orb needs 4 FRACTURABLE mods, so a desecrated mod no longer makes the 4th. */
+function testFractureSkipsDesecrated(cat: CraftCatalog): void {
+  const rare = (prefixes: string[]) =>
+    classify(cat, itemText({ ...RING, rarity: "Rare", ilvl: 82, lines: ringLines(cat, prefixes, ["FireResistance"], [ringDesecratedSuffix(cat)]) }));
+  const three = evaluateRules(rare(["IncreasedLife"]));
+  assert.match(three.blocked.find((b) => b.id === "fracture")?.reason ?? "", /4 fracturable mods .* has 2/);
+  const fourWithOne = evaluateRules(rare(["IncreasedLife", "IncreasedMana"]));
+  assert.match(fourWithOne.blocked.find((b) => b.id === "fracture")?.reason ?? "", /has 3/, "4 mods, 1 desecrated → blocked");
+  const five = evaluateRules(rare(["IncreasedLife", "IncreasedMana", "FireDamage"])).moves.find((m) => m.id === "fracture");
+  assert.ok(five?.notes.some((n) => /can't land on a desecrated mod/.test(n)), "4 fracturable + 1 desecrated → legal, with the note");
+}
+
 function testLocksAndUnknowns(cat: CraftCatalog): void {
   const base = { ...RING, rarity: "Rare" as const, ilvl: 82, lines: ringLines(cat, ["IncreasedLife"], ["FireResistance"]) };
   const corrupted = classify(cat, itemText({ ...base, extra: ["Corrupted"] }));
@@ -223,6 +235,7 @@ testTwoAndTwo(cat);
 testSample(cat);
 testMagic(cat);
 testDesecrated(cat);
+  testFractureSkipsDesecrated(cat);
 testLocksAndUnknowns(cat);
 testAdvanced(cat);
 runJewelAndTagCases(cat);

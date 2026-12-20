@@ -6,8 +6,7 @@ import { makeMove, mat, once, sideOmen, step, targetText, type MoveSpec } from "
 import { rankCost } from "./rank";
 import { JEWEL_REVEAL_ASSUMPTION, JEWEL_REVEAL_TEST, revealOdds, type BoneKind, type RevealOdds } from "./reveal";
 import { sources, type SourceId } from "./sources";
-import { exact } from "./odds";
-import { acceptedMods, aimable, hasKind, isMet, junk, landAffix, openOf, present, SIDES, withAffixes, withLanded, without } from "./state";
+import { acceptedMods, aimable, hasKind, junk, landAffix, openOf, present, withAffixes, withLanded, without } from "./state";
 import type { Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
 
 /**
@@ -17,7 +16,6 @@ import type { Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
  * the desecrated mod → the next bone. Works for desecrated-pool targets and, since the Well's
  * options include the base's ordinary mods, for ordinary ones too (attack flats on rings, every
  * creator's last prefix). One desecrated mod per item (KB §5), so this lands one target at most.
- * Also: the fracture blocker (an unrevealed desecrated throwaway) and its removal.
  */
 
 /** The bone that desecrates each planner class (the UI shows its art on desecrated-pool mods). */
@@ -193,67 +191,6 @@ function desecrateSpec(state: PlanState, ctx: PlanCtx, t: ResolvedTarget, d: Des
   };
 }
 
-/**
- * A fracture is coming: a target the player wants fractured, or — the self-fracture (Alohaa, KB §2) —
- * an unfractured 3-mod item holding a landed target the Fracturing Orb can lock (explicit or crafted,
- * revealed: the same keepers as methodsPrep fracture()) while another natural target is still
- * missing (the blocker makes the 4th mod; fracturing the last target would protect nothing).
- */
-function fracturePending(state: PlanState, ctx: PlanCtx): boolean {
-  if (hasKind(state, "fractured")) return false;
-  if (ctx.targets.some((t) => t.fractured)) return true;
-  if (state.affixes.length !== 3) return false;
-  const lockable = state.affixes.filter((a) => a.target != null && !a.unrevealed && (a.kind === "explicit" || a.kind === "crafted"));
-  return lockable.some((a) => ctx.targets.some((t) => t.idx !== a.target && t.source === "natural" && !isMet(ctx, state, t.idx)));
-}
-
-/** An UNREVEALED desecrated throwaway: counts toward the Fracturing Orb's 4 mods, can't be fractured (KB §2). */
-function blocker(state: PlanState, ctx: PlanCtx): Move[] {
-  if (!fracturePending(state, ctx) || ctx.targets.some((t) => t.source === "desecrated")) return [];
-  const out: Move[] = [];
-  for (const side of SIDES) {
-    const d = desecration(ctx, state, side, "preserved");
-    if (!d) continue;
-    const mats = [mat(d.omen.key), d.bone];
-    const move = makeMove(ctx, {
-      methodId: `blocker-${side}`,
-      title: "Fracture blocker",
-      next: withAffixes(state, [...state.affixes, { ...junk(side, "desecrated"), unrevealed: true }]),
-      steps: [step({ do: `${mats.map((m) => m.label).join(" + ")} → a desecrated ${side}; leave it UNREVEALED.`, why: "It counts toward the Fracturing Orb's 4 mods but can't be fractured, so the fracture odds improve.", mats, sources: sources("kb-fracture", "creators") })],
-      uses: mats.map(once),
-      odds: exact(1, "any desecrated mod blocks"),
-      grade: "ss",
-      adds: true,
-      coreUnknown: d.coreUnknown,
-      facts: ["An unrevealed desecrated mod counting toward the 4 is shown in creator videos, not confirmed by game data."],
-      checks: [{ state, rules: ["bone-preserved", d.omen.rule] }],
-    });
-    if (move) out.push(move);
-  }
-  return out;
-}
-
-/** A throwaway desecrated mod (the spent fracture blocker) → Omen of Light + Annulment frees the one desecrated slot. */
-function stripDesecrated(state: PlanState, ctx: PlanCtx): Move[] {
-  const gone = state.affixes.find((a) => a.kind === "desecrated" && a.target == null);
-  const wantsOne = ctx.targets.some((t) => t.source !== "essence" && !t.fractured && !present(state, t.idx));
-  if (state.rarity !== "Rare" || !gone || !wantsOne) return [];
-  const move = makeMove(ctx, {
-    methodId: "strip-desecrated",
-    title: "Clear the desecrated slot",
-    next: withAffixes(state, without(state, gone)),
-    steps: [step({ do: "Omen of Light + Orb of Annulment → removes the desecrated throwaway.", why: "Light makes the Annulment remove only desecrated mods, so nothing else goes; an item holds one desecrated mod, and this frees it for the next bone.", mats: [mat("omenLight"), mat("annul")], sources: sources("kb-omens", "kb-desecration") })],
-    uses: [once(mat("omenLight")), once(mat("annul"))],
-    odds: exact(1, "the only desecrated mod is the throwaway"),
-    grade: gone.unrevealed ? "ss" : "vp",
-    facts: gone.unrevealed ? ["Omen of Light taking an UNREVEALED desecrated mod is our reading of its text (\"remove only Desecrated modifiers\"); creators strip the blocker without naming how."] : [],
-    checks: [{ state, rules: ["omen-light"] }],
-  });
-  return move ? [move] : [];
-}
-
 export const DESECRATE_METHODS: readonly Method[] = [
   { id: "desecrate", order: 60, moves: desecrateLoop },
-  { id: "strip-desecrated", order: 62, moves: stripDesecrated },
-  { id: "blocker", order: 75, moves: blocker },
 ];

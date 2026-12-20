@@ -1,6 +1,6 @@
 /* Craft planner PR-A cases: fracture the wanted mod. The Fracturing Orb may lock a landed natural
- * target (not only one the player flagged fractured) while another is still missing, behind an
- * unrevealed desecrated blocker at 1-in-3 (Alohaa, KB §2); the Chaos loop runs on any all-throwaway
+ * target (not only one the player flagged fractured) while another is still missing, at 1-in-4 on four
+ * fracturable mods (desecrated ones don't count, 1.0.0, KB §2); the Chaos loop runs on any all-throwaway
  * rare; the owner's T1 pool ring no longer whittles; an allowance base starts from Alchemy (G1).
  * Imported by testCraftPlanner.ts. */
 import assert from "node:assert/strict";
@@ -22,18 +22,18 @@ const movesOf = (state: PlanState, ctx: PlanCtx, methodId: string | RegExp): Mov
   movesFrom(state, ctx)
     .map((m) => m.move)
     .filter((m) => (typeof methodId === "string" ? m.methodId === methodId : methodId.test(m.methodId)));
-const blockerP: PlanAffix = { ...junk("prefix", "desecrated"), unrevealed: true };
+const desecratedP: PlanAffix = { ...junk("prefix", "desecrated"), unrevealed: true };
 /** The owner's ring as a pool with top-tier (T1 of 9) flats: three prefix slots, two suffix slots. */
 const T9_POOL = OWNER_POOL_RING({ kind: "clean" }, null, 9);
 
-/** {flat 1 P, junk S, junk S, unrevealed desecrated P}, nothing flagged fractured: one fracture, 1-in-3. */
+/** {flat 1 P, junk S, junk S, junk P}, nothing flagged fractured: one fracture, 1-in-4. */
 function testSelfFractureOdds(cat: CraftCatalog): void {
   const ctx = ctxOf(cat, T9_POOL);
   const flat = targetAffix("prefix", 0, "explicit", 0);
-  const fr = movesOf(rare([flat, junk("suffix"), junk("suffix"), blockerP]), ctx, "fracture");
+  const fr = movesOf(rare([flat, junk("suffix"), junk("suffix"), junk("prefix")]), ctx, "fracture");
   assert.equal(fr.length, 1, "exactly one fracture move: the landed flat");
-  assert.equal(fr[0]!.odds.point, 1 / 3, "4 mods, 1 desecrated → 1/3");
-  assert.equal(fr[0]!.restartP, 1 / 3, "a miss restarts on a new base");
+  assert.equal(fr[0]!.odds.point, 1 / 4, "4 fracturable mods → 1/4");
+  assert.equal(fr[0]!.restartP, 1 / 4, "a miss restarts on a new base");
   const check = fr[0]!.steps[0]!.check ?? "";
   assert.ok(check.startsWith(modOf(ctx, flat).text.split("\n").join(" / ")) && !check.includes("any of"), `a pool slot names the landed candidate: ${check}`);
   assert.ok(fr[0]!.next.affixes.some((a) => a.kind === "fractured" && a.target === 0 && a.alt === 0), "the flat ends up fractured");
@@ -43,20 +43,22 @@ function testSelfFractureOdds(cat: CraftCatalog): void {
 function testFracturePrune(cat: CraftCatalog): void {
   const single = ctxOf(cat, { itemClass: "Rings", base: "Ruby Ring", ilvl: 82, targets: [target("IncreasedMana", "prefix", "IncreasedMana12")], includeUnverified: false, quality: null });
   const mana = targetAffix("prefix", 0, "explicit");
-  assert.deepEqual(movesOf(rare([mana, junk("suffix"), junk("suffix"), blockerP]), single, "fracture"), [], "the last target is never fractured");
-  assert.deepEqual(movesOf(rare([mana, junk("suffix"), junk("suffix")]), single, /^blocker-/), [], "no blocker when no fracture would follow");
+  assert.deepEqual(movesOf(rare([mana, junk("suffix"), junk("suffix"), junk("prefix")]), single, "fracture"), [], "the last target is never fractured");
   const flagged = ctxOf(cat, FRACTURED_T1RES_RING);
   const fire = targetAffix("prefix", 1, "explicit");
-  assert.deepEqual(movesOf(rare([fire, junk("suffix"), junk("suffix"), blockerP]), flagged, "fracture"), [], "the cold flat must be the fractured one: the fire flat never takes the fracture");
+  assert.deepEqual(movesOf(rare([fire, junk("suffix"), junk("suffix"), junk("prefix")]), flagged, "fracture"), [], "the cold flat must be the fractured one: the fire flat never takes the fracture");
 }
 
-/** The blocker comes as the 4th mod of an unfractured item that holds a landed target. */
-function testSelfFractureBlocker(cat: CraftCatalog): void {
+/** 1.0.0: a desecrated mod neither counts toward the Fracturing Orb's 4 nor can be picked by it. */
+function testDesecratedDoesNotCount(cat: CraftCatalog): void {
   const ctx = ctxOf(cat, T9_POOL);
   const flat = targetAffix("prefix", 0, "explicit", 0);
-  assert.ok(movesOf(rare([flat, junk("suffix"), junk("suffix")]), ctx, /^blocker-/).length > 0, "3 mods with a landed flat: the blocker makes the 4th");
-  assert.deepEqual(movesOf(rare([flat, junk("suffix")]), ctx, /^blocker-/), [], "2 mods: the orb needs 4, a blocker alone won't do");
-  assert.deepEqual(movesOf(rare([junk("prefix"), junk("suffix"), junk("suffix")]), ctx, /^blocker-/), [], "nothing worth fracturing yet");
+  const three = [flat, junk("suffix"), junk("suffix")];
+  assert.deepEqual(movesOf(rare([...three, desecratedP]), ctx, "fracture"), [], "3 fracturable + 1 desecrated: no fracture");
+  const five = movesOf(rare([...three, junk("prefix"), { ...desecratedP }]), ctx, "fracture");
+  assert.equal(five[0]?.odds.point, 1 / 4, "4 fracturable + 1 desecrated → 1/4");
+  assert.match(five[0]!.odds.formula, /1 desecrated can't be fractured/);
+  assert.deepEqual(movesOf(rare(three), ctx, /^blocker-/), [], "no desecrated blocker is ever planned");
 }
 
 /** Rare {junk any, junk any} Chaos-loops like the anchored rare: one throwaway stays and blocks one family. */
@@ -94,18 +96,18 @@ function testOwnerPoolT9(cat: CraftCatalog): void {
  * G1: a Dusk Ring has no magic route (its magic allowance is unverified), so before the Alchemy strip
  * its only rare start was a bought anchored base — whose one fracture went on the junk anchor, leaving
  * every flat to one slam chain. Now: Alchemy + Annulments to one throwaway, Chaos for a flat, the
- * blocker, and the flat self-fractured (SaVeQ's route).
+ * fourth mod, and the flat self-fractured.
  */
 function testDuskAlchemyStrip(cat: CraftCatalog): void {
   const p = planResponseSchema.parse(planCraft(DUSK_FLAT_POOL, deps(cat)));
   const seq = methods(p);
   assert.deepEqual(seq.slice(0, 2), ["acquire-normal", "alchemy-strip"], `a Normal base, then Alchemy: ${seq.join(", ")}`);
-  assert.ok(seq.some((m) => /^blocker-/.test(m)) && seq.includes("fracture"), `the blocker, then a flat self-fractured: ${seq.join(", ")}`);
+  assert.ok(seq.includes("fracture") && !seq.some((m) => m.startsWith("blocker")), `a flat self-fractured, no blocker: ${seq.join(", ")}`);
   assert.ok(!seq.some((m) => m.startsWith("acquire-anchored")), `no anchored base spends the fracture on junk: ${seq.join(", ")}`);
   const strip = p.steps[1]!;
   assert.deepEqual(strip.materials.map((m) => m.id), ["alch", "annul"], "Alchemy and Annulments only");
   assert.ok(strip.after.rarity === "Rare" && strip.after.affixes.length === 1, "a rare with one throwaway left");
-  assert.equal(p.expanded, 174, "expanded pinned (deterministic)");
+  assert.equal(p.expanded, 125, "expanded pinned (deterministic)");
 }
 
 /** The Alchemy strip is offered where the Transmutation routes are gated off (allowance bases) and on jewels only. */
@@ -126,7 +128,7 @@ export function runFractureCases(cat: CraftCatalog): void {
   testDuskAlchemyStrip(cat);
   testSelfFractureOdds(cat);
   testFracturePrune(cat);
-  testSelfFractureBlocker(cat);
+  testDesecratedDoesNotCount(cat);
   testChaosLoopOnThrowaways(cat);
   testOwnerPoolT9(cat);
 }
