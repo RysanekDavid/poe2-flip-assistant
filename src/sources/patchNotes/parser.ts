@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import type { CheerioAPI } from "cheerio";
 import {
+  parseMovedPatchUrl,
   patchDocumentSchema,
   patchIndexEntrySchema,
   type PatchDocument,
@@ -19,6 +20,17 @@ const THREAD_PATH = /\/forum\/view-thread\/(\d+)/;
 const NOTICE_TITLES: readonly RegExp[] = [/^Server Maintenance\b/i];
 // Major version is one digit and later parts at most two, so dates like 2026.09.28 never match.
 const PATCH_VERSION = /\b([0-9](?:\.[0-9]{1,2}){2,}[a-z]?)\b/i;
+
+/**
+ * Thrown for a staff post that has no patch entries but links to the new Patch Notes site
+ * (https://pathofexile2.com/community/...). A known outcome the sync stores, not layout drift.
+ */
+export class PatchPointerError extends Error {
+  constructor(readonly movedUrl: string) {
+    super(`patch thread only points to ${movedUrl}`);
+    this.name = "PatchPointerError";
+  }
+}
 
 export function parsePatchIndex(html: string, minimumEntries: number): PatchIndexPage {
   if (!Number.isInteger(minimumEntries) || minimumEntries < 1) {
@@ -95,6 +107,11 @@ export function parsePatchThread(html: string, expectedThreadId: number): PatchD
     .filter(Boolean);
   const bodyText = cleanText(content.text());
   if (!bodyText || (headings.length === 0 && listItems.length === 0)) {
+    const movedUrl = bodyText ? movedPatchLink($, content) : null;
+    if (movedUrl) {
+      assertEnglishForumPage($, `patch thread ${expectedThreadId}`);
+      throw new PatchPointerError(movedUrl);
+    }
     throw new Error("staff patch body contained no structured patch entries");
   }
   // After the structural checks, so layout drift still reports the selectors it tried.
@@ -155,6 +172,14 @@ function newsStaffPost(row: Selection): StaffPost | null {
   if (content.length !== 1) return null;
   const title = cleanText(content.find("h1, h2").first().text());
   return { variant: "news-post", content, title };
+}
+
+function movedPatchLink($: CheerioAPI, content: Selection): string | null {
+  for (const element of content.find("a[href]").toArray()) {
+    const url = parseMovedPatchUrl($(element).attr("href") ?? "");
+    if (url) return url;
+  }
+  return null;
 }
 
 function cleanText(value: string): string {

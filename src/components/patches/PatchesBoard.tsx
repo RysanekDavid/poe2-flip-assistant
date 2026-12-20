@@ -8,6 +8,7 @@ import { useVisiblePoll } from "../../lib/useVisiblePoll";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { PageHeader } from "../ui/PageHeader";
+import { PatchesMovedBanner } from "./MovedNotices";
 import { PatchCard } from "./PatchCard";
 import artPatches from "../../assets/Patches.png";
 
@@ -81,6 +82,7 @@ export function PatchesBoard() {
           </Button>
         }
       />
+      <PatchesMovedBanner />
       {error && (
         <EmptyState icon={<TriangleAlert className="h-5 w-5 text-amber-300" />} sentence={`Could not load patch notes: ${error}`} />
       )}

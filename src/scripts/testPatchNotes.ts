@@ -21,6 +21,7 @@ import {
   testRedirectIdentityBoundary,
 } from "./testPatchRedirects";
 import { testPartialThreadFailure, testStaffBodyLayouts } from "./testPatchLayouts";
+import { testPatchPointer } from "./testPatchPointer";
 import {
   testAcceptLanguageHeader,
   testLanguageGuard,
@@ -65,6 +66,7 @@ async function main(): Promise<void> {
   await testInitialBaselineInvalid();
   await testPreBaselineIndexFailsClosed();
   await testPartialThreadFailure();
+  await testPatchPointer();
   testLanguageGuard();
   testIndexNoticesAndVersions();
   testLinkHeavyEnglishHotfix();

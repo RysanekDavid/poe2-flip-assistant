@@ -151,9 +151,9 @@ export function PatchCard({ patch, newest, canResummarize, defaultOpen, onChange
       {/* Mounted only while open: the price impact loads with the card, not for every collapsed one. */}
       {open && (
         <div id={bodyId} className="space-y-3">
-          <PatchSummaryView summary={patch.summary} />
+          <PatchSummaryView summary={patch.summary} movedUrl={patch.movedUrl} />
           {patch.bodyValid && <PatchBody threadId={patch.threadId} />}
-          <PatchImpactPanel threadId={patch.threadId} />
+          {patch.movedUrl == null && <PatchImpactPanel threadId={patch.threadId} />}
         </div>
       )}
     </section>
