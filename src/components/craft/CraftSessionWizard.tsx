@@ -142,7 +142,7 @@ async function saveOutcome(attemptId: number, brick: boolean, soldDiv: number | 
 export function CraftSessionInline({ r, ex, icons }: { r: RecipeView; ex: number | null; icons: Record<string, string> }) {
   const s = useCraftSession(r);
   const matInfo: MatInfoFn = (id) => {
-    const line = pricedMaterials(r)?.find((m) => m.id === id);
+    const line = pricedMaterials(r).find((m) => m.id === id);
     return { price: line?.unitDiv != null ? priceLabel(line.unitDiv, ex) : null, icon: icons[id] ?? null };
   };
   const onSave = (brick: boolean, soldDiv: number | null): void => {

@@ -6,6 +6,8 @@ import { loadSavedSession } from "./craft/CraftSessionWizard";
 import { useCraftMargins } from "./craft/CraftMarginsContext";
 import type { RecipeView } from "./craft/craftView";
 import { isCraftable, RecipeRow, type DomainMeta } from "./craft/RecipeRow";
+import { ScannerBanner } from "./craft/ScannerBanner";
+import { scannerBlockedReason } from "../lib/craftScannerContract";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
 import { useNavMode } from "./shell/NavModeProvider";
@@ -42,8 +44,8 @@ function byEv(a: RecipeView, b: RecipeView): number {
   return (b.report?.evDiv ?? -Infinity) - (a.report?.evDiv ?? -Infinity);
 }
 
-/** Owner-only "queue refresh" (re-prices ALL domains on the poller). */
-function RefreshButton({ onNotice, onError }: { onNotice: (s: string) => void; onError: (s: string) => void }) {
+/** Owner-only "queue refresh" (re-prices ALL domains on the poller); `blocked` = why nothing would consume it. */
+function RefreshButton({ blocked, onNotice, onError }: { blocked: string | null; onNotice: (s: string) => void; onError: (s: string) => void }) {
   const [refreshing, setRefreshing] = useState(false);
   const refreshNow = async (): Promise<void> => {
     if (refreshing) return;
@@ -60,7 +62,7 @@ function RefreshButton({ onNotice, onError }: { onNotice: (s: string) => void; o
     }
   };
   return (
-    <Button size="sm" onClick={() => void refreshNow()} disabled={refreshing} title="queue a full re-price on the poller (owner)">
+    <Button size="sm" onClick={() => void refreshNow()} disabled={refreshing || blocked != null} title={blocked ?? "queue a full re-price on the poller (owner)"}>
       {refreshing ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Play aria-hidden className="h-4 w-4" />} queue refresh
     </Button>
   );
@@ -130,13 +132,15 @@ export function CraftMarginPanel() {
   const all = [...(data?.recipes ?? [])].sort(byEv);
   const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, f)).length])) as Record<RecipeFilter, number>;
   const recipes = all.filter((r) => matchesFilter(r, filter));
-  const status = data ? (data.enabled ? `auto · stalest every ${data.intervalMin} min` : "manual") : null;
-  const refresh = data?.canRefresh ? <RefreshButton onNotice={setNotice} onError={setActionErr} /> : null;
+  const status = data ? (data.enabled ? `auto · stalest every ${data.intervalMin} min` : "off") : null;
+  const blocked = data ? scannerBlockedReason(data.scanner) : null;
+  const refresh = data?.canRefresh ? <RefreshButton blocked={blocked} onNotice={setNotice} onError={setActionErr} /> : null;
   return (
     <Panel title="Recipes" right={<>{status && <span className="text-xs text-neutral-400">{status}</span>}{refresh}</>}>
       <FilterChips filter={filter} onFilter={setFilter} counts={counts} />
       {notice && <p className="mb-3 text-sm text-sky-400">{notice}</p>}
       {(error ?? actionErr) && <p role="alert" className="mb-3 text-sm text-bad">error: {error ?? actionErr}</p>}
+      {data && <ScannerBanner scanner={data.scanner} unpriced={!data.recipes.some((r) => r.report)} />}
       {data && !data.audit.current && <StaleAuditNotice patch={data.audit.gameDataPatch} />}
       <div className="space-y-2">
         {recipes.map((r) => (

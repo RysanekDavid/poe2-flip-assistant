@@ -9,6 +9,15 @@
 > and must not be inverted; authentication is mandatory; POESESSID is per-user encrypted data; no
 > automated trade action is supported.
 
+## Stav projektu
+
+Rozpracované:
+
+- **Craft rework (schváleno 2026-12-19)** — herní okno itemu, ekonomika na pokus, výběr podle
+  rozpočtu; plán a milníky M1–M5 v `docs/plans/craft-item-window.md`.
+  - M1a (oprava „—“ bez důvodu ve scanneru receptů): PR `fix/craft-pricing-scanner`.
+  - M1b (data 1.0.0): navazující PR.
+
 ## Co to dělá
 
 Real-time trading assistant pro PoE2 Currency Exchange (Ange). Sleduje ceny z poe.ninja,

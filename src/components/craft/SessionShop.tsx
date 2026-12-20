@@ -55,7 +55,7 @@ function BaseCard({ r, ex }: { r: RecipeView; ex: number | null }) {
  *  scan cycle. Prices join in from the report where the ids still match. */
 function shoppingRows(r: RecipeView) {
   return r.materialSpecs.map((m) => {
-    const line = pricedMaterials(r)?.find((x) => x.id === m.id);
+    const line = pricedMaterials(r).find((x) => x.id === m.id);
     return { id: m.id, label: m.label, qty: m.qty, unitDiv: line?.unitDiv ?? null };
   });
 }

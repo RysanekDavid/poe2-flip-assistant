@@ -25,19 +25,19 @@ export interface RecipeView {
   lastError: string | null; // transient failure of a newer scan; the report is the last good one
   lastErrorAt: string | null;
   evHistory: number[];
-  useMaterials: MaterialReportLine[] | null; // craft-to-use only: today's exchange prices (no report exists)
+  liveMaterials: MaterialReportLine[]; // today's exchange prices; needs no scan
 }
 
-/** Priced material lines: the scan's for a craft-to-sell recipe, today's exchange prices for a craft-to-use one. */
-export function pricedMaterials(r: Pick<RecipeView, "report" | "useMaterials">): MaterialReportLine[] | null {
-  return r.report?.materials ?? r.useMaterials;
+/** Priced material lines: the scan's (what its EV used) when there is one, else today's exchange prices. */
+export function pricedMaterials(r: Pick<RecipeView, "report" | "liveMaterials">): MaterialReportLine[] {
+  return r.report?.materials ?? r.liveMaterials;
 }
 
-/** Materials total in Div; null when nothing is priced yet or a craft-to-use line has no price. */
-export function materialsTotal(r: Pick<RecipeView, "report" | "useMaterials">): number | null {
+/** Materials total in Div; null when an unscanned recipe has a line with no price. */
+export function materialsTotal(r: Pick<RecipeView, "report" | "liveMaterials">): number | null {
   if (r.report) return r.report.materialsDiv;
-  const lines = r.useMaterials;
-  if (!lines || lines.some((l) => l.totalDiv == null)) return null;
+  const lines = r.liveMaterials;
+  if (lines.some((l) => l.totalDiv == null)) return null;
   return lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
 }
 

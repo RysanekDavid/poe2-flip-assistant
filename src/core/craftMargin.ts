@@ -64,7 +64,8 @@ export function assembleReport(shell: RecipeMarginReport, base: LegReport, resul
 }
 
 /** Build a full report for one recipe: materials (free) → rates → both legs (live) → EV +
- *  near-miss. Never throws: market, transport and engine failures all become a report. Each leg
+ *  near-miss. Market, transport and engine failures all become a report; only a rejected cookie
+ *  (TradeAuthError) throws, so nothing is persisted over the stored reports. Each leg
  *  is priced independently, so a base that cleared the floor stays in the report (and can
  *  prefill attempt costs) even when the result leg failed. */
 export async function buildReport(recipe: CraftRecipe, scan: ScanContext, prices: Map<string, MaterialPrice>): Promise<ScanOutcome> {
@@ -242,7 +243,8 @@ export async function refreshStalestRecipe(cred: TradeCred): Promise<PersistResu
 }
 
 /** Refresh every recipe now (manual owner trigger, ≤ 11 trade2 calls per recipe through the
- *  shared limiter). buildReport never throws, so one recipe's failure never aborts the rest. */
+ *  shared limiter). One recipe's failure never aborts the rest; a rejected cookie aborts the
+ *  sweep, because every remaining search would fail the same way. */
 export async function refreshAllRecipes(cred: TradeCred): Promise<PersistResult[]> {
   const league = getDefaultLeague();
   const ctx = await scanContext(league, cred);
