@@ -1,5 +1,5 @@
 import type Database from "better-sqlite3";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { patchSummaryInputSha256 } from "../sources/patchNotes/summaryInput";
 
 type Db = Database.Database;

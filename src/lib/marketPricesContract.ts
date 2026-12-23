@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * GET /api/market/prices — every exchange item of the caller's league, poe.ninja-style. Pure zod,

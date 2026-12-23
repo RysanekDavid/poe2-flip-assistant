@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { addWatch } from "../../../db/watchlistQueries";
 import { latestSnapshots, latestFetchedAt } from "../../../db/marketQueries";
 import { getCurrentUser } from "../../../auth/session";

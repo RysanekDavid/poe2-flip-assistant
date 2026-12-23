@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getCurrentUser } from "../../../../auth/session";
 import { setUserPoe, getUserPoeStatus } from "../../../../db/userQueries";
 import { getCredStatus, resetCredStatus } from "../../../../db/credStatusQueries";

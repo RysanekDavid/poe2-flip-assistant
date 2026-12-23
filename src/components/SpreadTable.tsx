@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Eye, SearchX } from "lucide-react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { CandidateSchema, RankGateSchema, RatesSchema } from "../lib/discoverContract";
 import type { ExchangeRates } from "../core/priceEngine";
 import { DataTable, type SortDir } from "./ui/DataTable";

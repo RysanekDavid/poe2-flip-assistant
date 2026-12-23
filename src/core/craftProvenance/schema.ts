@@ -3,7 +3,7 @@
  * imports: the Craft tab imports these types, and the audit artifact is re-validated with the same
  * schemas on every read, so a hand edit that drifts from the shape fails loudly instead of rendering.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { isRmtUrl } from "../../lib/claim";
 import { durabilitySchema } from "../strategies/schema";
 import { PATCH_VERSION_RE } from "../../sources/patchNotes/contracts";

@@ -4,7 +4,7 @@
  * reproducible and the --check gate compares like with like; refreshed by `npm run
  * craft:eval:prices` from the app's own poe.ninja client (never an RMT source).
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { PLANNER_MATERIAL_IDS } from "../../tools/planner/materialIds";
 
 export const PRICE_SNAPSHOT_VERSION = 1;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { z } from "zod";
+import type { z } from "zod/v3";
 
 /**
  * A per-viewer UI preference (view mode, visible columns) kept in localStorage. The stored value is

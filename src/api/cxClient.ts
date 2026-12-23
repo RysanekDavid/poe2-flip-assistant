@@ -1,5 +1,5 @@
 import axios, { AxiosError } from "axios";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { config } from "../config/env";
 
 /**

@@ -5,7 +5,7 @@
  * "What is this?" lookup and strategy KB entity refs read the same rows. Keys are snake_case
  * because the Python Coach consumes the file unchanged.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const ENTITY_CATALOG_SCHEMA_VERSION = 1;
 

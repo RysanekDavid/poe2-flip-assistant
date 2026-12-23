@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { SnipeCardSchema, Trade2Url } from "./snipeCard";
 import { NearMissSchema } from "./snipeScanContract";
 import { UNIQUE_VALUE_SOURCES } from "./marketUniquesContract";

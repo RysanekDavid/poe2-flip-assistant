@@ -3,7 +3,7 @@
  * UI can say how far to trust it; item text itself (what an orb does, its art) is never copied in —
  * it comes from the entity catalog by id, so a patch refresh of the catalog updates the primer too.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { claimSchema } from "../../lib/claim";
 import { ENTITY_ID_PATTERN } from "../entities/schema";
 

@@ -2,7 +2,7 @@
  * Wire contract of the Learn tab routes (/api/entities, /api/learn/*, /api/settings/nav-mode).
  * The server builds these shapes and the client parses them, so a drift fails at the boundary.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { claimSchema } from "./claim";
 import { navModeSchema } from "./navMode";
 import { ENTITY_ID_PATTERN, POE2DB_URL_PATTERN, POECDN_ICON_PATTERN, entityKindSchema } from "../core/entities/schema";

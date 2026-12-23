@@ -1,5 +1,5 @@
 import axios, { type AxiosInstance } from "axios";
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { DiscordMessage } from "./discordMessage";
 import { redactWebhook } from "./webhookUrl";
 

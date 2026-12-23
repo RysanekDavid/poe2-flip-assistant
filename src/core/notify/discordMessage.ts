@@ -5,7 +5,7 @@
  * title ≤256, description ≤4096, field value ≤1024, and ≤6000 characters summed over every
  * embed's title/description/field names+values/footer. Embed `url` does not count toward 6000.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { parseStoredCard, type SnipeCard } from "../../lib/snipeCard";
 import { fmtDivOrEx } from "../../lib/format";
 

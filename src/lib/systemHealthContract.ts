@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * GET /api/system/health (owner only). Shared by the route and the Settings System section so a

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /*
  * GET/POST /api/settings/poe response, shared by the route, the Settings panel and the cred

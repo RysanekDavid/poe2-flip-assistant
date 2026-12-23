@@ -2,7 +2,7 @@
  * Coach's Python rank_key is pinned to, plus the verdict boundaries. Pure — no DB, no network. */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { rankCandidates, verdictOf, type RankInput } from "../core/craftRank";
 import type { LegReport, RecipeMarginReport } from "../core/craftRecipes";
 

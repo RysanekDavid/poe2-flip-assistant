@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /** Trade currencies a manual Ange price may be quoted in. */
 export const ManualCcySchema = z.enum(["DIVINE", "EXALT", "CHAOS"]);

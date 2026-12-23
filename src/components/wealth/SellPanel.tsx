@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { PackageOpen } from "lucide-react";
 import type { RepriceStatus, SellResponse } from "../../lib/wealthContract";
 import { fmtDivOrEx } from "../../lib/format";

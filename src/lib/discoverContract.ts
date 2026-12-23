@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * GET /api/discover — shared by the route (parses its own response) and the Top Flips table. The

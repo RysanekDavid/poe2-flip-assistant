@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { CCY_ART, fmtMid } from "./flipTypes";
 
 const DAY_MS = 24 * 3_600_000;

@@ -3,7 +3,7 @@
  * evidence, source pointers, target roles and the planner method vocabulary. Plain zod with no
  * node or DB imports, so the planner and the UI can import the types later.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { ENTITY_ID_PATTERN } from "../../entities/schema";
 import { httpsUrl, TIMESTAMP_RANGE_RE } from "../../craftProvenance/schema";
 

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * poe.ninja PoE2 currency-exchange response schema.

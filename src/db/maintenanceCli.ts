@@ -1,5 +1,5 @@
 import { config } from "../config/env"; // loads .env.local (DB_PATH) before anything reads it
-import { z } from "zod";
+import { z } from "zod/v3";
 import { formatStats, vacuumDatabase } from "./maintenance";
 import { backupDatabase } from "./maintenanceBackup";
 

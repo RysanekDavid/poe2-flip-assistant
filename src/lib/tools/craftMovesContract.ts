@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * POST /api/tools/craft-moves and POST /api/tools/craft-moves/value. Shared by the routes and the

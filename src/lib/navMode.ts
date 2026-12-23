@@ -6,7 +6,7 @@
  * and the shell says where it lives. Pure data + functions so the router, the nav, the tour and the
  * node tests share one rule.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import {
   DEFAULT_TAB,
   HEADER_TABS,

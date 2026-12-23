@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /*
  * Stash › Sell contract, shared by the routes, the pure planner (core/wealth) and the panel, so a

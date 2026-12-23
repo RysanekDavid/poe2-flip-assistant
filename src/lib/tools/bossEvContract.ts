@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { confidenceSchema, rarityLabelSchema, rateSchema, sourceSchema, unmodelledEntrySchema } from "../../core/tools/bossEv/schema";
 
 /**

@@ -9,7 +9,7 @@
  * tests/test_engine_drift.py pins the keys). Object shapes are written `z\n  .object({` with
  * 4-space keys on purpose: that drift test parses them.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { claimSchema, type Claim } from "../../lib/claim";
 import { ENTITY_ID_PATTERN, POE2DB_URL_PATTERN } from "../entities/schema";
 

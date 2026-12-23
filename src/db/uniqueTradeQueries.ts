@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getDb } from "./database";
 import { parseSqliteTimestamp } from "../lib/sqliteTime";
 

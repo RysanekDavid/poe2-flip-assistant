@@ -3,7 +3,7 @@
  * pool mod as sample lines, plus an optional pasted item). Validated on both sides of postMessage
  * so a malformed message fails loudly instead of rendering half an explanation.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { EMULATOR_MAX_LINES, SEARCH_MAX_CHARS, compileSearch, evaluateSearch } from "../../core/tools/regex/searchEmulator";
 
 /** Big enough for the largest pool (jewel ~210 mods) plus a pasted item. */

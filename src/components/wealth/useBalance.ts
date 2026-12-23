@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { ZodType } from "zod";
+import type { ZodType } from "zod/v3";
 import { balanceResponseSchema, type BalanceResponse } from "../../lib/balanceContract";
 
 export type { BalanceSourceId as Source, Pnl, Session, Snapshot, Stats, TabRow, TabSeriesPoint } from "../../lib/balanceContract";

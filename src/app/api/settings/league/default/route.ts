@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getCurrentUser } from "../../../../../auth/session";
 import { getDefaultLeague, MAX_LEAGUE_LENGTH } from "../../../../../core/leagueState";
 import { switchDefaultLeague } from "../../../../../core/leagueSwitch";

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getDb } from "./database";
 import { credStateSchema, type CredState, type CredStatus } from "../lib/poeSettingsContract";
 

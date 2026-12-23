@@ -6,7 +6,7 @@
  * Methods; each filters by kind client-side. The route validates on the way out and the client on
  * the way in.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import {
   conversionSchema,
   entityRefSchema,

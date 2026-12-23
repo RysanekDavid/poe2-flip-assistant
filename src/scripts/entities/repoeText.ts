@@ -6,7 +6,7 @@
  * families with no per-item text (waystones, wombgifts, plain reliquary keys) share the in-game
  * keyword glossary entry for their class.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { cleanTemplate } from "../repoe/snapshot";
 
 const baseItemSchema = z

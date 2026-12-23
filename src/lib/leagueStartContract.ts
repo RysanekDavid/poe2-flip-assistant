@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * GET /api/league/start and POST /api/league/start/presets — league-start mode. Shared by the

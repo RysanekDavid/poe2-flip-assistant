@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { Button } from "../ui/Button";
 
 const PER_CATEGORY = 2;

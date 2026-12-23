@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { coachEntitySchema, coachSourceSchema, coachUnlinkedMentionsSchema } from "./coachContract";
 
 const uuidSchema = z.string().uuid();

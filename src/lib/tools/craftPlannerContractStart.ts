@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * Planner request/response parts for mod pools ("any k of these n mods") and the start choice

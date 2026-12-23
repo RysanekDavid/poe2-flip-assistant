@@ -9,7 +9,7 @@
  * loaded, and a job's clock starts then. Otherwise a cold start (download + parse of the worker
  * chunk) would eat the budget and every job after a kill would "time out" on startup alone.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /** The slice of a Worker this runner needs; the panel adapts a real Worker to it. */
 export interface WorkerPort {

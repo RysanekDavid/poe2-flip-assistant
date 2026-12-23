@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Hourglass } from "lucide-react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { assertOk, describeError, warnOnFailure } from "../../lib/clientWarn";
 import {
   leagueStartPresetResponseSchema,

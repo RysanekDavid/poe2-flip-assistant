@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { patchCoverageSchema } from "../../sources/patchNotes/contracts";
 import { comparePatch } from "../tools/bossEv/schema";
 import type { CraftRecipe } from "../craftRecipes";

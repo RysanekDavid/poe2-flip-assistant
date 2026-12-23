@@ -3,7 +3,7 @@
  * `npm run build:regex-data`, parsed again by the client panel after its lazy import and by the
  * tests, so a stale or hand-edited file fails loudly instead of producing a wrong search string.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { segmentsOf, slotCount } from "./template";
 
 export const REGEX_DATA_SCHEMA_VERSION = 1;

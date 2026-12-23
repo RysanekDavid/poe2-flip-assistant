@@ -6,7 +6,7 @@
  * legal answer and nothing is inferred. A weight a creator reads off a third-party table is kept
  * as `howMeasured: table_reading` and can never become a prior.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { claimSchema } from "../../../lib/claim";
 import { plannerClassSchema } from "../../../lib/tools/craftPlannerContract";
 import {

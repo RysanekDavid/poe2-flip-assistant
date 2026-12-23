@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { PricedItem } from "../api/types";
 import { config } from "../config/env";
 import { getWatchlistForLeague, manualAgeMs, type WatchItem } from "../db/watchlistQueries";

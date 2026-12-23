@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getDefaultLeague } from "../core/leagueState";
 import { fetchScoutRates, scoutGet, scoutItemsFetchedAt, SCOUT_CACHE_TTL_MS, SCOUT_REALM, type ScoutRates } from "./scoutClient";
 

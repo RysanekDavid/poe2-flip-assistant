@@ -5,7 +5,7 @@
  * patch-notes-unchanged. Each row quotes the official patch notes as already cited in
  * docs/research/poe2-crafting-knowledge.md / docs/kb, so the table never outruns the KB.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { ENTITY_ID_PATTERN } from "../../entities/schema";
 import { httpsUrl, isoDay, patchVersionSchema } from "../../craftProvenance/schema";
 

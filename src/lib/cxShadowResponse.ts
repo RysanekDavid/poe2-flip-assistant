@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { CX_SHADOW_MAX_REPORT_HOURS, loadCxShadowReport } from "../core/cx/cxPriceShadow";
 import type { CxShadowReport } from "../core/cx/cxShadowReport";
 import { canonicalLeague, leagueForUser } from "../core/leagueUsers";

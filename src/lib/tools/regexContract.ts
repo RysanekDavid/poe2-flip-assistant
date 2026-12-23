@@ -3,7 +3,7 @@
  * the panel validates. Shared by server and client so the two cannot drift. Holds the enum
  * constants too, so the client bundle never imports the server-side cover algorithm.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { TAB_SELECTION_SCHEMAS } from "./regexPoolContract";
 
 /*

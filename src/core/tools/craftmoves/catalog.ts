@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * The slim craft catalog: every item-domain prefix/suffix mod, desecrated mod and crafted-only mod

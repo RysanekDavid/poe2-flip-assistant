@@ -8,7 +8,7 @@
 import axios from "axios";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { config } from "../config/env";
 import { tradeMetaUserAgent } from "../api/tradeMeta";
 

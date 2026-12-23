@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { CATEGORIES } from "../../../api/types";
 import { PATCH_VERSION_RE } from "../../../sources/patchNotes/contracts";
 import { localArtId } from "./localArt";

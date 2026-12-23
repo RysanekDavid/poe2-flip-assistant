@@ -8,7 +8,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { z } from "zod";
+import type { z } from "zod/v3";
 import {
   checkBasesAndRoles,
   checkCandidates,

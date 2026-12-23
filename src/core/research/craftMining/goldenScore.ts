@@ -4,7 +4,7 @@
  * overlap, and the --check regression gate against the committed scoreboard. Pure: the harness
  * script runs the planner and feeds the numbers in.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { BENCHMARKS, goldenBandSchema, goldenTagSchema, type GoldenBand, type GoldenCreator, type GoldenEntry } from "./goldenSchema";
 
 export const SCOREBOARD_VERSION = 2;

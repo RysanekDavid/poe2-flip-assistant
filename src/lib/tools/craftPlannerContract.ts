@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { MaterialGroup } from "../../core/craftMaterials";
 import { claimVerdictSchema } from "../claim";
 import { planStartSchema, startViewSchema, targetGroupSchema } from "./craftPlannerContractStart";

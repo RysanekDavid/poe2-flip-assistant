@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getFlips, insertFlip, deleteFlip } from "../../../db/queries";
 import { getCurrentUser } from "../../../auth/session";
 import { toDivine, divineToChaos, type Currency } from "../../../core/priceEngine";

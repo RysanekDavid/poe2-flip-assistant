@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { authenticate } from "../../../../db/userQueries";
 import { setSessionCookie } from "../../../../auth/sessionCookie";
 import { clientIp, loginRateLimiter, loginRateLimitKey } from "../../../../auth/loginRateLimit";
