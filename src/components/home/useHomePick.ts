@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ZodType, ZodTypeDef } from "zod";
+import type { ZodType, ZodTypeDef } from "zod/v3";
 import { assertOk, describeError } from "../../lib/clientWarn";
 import { useVisiblePoll } from "../../lib/useVisiblePoll";
 import type { HomePick } from "./homePicks";

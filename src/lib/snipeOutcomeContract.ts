@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * What happened to alerted snipe listings, ~2 h and ~24 h after the alert. trade2 cannot tell a

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /*
  * Plain data (no React, no image imports) so the URL router, the nav and the node test scripts all

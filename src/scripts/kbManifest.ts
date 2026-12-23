@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /** Same file the Coach's retrieval loader reads (services/coach/src/retrieval/manifest.py). */
 export const KB_MANIFEST_PATH = "docs/kb/manifest.json";

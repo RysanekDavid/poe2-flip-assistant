@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { z } from "zod";
+import type { z } from "zod/v3";
 import { getCurrentUser } from "../../../../auth/session";
 import { config } from "../../../../config/env";
 import { leagueForUser } from "../../../../core/leagueUsers";

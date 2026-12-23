@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /*
  * The Coach's patch-summary contract (services/coach/src/patch_summary.py). Pure zod, no node

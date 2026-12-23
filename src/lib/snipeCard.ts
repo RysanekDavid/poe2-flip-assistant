@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * The item card stored with a SNIPE alert (alerts.details). Persisted because the scan report

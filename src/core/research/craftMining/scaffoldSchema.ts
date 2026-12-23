@@ -4,7 +4,7 @@
  * with a reason so a refresh never re-evaluates it) and market-sample.json (listed items the
  * owner observed, for the market-reality golden). Strict zod; research:validate parses them.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { plannerClassSchema } from "../../../lib/tools/craftPlannerContract";
 import { httpsUrl, isoDay, patchVersionSchema } from "../../craftProvenance/schema";
 import { OUT_OF_PATCH_IDS } from "./outOfPatch";

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getOpenPositions, insertPosition, deletePosition } from "../../../db/queries";
 import { latestSnapshots } from "../../../db/marketQueries";
 import { getCurrentUser } from "../../../auth/session";

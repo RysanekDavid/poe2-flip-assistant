@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * GGG base item id → in-game name, from the committed RePoE snapshot (src/data/poe2/repoe,

@@ -5,7 +5,7 @@
  * is run, so the trade2 search budget is untouched. Anything the link cannot carry is reported by
  * name — the player must never think a trade search applies a filter it silently dropped.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { POOL_HEADERS, RARITIES } from "../../core/tools/regex/pools/headers";
 import { POOL_TABS, type RegexPool } from "../../core/tools/regex/pools/schema";
 import {

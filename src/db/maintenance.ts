@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { statfsSync, statSync } from "node:fs";
 import { dirname } from "node:path";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * Monthly compaction: checkpoint the WAL into the main file, VACUUM, checkpoint again.

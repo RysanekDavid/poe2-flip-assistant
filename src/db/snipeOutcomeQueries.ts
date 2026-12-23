@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getDb } from "./database";
 import type { TradeQuery } from "../lib/tradeLink";
 import { FETCH_METHOD_STATES, OUTCOME_METHODS, OUTCOME_STATES, type Checkpoint, type FetchMethodState, type OutcomeMethod, type OutcomeState } from "../lib/snipeOutcomeContract";

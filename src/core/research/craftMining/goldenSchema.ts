@@ -4,7 +4,7 @@
  * craft:eval` can score the planner against them. Spec: scratchpad craft-planner/golden-spec.md.
  * Plain zod, no node or DB imports.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { planRequestSchema } from "../../../lib/tools/craftPlannerContract";
 import { isoDay } from "../../craftProvenance/schema";
 import { PLANNER_MATERIAL_IDS } from "../../tools/planner/materialIds";

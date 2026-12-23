@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { z } from "zod";
+import type { z } from "zod/v3";
 import { assertOk, describeError } from "../../lib/clientWarn";
 import { entitySearchResponseSchema, type EntitySearchResponse } from "../../lib/learnContract";
 import type { Remote } from "../../lib/learnSearch";

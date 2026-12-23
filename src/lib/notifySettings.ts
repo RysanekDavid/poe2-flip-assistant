@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { PrefRowSchema } from "../core/notify/prefs";
 
 /** /api/settings/notify payload, parsed at the client boundary. The webhook arrives masked only. */

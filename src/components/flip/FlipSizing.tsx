@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { ExchangeRates } from "../../core/priceEngine";
 import { planSizing, type PlanInput } from "./flipActions";
 import { fmtMid } from "./flipTypes";

@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const DATA_DIR = join(process.cwd(), "src", "data", "poe2");
 

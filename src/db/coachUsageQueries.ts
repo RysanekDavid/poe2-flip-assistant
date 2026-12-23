@@ -1,5 +1,5 @@
 import type Database from "better-sqlite3";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { coachTurnUsageSchema, type CoachTurnUsage } from "../lib/coachContract";
 
 /** Telemetry for one completed turn; the web layer adds its own end-to-end duration. */

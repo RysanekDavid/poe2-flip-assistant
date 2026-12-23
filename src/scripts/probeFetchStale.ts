@@ -12,7 +12,7 @@
  * Exit 2 = precondition missing (no SNIPE alert / no owner cred), nothing was requested.
  */
 import { config } from "../config/env";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getDb } from "../db/database";
 import { credForUser } from "../auth/credForUser";
 import { fetchListingsRaw } from "../api/tradeClient";

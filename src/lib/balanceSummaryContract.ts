@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * GET /api/balance/summary as the header's net-worth chip and Home's stash card read it. Pure zod,

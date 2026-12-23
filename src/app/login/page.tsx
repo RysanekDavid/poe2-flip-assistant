@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn, Loader2 } from "lucide-react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { Brand } from "../../components/shell/Brand";
 
 const ErrorBody = z.object({ error: z.string() });

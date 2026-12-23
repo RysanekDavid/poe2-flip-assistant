@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { NOTIFY_TYPES, type NotifyType } from "../core/notify/prefs";
 import { SnipeCardSchema } from "./snipeCard";
 

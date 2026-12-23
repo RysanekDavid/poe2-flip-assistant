@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /*
  * Net-worth routes (GET /api/balance, POST /api/balance/read) — parsed on the server before it

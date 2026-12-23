@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 const TRADE_STATIC_URL = "https://www.pathofexile.com/api/trade2/data/static";
 // Unique art and base types do not depend on the league; Standard lists every unique scout has seen.

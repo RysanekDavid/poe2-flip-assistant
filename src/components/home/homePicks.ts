@@ -4,7 +4,7 @@
  * is a field the API already returns. No React and no image imports, so src/scripts/testNavIa.ts
  * pins every rule.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { NetWorthSummary } from "../../lib/balanceSummaryContract";
 import type { DiscoverResponse } from "../../lib/discoverContract";
 import { topFlips } from "../../lib/topFlips";

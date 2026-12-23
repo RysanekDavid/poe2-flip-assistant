@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const PATCH_SOURCE_ID = "ggg_poe2_patch_notes" as const;
 // GGG forum ids are per language, not per request: 2222 is the German "Patch-Notes" forum,

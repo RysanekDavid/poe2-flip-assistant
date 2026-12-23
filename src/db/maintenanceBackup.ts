@@ -4,7 +4,7 @@ import { createReadStream, createWriteStream, mkdirSync, readdirSync, renameSync
 import { basename, extname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * Nightly online backup: SQLite's backup API (consistent snapshot while web + poller keep

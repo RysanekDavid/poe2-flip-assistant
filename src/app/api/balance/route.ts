@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { realizedPnl, insertBalance } from "../../../db/queries";
 import { getBalances, balanceStats, latestTabs, tabSeries } from "../../../db/balanceQueries";
 import { getCurrentUser } from "../../../auth/session";

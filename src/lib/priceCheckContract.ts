@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * POST /api/pricecheck and POST /api/pricecheck/live. Shared by the routes, core/pricecheck and the

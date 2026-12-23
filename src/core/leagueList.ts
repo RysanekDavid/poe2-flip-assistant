@@ -1,5 +1,5 @@
 import type Database from "better-sqlite3";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { fetchTradeLeagues, TradeLeaguesError } from "../api/tradeLeagues";
 import { getDb } from "../db/database";
 import { getSetting, registerLeagues, setSetting } from "../db/leagueQueries";

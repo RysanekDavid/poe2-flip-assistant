@@ -1,5 +1,5 @@
 import axios, { AxiosError } from "axios";
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { LeagueOption } from "./types";
 import { getDefaultLeague } from "../core/leagueState";
 import { config } from "../config/env";

@@ -1,5 +1,5 @@
 import type Database from "better-sqlite3";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getDb } from "./database";
 import { CX_PRICE_METHODS, type CxPriceMethod, type CxShadowPrice } from "../core/cx/cxPricing";
 

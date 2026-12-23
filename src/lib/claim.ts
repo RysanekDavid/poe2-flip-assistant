@@ -2,7 +2,7 @@
  * How well one curated fact is backed. Shared by the strategy KB, the Learn data and their UI so a
  * "verified" chip means the same thing everywhere; Python mirrors must keep the same rules.
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const CLAIM_VERDICTS = ["vp", "vs", "ss", "uv", "cf", "syn"] as const;
 export const claimVerdictSchema = z.enum(CLAIM_VERDICTS);

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * Alert types a user can route. Pure module (no node imports) — the Alerts page and the ticker

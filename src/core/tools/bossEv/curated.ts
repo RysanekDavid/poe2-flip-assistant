@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { parseBossLoot, type BossLootFile } from "./schema";
 import abyss from "../../../data/poe2/bosses/loot/abyss.json";
 import breach from "../../../data/poe2/bosses/loot/breach.json";

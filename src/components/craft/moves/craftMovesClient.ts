@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import type { z } from "zod/v3";
 import { apiErrorSchema } from "../../../lib/tools/craftMovesContract";
 
 /** fetch + zod parse. A shape mismatch throws (loud); an HTTP error comes back typed for the UI. */

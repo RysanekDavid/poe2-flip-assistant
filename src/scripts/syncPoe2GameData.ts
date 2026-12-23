@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 const REPOE_ROOT = "https://repoe-fork.github.io/poe2";
 const OUTPUT_DIR = join(process.cwd(), "src", "data", "poe2", "repoe");

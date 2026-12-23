@@ -4,7 +4,7 @@
  * without Next's request context (same split as auth/meResponse.ts).
  */
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { listLearnProgress, setLearnStepDone } from "../../db/learnQueries";
 import { setNavMode, type UserRow } from "../../db/userQueries";
 import {

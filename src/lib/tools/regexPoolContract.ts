@@ -4,7 +4,7 @@
  * of what the composer reports back. Shared by UI, presets and tests so none of them can drift.
  * Price stays in regexContract.ts (server-built from live prices).
  */
-import { z } from "zod";
+import { z } from "zod/v3";
 import { RARITIES } from "../../core/tools/regex/pools/headers";
 
 export const REGEX_TABS = ["waystone", "tablet", "relic", "jewel", "vendor", "price"] as const;

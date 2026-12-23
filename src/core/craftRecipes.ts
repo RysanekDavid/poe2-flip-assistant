@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { CraftMaterial } from "./craftMaterials";
 import type { Rarity } from "../lib/tradeLink";
 import { HIT_RATE_BASES } from "./craftProvenance/schema";

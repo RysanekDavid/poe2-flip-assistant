@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * GET /api/market/prices/uniques — the UNIQUES group of Trade › Prices. Pure zod, client-safe:

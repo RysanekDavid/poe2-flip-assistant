@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { assertOk, describeError, warnOnFailure } from "../../../lib/clientWarn";
 import { marketPricesResponseSchema, type MarketPriceItem, type MarketPricesResponse } from "../../../lib/marketPricesContract";
 import { marketUniquesResponseSchema, type MarketUniquesResponse } from "../../../lib/marketUniquesContract";

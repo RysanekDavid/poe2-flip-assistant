@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { getAlertCounts, getAlertFeed, markVisibleSeen } from "../../../db/alertQueries";
 import { browserPrefs } from "../../../db/notifyQueries";
 import { getCurrentUser } from "../../../auth/session";

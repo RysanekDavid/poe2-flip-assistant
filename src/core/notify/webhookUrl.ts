@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * Discord webhook URL: `https://discord.com/api/webhooks/<id>/<token>` — also the canary/ptb
