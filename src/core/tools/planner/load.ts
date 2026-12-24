@@ -3,7 +3,7 @@ import { MATS } from "../../craftMaterials";
 import { entityByExchangeId } from "../../entities/load";
 import type { PlanRequest, PlanResponse, PlannerCatalog, PlannerPool } from "../../../lib/tools/craftPlannerContract";
 import { resolveRates } from "../../rates";
-import { comboFor, loadCraftCatalog, type CraftCatalog } from "../craftmoves/catalog";
+import { comboFor, loadCraftCatalog, type CatalogCombo, type CraftCatalog } from "../craftmoves/catalog";
 import { CATALYSTS } from "./catalystTags";
 import { alloysFor } from "./alloyOutcomes";
 import { essencesFor } from "./essenceOutcomes";
@@ -43,11 +43,14 @@ export function planForLeague(req: PlanRequest, league: string, now: Date): Plan
   return planCraft(req, { cat: loadCraftCatalog(), prices: live.prices, exaltPerDivine: rates?.rates.exaltPerDivine ?? null, league, now, iconOf, budget: SERVER_PLAN_BUDGET, reveal, catalysing });
 }
 
+/** A few bases (one Dagger tag set) carry no ordinary mods in the game data: nothing to plan there. */
+const hasPool = (combo: CatalogCombo | null): boolean => combo != null && Object.keys(combo.prefix).length > 0 && Object.keys(combo.suffix).length > 0;
+
 export function plannerCatalog(cat: CraftCatalog = loadCraftCatalog()): PlannerCatalog {
   const classes = PLANNER_CLASSES.map((itemClass) => ({
     itemClass,
     bases: Object.entries(cat.bases)
-      .filter(([name, b]) => b.itemClass === itemClass && comboFor(cat, itemClass, name) != null)
+      .filter(([name, b]) => b.itemClass === itemClass && hasPool(comboFor(cat, itemClass, name)))
       .map(([name]) => {
         const { base } = resolveBase(cat, itemClass, name, 100);
         const jewel = base.jewel;

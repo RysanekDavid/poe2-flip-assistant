@@ -10,6 +10,8 @@ const S2 = `${KB} §2`;
 const CC1 = `${KB_CURRENCY_CORE} §1`;
 const CC2 = `${KB_CURRENCY_CORE} §2`;
 /** Alchemy / Annulment targets: entity-catalog item text (0.5.5b), quoted in both KBs. */
+/** Transmutation / Regal: entity-catalog item text — "Upgrades a Normal item to a Magic item with 1 modifier", "Upgrades a Magic item to a Rare item, adding 1 modifier … Current modifiers are retained". */
+const ITEM_TEXT = "item text, src/data/poe2/entities.json.gz";
 const CC_TARGETS = `${KB_CURRENCY_CORE} §1, §5`;
 
 interface Tier {
@@ -49,9 +51,8 @@ const TRANSMUTE: MoveRule[] = tiers(
     family: "currency",
     requires: "normal item",
     effect: "normal → magic with one random mod",
-    notes: ["the Normal→Magic precondition is not in the verified KB (only the Greater/Perfect floors are, §1)"],
-    source: CC1,
-    verified: false,
+    source: `${ITEM_TEXT}; ${CC1}`,
+    verified: true,
     check: onNormal,
   },
   "transmute",
@@ -88,8 +89,8 @@ const REGAL: MoveRule[] = tiers(
     family: "currency",
     requires: "magic item",
     effect: "magic → rare: keeps the existing mods and adds one",
-    source: CC1,
-    verified: false,
+    source: `${ITEM_TEXT}; ${CC1}`,
+    verified: true,
     check: onMagic,
   },
   "regal",

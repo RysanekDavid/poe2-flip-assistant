@@ -1,4 +1,5 @@
 import type { CraftMaterial, MaterialKey } from "../../craftMaterials";
+import { isArmourClass } from "../../../lib/tools/plannerClasses";
 import type { AffixSide } from "../craftmoves/catalog";
 import { FACTION_OMENS, type FactionOmen } from "../craftmoves/ruleTableAbyss";
 import { ANCIENT_BONE, BONE } from "./bones";
@@ -61,10 +62,10 @@ interface Variant {
 
 /**
  * The faction omen for a Lich target: the item text reads "Weapon or Jewellery Desecration", and
- * poe2wiki says it does nothing on jewels — so never on a jewel.
+ * poe2wiki says it does nothing on armour or jewels (it goes by the bone: Jawbone or Collarbone).
  */
 function factionOmenFor(ctx: PlanCtx, t: ResolvedTarget): FactionOmen | null {
-  return t.faction != null && ctx.base.itemClass !== "Jewels" ? FACTION_OMENS[t.faction] : null;
+  return t.faction != null && !ctx.base.jewel && !isArmourClass(ctx.base.itemClass) ? FACTION_OMENS[t.faction] : null;
 }
 
 /** A desecrated-pool target keeps its one route (Preserved + Echoes, its faction omen); an ordinary one may use either bone, with or without Echoes. */
@@ -178,6 +179,7 @@ function desecrateSpec(state: PlanState, ctx: PlanCtx, t: ResolvedTarget, d: Des
   const ordinary = t.source !== "desecrated";
   const facts = [
     ...(ctx.base.itemClass === "Belts" && v.factionOmen ? [beltFact(v.factionOmen)] : []),
+    ...(ctx.base.itemClass === "Quivers" && v.factionOmen ? [`${v.factionOmen.name} on quivers: its text says "Weapon or Jewellery"; assumed to follow the Jawbone, which takes weapons and quivers.`] : []),
     ...(d.coreUnknown ? [TIME_LOST_DESECRATION] : []),
     ...(ordinary ? [ctx.base.jewel ? ORDINARY_AT_JEWEL_WELL : ORDINARY_AT_WELL] : []),
     ...(ctx.base.jewel ? [JEWEL_REVEAL] : []),

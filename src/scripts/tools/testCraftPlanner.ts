@@ -21,6 +21,7 @@ import { runFactionCases } from "./craftPlannerFactionCases";
 import { runSanityCases } from "./craftPlannerSanityCases";
 import { runWhittleCases } from "./craftPlannerWhittleCases";
 import { runCacheCases } from "./craftPlannerCacheCases";
+import { runGearCases } from "./craftPlannerGearCases";
 import { runOnceCases } from "./craftPlannerOnceCases";
 import { runRollCases } from "./craftPlannerRollCases";
 import { runPoolCases } from "./craftPlannerPoolCases";
@@ -157,7 +158,11 @@ function testEssenceTable(cat: CraftCatalog): void {
     assert.match(r.source, /^https:\/\/poe2db\.tw\/us\//);
     assert.equal(isRmtUrl(r.source), false);
     if (!mod.craftedOnly) {
-      for (const combo of Object.values(cat.classes[r.itemClass]!)) assert.ok(combo[mod.side][mod.family]?.[r.modId] != null, `${r.modId} rolls on ${r.itemClass}`);
+      // armour's defence rows name one defence type each, so a row only fits the bases that have it;
+      // one Dagger tag set has no ordinary mods at all and is not offered (load.ts hasPool)
+      const pools = Object.values(cat.classes[r.itemClass]!).filter((c) => Object.keys(c.prefix).length > 0);
+      const rolls = (c: (typeof pools)[number]): boolean => c[mod.side][mod.family]?.[r.modId] != null;
+      assert.ok(r.essenceId === "greater-essence-of-enhancement" ? pools.some(rolls) : pools.every(rolls), `${r.modId} rolls on ${r.itemClass}`);
     }
   }
   assert.ok(!ESSENCE_OUTCOMES.some((r) => (r.itemClass as string) === "Jewels"), "no essence row for jewels (no poe2db page lists them)");
@@ -175,7 +180,7 @@ function testLibraryNeverUses(): void {
 function testContract(): void {
   assert.equal(planRequestSchema.safeParse({ ...BREACH_RING, targets: [] }).success, false, "at least one target");
   assert.equal(planRequestSchema.safeParse({ ...BREACH_RING, targets: [...BREACH_RING.targets, BREACH_RING.targets[0]!] }).success, false, "no duplicate mod");
-  assert.equal(planRequestSchema.safeParse({ ...BREACH_RING, itemClass: "Boots" }).success, false, "MVP classes only");
+  assert.equal(planRequestSchema.safeParse({ ...BREACH_RING, itemClass: "Two Hand Axes" }).success, false, "only the classes the planner knows");
   const parsed = planRequestSchema.parse({ itemClass: "Rings", base: "Breach Ring", ilvl: 82, targets: [{ family: "IncreasedMana", side: "prefix", minModId: "IncreasedMana12" }] });
   assert.equal(parsed.includeUnverified, false, "unverified methods are opt-in");
   assert.equal(parsed.targets[0]!.fractured, false);
@@ -250,6 +255,7 @@ runSanityCases(cat);
 runRepairCases(cat);
 runOnceCases(cat);
 runRollCases(cat);
+runGearCases(cat);
 runRuleFlagCases(cat);
 runFactionCases(cat);
 runWhittleCases(cat);

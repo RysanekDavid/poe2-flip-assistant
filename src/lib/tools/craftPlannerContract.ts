@@ -1,6 +1,7 @@
 import { z } from "zod/v3";
 import type { MaterialGroup } from "../../core/craftMaterials";
 import { claimVerdictSchema } from "../claim";
+import { PLANNER_CLASSES, plannerClassSchema } from "./plannerClasses";
 import { planStartSchema, startViewSchema, targetGroupSchema } from "./craftPlannerContractStart";
 
 /**
@@ -9,8 +10,7 @@ import { planStartSchema, startViewSchema, targetGroupSchema } from "./craftPlan
  * server imports. Every odds and cost number carries its basis — zod refuses a number without one.
  */
 
-export const PLANNER_CLASSES = ["Rings", "Amulets", "Belts", "Jewels"] as const;
-export const plannerClassSchema = z.enum(PLANNER_CLASSES);
+export { PLANNER_CLASSES, plannerClassSchema };
 
 export const BASIS = ["exact", "estimate", "unknown"] as const;
 export const basisSchema = z.enum(BASIS);

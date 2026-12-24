@@ -1,4 +1,4 @@
-import { rows, type EssenceOutcomeRow } from "./essenceOutcomes";
+import { rows, type EssenceOutcomeRow } from "./essenceRows";
 
 /**
  * Curated alloy → item class → the crafted mod it writes, for the planner's classes (Rings, Amulets,

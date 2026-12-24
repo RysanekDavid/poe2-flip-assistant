@@ -1,4 +1,5 @@
 import { z } from "zod/v3";
+import { plannerClassSchema } from "./plannerClasses";
 
 /**
  * Planner request/response parts for mod pools ("any k of these n mods") and the start choice
@@ -75,7 +76,7 @@ export type StartView = z.infer<typeof startViewSchema>;
 
 /** POST /api/tools/craft-planner/base-link: a prefilled trade search for the base to buy. */
 export const baseLinkRequestSchema = z.object({
-  itemClass: z.enum(["Rings", "Amulets", "Belts", "Jewels"]),
+  itemClass: plannerClassSchema,
   base: z.string().trim().min(1).max(80),
   ilvl: z.number().int().min(1).max(100),
   rarity: z.enum(["Magic", "Rare"]),

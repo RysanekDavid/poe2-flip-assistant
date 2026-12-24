@@ -202,3 +202,14 @@ export function planSessionId(req: PlanRequest, guide: Pick<PlanResponse["guide"
   for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
   return `plan-${(h >>> 0).toString(36)}`;
 }
+
+/** Weapon and armour classes hold up to ~350 bases: past this many, the grid shows the first ones and a search box. */
+export const GRID_LIMIT = 48;
+
+/** The tiles to show: every base of a small class, else the matches of `query` (name or implicit), the picked base always among them. */
+export function visibleBases(bases: readonly CatalogBase[], query: string, picked: string): CatalogBase[] {
+  if (bases.length <= GRID_LIMIT) return [...bases];
+  const q = query.trim().toLowerCase();
+  const hits = bases.filter((b) => b.name !== picked && [b.name, ...b.implicits].some((s) => s.toLowerCase().includes(q)));
+  return [...bases.filter((b) => b.name === picked), ...hits].slice(0, GRID_LIMIT);
+}

@@ -1,17 +1,18 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import type { PlannerCatalog } from "../../../lib/tools/craftPlannerContract";
 import { ItemArt } from "../../ui/ItemArt";
 import { BASE_ART } from "./baseArtMap";
-import type { CatalogBase, ItemClass } from "./plannerModel";
+import { GRID_LIMIT, visibleBases, type CatalogBase, type ItemClass } from "./plannerModel";
 
 /**
  * Class → base, as art: a row of class pills and a grid of base tiles with each base's implicit
  * on hover and its slot caps when they differ from 3 + 3. Arrow keys move across the grid.
  */
 
-const CLASS_ART_BASE: Record<ItemClass, string> = { Rings: "Ruby Ring", Amulets: "Gold Amulet", Belts: "Heavy Belt", Jewels: "Emerald" };
+/** The base a class pill shows and picks first; a class without one shows no art and picks its first base. */
+const CLASS_ART_BASE: Partial<Record<ItemClass, string>> = { Rings: "Ruby Ring", Amulets: "Gold Amulet", Belts: "Heavy Belt", Jewels: "Emerald" };
 
 /** Self-hosted base art; null for a base the CDN had no art for (ItemArt then draws a neutral box). */
 export function baseArt(base: string): string | null {
@@ -33,7 +34,8 @@ function ClassPills({ catalog, itemClass, onPick }: Omit<Props, "base">) {
     <div role="radiogroup" aria-label="item class" className="flex flex-wrap gap-1.5">
       {catalog.classes.map((c) => {
         const on = c.itemClass === itemClass;
-        const first = c.bases.find((b) => b.name === CLASS_ART_BASE[c.itemClass]) ?? c.bases[0];
+        const artBase = CLASS_ART_BASE[c.itemClass];
+        const first = c.bases.find((b) => b.name === artBase) ?? c.bases[0];
         return (
           <button
             key={c.itemClass}
@@ -41,9 +43,9 @@ function ClassPills({ catalog, itemClass, onPick }: Omit<Props, "base">) {
             role="radio"
             aria-checked={on}
             onClick={() => first && onPick(c.itemClass, first.name)}
-            className={`inline-flex items-center gap-1.5 rounded-md border py-1 pl-1 pr-2.5 text-sm font-semibold transition-colors ${on ? `${FRAME_ON} text-brand-bone` : `${FRAME_OFF} text-neutral-300`}`}
+            className={`inline-flex items-center gap-1.5 rounded-md border py-1 pr-2.5 ${artBase ? "pl-1" : "pl-2.5"} text-sm font-semibold transition-colors ${on ? `${FRAME_ON} text-brand-bone` : `${FRAME_OFF} text-neutral-300`}`}
           >
-            <ItemArt src={baseArt(CLASS_ART_BASE[c.itemClass])} size={6} />
+            {artBase && <ItemArt src={baseArt(artBase)} size={6} />}
             {c.itemClass}
           </button>
         );
@@ -96,9 +98,24 @@ function BaseTile({ b, on, onPick }: { b: CatalogBase; on: boolean; onPick: () =
 export function BaseChooser({ catalog, itemClass, base, onPick }: Props) {
   const grid = useRef<HTMLDivElement>(null);
   const bases = catalog.classes.find((c) => c.itemClass === itemClass)?.bases ?? [];
+  const [query, setQuery] = useState("");
+  const shown = visibleBases(bases, query, base);
   return (
     <div className="space-y-3">
       <ClassPills catalog={catalog} itemClass={itemClass} onPick={onPick} />
+      {bases.length > GRID_LIMIT && (
+        <label className="flex flex-wrap items-center gap-2 text-sm text-neutral-300">
+          Find a base
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="name or implicit"
+            className="h-8 w-56 rounded border border-neutral-700 bg-neutral-950 px-2 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
+          />
+          <span className="text-xs text-neutral-400">{`${shown.length} of ${bases.length} shown`}</span>
+        </label>
+      )}
       <div
         ref={grid}
         role="radiogroup"
@@ -106,7 +123,7 @@ export function BaseChooser({ catalog, itemClass, base, onPick }: Props) {
         onKeyDown={(e) => onGridKey(e, grid.current)}
         className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-5 xl:grid-cols-6"
       >
-        {bases.map((b) => (
+        {shown.map((b) => (
           <BaseTile key={b.name} b={b} on={b.name === base} onPick={() => onPick(itemClass, b.name)} />
         ))}
       </div>
