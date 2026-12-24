@@ -240,7 +240,10 @@ const LIST_SELECT = `
 
 const toListRow = (row: RawListRow): PatchListRow => ({ ...row, bodyValid: row.bodyValid === 1, truncated: row.truncated === 1 });
 
-/** Newest patches first; `beforeOrder` pages to older ones (source_order is the forum thread id). */
+/**
+ * Newest patches first; `beforeOrder` pages to older ones. source_order is the forum thread id;
+ * pasted notes take a range above every forum id (sources/patchNotes/pasted.ts).
+ */
 export function listPatches(limit: number, beforeOrder: number | null, db: Db = getDb()): PatchListRow[] {
   const rows = db.prepare(`${LIST_SELECT}
     WHERE (@before IS NULL OR p.source_order < @before) ORDER BY p.source_order DESC LIMIT @limit

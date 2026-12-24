@@ -1,11 +1,8 @@
 /* RePoE sources → the slim per-version data update diffs compare (sources/gameData/slim.ts). */
 import { z } from "zod/v3";
-import { SLIM_SCHEMA_VERSION, type SlimBase, type SlimData, type SlimMod } from "../../sources/gameData/slim";
+import { CRAFTED_GROUP, SLIM_SCHEMA_VERSION, type SlimBase, type SlimData, type SlimMod } from "../../sources/gameData/slim";
 import { craftParts } from "../repoe/craftCatalog";
 import { CRAFTABLE_CLASS_IDS, cleanTemplate, type Repoe } from "../repoe/snapshot";
-
-/** Essence, alloy and liquid modifiers carry no spawn weight, so no item class lists them. */
-export const CRAFTED_GROUP = "Essence, alloy & liquid modifiers";
 
 const FLASK_CLASS_IDS = ["LifeFlask", "ManaFlask", "UtilityFlask"];
 /** Traded materials → Patches tab group. Maps, quest items, gems and cosmetics are left out. */

@@ -114,6 +114,21 @@ def test_data_refresh_review_must_match_active_catalog(
     assert ready.recommendations_ready is True
 
 
+def test_pasted_notes_review_survives_a_catalog_refresh(
+    item_catalog_manifest: Path, tmp_path: Path
+) -> None:
+    coverage, _ = _coverage(tmp_path, item_catalog_manifest)
+    database = _database(
+        tmp_path,
+        NOW - timedelta(minutes=10),
+        disposition="data_refreshed",
+        review_sha="f" * 64,
+        patch_thread_id=1_000_000_001,
+    )
+    result = read_patch_readiness(coverage, item_catalog_manifest, database, 90, now=NOW)
+    assert result.recommendations_ready is True
+
+
 def test_stale_index_check_blocks_recommendations(
     item_catalog_manifest: Path, tmp_path: Path
 ) -> None:

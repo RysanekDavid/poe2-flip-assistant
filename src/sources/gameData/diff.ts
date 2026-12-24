@@ -85,12 +85,12 @@ function baseLines(before: SlimBase, after: SlimBase) {
   return lines;
 }
 
-/** Item class → base changes. One display name is listed once even when several ids carry it. */
+/** Item class → base changes. Ids sharing a display name collapse only when they changed alike. */
 function baseChanges(prev: SlimData, next: SlimData): Map<string, DataChange[]> {
   const out = new Map<string, Map<string, DataChange>>();
   const put = (itemClass: string, change: DataChange & { name: string }): void => {
     const group = out.get(itemClass) ?? new Map<string, DataChange>();
-    group.set(`${change.kind}|${change.name}`, change);
+    group.set(JSON.stringify(change), change);
     out.set(itemClass, group);
   };
   for (const [id, base] of Object.entries(next.bases)) {

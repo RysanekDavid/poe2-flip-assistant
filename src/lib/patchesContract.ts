@@ -73,7 +73,8 @@ export const pastePatchSchema = z.object({
   link: officialNotesUrlSchema,
   /** When the notes came out; price impact is measured from it. Left out = today, or unchanged on a re-paste. */
   publishedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-    .refine((day) => !Number.isNaN(Date.parse(day)) && Date.parse(day) <= Date.now(), "published date is not a past date")
+    // one day of slack: the owner's local date can be ahead of UTC
+    .refine((day) => !Number.isNaN(Date.parse(day)) && Date.parse(day) <= Date.now() + 86_400_000, "published date is in the future")
     .optional(),
   text: z.string().trim().min(40, "paste the whole patch notes text").max(PASTE_TEXT_MAX_CHARS),
 });

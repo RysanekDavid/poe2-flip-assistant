@@ -8,7 +8,7 @@ import { RECIPES } from "../core/craftRecipes";
 import { loadCraftCatalog } from "../core/tools/craftmoves/catalog";
 import { getDb } from "../db/database";
 import { migrateGameData } from "../db/gameDataMigrations";
-import { listGameDataUpdates, readGameDataBaseline } from "../db/gameDataQueries";
+import { listGameDataUpdates, readGameDataBaseline, writeGameDataBaseline } from "../db/gameDataQueries";
 import { mergeTimeline } from "../lib/patchesTimeline";
 import type { DataUpdate } from "../lib/gameDataContract";
 import type { PatchListItem } from "../lib/patchesContract";
@@ -17,7 +17,7 @@ import { diffSlim } from "../sources/gameData/diff";
 import { extractSlim } from "../sources/gameData/extract";
 import { RECIPE_CATEGORY_CLASSES, statKey, withRecipes } from "../sources/gameData/recipeTouch";
 import { fetchRepoeVersion } from "../sources/gameData/repoeClient";
-import type { SlimData, SlimMod } from "../sources/gameData/slim";
+import { CRAFTED_GROUP, type SlimData, type SlimMod } from "../sources/gameData/slim";
 import { compareDataVersions, gamePatchOf } from "../sources/gameData/version";
 
 if (!/scratchpad|tmp|temp/.test(config.dbPath)) {
@@ -99,7 +99,6 @@ function testSeed(): void {
 function deps(version: string, remote: SlimData, calls: string[]): GameDataDeps {
   return {
     fetchVersion: async () => version,
-    extractCommitted: async () => slim("1.0.1.2.2"),
     extractRemote: async (v) => {
       calls.push(v);
       return remote;
@@ -113,10 +112,11 @@ const alertRows = (): Array<{ itemId: string; type: string }> =>
 
 async function testWatcherJob(): Promise<void> {
   const calls: string[] = [];
+  assert.equal(readGameDataBaseline()?.repoeVersion, "1.0.1.2.2", "a fresh database starts from the committed baseline");
+  writeGameDataBaseline(slim("1.0.1.2.2"));
   const idle = await checkGameData(deps("1.0.1.2.2", NEXT, calls));
   assert.equal(idle.recorded, null);
   assert.deepEqual(calls, [], "no large download without a newer version");
-  assert.equal(readGameDataBaseline()?.repoeVersion, "1.0.1.2.2", "first run stores the committed snapshot");
 
   const newer = { ...NEXT, repoeVersion: "1.0.2.1" };
   const first = await checkGameData(deps("1.0.2.1", newer, calls));
@@ -128,13 +128,21 @@ async function testWatcherJob(): Promise<void> {
   assert.equal(again.recorded, null, "a restart sees the recorded version");
   assert.equal(alertRows().length, 1);
 
-  const reExport = await checkGameData(deps("1.0.2.2", { ...newer, repoeVersion: "1.0.2.2" }, calls));
+  const same = { ...newer, repoeVersion: "1.0.2.2" };
+  const seen = await checkGameData(deps("1.0.2.2", same, calls));
+  assert.equal(seen.deferred, true, "no changes is believed only on the second sighting");
+  assert.equal(readGameDataBaseline()?.repoeVersion, "1.0.2.1", "a possibly stale export never becomes the baseline");
+  const reExport = await checkGameData(deps("1.0.2.2", same, calls));
   assert.equal(reExport.recorded?.alerted, false, "a re-export with no item changes is silent");
   assert.equal(readGameDataBaseline()?.repoeVersion, "1.0.2.2");
   assert.equal(listGameDataUpdates(10).length, 2);
   assert.equal(alertRows().length, 1);
 
   await assert.rejects(checkGameData(deps("1.0.3.1", newer, calls)), /expected 1.0.3.1/);
+  const truncated = slim("1.0.3.1", { mods: {}, classes: {} });
+  await assert.rejects(checkGameData(deps("1.0.3.1", truncated, calls)), /refusing the export/);
+  assert.equal(readGameDataBaseline()?.repoeVersion, "1.0.2.2");
+  assert.equal(alertRows().length, 1);
   console.log("PASS  watcher records a newer version once, alerts once, stays quiet on re-exports");
 }
 
@@ -149,6 +157,16 @@ async function testIndexRequest(): Promise<void> {
   await assert.rejects(fetchRepoeVersion(""), /DATA_SOURCE_CONTACT/);
   await assert.rejects(fetchRepoeVersion("a@b.invalid", async () => new Response("", { status: 503 })), /HTTP 503/);
   console.log("PASS  one honest index request, loud without a contact or on an HTTP error");
+}
+
+/** A stat no modifier text reduces to would never produce "Used by"; these are trade2 counters. */
+function testEveryRecipeStatResolves(): void {
+  const counters = new Set(["# Prefix Modifiers", "# Suffix Modifiers", "+#% total Elemental Resistance"]);
+  const known = new Set(Object.values(loadCraftCatalog().mods).flatMap((m) => m.text.split("\n").map(statKey)));
+  const unmatched = RECIPES.flatMap((r) => [...r.base.stats, ...r.result.stats])
+    .map((s) => s.text)
+    .filter((text) => !counters.has(text) && !known.has(statKey(text)));
+  assert.deepEqual(unmatched, []);
 }
 
 function testRecipes(): void {
@@ -167,7 +185,27 @@ function testRecipes(): void {
   const added = update.groups[0]!.changes.find((c) => c.change.kind === "mod_added")!;
   const label = RECIPES.find((r) => r.key === "ring_catalysing_exalt")!.label;
   assert.ok(added.recipes.includes(label), "a flat cold ring change names the ring recipe that slams it");
+  testEveryRecipeStatResolves();
   console.log("PASS  changed modifiers name the recipes that use them");
+}
+
+/** Indirect dependencies: resistance totals, essence modifiers (no item class) and renamed bases. */
+function testIndirectRecipeUse(): void {
+  const diff = {
+    schemaVersion: 1 as const,
+    fromVersion: "1.0.1",
+    toVersion: "2.0.0",
+    groups: [
+      { itemClass: "Boots", changes: [{ kind: "mod_changed" as const, label: "l", text: "+(20-25)% to Fire Resistance", affix: "suffix" as const, desecrated: false, tier: 1, level: 1, from: "a", to: "b" }] },
+      { itemClass: CRAFTED_GROUP, changes: [{ kind: "mod_added" as const, label: "l", text: "Adds # to # Cold Damage to Attacks", affix: "prefix" as const, desecrated: false, tier: 1, level: 1, value: "v" }] },
+      { itemClass: "Amulets", changes: [{ kind: "base_changed" as const, name: "Renamed", lines: [{ stat: "Name", from: "Stellar Amulet", to: "Renamed" }] }] },
+    ],
+  };
+  const update = withRecipes({ version: "2.0.0", previousVersion: "1.0.1", patch: "2.0.0", publishedOn: "2027-01-01", diff }, RECIPES, () => null);
+  const [resistance, essence, renamed] = update.groups.map((g) => g.changes[0]!.recipes);
+  assert.ok(resistance!.length > 0, "a fire resistance tier moves the total-resistance recipes");
+  assert.ok(essence!.includes(RECIPES.find((r) => r.key === "ring_catalysing_exalt")!.label));
+  assert.ok(renamed!.length > 0, "the old base name still finds its recipes");
 }
 
 function testTimeline(): void {
@@ -203,6 +241,7 @@ async function main(): Promise<void> {
     await testWatcherJob();
     await testIndexRequest();
     testRecipes();
+    testIndirectRecipeUse();
     testTimeline();
     await testExtractor();
     console.log("ALL PASS");

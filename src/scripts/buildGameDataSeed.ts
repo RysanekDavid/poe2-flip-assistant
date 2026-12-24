@@ -7,9 +7,9 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { z } from "zod/v3";
-import { GAME_DATA_SEED_PATH, gameDataSeedSchema } from "../db/gameDataMigrations";
+import { GAME_DATA_BASELINE_PATH, GAME_DATA_SEED_PATH, gameDataSeedSchema } from "../db/gameDataMigrations";
 import { diffSlim } from "../sources/gameData/diff";
 import { gamePatchOf } from "../sources/gameData/version";
 import { normalizeRepoe } from "./gameData/normalize";
@@ -30,10 +30,12 @@ function main(): void {
   const old = parseSnapshotShape(oldSchema, JSON.parse(gunzipSync(gzipped).toString("utf8")), "old RePoE artifact");
   const current = loadSnapshot();
   const version = current.manifest.repoe_version;
-  const diff = diffSlim(normalizeRepoe(old.sources, old.repoe_version), normalizeRepoe(current.repoe, version));
+  const baseline = normalizeRepoe(current.repoe, version);
+  const diff = diffSlim(normalizeRepoe(old.sources, old.repoe_version), baseline);
   const seed = gameDataSeedSchema.parse({ patch: gamePatchOf(version), publishedOn: arg("--published"), diff });
   mkdirSync(dirname(GAME_DATA_SEED_PATH), { recursive: true });
   writeFileSync(GAME_DATA_SEED_PATH, `${JSON.stringify(seed)}\n`, "utf8");
+  writeFileSync(GAME_DATA_BASELINE_PATH, gzipSync(Buffer.from(JSON.stringify(baseline)), { level: 9 }));
   const changes = diff.groups.reduce((n, g) => n + g.changes.length, 0);
   console.log(`[game-data-seed] ${diff.fromVersion} -> ${diff.toVersion}: ${diff.groups.length} groups, ${changes} changes`);
 }

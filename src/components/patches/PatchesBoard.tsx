@@ -67,7 +67,7 @@ function usePatches() {
 }
 
 const LEGEND =
-  "Summaries are AI-generated from the official forum thread and can be wrong or incomplete; verify anything that matters in-game " +
+  "Summaries are AI-generated from the official patch text and can be wrong or incomplete; verify anything that matters in-game " +
   "or in the linked notes. Trading impact is a hint, not a price prediction. New patches also reach the alert feed (and Discord, " +
   "if enabled in Alerts). Very long notes are summarized from their first part and say so.";
 

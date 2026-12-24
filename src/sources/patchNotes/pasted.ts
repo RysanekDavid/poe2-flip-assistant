@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type Database from "better-sqlite3";
 import { getDb } from "../../db/database";
-import { queueNewsJobs, upsertSummaryJob } from "../../db/patchSummaryQueries";
+import { queueNewsJobs, upsertSummaryJob, WAITING_ANNOUNCE_DAYS } from "../../db/patchSummaryQueries";
 import { ensurePendingReview, insertSourceSnapshot } from "../../db/sourceQueries";
 import type { PastePatchRequest, PastePatchResponse } from "../../lib/patchesContract";
 import { PASTED_THREAD_BASE, PATCH_SOURCE_ID } from "./contracts";
@@ -39,7 +39,8 @@ function sourceOrderOf(threadId: number, publishedAt: string): number {
 
 function publishedAtOf(publishedOn: string | undefined, stored: string | null | undefined, now: Date): string {
   if (publishedOn === undefined) return stored ?? now.toISOString();
-  return publishedOn === now.toISOString().slice(0, 10) ? now.toISOString() : `${publishedOn}T00:00:00.000Z`;
+  // noon UTC reads as the same calendar day in every player's time zone that matters
+  return publishedOn >= now.toISOString().slice(0, 10) ? now.toISOString() : `${publishedOn}T12:00:00.000Z`;
 }
 
 /** The thread id of this version's earlier paste, else the next free id of the pasted range. */
@@ -89,7 +90,8 @@ const UPSERT_SQL = `
 
 /**
  * Pasting the same version again replaces its text: a changed text is summarized again and reopens
- * the review, an identical one changes nothing. Only a first paste announces.
+ * the review, an identical one changes nothing. Only a first paste of recent notes announces: a
+ * backfill of an old patch is not news.
  */
 export function storePastedPatch(
   input: PastePatchRequest,
@@ -116,7 +118,8 @@ export function storePastedPatch(
       listItems: JSON.stringify(listItems),
       text: input.text,
     });
-    if (!updated) queueNewsJobs([threadId], db);
+    const recent = now.getTime() - Date.parse(publishedAt) <= WAITING_ANNOUNCE_DAYS * DAY_MS;
+    if (!updated && recent) queueNewsJobs([threadId], db);
     if (before?.text !== input.text) ensurePendingReview(threadId, db);
     upsertSummaryJob(threadId, patchSummaryInputSha256(title, [], listItems), db);
     return { threadId, updated };

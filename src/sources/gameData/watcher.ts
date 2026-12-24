@@ -4,7 +4,8 @@ import { checkGameData, type GameDataCheck } from "./check";
 import { extractSlim } from "./extract";
 import { fetchRepoeVersion } from "./repoeClient";
 
-function describeCheck({ version, recorded }: GameDataCheck): string {
+function describeCheck({ version, deferred, recorded }: GameDataCheck): string {
+  if (deferred) return `${version} shows no item changes yet; confirming on the next check`;
   if (!recorded) return `up to date at ${version}`;
   return `${recorded.previousVersion} -> ${version}: ${recorded.changes} changes${recorded.alerted ? ", alerted" : ""}`;
 }
@@ -13,8 +14,7 @@ async function checkOnce(): Promise<void> {
   try {
     const result = await withHeartbeat("game-data", "", () => checkGameData({
       fetchVersion: () => fetchRepoeVersion(config.dataSourceContact),
-      extractCommitted: () => extractSlim(["--committed"]),
-      extractRemote: (version) => extractSlim(["--remote", version]),
+      extractRemote: () => extractSlim(["--remote"]),
     }));
     console.log(`[game-data] ${describeCheck(result)}`);
   } catch (error: unknown) {

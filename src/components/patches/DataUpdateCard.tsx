@@ -65,7 +65,7 @@ function Group({ itemClass, rows }: { itemClass: string; rows: readonly Row[] })
 export function DataUpdateCard({ update, defaultOpen }: { update: DataUpdate; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
-  const date = new Date(update.publishedOn).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  const date = new Date(update.publishedOn).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   return (
     <section className="rounded-lg border border-line bg-surface/60 p-4">
       <header className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 ${open ? "mb-3" : ""}`}>

@@ -25,8 +25,20 @@ export function writeGameDataBaseline(slim: SlimData, db: Db = getDb()): void {
   db.prepare(`
     INSERT INTO game_data_baseline (id, version, slim_gzip) VALUES (1, ?, ?)
     ON CONFLICT(id) DO UPDATE SET version = excluded.version, slim_gzip = excluded.slim_gzip,
-      updated_at = CURRENT_TIMESTAMP
+      unconfirmed_version = NULL, updated_at = CURRENT_TIMESTAMP
   `).run(slim.repoeVersion, gzipSync(Buffer.from(JSON.stringify(slim))));
+}
+
+/** A newer version that showed no item changes once; the next check has to agree before it counts. */
+export function readUnconfirmedVersion(db: Db = getDb()): string | null {
+  const row = db.prepare("SELECT unconfirmed_version AS version FROM game_data_baseline WHERE id = 1").get() as
+    | { version: string | null }
+    | undefined;
+  return row?.version ?? null;
+}
+
+export function markUnconfirmedVersion(version: string, db: Db = getDb()): void {
+  db.prepare("UPDATE game_data_baseline SET unconfirmed_version = ? WHERE id = 1").run(version);
 }
 
 /** False when this version is already recorded, so its alert can never fire twice. */

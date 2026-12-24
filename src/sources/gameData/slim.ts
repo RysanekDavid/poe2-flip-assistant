@@ -6,6 +6,9 @@ import { z } from "zod/v3";
  */
 export const SLIM_SCHEMA_VERSION = 1 as const;
 
+/** Essence, alloy and liquid modifiers carry no spawn weight, so no item class lists them. */
+export const CRAFTED_GROUP = "Essence, alloy & liquid modifiers";
+
 export const slimModSchema = z.object({
   /** Display template with its value ranges: "(23-28)% increased Fire Damage". */
   text: z.string().min(1),

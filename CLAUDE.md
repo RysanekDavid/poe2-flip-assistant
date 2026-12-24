@@ -29,6 +29,8 @@ Známé problémy (1.0.1):
 
 - Vložené notes i pointer vlákno čekají na `patch:review`; dokud neproběhne, Coach hlásí
   `recommendations_ready = false`.
+- Vložené notes se v seznamu řadí nad všechna fórová vlákna (mezi sebou podle data vydání); kdyby GGG
+  zase začalo psát notes na fórum, je potřeba řazení sjednotit podle času.
 - Neověřeno: jestli Crystallisation omeny fungují s Essence of the Sanguar a Bloodbound Essence
   (nejsou v `CORRUPTED_ESSENCE_IDS`).
 - `official_patch_thread_id` / `_published_at` v `patch-coverage.json` pořád patří 0.5.5b.

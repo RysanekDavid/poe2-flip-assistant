@@ -108,9 +108,11 @@ async function testPipeline(): Promise<void> {
 
   assert.equal((await paste({ ...VALID, version: "1.0.0", publishedOn: "2026-12-08" })).status, 200);
   assert.deepEqual(listPatches(10, null).map((p) => p.versionText), ["1.0.2", "1.0.1", "1.0.0"], "a backfill sorts by its date");
-  assert.equal(patchDetail(threadId + 2)?.publishedAt, "2026-12-08T00:00:00.000Z");
+  assert.equal(patchDetail(threadId + 2)?.publishedAt, "2026-12-08T12:00:00.000Z");
+  await drainPatchSummaries({ fetchImpl: coach });
+  assert.deepEqual(alerts().map((a) => a.itemId), [`patch:${threadId}`, `patch:${threadId + 1}`], "a backfill is not news");
   assert.equal((await paste({ ...VALID, version: "1.0.0" })).body.updated, true);
-  assert.equal(patchDetail(threadId + 2)?.publishedAt, "2026-12-08T00:00:00.000Z", "a re-paste keeps the date");
+  assert.equal(patchDetail(threadId + 2)?.publishedAt, "2026-12-08T12:00:00.000Z", "a re-paste keeps the date");
   assert.equal((await paste({ ...VALID, publishedOn: "2999-01-01" })).status, 400);
   console.log("PASS  pasted notes are summarized, announced once and reviewable");
 }
