@@ -2,3 +2,5 @@
 src/data/poe2/regex/*.json text eol=lf
 # Gzipped snapshots and derived catalogs are byte-exact artifacts (sha256-pinned).
 *.gz binary
+# Page fixtures are edited by tests with "\n" patterns; a CRLF checkout breaks them on Windows.
+src/sources/patchNotes/fixtures/*.html text eol=lf
