@@ -180,7 +180,6 @@ function desecrateSpec(state: PlanState, ctx: PlanCtx, t: ResolvedTarget, d: Des
     ],
     odds: e,
     grade: ordinary ? "ss" : "vp",
-    adds: true,
     coreUnknown: d.coreUnknown,
     facts,
     checks: [

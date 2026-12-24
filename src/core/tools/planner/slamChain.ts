@@ -4,7 +4,7 @@ import type { ChainNode } from "./expectation";
 import { mat, sideOmen, type CurrencyTier } from "./methodKit";
 import { addOdds } from "./odds";
 import { chooseRepair, replantCost, type Repair, type RepairScope } from "./slamRepair";
-import { anyJunkCount, isJunk, junk, landAffix, openOf, otherSide, present, removable, stateKey, targetAffix, withAffixes } from "./state";
+import { anyJunkCount, isJunk, itemQualityCap, junk, landAffix, openOf, otherSide, present, removable, stateKey, targetAffix, withAffixes } from "./state";
 import type { Estimate, PlanAffix, PlanCtx, PlanState, ResolvedTarget } from "./types";
 
 /**
@@ -32,8 +32,8 @@ export interface SlamVariant {
 
 export const bits = (mask: number, n: number): number[] => [...Array(n).keys()].filter((i) => (mask >> i) & 1);
 
-// a throwaway nothing depends on: re-creating or re-planting it loses nothing (a desecrated blocker or
-// a Contempt mod would lose its identity)
+// a throwaway nothing depends on: re-creating or re-planting it loses nothing (a desecrated blocker
+// would lose its identity)
 export const isPlainJunk = (a: PlanAffix): boolean => isJunk(a) && a.kind === "explicit" && a.special == null && !a.unrevealed;
 
 // plain explicit junk only: stateAt re-creates the side's junk (and the chain's Annulment could take it)
@@ -109,7 +109,7 @@ export function aimOddsAt(aim: Aim, scale: number): ReadonlyMap<number, number> 
  */
 function aimOf(ctx: PlanCtx, scope: SlamScope, mask: number, v: SlamVariant, at: PlanState): Aim {
   const idx = bits(mask, scope.chain.length).map((i) => scope.chain[i]!.idx);
-  const quality = ctx.base.qualityCap ?? 0;
+  const quality = itemQualityCap(ctx, at) ?? 0;
   // the side's junk (fractured anchor included) blocks one family of unknown identity each
   const junkAfter = at.affixes.filter((a) => a.side === scope.side && isJunk(a) && a.kind !== "desecrated").length;
   const options = v.catalysing ? CATALYSTS.filter((c) => idx.some((id) => matchesCatalyst(c, ctx.targets[id]!.tags))) : [null];
@@ -142,12 +142,12 @@ const parseId = (id: string): { mask: number; j: number; replant: boolean } => {
 
 const countBits = (mask: number): number => bits(mask, 31).length;
 
-function slamCost(ctx: PlanCtx, scope: SlamScope, v: SlamVariant, catalyst: CatalystInfo | null): Record<string, number> {
+function slamCost(ctx: PlanCtx, state: PlanState, scope: SlamScope, v: SlamVariant, catalyst: CatalystInfo | null): Record<string, number> {
   const cost: Record<string, number> = { [mat(v.tier.key).id]: 1 };
   if (scope.steerExalt) cost[mat(sideOmen(scope.side, "Exaltation").key).id] = 1;
   if (v.catalysing && catalyst) {
     cost[mat("omenCatalysingExaltation").id] = 1;
-    cost[catalyst.mat.id] = (ctx.base.qualityCap ?? 0) / QUALITY_PER_CATALYST;
+    cost[catalyst.mat.id] = (itemQualityCap(ctx, state) ?? 0) / QUALITY_PER_CATALYST;
   }
   return cost;
 }
@@ -208,7 +208,7 @@ function slamNode(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVaria
   });
   const hit = Math.min(1, total);
   if (hit < 1) edges.push({ to: nodeId(mask, j + 1), p: 1 - hit });
-  return { node: { id: nodeId(mask, j), terminal: false, cost: slamCost(ctx, scope, v, aim.catalyst), edges }, aim };
+  return { node: { id: nodeId(mask, j), terminal: false, cost: slamCost(ctx, state, scope, v, aim.catalyst), edges }, aim };
 }
 
 /** The repair at node (mask, j): the side holds j junk + the placed targets, and its open slots are the missing ones not yet filled by junk. */

@@ -3,7 +3,7 @@ import { solveChain, useOf } from "./expectation";
 import { makeMove, mat, sideOmen, step, targetText } from "./methodKit";
 import { addOdds } from "./odds";
 import { sources, type SourceId } from "./sources";
-import { isJunk, isOverCap, openOf, SIDES } from "./state";
+import { isJunk, openOf, SIDES } from "./state";
 import { whittleBound, whittlePreparedBound } from "./edgeBounds";
 import type { Estimate, LazyEdge, Move, PlanCtx, PlanState, StepText } from "./types";
 import { buildWhittleGraph, chainAt, whittleScope, whittleStateAt, WhittleOutOfScopeError, type WhittleGraph, type WhittleScope } from "./whittleChain";
@@ -105,7 +105,6 @@ function finish(state: PlanState, ctx: PlanCtx, scope: WhittleScope, prep: Whitt
     odds: e,
     grade: point.ties ? "ss" : "vp",
     facts: point.ties ? [TIE_FACT] : [],
-    adds: true,
     checks: [{ state, rules: ["omen-whittling"] }, ...erasureSides.map((s) => ({ state: point.erasures.get(s)!, rules: [sideOmen(s, "Erasure").rule] }))],
     undoRisk: point.undoes,
   });
@@ -113,8 +112,7 @@ function finish(state: PlanState, ctx: PlanCtx, scope: WhittleScope, prep: Whitt
 
 /** One edge per missing natural target the loop may reach from this item; the chain is built only on demand. */
 export function whittleEdges(state: PlanState, ctx: PlanCtx): LazyEdge[] {
-  // an over-cap jewel refuses some Chaos clicks outright ("no space"): not modelled here
-  if (state.rarity !== "Rare" || isOverCap(ctx, state)) return [];
+  if (state.rarity !== "Rare") return [];
   const out: LazyEdge[] = [];
   for (const t of ctx.targets) {
     const scope = whittleScope(state, ctx, t);

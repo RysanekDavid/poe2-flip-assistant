@@ -6,7 +6,7 @@ import { sources, type SourceId } from "./sources";
 import { addOdds, CATALYSING_NOTE, catalysingText } from "./odds";
 import { buildChain, isPlainJunk, NoAimError, slamScope, stateAt, type AimCache, type Chain, type RepairUse, type SlamScope, type SlamVariant } from "./slamChain";
 import { REPLANT_TIER } from "./slamRepair";
-import { aimable, isJunk, openOf, otherSide, present, removable, SIDES, targetAffix, withAffixes, withLanded, without } from "./state";
+import { aimable, isJunk, itemQualityCap, openOf, otherSide, present, removable, SIDES, targetAffix, withAffixes, withLanded, without } from "./state";
 import type { LazyEdge, MaterialUse, Method, Move, PlanAffix, PlanCtx, PlanState, StepText } from "./types";
 import { whittleEdges } from "./methodsWhittle";
 import { slamBound } from "./edgeBounds";
@@ -69,7 +69,6 @@ function chaosLoop(state: PlanState, ctx: PlanCtx): Move[] {
       uses: [useOf(mat("chaos"), attemptsOf(e))],
       odds: e,
       grade: "vp",
-      adds: true,
       checks: [{ state, rules: ["chaos"] }],
     });
     if (move) out.push(move);
@@ -109,7 +108,6 @@ function erasureLoop(state: PlanState, ctx: PlanCtx): Move[] {
       uses: [useOf(mat(omen.key), attemptsOf(e)), useOf(mat("chaos"), attemptsOf(e))],
       odds: e,
       grade: "vp",
-      adds: true,
       checks: [{ state, rules: [omen.rule] }],
     });
     if (move) out.push(move);
@@ -140,10 +138,10 @@ function materialById(id: string, chain: Chain): MaterialUse["mat"] {
   return mat(key);
 }
 
-function slamSteps(ctx: PlanCtx, scope: SlamScope, v: SlamVariant, chain: Chain): StepText[] {
+function slamSteps(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVariant, chain: Chain): StepText[] {
   const side = scope.side;
   const wanted = aimsText(scope.chain.filter((t, i) => (scope.missing0 >> i) & 1).map((t) => t.text));
-  const cap = ctx.base.qualityCap ?? 0;
+  const cap = itemQualityCap(ctx, state) ?? 0;
   const omen = scope.steerExalt ? `${mat(sideOmen(side, "Exaltation").key).label} + ` : "";
   const cata = v.catalysing ? `${mat("omenCatalysingExaltation").label} + ` : "";
   const out: StepText[] = [];
@@ -232,7 +230,7 @@ function slamMove(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVaria
     throw e;
   }
   const start = stateAt(ctx, state, scope, scope.missing0, scope.j0);
-  const quality = ctx.base.qualityCap ?? 0;
+  const quality = itemQualityCap(ctx, state) ?? 0;
   const firstRule = scope.steerExalt ? sideOmen(scope.side, "Exaltation").rule : v.tier.rule;
   const checks: Check[] = [{ state: start, rules: [firstRule, v.tier.rule] }];
   if (v.catalysing) {
@@ -244,11 +242,10 @@ function slamMove(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVaria
     methodId: slamId(scope, v),
     title: `${scope.side === "prefix" ? "Prefix" : "Suffix"} slams`,
     next: slamNext(state, ctx, scope, v),
-    steps: slamSteps(ctx, scope, v, chain),
+    steps: slamSteps(state, ctx, scope, v, chain),
     uses: chainUses(state, ctx, scope, v, chain, aims),
     odds: chain.first.est,
     grade: "vp",
-    adds: true,
     facts: v.catalysing ? ["Which mods a catalyst favours is our reading of the catalyst's text.", QUALITY_PER_CATALYST_NOTE] : [],
     checks,
     undoRisk: chain.undoes,

@@ -61,6 +61,7 @@ const ESSENCES: MoveRule[] = [
       ...ESSENCE_NOTES,
       "Greater-then-Perfect essence stacking is dead in 0.5.x",
       `the corrupted essences (Delirium, Horror, Hysteria, Insanity) and Abyss/Breach essences also replace a mod on a rare (${CC4})`,
+      `Essence of the Breach's "+20% to Maximum Quality" is Fractured since 1.0.0: it can't be stripped later (${KB} §8)`,
     ],
     source: `${S7}; ${CC4}`,
     verified: true,
@@ -146,8 +147,8 @@ const CONTEMPT_PAIR =
 
 const REMOVAL_SIDE_UNVERIFIED =
   `which mod is removed, and whether the crafted mod then takes ITS side, is unverified (${S6} "Still UNVERIFIED" a)`;
-const OVER_CAP_UNVERIFIED =
-  `that an over-cap 3rd affix survives removing the "+1 … allowed" mod later is creator-demonstrated only (${S6} b)`;
+const CONTEMPT_PERMANENT =
+  `the "+1 … allowed" mod is Fractured since 1.0.0: it can't be stripped and keeps its slot, so a new jewel ends at 3 + 1 wanted mods (${S6})`;
 const ANCIENT_REMOVAL = `${S6} states the "removes a random modifier" wording for the Potent tier only`;
 
 /** Potent tiers: rare BASIC jewels. Ancient tiers: rare Time-Lost jewels only. Both write the crafted slot. */
@@ -181,7 +182,7 @@ function liquid(id: string, label: string, material: MaterialKey, tier: "potent"
 const LIQUIDS: MoveRule[] = [
   liquid("liquid-potent-contempt", "Potent Liquid Contempt", "potentLiquidContempt", "potent",
     `removes a random mod and adds ${CONTEMPT_PAIR} — the side is not controllable`,
-    [REMOVAL_SIDE_UNVERIFIED, OVER_CAP_UNVERIFIED]),
+    [REMOVAL_SIDE_UNVERIFIED, CONTEMPT_PERMANENT]),
   liquid("liquid-ancient-contempt", "Ancient Potent Liquid Contempt", "ancientPotentLiquidContempt", "ancient",
     `adds ${CONTEMPT_PAIR} — the same pair as the Potent tier`,
     [ANCIENT_REMOVAL, "the Time-Lost affix cap is unresolved, so the slot it opens cannot be counted"]),

@@ -6,11 +6,11 @@ import type { CraftCatalog } from "../../core/tools/craftmoves/catalog";
 import { evaluateRules } from "../../core/tools/craftmoves/rules";
 import { planForLeague, plannerCatalog, plannerPool } from "../../core/tools/planner/load";
 import { movesFrom } from "../../core/tools/planner/methods";
-import { buildCtx } from "../../core/tools/planner/plan";
-import { canonical, junk, projectToItemState, targetAffix } from "../../core/tools/planner/state";
+import { buildCtx, PlanRejectedError } from "../../core/tools/planner/plan";
+import { canonical, craftedSlotUsed, junk, projectToItemState, targetAffix } from "../../core/tools/planner/state";
 import type { PlanCtx, PlanState } from "../../core/tools/planner/types";
 import { planResponseSchema, plannerCatalogSchema, plannerPoolSchema, type PlanRequest } from "../../lib/tools/craftPlannerContract";
-import { BREACH_RING, FRACTURE_PLUS3_AMULET, FRACTURED_T1RES_RING, fixturePrices, target } from "./plannerFixtures";
+import { BREACH_RING, FLAT_FAMILIES, FRACTURE_PLUS3_AMULET, FRACTURED_T1RES_RING, fixturePrices, target } from "./plannerFixtures";
 import { freshToolsDb } from "./toolsTestKit";
 import { NOW, plan } from "./testCraftPlannerGolden";
 
@@ -51,24 +51,52 @@ function testGating(cat: CraftCatalog): void {
   }
 }
 
-/** Owner rule (T12): Breach Ring 20 + 20 implicit + 20 Essence of the Breach = 60%, strip the essence mod, keep the quality. */
+/**
+ * 1.0.0: Essence of the Breach's "+20% to Maximum Quality" is a fractured crafted prefix. Quality above
+ * the base cap keeps it for good (no strip), stops at the 50% hard cap, and is refused where the mod
+ * has no room.
+ */
 function testBreachQuality(cat: CraftCatalog): void {
-  const req: PlanRequest = { itemClass: "Rings", base: "Breach Ring", ilvl: 82, targets: [target("IncreasedMana", "prefix", "IncreasedMana12")], includeUnverified: false, quality: { catalyst: "neural-catalyst", pct: 60 } };
+  const mana = target("IncreasedMana", "prefix", "IncreasedMana12");
+  const neural = (pct: number) => ({ catalyst: "neural-catalyst", pct });
+  const req: PlanRequest = { itemClass: "Rings", base: "Breach Ring", ilvl: 82, targets: [mana], includeUnverified: false, quality: neural(50) };
   const p = plan(cat, req);
-  const q = p.steps.find((s) => s.method.startsWith("breach-quality"));
-  assert.ok(q, `the 60% path is planned: ${p.steps.map((s) => s.method).join(", ")}`);
-  assert.ok(q.instructions.some((i) => /quality to 60%/.test(i.do)), "written as a target: quality to 60%");
-  assert.equal(q.grade, "ss", "creator-demonstrated, badged");
-  assert.ok(q.unverified, "with the badge text");
-  const at40 = plan(cat, { ...req, quality: { catalyst: "neural-catalyst", pct: 40 } });
+  const ids = p.steps.map((s) => s.method);
+  const breach = p.steps.find((s) => s.method.startsWith("breach-quality"));
+  assert.ok(breach, `the 50% path is planned: ${ids.join(", ")}`);
+  assert.equal(breach.grade, "vp", "patch notes + item text");
+  assert.match(breach.instructions[0]!.why, /FRACTURED crafted prefix/);
+  assert.ok(!ids.includes("fracture") && ids.lastIndexOf("catalyse-finish") > ids.indexOf(breach.method), "one fracture per item; the catalysts go on once the cap is raised");
+  assert.match(p.steps.find((s) => s.method === "catalyse-finish")!.instructions[0]!.do, /quality to 50%/);
+  const end = p.steps.at(-1)!.after;
+  assert.ok(end.quality === 50 && end.affixes.some((a) => a.kind === "fractured" && a.side === "prefix" && a.target == null), "the Breach mod is still on the finished ring");
+  const at40 = plan(cat, { ...req, quality: neural(40) });
   assert.ok(at40.steps.some((s) => s.method === "catalyse-finish") && !at40.steps.some((s) => s.method.startsWith("breach-quality")), "40% on a Breach Ring is plain catalysts");
+  const rules = (r: PlanRequest): string[] => {
+    try {
+      plan(cat, r);
+    } catch (e: unknown) {
+      if (e instanceof PlanRejectedError) return e.issues.filter((i) => i.severity === "impossible").map((i) => i.rule);
+      throw e;
+    }
+    return [];
+  };
+  assert.deepEqual(rules({ ...req, quality: neural(60) }), ["quality-cap"], "60% is above the 50% hard cap");
+  const flats = FLAT_FAMILIES.slice(0, 2).map(([family, id]) => target(family, "prefix", `${id}7`));
+  assert.deepEqual(rules({ ...req, targets: [mana, ...flats] }), ["breach-prefix"], "three wanted prefixes leave the Breach mod no slot");
+  assert.deepEqual(rules({ ...req, targets: [{ ...mana, fractured: true }] }), ["breach-fracture"], "the Breach mod is the item's fracture");
+  const { ctx } = buildCtx(req, { cat, prices: fixturePrices(), exaltPerDivine: null, league: "Test", now: NOW });
+  const held = rare([junk("prefix", "fractured", "breach-quality"), junk("suffix")]);
+  assert.ok(craftedSlotUsed(held) && projectToItemState(ctx, held).slots.crafted === 1, "it holds the crafted slot");
+  assert.equal(projectToItemState(ctx, held).maxQuality, 50, "40% + 20%, cut at the 50% hard cap");
+  assert.ok(!movesFrom(rare([junk("suffix", "fractured"), junk("prefix")]), ctx).some((m) => m.move.methodId.startsWith("breach-quality")), "never onto an item that already holds a fractured mod (undocumented)");
 }
 
 /** Review regressions: Catalysing consumes the quality; a slam chain never rebuilds special junk. */
 function testSlamTransitions(cat: CraftCatalog): void {
-  const req: PlanRequest = { itemClass: "Rings", base: "Breach Ring", ilvl: 82, targets: [target("FireResistance", "suffix", "FireResist7"), target("ColdResistance", "suffix", "ColdResist7")], includeUnverified: false, quality: { catalyst: "neural-catalyst", pct: 60 } };
+  const req: PlanRequest = { itemClass: "Rings", base: "Breach Ring", ilvl: 82, targets: [target("FireResistance", "suffix", "FireResist7"), target("ColdResistance", "suffix", "ColdResist7")], includeUnverified: false, quality: { catalyst: "neural-catalyst", pct: 50 } };
   const ctx = ctxOf(cat, req);
-  const full: PlanState = canonical({ rarity: "Rare", affixes: [junk("prefix", "fractured"), junk("prefix"), junk("prefix"), junk("suffix")], quality: 60, catalyst: "neural-catalyst" });
+  const full: PlanState = canonical({ rarity: "Rare", affixes: [junk("prefix", "fractured"), junk("prefix"), junk("prefix"), junk("suffix")], quality: 40, catalyst: "neural-catalyst" });
   const slams = movesFrom(full, ctx).filter((m) => m.move.methodId.endsWith("-catalysing"));
   assert.ok(slams.length > 0, "a catalysed slam is offered");
   for (const m of slams) assert.deepEqual([m.move.next.quality, m.move.next.catalyst], [0, null], "Catalysing Exaltation consumes all quality");
@@ -76,7 +104,7 @@ function testSlamTransitions(cat: CraftCatalog): void {
   const methods = p.steps.map((s) => s.method);
   const lastOf = (pred: (m: string) => boolean): number => methods.reduce((at, m, i) => (pred(m) ? i : at), -1);
   const last = lastOf((m) => m.endsWith("-catalysing"));
-  const quality = lastOf((m) => m.startsWith("breach-quality") || m === "catalyse-finish");
+  const quality = lastOf((m) => m === "catalyse-finish");
   assert.ok(quality > last, `the quality goal is reached after the last catalysed slam: ${methods.join(", ")}`);
   const t1 = ctxOf(cat, FRACTURED_T1RES_RING);
   const blocked = canonical({ rarity: "Rare", affixes: [targetAffix("prefix", 0, "fractured"), junk("prefix"), junk("prefix"), { ...junk("suffix", "desecrated"), unrevealed: true }], quality: 0, catalyst: null });

@@ -1,6 +1,5 @@
 import { ALL_MATERIALS, type CraftMaterial } from "../../craftMaterials";
 import type { AffixSide } from "../craftmoves/catalog";
-import { CRYSTALLISATION_ALLOY_FACT } from "./alloyOutcomes";
 import { makeMove, mat, once, sideOmen, step, targetText } from "./methodKit";
 import { linkSource, sources, type SourceId, type SourceRef } from "./sources";
 import { exact } from "./odds";
@@ -119,8 +118,6 @@ function perfectMove(state: PlanState, ctx: PlanCtx, wr: Write, w: EssenceWrite,
   const omen = steer ? sideOmen(steer, "Crystallisation") : null;
   const mats = [...(omen ? [mat(omen.key)] : []), writeMat(w)];
   const where = steer ? `${steer}` : "";
-  // the omen's text names Perfect/Corrupted Essences only: steering an alloy rests on creator footage
-  const creatorOnly = alloy && omen != null;
   return makeMove(ctx, {
     methodId: `${alloy ? "alloy" : "essence-perfect"}:${w.essenceId}${steer ? `:${steer}` : ""}`,
     title: `${label} by ${alloy ? "alloy" : "essence"}`,
@@ -136,15 +133,14 @@ function perfectMove(state: PlanState, ctx: PlanCtx, wr: Write, w: EssenceWrite,
     ],
     uses: mats.map(once),
     odds: exact(1, `the removal hits the only removable ${where || "mod"} (a throwaway); the write is guaranteed`),
-    grade: creatorOnly ? "ss" : "vp",
-    facts: creatorOnly ? [CRYSTALLISATION_ALLOY_FACT.text] : [],
+    grade: "vp",
     checks: [{ state, rules: [omen ? omen.rule : alloy ? "alloy" : "essence-perfect"] }],
   });
 }
 
 /** The essence's poe2db page, the essence rules, and the omen rules when an omen steers it. */
 function essenceSources(w: EssenceWrite, steered: boolean): SourceRef[] {
-  const omen: SourceId[] = steered ? (w.tier === "alloy" ? ["kb-omens", "creators", "forum"] : ["kb-omens"]) : [];
+  const omen: SourceId[] = steered ? ["kb-omens"] : [];
   return [...sources("kb-essences", ...omen), linkSource(`poe2db — ${w.label}`, w.source)];
 }
 

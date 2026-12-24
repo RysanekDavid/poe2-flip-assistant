@@ -65,7 +65,7 @@ function testViolations(cat: CraftCatalog): void {
   const quality = rejected(cat, ring("Ruby Ring", 82, [target("IncreasedMana", "prefix", "IncreasedMana12")], { quality: { catalyst: "neural-catalyst", pct: 60 } }));
   assert.deepEqual(ruleOf(quality), ["quality-cap"], "a Ruby Ring tops out at 40% (20% + the Breach essence's 20%)");
   testTwoCrafted(cat);
-  testJewelOverCap(cat);
+  testJewelContempt(cat);
 }
 
 function threePrefixes(cat: CraftCatalog, cls: string, base: string): PlanRequest["targets"] {
@@ -84,25 +84,25 @@ function testTwoCrafted(cat: CraftCatalog): void {
 }
 
 /**
- * jewel_liquid_5mod_budget: 3 suffixes + 2 prefixes on a basic Sapphire. The over-cap Contempt route
- * ends with an Exalt onto an over-cap jewel (KB §6 b, unverified): no plan by default, a badged plan
- * with "include unverified methods". 4 suffixes stays impossible.
+ * Three suffixes on a basic Sapphire. Since 1.0.0 the Contempt mod is fractured: it keeps a prefix slot,
+ * so 3 + 1 is planned with verified methods and the pre-1.0.0 five-mod jewel (3 + 2) is refused.
  */
-function testJewelOverCap(cat: CraftCatalog): void {
+function testJewelContempt(cat: CraftCatalog): void {
   const combo = Object.values(cat.classes.Jewels!).find((c) => c.bases.includes("Sapphire"))!;
   const pick = (side: "prefix" | "suffix", n: number) => Object.entries(combo[side]).slice(0, n).map(([family, tiers]) => target(family, side, Object.keys(tiers)[0]!));
-  const req: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 82, targets: [...pick("suffix", 3), ...pick("prefix", 2)], includeUnverified: false, quality: null };
+  const req: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 82, targets: [...pick("suffix", 3), ...pick("prefix", 2)], includeUnverified: true, quality: null };
   const e = rejected(cat, req);
-  assert.deepEqual(ruleOf(e), [], "feasible on paper (over-cap route) …");
-  assert.match(e.message, /include unverified methods/, "… but no plan with verified + creator-demonstrated methods");
-  assert.ok(e.issues.some((i) => i.rule === "over-cap-jewel" && i.severity === "warn"));
-  const p = plan(cat, { ...req, includeUnverified: true });
+  assert.deepEqual(ruleOf(e), ["contempt-slot"], "3 + 2 can't be made any more");
+  assert.match(e.issues.find((i) => i.rule === "contempt-slot")!.message, /fractured since 1\.0\.0.*Drop one prefix/);
+  const p = plan(cat, { ...req, targets: [...pick("suffix", 3), ...pick("prefix", 1)], includeUnverified: false });
   const ids = p.steps.map((s) => s.method);
-  assert.ok(ids.includes("contempt-suffix") && ids.includes("strip-contempt"), `Contempt route planned: ${ids.join(", ")}`);
+  assert.ok(ids.includes("contempt-suffix") && !ids.includes("strip-contempt"), `Contempt, never stripped: ${ids.join(", ")}`);
+  assert.ok(p.feasibility.some((i) => i.rule === "contempt-jewel" && i.severity === "warn"));
   const contempt = p.steps.find((s) => s.method === "contempt-suffix")!;
   assert.equal(contempt.odds.basis, "estimate");
   assert.deepEqual(contempt.instructions[0]!.retryTo, { phase: p.steps[0]!.phase, step: 1 }, "the wrong Contempt mod restarts on a new base");
-  assert.ok(p.steps.some((s) => s.grade === "uv" && /over-cap/.test(s.unverified ?? "")), "the over-cap add is badged unverified");
+  const end = p.steps.at(-1)!.after.affixes;
+  assert.ok(end.length === 5 && end.some((a) => a.kind === "fractured" && a.side === "prefix" && a.target == null), "3 suffixes + 1 prefix + the Contempt mod");
   assert.deepEqual(ruleOf(rejected(cat, { ...req, targets: [...pick("suffix", 4)] })), ["affix-cap"], "4 suffixes: never");
 }
 
@@ -212,9 +212,9 @@ const DEV_REF = /\.md\b|§|\bsrc\/|\bdocs\/|theory-gaps|\bKB\b/;
 function testNoDeveloperReferences(cat: CraftCatalog): void {
   const combo = Object.values(cat.classes.Jewels!).find((c) => c.bases.includes("Sapphire"))!;
   const pick = (side: "prefix" | "suffix", n: number) => Object.entries(combo[side]).slice(0, n).map(([family, tiers]) => target(family, side, Object.keys(tiers)[0]!));
-  const jewel: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 82, targets: [...pick("suffix", 3), ...pick("prefix", 2)], includeUnverified: true, quality: null };
+  const jewel: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 82, targets: [...pick("suffix", 3), ...pick("prefix", 1)], includeUnverified: true, quality: null };
   const quality: PlanRequest = { ...BREACH_RING, quality: { catalyst: "xophs-catalyst", pct: 40 } };
-  const pools = [OWNER_POOL_RING({ kind: "bought", carried: null, askDiv: 65 }, { catalyst: "reaver-catalyst", pct: 60 }, 9), OWNER_POOL_RING({ kind: "clean" })];
+  const pools = [OWNER_POOL_RING({ kind: "bought", carried: null, askDiv: 65 }, { catalyst: "reaver-catalyst", pct: 40 }, 9), OWNER_POOL_RING({ kind: "clean" })];
   const golden = [BREACH_RING, FRACTURED_T1RES_RING, FRACTURE_PLUS3_AMULET, { ...BREACH_RING, includeUnverified: true }, jewel, quality, OWNER_FLAT_RING, ...pools];
   const shown = golden.flatMap((req) => {
     const p = plan(cat, req);
@@ -224,6 +224,8 @@ function testNoDeveloperReferences(cat: CraftCatalog): void {
   const refusals = [
     ring("Ruby Ring", 60, [target("FireResistance", "suffix", "FireResist8")]),
     ring("Ruby Ring", 82, [target("FireResistance", "suffix", "FireResist8", true), target("ColdResistance", "suffix", "ColdResist8", true)]),
+    { ...jewel, targets: [...pick("suffix", 3), ...pick("prefix", 2)] },
+    OWNER_POOL_RING({ kind: "clean" }, { catalyst: "reaver-catalyst", pct: 50 }),
   ].flatMap((req) => strings(rejected(cat, req).issues));
   const leaks = [...shown, ...refusals].filter((s) => DEV_REF.test(s));
   assert.deepEqual([...new Set(leaks)], [], "no developer references in player-facing planner text");
@@ -256,6 +258,6 @@ runAlloyCases(cat);
 runLazyCases(cat);
 runCatalysingCases(cat);
 console.log(
-  `ALL PASS — craft-planner: golden plans (Breach mana stacker, fractured-flat res ring, fractured +3 amulet), violations (mod group, caps incl. Dusk/Time-Lost, ilvl gate, one crafted/desecrated, essence table, quality cap, over-cap jewel), ` +
-    `odds basis, geometric + absorbing chain by hand, determinism + search cap, ${ESSENCE_OUTCOMES.length} essence rows vs catalog + poe2db, banned methods, contract, UI fields (item after each step, material/bone art), no developer references in player text, state/projection cases, cost sanity (owner's 13,201-slam ring: a flat self-fractured, last flat desecrated, under 700 div, pool variant cheaper; four-flat Dusk Ring flagged + cheaper alternatives; goldens unflagged, time budgets), slam miss repair (partial hits + unsteered Annulment with re-plants by hand, steered only for a non-throwaway or a cheaper omen, bound admissible at the cheaper repair), whittle loop (ties / no tie / unique-lowest by hand, fixed-mod guard, older-server defaults), route memo (cut-short plans not cached, 45 s timeout refusal, capped candidate = incomplete list), P1 (pool feasibility, reveal model by hand, owner pool ring inside the creators' band clean + bought, Light anchor, bought-base golden + start refusals, quality ordering, buy link), PR-A self-fracture (1-in-4, desecrated mods don't count, last-target prune, throwaway Chaos loop, owner T1 pool ring unwhittled), ${KB2_FACTS.length} KB §2 facts + transcript quotes, alloys (table vs catalog + poe2db, steered Swift Alloy graded creator-shown, Breach strip first, one-crafted refusal, alloy rule, KB §7 pins), lazy edges (lazy = eager plan/totals/expanded on goldens + owner rings, bounds ≤ cost, owner + six-single rings pinned inside the server budget, fracture miss text, crafted keeper), PR-C Catalysing range (priors = default, Breach slam ×3, ×3·½ and ×7.5·2 by hand, 20% band ×2…×5 + per-end memo, chain ends, rule table + KB §4 / rule 11 + creator quote), faction omens (Sovereign belt 3/4 by hand, Blackblooded ring, KB §5 pins)`,
+  `ALL PASS — craft-planner: golden plans (Breach mana stacker, fractured-flat res ring, fractured +3 amulet), violations (mod group, caps incl. Dusk/Time-Lost, ilvl gate, one crafted/desecrated, essence table, quality cap, Breach / Contempt mods permanent since 1.0.0), ` +
+    `odds basis, geometric + absorbing chain by hand, determinism + search cap, ${ESSENCE_OUTCOMES.length} essence rows vs catalog + poe2db, banned methods, contract, UI fields (item after each step, material/bone art), no developer references in player text, state/projection cases, cost sanity (owner's 13,201-slam ring: a flat self-fractured, last flat desecrated, under 700 div, pool variant cheaper; four-flat Dusk Ring flagged + cheaper alternatives; goldens unflagged, time budgets), slam miss repair (partial hits + unsteered Annulment with re-plants by hand, steered only for a non-throwaway or a cheaper omen, bound admissible at the cheaper repair), whittle loop (ties / no tie / unique-lowest by hand, fixed-mod guard, older-server defaults), route memo (cut-short plans not cached, 45 s timeout refusal, capped candidate = incomplete list), P1 (pool feasibility, reveal model by hand, owner pool ring inside the creators' band clean + bought, Light anchor, bought-base golden + start refusals, quality ordering, buy link), PR-A self-fracture (1-in-4, desecrated mods don't count, last-target prune, throwaway Chaos loop, owner T1 pool ring unwhittled), ${KB2_FACTS.length} KB §2 facts + transcript quotes, alloys (table vs catalog + poe2db, steered Swift Alloy verified, no alloy beside over-cap quality, one-crafted refusal, alloy rule, KB §7 pins), lazy edges (lazy = eager plan/totals/expanded on goldens + owner rings, bounds ≤ cost, owner + six-single rings pinned inside the server budget, fracture miss text, crafted keeper), PR-C Catalysing range (priors = default, Breach slam ×3, ×3·½ and ×7.5·2 by hand, 20% band ×2…×5 + per-end memo, chain ends, rule table + KB §4 / rule 11 + creator quote), faction omens (Sovereign belt 3/4 by hand, Blackblooded ring, KB §5 pins)`,
 );

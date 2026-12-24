@@ -127,7 +127,7 @@ function testAlchemyStripGate(cat: CraftCatalog): void {
   assert.equal(offered(ring("Ruby Ring")), 0, "a non-allowance ring keeps Transmute + Regal");
   assert.equal(offered(ring("Breach Ring")), 0, "the Breach Ring too");
   assert.equal(offered(ring("Dusk Ring")), 1, "an allowance base gets the Alchemy strip");
-  const jewel: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 80, targets: [target("SpellCritMultiplierForJewel", "suffix", "JewelSpellCriticalDamage")], includeUnverified: false, quality: null };
+  const jewel: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 80, targets: [target("CriticalStrikeMultiplier", "suffix", "JewelCriticalDamage")], includeUnverified: false, quality: null };
   assert.equal(offered(jewel), 1, "a jewel gets the Alchemy strip");
 }
 

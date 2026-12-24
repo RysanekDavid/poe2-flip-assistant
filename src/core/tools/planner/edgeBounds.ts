@@ -4,7 +4,7 @@ import { rankPrice, RISK_LAMBDA } from "./rank";
 import { aimAt, aimOddsAt, bits, NoAimError, type Aim, type AimCache, type SlamScope, type SlamVariant } from "./slamChain";
 import { chooseRepair } from "./slamRepair";
 import type { AffixSide } from "../craftmoves/catalog";
-import { SIDES } from "./state";
+import { itemQualityCap, SIDES } from "./state";
 import type { PlanCtx, PlanState } from "./types";
 import { cachedAddShape, scaledAdd, whittleStateAt, type WhittleScope } from "./whittleChain";
 
@@ -147,14 +147,14 @@ interface ClickPrices {
 }
 
 /** Per-click prices of a slam variant: the slam (currency, side omen, catalysing) and the repair that fixes a miss at each level. */
-function slamClickPrices(ctx: PlanCtx, scope: SlamScope, v: SlamVariant): ClickPrices {
+function slamClickPrices(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVariant): ClickPrices {
   let slam = rankPrice(ctx, mat(v.tier.key).id);
   if (scope.steerExalt) slam += rankPrice(ctx, mat(sideOmen(scope.side, "Exaltation").key).id);
   if (v.catalysing) {
     // each slam re-catalyses with whichever catalyst its node aims at: the cheapest one is a floor
     const options = CATALYSTS.filter((c) => scope.chain.some((t) => matchesCatalyst(c, t.tags)));
     const cheapest = Math.min(...options.map((c) => rankPrice(ctx, c.mat.id)));
-    slam += rankPrice(ctx, mat("omenCatalysingExaltation").id) + (Number.isFinite(cheapest) ? ((ctx.base.qualityCap ?? 0) / QUALITY_PER_CATALYST) * cheapest : 0);
+    slam += rankPrice(ctx, mat("omenCatalysingExaltation").id) + (Number.isFinite(cheapest) ? ((itemQualityCap(ctx, state) ?? 0) / QUALITY_PER_CATALYST) * cheapest : 0);
   }
   const n = scope.chain.length;
   // at level k the side holds the miss and the starting junk (j0 + 1) and the n − k landed targets
@@ -169,7 +169,7 @@ function slamClickPrices(ctx: PlanCtx, scope: SlamScope, v: SlamVariant): ClickP
  */
 export function slamBound(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVariant, aims: AimCache): number {
   const top = popcount(scope.missing0);
-  const price = slamClickPrices(ctx, scope, v);
+  const price = slamClickPrices(state, ctx, scope, v);
   const floorAt = (scale: number): number => {
     const hits = slamLevelHits(state, ctx, scope, v, aims, scale);
     return levelChainFloor(hits, top, scope.j0, price) ?? waldFloor(hits, top, price);

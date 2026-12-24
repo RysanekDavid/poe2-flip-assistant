@@ -120,7 +120,7 @@ export function sideCount(state: PlanState, side: AffixSide): number {
 export const anyJunkCount = (state: PlanState): number => state.affixes.filter((a) => a.side === "any").length;
 
 /**
- * Rarity caps plus the base's signed implicit allowance and Contempt's crafted allowance. Magic
+ * Rarity caps plus the base's signed implicit allowance and the Contempt mod's "+1 allowed". Magic
  * items on an allowance base are not planned (KB §3 leaves that cap unverified).
  */
 export function capOf(ctx: PlanCtx, state: PlanState): { p: number; s: number } {
@@ -134,13 +134,6 @@ export function capOf(ctx: PlanCtx, state: PlanState): { p: number; s: number } 
   return { p: 3 + ctx.base.allowance.p, s: 3 + ctx.base.allowance.s };
 }
 
-/** A basic jewel holding more mods on a side than its cap (the stripped-Contempt end state, KB §6 b). */
-export function isOverCap(ctx: PlanCtx, state: PlanState): boolean {
-  if (!ctx.base.jewel || state.rarity !== "Rare") return false;
-  const cap = capOf(ctx, state);
-  return sideCount(state, "prefix") > cap.p || sideCount(state, "suffix") > cap.s;
-}
-
 /** Provably open slots on a side: "any"-side junk is counted against BOTH sides (pessimistic). */
 export function openOf(ctx: PlanCtx, state: PlanState, side: AffixSide): number {
   const cap = capOf(ctx, state);
@@ -152,8 +145,21 @@ export const removableOn = (state: PlanState, side: AffixSide): PlanAffix[] => r
 export const isJunk = (a: PlanAffix): boolean => a.target == null;
 
 export const hasKind = (state: PlanState, kind: PlanAffix["kind"]): boolean => state.affixes.some((a) => a.kind === kind);
-/** A fractured mod that was crafted still holds the crafted slot (theory-gaps round 2 (4)). */
-export const craftedSlotUsed = (state: PlanState): boolean => hasKind(state, "crafted") || state.affixes.some((a) => a.special === "fractured-crafted");
+/** Every special mod was crafted, and a fractured crafted mod still holds the crafted slot (theory-gaps round 2 (4)). */
+const holdsCraftedSlot = (a: PlanAffix): boolean => a.kind === "crafted" || a.special != null;
+export const craftedSlotUsed = (state: PlanState): boolean => state.affixes.some(holdsCraftedSlot);
+
+/** "The hard cap on item quality is now 50%" — it applies to quality on the item itself (1.0.0 notes, poe2db Version_1.0.0). */
+export const QUALITY_HARD_CAP = 50;
+export const BREACH_QUALITY = 20;
+
+/** The catalyst cap of a base (null = catalysts don't apply), with or without the Breach essence's permanent "+20% to Maximum Quality". */
+export function qualityCapWith(baseCap: number | null, breach: boolean): number | null {
+  return baseCap == null ? null : Math.min(QUALITY_HARD_CAP, baseCap + (breach ? BREACH_QUALITY : 0));
+}
+
+/** How far catalysts can take this very item. */
+export const itemQualityCap = (ctx: PlanCtx, state: PlanState): number | null => qualityCapWith(ctx.base.qualityCap, state.affixes.some((a) => a.special === "breach-quality"));
 
 export function isMet(ctx: PlanCtx, state: PlanState, idx: number): boolean {
   const t = ctx.targets[idx]!;
@@ -215,8 +221,7 @@ export function projectToItemState(ctx: PlanCtx, state: PlanState): ItemState {
     baseType: ctx.base.name,
     ilvl: ctx.base.ilvl,
     quality: state.quality,
-    // the Essence of the Breach mod "+20% to Maximum Quality" raises the cap while it is on the item
-    maxQuality: ctx.base.qualityCap == null ? null : ctx.base.qualityCap + 20 * state.affixes.filter((a) => a.special === "breach-quality").length,
+    maxQuality: itemQualityCap(ctx, state),
     corrupted: false,
     mirrored: false,
     unidentified: false,
@@ -230,7 +235,7 @@ export function projectToItemState(ctx: PlanCtx, state: PlanState): ItemState {
     openSuffixes: openS,
     openTotal: openP + openS,
     slots: {
-      crafted: affixes.filter((a) => a.kind === "crafted").length,
+      crafted: state.affixes.filter(holdsCraftedSlot).length,
       desecrated: affixes.filter((a) => a.kind === "desecrated").length,
       fractured: affixes.filter((a) => a.kind === "fractured").length,
       unrevealed: affixes.filter((a) => a.unrevealed).length,

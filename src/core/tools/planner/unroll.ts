@@ -24,7 +24,7 @@ export interface Unrolled {
 
 /** Catalysing Exaltation consumes ALL catalyst quality (KB §4), so no catalysing slam may follow the step that sets the finished quality. */
 const isCatalysing = (m: Move): boolean => /-catalysing$/.test(m.methodId);
-const setsQuality = (m: Move): boolean => m.methodId === "catalyse-finish" || m.methodId.startsWith("breach-quality");
+const setsQuality = (m: Move): boolean => m.methodId === "catalyse-finish";
 
 /**
  * Quality ordering (a planner-bug check, never a player message): with a quality goal, the last

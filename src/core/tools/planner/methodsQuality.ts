@@ -6,19 +6,18 @@ import { makeMove, mat, once, sideOmen, step } from "./methodKit";
 import { sources } from "./sources";
 import { essenceMat, junkRemoval } from "./methodsWrite";
 import { exact } from "./odds";
-import { craftedSlotUsed, junk, openOf, removable, SIDES, withAffixes, without } from "./state";
+import { craftedSlotUsed, hasKind, itemQualityCap, junk, openOf, SIDES, withAffixes, without } from "./state";
 import type { Method, Move, PlanCtx, PlanState } from "./types";
 
 /**
  * Finished-item catalyst quality (an optional goal). Plain catalysts reach the base cap (20% +
- * "Maximum Quality" implicits: Breach Ring 40%, Refined Breach Ring 45%). The Breach path goes 20%
- * higher: Essence of the Breach writes "+20% to Maximum Quality", catalysts fill it, then the
- * essence mod is stripped and the quality STAYS (creator-demonstrated CZepweLtKwA 12:30–13:05;
- * owner trade check T12 2026-10-02: 60% Breach Rings common). Catalysing Exaltation would consume
- * it, so the search only keeps it when no catalysed slam follows.
+ * "Maximum Quality" implicits: Breach Ring 40%, Refined Breach Ring 45%). Essence of the Breach raises
+ * it by 20%, up to the 50% hard cap. Since 1.0.0 that essence writes a FRACTURED crafted mod ("Essence
+ * of the Breach now applies +20% to Maximum Quality as a Fractured Modifier", poe2db Version_1.0.0):
+ * the creators' "catalyse, then strip the essence mod and keep the quality" (CZepweLtKwA) is gone, so
+ * the mod keeps a prefix, the crafted slot and the item's fracture for good. Catalysing Exaltation
+ * consumes the quality, so the search only keeps it when no catalysed slam follows.
  */
-
-const BREACH_FACT = "keeping the quality after stripping the Essence of the Breach mod is creator-demonstrated (CZepweLtKwA 12:30–13:05) + owner trade check T12";
 
 function catalystUnits(pct: number): number {
   return pct / QUALITY_PER_CATALYST;
@@ -26,7 +25,7 @@ function catalystUnits(pct: number): number {
 
 function catalyseFinish(state: PlanState, ctx: PlanCtx): Move[] {
   const goal = ctx.quality;
-  const cap = ctx.base.qualityCap;
+  const cap = itemQualityCap(ctx, state);
   if (!goal || cap == null || goal.pct > cap || state.rarity === "Normal") return [];
   if (state.catalyst === goal.catalyst && state.quality >= goal.pct) return [];
   const c = catalystById(goal.catalyst);
@@ -45,55 +44,41 @@ function catalyseFinish(state: PlanState, ctx: PlanCtx): Move[] {
   return move ? [move] : [];
 }
 
+/** Essence of the Breach over a throwaway, only when the quality goal needs the higher cap. */
 function breachQuality(state: PlanState, ctx: PlanCtx): Move[] {
   const goal = ctx.quality;
   const cap = ctx.base.qualityCap;
   const row = ESSENCE_OUTCOMES.find((r) => r.essenceId === BREACH_ESSENCE_ID && r.itemClass === ctx.base.itemClass);
   if (!goal || cap == null || !row || goal.pct <= cap || state.rarity !== "Rare" || craftedSlotUsed(state)) return [];
-  if (state.catalyst === goal.catalyst && state.quality >= goal.pct) return [];
-  const out: Move[] = [];
-  for (const steer of [null, ...SIDES] as const) {
-    const move = breachMove(state, ctx, steer, cap + 20);
-    if (move) out.push(move);
-  }
-  return out;
+  // whether the essence takes an item that already holds a fractured mod is stated nowhere: never planned
+  if (hasKind(state, "fractured")) return [];
+  return [null, ...SIDES].flatMap((steer) => breachMove(state, ctx, steer) ?? []);
 }
 
-function breachMove(state: PlanState, ctx: PlanCtx, steer: AffixSide | null, top: number): Move | null {
-  const goal = ctx.quality!;
+function breachMove(state: PlanState, ctx: PlanCtx, steer: AffixSide | null): Move | null {
   const gone = junkRemoval(state, steer);
   if (!gone) return null;
   const after = withAffixes(state, without(state, gone));
   if (openOf(ctx, after, "prefix") < 1) return null;
-  const written = withAffixes(after, [...after.affixes, junk("prefix", "crafted", "breach-quality")], { quality: 0, catalyst: null });
-  const loose = removable(written);
-  const onlyPrefix = loose.filter((a) => a.side === "prefix").length === 1;
-  if (!onlyPrefix && loose.length !== 1) return null;
-  const strip = loose.length === 1 ? null : sideOmen("prefix", "Annulment");
-  const c = catalystById(goal.catalyst);
-  const essence = essenceMat({ essenceId: BREACH_ESSENCE_ID, label: "Essence of the Breach" });
   const crystal = steer ? sideOmen(steer, "Crystallisation") : null;
-  const first = [...(crystal ? [mat(crystal.key)] : []), essence];
-  const last = [...(strip ? [mat(strip.key)] : []), mat("annul")];
+  const mats = [...(crystal ? [mat(crystal.key)] : []), essenceMat({ essenceId: BREACH_ESSENCE_ID, label: "Essence of the Breach" })];
   return makeMove(ctx, {
     methodId: `breach-quality${steer ? `:${steer}` : ""}`,
-    title: `Quality to ${top}%`,
-    next: { ...after, quality: top, catalyst: goal.catalyst },
+    title: "Raise the quality cap",
+    next: withAffixes(after, [...after.affixes, junk("prefix", "fractured", "breach-quality")]),
     steps: [
-      step({ do: `${first.map((m) => m.label).join(" + ")} → "+20% to Maximum Quality".`, why: `It removes the throwaway (the only removable mod${steer ? ` on that side` : ""}) and writes the quality mod into the crafted slot (poe2db Essence_of_the_Breach).`, mats: first }),
-      step({ do: `${c.mat.label} → quality to ${top}%.`, why: `Cap ${ctx.base.qualityCap}% + the essence's 20%. ${QUALITY_PER_CATALYST_NOTE}`, mats: [c.mat], sources: sources("kb-catalysts", "creators") }),
-      step({ do: `${last.map((m) => m.label).join(" + ")} → removes the "+20% to Maximum Quality" mod.`, why: "The quality stays above the cap; the crafted slot is free again.", mats: last, check: `${top}% quality, no "+20% to Maximum Quality" mod.` }),
+      step({
+        do: `${mats.map((m) => m.label).join(" + ")} → "+20% to Maximum Quality".`,
+        why: `It removes the throwaway (the only removable mod${steer ? " on that side" : ""}) and writes the quality mod as a FRACTURED crafted prefix: it stays for good, so it uses up one prefix, the crafted slot and the item's one fracture.`,
+        mats,
+        sources: sources("kb-essences", "poe2db"),
+        check: `"+20% to Maximum Quality" on the item, fractured.`,
+      }),
     ],
-    uses: [...first.map(once), useOf(c.mat, band(catalystUnits(top))), ...last.map(once)],
-    odds: exact(1, "every removal hits the only candidate"),
-    costBasis: "estimate",
-    grade: "ss",
-    facts: [BREACH_FACT],
-    checks: [
-      { state, rules: [crystal ? crystal.rule : "essence-perfect"] },
-      { state: written, rules: ["catalyst"] },
-      { state: { ...written, quality: top, catalyst: goal.catalyst }, rules: [strip ? strip.rule : "annul"] },
-    ],
+    uses: mats.map(once),
+    odds: exact(1, "the removal hits the only candidate; the write is guaranteed"),
+    grade: "vp",
+    checks: [{ state, rules: [crystal ? crystal.rule : "essence-perfect"] }],
   });
 }
 
