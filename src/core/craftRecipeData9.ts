@@ -166,7 +166,7 @@ export const RECIPES_9: CraftRecipe[] = [
       { material: MATS.omenDextralCrystallisation, qtyPerAttempt: 2, note: "One before the Essence of Horror, one before the Mystic Alloy: each removes a suffix only." },
       { material: MATS.essenceOfHorror, qtyPerAttempt: 1, note: "Socketed-augment effect (suffix)." },
       { material: MATS.mysticAlloy, qtyPerAttempt: 1, note: "+(10—15) to Spirit (suffix)." },
-      { material: MATS.perfectIronRune, qtyPerAttempt: 2, note: "Two augment sockets." },
+      { material: MATS.perfectIronRune, qtyPerAttempt: 1, note: "The second socket; Astrid's Creativity keeps the first." },
       { material: MATS.scrap, qtyPerAttempt: 20, note: "Quality to 20% — worst-case count." },
     ],
     hitRate: 0.26,

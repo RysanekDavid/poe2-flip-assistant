@@ -15,7 +15,6 @@ const SHIELD_INFUSER_ODDS = "Creator's estimate: 30% is about 1 in 8–9, so he 
 const CHAOS_ON_FRACTURED = "Creator-only: Chaos Orbs on a rare whose only mod is fractured (shield video 5:44–6:00); KB §1 doesn't describe that case.";
 const FEAR_REMOVAL =
   "Unverified: that the liquid removes one of the two SUFFIXES 50/50 is the creator's footage (Emerald video 3:08–3:25) and the likeliest model in KB §6 (a); GGG's notes say only that it replaces 'a random existing mod'.";
-const RUNES_OVER_ASTRID = "Unverified: Perfect Iron Runes replace Astrid's Creativity in its socket; whether the second crafted mod survives that is not documented.";
 
 export const GUIDES_10: Record<string, CraftGuide> = {
   ring_gold_rarity_opulence: {
@@ -284,9 +283,9 @@ export const GUIDES_10: Record<string, CraftGuide> = {
             warning: "Either can remove a good unfractured suffix; the creator repaired that with Dextral Erasure or Whittling + Chaos and a Perfect Exalt (video 18:00–20:08).",
           },
           {
-            do: "Two Perfect Iron Runes and Armourer's Scraps to 20% quality.",
+            do: "One Perfect Iron Rune in the second socket and Armourer's Scraps to 20% quality.",
             mats: [MATS.perfectIronRune, MATS.scrap],
-            unverified: RUNES_OVER_ASTRID,
+            warning: "Leave Astrid's Creativity in its socket: another rune can replace it, and whether the second crafted mod survives that is not documented.",
           },
         ],
       },

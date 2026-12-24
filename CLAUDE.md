@@ -24,7 +24,7 @@ Rozpracované:
     `testCraftPreview.ts`; po změně RePoE/entit spustit `npm run build:preview-data`).
     Review a fact-check previews zapracované (2026-12-24).
   - Na později (M2): art zbraňových a armour bází (15) stáhne vlastník `npm run sync:base-art`
-    (potřebuje `DATA_SOURCE_CONTACT`); otevřené body (Astrid's Creativity u boots ES, helmet „Six mods“)
+    (potřebuje `DATA_SOURCE_CONTACT`); otevřené body
     v `docs/plans/craft-item-window.md`.
 
 - **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny

@@ -177,7 +177,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
             do: "Omen of Greater Exaltation + a Perfect Exalted Orb on the open suffixes.",
             why: "The prefixes are full, so both mods land on suffixes; the Perfect floor (50) cuts the low resistance tiers (KB §1). T1 resistances need ilvl 82 (KB §3) — an ilvl 80 Tiara tops at T2 36–40%. The compilation spends the Perfect pair when the hybrid landed T1; plain exalts otherwise.",
             mats: [MATS.omenGreaterExaltation, MATS.perfectExalted],
-            check: "Six mods: three ES prefixes + resistances.",
+            check: "Three ES prefixes + at least two resistance suffixes.",
           },
           {
             do: "Optional: Scraps to 20% and a socket first, then a Vaal Armourer's Infuser for quality above 20%.",
