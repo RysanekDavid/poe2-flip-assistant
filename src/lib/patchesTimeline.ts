@@ -1,33 +1,41 @@
-import { parseForumDateUtc } from "../core/patchImpact/patchTime";
 import type { DataUpdate } from "./gameDataContract";
-import type { PatchListItem } from "./patchesContract";
+import type { PatchCardData } from "./patchesContract";
+import { compareVersions, normalizeVersion } from "./patchVersions";
 
-/** Patch threads and game data updates as one newest-first list. Pure. */
+/** Version cards and game data updates as one newest-first list. Pure. */
 
 export type TimelineEntry =
-  | { kind: "patch"; key: string; patch: PatchListItem }
+  | { kind: "card"; key: string; card: PatchCardData; updates: DataUpdate[] }
+  /** A data update whose version has no patch notes yet. */
   | { kind: "data"; key: string; update: DataUpdate };
 
-const patchMs = (patch: PatchListItem): number | null =>
-  parseForumDateUtc(patch.publishedAt ?? patch.publishedText);
+const olderThan = (card: PatchCardData, patch: string): boolean => {
+  const version = normalizeVersion(card.version);
+  return version !== null && compareVersions(version, patch) < 0;
+};
 
 /**
- * Patches keep the server's order; each update goes before the first patch older than it (a patch
- * published the same day stays above). While older patches are unloaded, an update older than
- * everything shown waits for them instead of being listed in the wrong place.
+ * A data update belongs inside the card of its version. Without one it is listed by version, and
+ * while older cards are unloaded an update older than everything shown waits for them.
  */
 export function mergeTimeline(
-  patches: readonly PatchListItem[],
+  cards: readonly PatchCardData[],
   updates: readonly DataUpdate[],
   hasOlder: boolean,
 ): TimelineEntry[] {
-  const pending = [...updates].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
-  const asEntry = (update: DataUpdate): TimelineEntry => ({ kind: "data", key: `data:${update.version}`, update });
-  const out: TimelineEntry[] = [];
-  for (const patch of patches) {
-    const at = patchMs(patch);
-    while (at !== null && pending[0] && Date.parse(pending[0].publishedOn) > at) out.push(asEntry(pending.shift()!));
-    out.push({ kind: "patch", key: `patch:${patch.threadId}`, patch });
+  const sorted = [...updates].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
+  const out: TimelineEntry[] = cards.map((card) => ({
+    kind: "card",
+    key: `card:${card.key}`,
+    card,
+    updates: sorted.filter((update) => update.patch === card.version),
+  }));
+  const carded = new Set(cards.map((card) => card.version));
+  for (const update of sorted.filter((u) => !carded.has(u.patch)).reverse()) {
+    const entry: TimelineEntry = { kind: "data", key: `data:${update.version}`, update };
+    const index = out.findIndex((other) => other.kind === "card" && olderThan(other.card, update.patch));
+    if (index >= 0) out.splice(index, 0, entry);
+    else if (!hasOlder) out.push(entry);
   }
-  return hasOlder ? out : [...out, ...pending.map(asEntry)];
+  return out;
 }

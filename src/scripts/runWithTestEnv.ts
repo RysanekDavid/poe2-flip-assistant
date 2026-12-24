@@ -27,6 +27,7 @@ const targets = {
   "patch-summary": "src/scripts/testPatchSummary.ts",
   "game-data": "src/scripts/testGameData.ts",
   "patch-paste": "src/scripts/testPatchPaste.ts",
+  "patch-mirror": "src/scripts/testPatchMirror.ts",
   rates: "src/scripts/testRates.ts",
   research: "src/scripts/testCraftMining.ts",
   "research-eval": "src/scripts/research/testCraftEval.ts",

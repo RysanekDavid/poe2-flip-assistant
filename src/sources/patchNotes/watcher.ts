@@ -25,7 +25,7 @@ function drainSummary(result: DrainResult): string {
 
 // Runs after every sync, successful or not: queued retries and announcements must not wait on
 // the forum being reachable.
-async function summarizeOnce(): Promise<void> {
+export async function summarizeOnce(): Promise<void> {
   try {
     const result = await withHeartbeat("patch-summary", "", () => drainPatchSummaries(), { problem: drainProblem });
     const problem = drainProblem(result);

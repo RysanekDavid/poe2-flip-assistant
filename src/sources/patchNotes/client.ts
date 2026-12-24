@@ -134,7 +134,7 @@ export function validateResponseMetadata(
   }
 }
 
-async function readBoundedBody(response: Response, maxBytes: number): Promise<Uint8Array> {
+export async function readBoundedBody(response: Response, maxBytes: number): Promise<Uint8Array> {
   if (!response.body) throw new Error("patch-note response had no body");
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import type Database from "better-sqlite3";
-import { listPatches, patchDetail, dueSummaryJobs, unannouncedTerminal } from "../db/patchSummaryQueries";
+import { listPatches, patchBodyTexts, patchDetail, dueSummaryJobs, unannouncedTerminal } from "../db/patchSummaryQueries";
 import { officialPatch, reviewOfficialPatch } from "../db/sourceQueries";
 import { patchesResponseSchema } from "../lib/patchesContract";
-import { toPatchDetail, toPatchListItem } from "../lib/patchesView";
+import { toPatchCards, toPatchDetail, toPatchListItem } from "../lib/patchesView";
 import { parseMovedPatchUrl, patchSyncProblem } from "../sources/patchNotes/contracts";
 import { parsePatchThread, PatchPointerError } from "../sources/patchNotes/parser";
 import { syncPatchNotes } from "../sources/patchNotes/store";
@@ -127,9 +127,10 @@ function assertNoSummaryWork(db: Database.Database): void {
 }
 
 function assertApiExposesMovedUrl(db: Database.Database): void {
-  const rows = listPatches(10, null, db);
+  const rows = listPatches(db);
   const items = rows.map((row) => toPatchListItem(row, false));
-  patchesResponseSchema.parse({ patches: items, nextBefore: null, canResummarize: false });
+  const page = toPatchCards({ rows, bodyTexts: (ids) => patchBodyTexts(ids, db), mirrors: [] }, { limit: 10, before: null }, false);
+  patchesResponseSchema.parse({ ...page, canResummarize: false });
   assert.equal(items.find((item) => item.threadId === POINTER_THREAD)?.movedUrl, POINTER_URL);
   assert.equal(items.find((item) => item.threadId === BASELINE_THREAD)?.movedUrl, null);
   const detailRow = patchDetail(POINTER_THREAD, db);
@@ -137,7 +138,7 @@ function assertApiExposesMovedUrl(db: Database.Database): void {
   assert.equal(toPatchDetail(detailRow, false).movedUrl, POINTER_URL);
   db.prepare("UPDATE official_patch SET moved_url = ? WHERE thread_id = ?")
     .run("https://evil.tld/community/x", POINTER_THREAD);
-  const tampered = listPatches(10, null, db).find((row) => row.threadId === POINTER_THREAD);
+  const tampered = listPatches(db).find((row) => row.threadId === POINTER_THREAD);
   assert.ok(tampered);
   assert.throws(() => toPatchListItem(tampered, false), /pathofexile2\.com/, "an untrusted stored link is never served");
   db.prepare("UPDATE official_patch SET moved_url = ? WHERE thread_id = ?").run(POINTER_URL, POINTER_THREAD);

@@ -34,16 +34,37 @@ export const patchListItemSchema = z.object({
   bodyValid: z.boolean(),
   /** Set when GGG's forum post only points at the new Patch Notes site (pathofexile2.com). */
   movedUrl: movedPatchUrlSchema.nullable(),
+  /** Whose text is stored: GGG's forum post, the owner's paste or the poe2db mirror. */
+  textSource: z.enum(["forum", "owner-paste", "poe2db"]).nullable(),
+  /** The page the stored text was read on. */
+  textUrl: z.string().url().nullable(),
+  /** The date is when the notes were found, not a known release day. */
+  publishedApproximate: z.boolean(),
+  /** Owner only; null for members. */
   review: patchReviewSchema,
   /** null = no job: the thread has no stored body (older than the watched range, or unparseable). */
   summary: patchSummaryStateSchema.nullable(),
 });
 export type PatchListItem = z.infer<typeof patchListItemSchema>;
 
+/** One version: its notes, the other threads of the version and what poe2db knows about it. */
+export const patchCardSchema = z.object({
+  key: z.string(),
+  version: z.string(),
+  main: patchListItemSchema,
+  related: z.array(patchListItemSchema),
+  /** Hotfix sections contained in the stored text of `main`. */
+  hotfixes: z.array(z.string()),
+  /** Hotfix sections on the poe2db page that the stored text lacks (an older paste). */
+  newerOnWiki: z.array(z.string()),
+  wikiUrl: z.string().url().nullable(),
+});
+export type PatchCardData = z.infer<typeof patchCardSchema>;
+
 export const patchesResponseSchema = z.object({
-  patches: z.array(patchListItemSchema),
+  cards: z.array(patchCardSchema),
   /** Pass as ?before= for the next (older) page; null when this page was the last. */
-  nextBefore: z.number().int().positive().nullable(),
+  nextBefore: z.string().nullable(),
   canResummarize: z.boolean(),
 });
 export type PatchesResponse = z.infer<typeof patchesResponseSchema>;
@@ -59,7 +80,8 @@ export const PATCHES_PAGE_MAX = 50;
 
 export const patchesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(PATCHES_PAGE_MAX).default(20),
-  before: z.coerce.number().int().positive().optional(),
+  /** The key of the last card shown. */
+  before: z.string().min(1).max(60).optional(),
 });
 
 export const patchThreadIdSchema = z.coerce.number().int().positive();
@@ -98,21 +120,6 @@ const GROUP_LABEL: Record<SummaryKind, string> = {
 
 export function groupLabel(kind: SummaryKind): string {
   return GROUP_LABEL[kind];
-}
-
-export interface Badge {
-  label: string;
-  hint: string;
-}
-
-const SUMMARY_BADGE: Record<SummaryStatus, Badge> = {
-  pending: { label: "summarizing", hint: "Queued for an AI summary — the poller runs it with the next patch check." },
-  done: { label: "AI summary", hint: "Generated from the official thread text. Verify anything important in-game." },
-  failed: { label: "summary failed", hint: "The AI summary could not be produced; the official notes are linked." },
-};
-
-export function summaryBadge(status: SummaryStatus): Badge {
-  return SUMMARY_BADGE[status];
 }
 
 const REVIEW_HINT_LABEL: Record<ReviewHint, string> = {

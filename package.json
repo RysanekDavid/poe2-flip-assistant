@@ -58,7 +58,7 @@
     "patch:sync": "tsx src/scripts/syncPatchNotes.ts",
     "patch:review": "tsx src/scripts/reviewPatch.ts",
     "patch:summarize": "tsx src/scripts/summarizePatches.ts",
-    "test:patch": "tsx src/scripts/testPatchNotes.ts && tsx src/scripts/testPatchImpact.ts && tsx src/scripts/testPatchSummarySync.ts && tsx src/scripts/runWithTestEnv.ts patch-summary && tsx src/scripts/runWithTestEnv.ts game-data && tsx src/scripts/runWithTestEnv.ts patch-paste",
+    "test:patch": "tsx src/scripts/testPatchNotes.ts && tsx src/scripts/testPatchImpact.ts && tsx src/scripts/testPatchSummarySync.ts && tsx src/scripts/runWithTestEnv.ts patch-summary && tsx src/scripts/runWithTestEnv.ts game-data && tsx src/scripts/runWithTestEnv.ts patch-paste && tsx src/scripts/testPatchMirrorParser.ts && tsx src/scripts/runWithTestEnv.ts patch-mirror",
     "kb:check": "tsx src/scripts/kbCheck.ts",
     "craft:check-stats": "tsx src/scripts/checkRecipeStats.ts",
     "craft:audit-recipes": "tsx src/scripts/auditCraftRecipes.ts",
