@@ -1,6 +1,6 @@
 {
-  "schema_version": 2,
-  "generatedAt": "2026-10-07T03:24:40.138Z",
+  "schema_version": 3,
+  "generatedAt": "2026-12-24T19:27:13.420Z",
   "prices": {
     "league": "Forbidden Rites",
     "fetchedAt": "2026-10-06T23:45:50.337Z",
@@ -13,10 +13,11 @@
   },
   "summary": {
     "entries": 16,
-    "counted": 14,
-    "excluded": 2,
-    "passed": 8,
-    "errored": 0
+    "counted": 2,
+    "excluded": 1,
+    "outdated": 13,
+    "passed": 2,
+    "errored": 5
   },
   "entries": [
     {
@@ -26,6 +27,10 @@
       "benchmark": {
         "kind": "statedTotal",
         "reason": "Single run, counts are what he had on hand: both catalysed Perfect Exalt slams hit a kept suffix (all-res, then cast speed, 3:55-4:52) and the desecration stopped at a low spell damage roll after at least two Omen of Light rerolls (9:36, 10:30), by choice ('we don't want to spend more currency', 10:58-11:02). Anchor: 'you can start this craft with between 50 to 100 divs' (9:59-10:05), his bankroll guidance, which presumably covers the ~35 div Gold base (1:27-1:33) that the planner side also counts on a bought start."
+      },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture."
       },
       "creatorDiv": {
         "point": 204.71968800000002,
@@ -38,24 +43,24 @@
         "high": 100
       },
       "plannerDiv": {
-        "point": 817.0830814321396,
-        "low": 193.22678974647783,
-        "high": 5327.283760504627
+        "point": 857.5182593038326,
+        "low": 180.37911942283705,
+        "high": 5772.1976068781105
       },
       "compared": {
         "clean": {
-          "point": 854.9092714321396,
-          "low": 209.62587974647784,
-          "high": 5408.485050504628
+          "point": 920.5860423038326,
+          "low": 213.75980242283703,
+          "high": 5895.160489878111
         },
         "bought": {
-          "point": 817.0830814321396,
-          "low": 193.22678974647783,
-          "high": 5327.283760504627
+          "point": 857.5182593038326,
+          "low": 180.37911942283705,
+          "high": 5772.1976068781105
         },
         "rule": "with-base"
       },
-      "ratio": 10.89444108576186,
+      "ratio": 11.433576790717767,
       "pass": false,
       "tags": {
         "planner": [
@@ -63,7 +68,6 @@
           "bought-base",
           "catalyse",
           "chaos-loop",
-          "essence",
           "exalt-omen-side",
           "fracture-target",
           "greater-exalt"
@@ -78,13 +82,13 @@
           "omen-light",
           "perfect-exalt"
         ],
-        "jaccard": 0.45454545454545453
+        "jaccard": 0.36363636363636365
       },
       "topDriver": {
         "id": "annul",
         "label": "Orb of Annulment",
-        "div": 648.8262948004992,
-        "share": 0.829613004301765
+        "div": 702.8692329161277,
+        "share": 0.8545332884293971
       },
       "impractical": true,
       "marketDiv": null,
@@ -98,6 +102,10 @@
         "kind": "statedTotal",
         "reason": "Explicit minimum counts: the Spirit reroll (7:22-7:37), the Dextral Erasure + Chaos loop 'until you're happy' (10:00-10:37) and the final bone + Omen of Light loop (10:38-10:58) have no stated count, and the catalysed T1 flat ES slam hit first try ('I got fairly lucky', 9:01-9:06). Anchor: 'I think it cost me like 100 divine orbs' (11:18-11:22); whether that includes the bought base is not said (its price never is)."
       },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture."
+      },
       "creatorDiv": {
         "point": 44.726546,
         "low": 44.726546,
@@ -109,12 +117,12 @@
         "high": 100
       },
       "plannerDiv": {
-        "point": 476.2347962170916,
-        "low": 104.79170006811303,
-        "high": 2502.420454068976
+        "point": 474.9935962170917,
+        "low": 103.55050006811302,
+        "high": 2501.179254068976
       },
       "compared": null,
-      "ratio": 4.762347962170916,
+      "ratio": 4.749935962170917,
       "pass": false,
       "tags": {
         "planner": [
@@ -122,7 +130,6 @@
           "bought-base",
           "catalyse",
           "desecrate",
-          "essence",
           "exalt-omen-side",
           "fracture-target",
           "greater-exalt",
@@ -142,13 +149,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.5
+        "jaccard": 0.42857142857142855
       },
       "topDriver": {
         "id": "annul",
         "label": "Orb of Annulment",
         "div": 292.7447100733949,
-        "share": 0.614706679139731
+        "share": 0.6163129617006425
       },
       "impractical": false,
       "marketDiv": null,
@@ -162,6 +169,10 @@
         "kind": "materials",
         "reason": null
       },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The route fractures 1 in 3 with a desecrated prefix as blocker. Impossible since: \"Fracturing Orbs can now only be used on a Rare item with at least 4 Fracturable Modifiers (previously 4 Modifiers)\" and \"Desecrated Modifiers now state that they cannot be Fractured\": 1 in 4 at best. (Independently of the patch, the ratio is inflated: his 3 attempts take 3 bases, but baseDiv is counted once on his side and once per attempt on the planner's.)"
+      },
       "creatorDiv": {
         "point": 45.385594,
         "low": 24.997598,
@@ -169,19 +180,19 @@
       },
       "statedDiv": null,
       "plannerDiv": {
-        "point": 77.086311,
-        "low": 74.086311,
-        "high": 80.086311
+        "point": 101.661304,
+        "low": 97.661304,
+        "high": 105.661304
       },
       "compared": null,
-      "ratio": 1.6984753135543407,
-      "pass": true,
+      "ratio": 2.2399465345765885,
+      "pass": false,
       "tags": {
         "planner": [
           "bought-base",
-          "desecrate",
           "essence",
-          "fracture-target"
+          "fracture-target",
+          "magic-loop"
         ],
         "creator": [
           "bought-base",
@@ -189,13 +200,13 @@
           "essence",
           "fracture-target"
         ],
-        "jaccard": 1
+        "jaccard": 0.6
       },
       "topDriver": {
         "id": "fracturing-orb",
         "label": "Fracturing Orb",
-        "div": 28.049999999999997,
-        "share": 0.9643711779056477
+        "div": 37.4,
+        "share": 0.9930617378516686
       },
       "impractical": false,
       "marketDiv": 60,
@@ -209,6 +220,7 @@
         "kind": "materials",
         "reason": null
       },
+      "outdated": null,
       "creatorDiv": {
         "point": 1.37240556,
         "low": 0.87240556,
@@ -262,6 +274,7 @@
         "kind": "materials",
         "reason": null
       },
+      "outdated": null,
       "creatorDiv": {
         "point": 216.92270000000002,
         "low": 130.9259,
@@ -269,15 +282,15 @@
       },
       "statedDiv": null,
       "plannerDiv": {
-        "point": 229.82081070318748,
-        "low": 98.21515591100416,
-        "high": 435.2974574514435
+        "point": 243.94150170318747,
+        "low": 109.14090941100415,
+        "high": 455.80802345144343
       },
       "compared": {
         "clean": {
-          "point": 229.82081070318748,
-          "low": 98.21515591100416,
-          "high": 435.2974574514435
+          "point": 243.94150170318747,
+          "low": 109.14090941100415,
+          "high": 455.80802345144343
         },
         "bought": {
           "point": 249.59848170318747,
@@ -286,7 +299,7 @@
         },
         "rule": "with-base"
       },
-      "ratio": 1.0594594788981857,
+      "ratio": 1.124554976049936,
       "pass": true,
       "tags": {
         "planner": [
@@ -314,7 +327,7 @@
         "id": "omen-of-light",
         "label": "Omen of Light",
         "div": 101.53580783424906,
-        "share": 0.44180423662930196
+        "share": 0.4162301499553421
       },
       "impractical": false,
       "marketDiv": 380,
@@ -323,10 +336,14 @@
     {
       "id": "jewel-emerald-5mod-fubgun",
       "archetype": "jewel-5mod-overcap",
-      "start": "bought",
+      "start": null,
       "benchmark": {
         "kind": "materials",
         "reason": null
+      },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "Targets removed from the game: attack critical damage and attack critical chance on jewels. \"Critical Hit Chance Modifiers can no longer roll on Jewels\" and \"Weapon- and skill-type-specific critical damage bonus modifiers are no longer obtainable on jewels\". The route's strip of the Contempt mod is gone too: its \"+1 allowed\" mods \"are now considered Fractured Modifiers\"."
       },
       "creatorDiv": {
         "point": 145.710357,
@@ -338,37 +355,16 @@
         "low": 50,
         "high": 80
       },
-      "plannerDiv": {
-        "point": 183.03783440939173,
-        "low": 92.39727780426554,
-        "high": 538.5007961037927
-      },
+      "plannerDiv": null,
       "compared": {
-        "clean": {
-          "point": 324.73293640939175,
-          "low": 149.79452880426552,
-          "high": 931.5770001037927
-        },
-        "bought": {
-          "point": 183.03783440939173,
-          "low": 92.39727780426554,
-          "high": 538.5007961037927
-        },
-        "rule": "with-base"
+        "clean": null,
+        "bought": null,
+        "rule": "no-plan"
       },
-      "ratio": 1.2561758695669913,
-      "pass": true,
+      "ratio": null,
+      "pass": false,
       "tags": {
-        "planner": [
-          "annul",
-          "bought-base",
-          "chaos-loop",
-          "desecrate",
-          "fracture-target",
-          "liquid",
-          "omen-echoes",
-          "omen-light"
-        ],
+        "planner": [],
         "creator": [
           "annul",
           "bought-base",
@@ -380,25 +376,27 @@
           "omen-echoes",
           "omen-light"
         ],
-        "jaccard": 0.8888888888888888
+        "jaccard": 0
       },
-      "topDriver": {
-        "id": "preserved-cranium",
-        "label": "Preserved Cranium",
-        "div": 128.30105457538016,
-        "share": 0.7086974664381218
-      },
+      "topDriver": null,
       "impractical": false,
       "marketDiv": null,
-      "error": null
+      "error": {
+        "kind": "rejected",
+        "message": "these targets can't all be on one item: the modifier you picked (JewelAttackCriticalDamage) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list; the modifier you picked (JewelAttackCriticalChance) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list"
+      }
     },
     {
       "id": "jewel-emerald-5mod-lilbotq",
       "archetype": "jewel-5mod-overcap",
-      "start": "bought",
+      "start": null,
       "benchmark": {
         "kind": "materials",
         "reason": null
+      },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "Targets removed from the game: attack critical damage and attack critical chance on jewels. \"Critical Hit Chance Modifiers can no longer roll on Jewels\" and \"Weapon- and skill-type-specific critical damage bonus modifiers are no longer obtainable on jewels\". The route's strip of the Contempt mod is gone too: its \"+1 allowed\" mods \"are now considered Fractured Modifiers\"."
       },
       "creatorDiv": {
         "point": 244.20692900000003,
@@ -410,37 +408,16 @@
         "low": 80,
         "high": 100
       },
-      "plannerDiv": {
-        "point": 338.5319900248464,
-        "low": 168.93743020174523,
-        "high": 1005.1987212631593
-      },
+      "plannerDiv": null,
       "compared": {
-        "clean": {
-          "point": 477.2270920248464,
-          "low": 225.3346812017452,
-          "high": 1390.2749252631593
-        },
-        "bought": {
-          "point": 338.5319900248464,
-          "low": 168.93743020174523,
-          "high": 1005.1987212631593
-        },
-        "rule": "with-base"
+        "clean": null,
+        "bought": null,
+        "rule": "no-plan"
       },
-      "ratio": 1.3862505515756531,
-      "pass": true,
+      "ratio": null,
+      "pass": false,
       "tags": {
-        "planner": [
-          "annul",
-          "bought-base",
-          "chaos-loop",
-          "desecrate",
-          "fracture-target",
-          "liquid",
-          "omen-echoes",
-          "omen-light"
-        ],
+        "planner": [],
         "creator": [
           "annul",
           "bought-base",
@@ -451,25 +428,27 @@
           "omen-echoes",
           "omen-light"
         ],
-        "jaccard": 0.7777777777777778
+        "jaccard": 0
       },
-      "topDriver": {
-        "id": "preserved-cranium",
-        "label": "Preserved Cranium",
-        "div": 242.82200729544974,
-        "share": 0.7280321365196807
-      },
+      "topDriver": null,
       "impractical": false,
       "marketDiv": 135,
-      "error": null
+      "error": {
+        "kind": "rejected",
+        "message": "these targets can't all be on one item: the modifier you picked (JewelAttackCriticalDamage) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list; the modifier you picked (JewelAttackCriticalChance) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list"
+      }
     },
     {
       "id": "jewel-sapphire-budget-pavel",
       "archetype": "jewel-5mod-overcap",
-      "start": "bought",
+      "start": null,
       "benchmark": {
         "kind": "materials",
         "reason": null
+      },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "Targets removed from the game: spell critical chance, spell critical damage and critical chance on jewels. \"Critical Hit Chance Modifiers can no longer roll on Jewels\" and \"Weapon- and skill-type-specific critical damage bonus modifiers are no longer obtainable on jewels\". The route's strip of the Contempt mod is gone too: its \"+1 allowed\" mods \"are now considered Fractured Modifiers\"."
       },
       "creatorDiv": {
         "point": 85.27102799999999,
@@ -481,37 +460,16 @@
         "low": 18,
         "high": 20
       },
-      "plannerDiv": {
-        "point": 107.55590033233392,
-        "low": 56.68730327121266,
-        "high": 309.14808527505573
-      },
+      "plannerDiv": null,
       "compared": {
-        "clean": {
-          "point": 239.0678023323339,
-          "low": 112.03375427121267,
-          "high": 657.2914892750557
-        },
-        "bought": {
-          "point": 107.55590033233392,
-          "low": 56.68730327121266,
-          "high": 309.14808527505573
-        },
-        "rule": "with-base"
+        "clean": null,
+        "bought": null,
+        "rule": "no-plan"
       },
-      "ratio": 1.2613416638102912,
-      "pass": true,
+      "ratio": null,
+      "pass": false,
       "tags": {
-        "planner": [
-          "annul",
-          "bought-base",
-          "chaos-loop",
-          "desecrate",
-          "fracture-target",
-          "liquid",
-          "omen-echoes",
-          "omen-light"
-        ],
+        "planner": [],
         "creator": [
           "annul",
           "bought-base",
@@ -519,25 +477,27 @@
           "liquid",
           "omen-echoes"
         ],
-        "jaccard": 0.625
+        "jaccard": 0
       },
-      "topDriver": {
-        "id": "preserved-cranium",
-        "label": "Preserved Cranium",
-        "div": 75.31205347724801,
-        "share": 0.7008647570242944
-      },
+      "topDriver": null,
       "impractical": false,
       "marketDiv": 170,
-      "error": null
+      "error": {
+        "kind": "rejected",
+        "message": "these targets can't all be on one item: the modifier you picked (JewelSpellCriticalChance) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list"
+      }
     },
     {
       "id": "jewel-sapphire-fractured-pavel",
       "archetype": "jewel-5mod-overcap",
-      "start": "clean",
+      "start": null,
       "benchmark": {
         "kind": "materials",
         "reason": "Stays materials: no lucky-run or minimum-count claim. The source never prices the fractured-route base (only 'dražší báze', more expensive bases, no number), so compare scores the clean plan (rule no-base-clean): a bought plan would buy the Critical Spell Damage Bonus already fractured and skip the Preserved Cranium + Fracturing Orb phase (~161 of the creator's ~195 div materials), which would flatter the planner."
+      },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "Targets removed from the game: spell critical chance, spell critical damage and critical chance on jewels. \"Critical Hit Chance Modifiers can no longer roll on Jewels\" and \"Weapon- and skill-type-specific critical damage bonus modifiers are no longer obtainable on jewels\". The route's strip of the Contempt mod is gone too: its \"+1 allowed\" mods \"are now considered Fractured Modifiers\"."
       },
       "creatorDiv": {
         "point": 194.77225300000006,
@@ -549,37 +509,16 @@
         "low": 150,
         "high": 150
       },
-      "plannerDiv": {
-        "point": 239.0678023323339,
-        "low": 112.03375427121267,
-        "high": 657.2914892750557
-      },
+      "plannerDiv": null,
       "compared": {
-        "clean": {
-          "point": 239.0678023323339,
-          "low": 112.03375427121267,
-          "high": 657.2914892750557
-        },
-        "bought": {
-          "point": 107.45590033233393,
-          "low": 56.65730327121266,
-          "high": 308.5480852750557
-        },
-        "rule": "no-base-clean"
+        "clean": null,
+        "bought": null,
+        "rule": "no-plan"
       },
-      "ratio": 1.2274222773011403,
-      "pass": true,
+      "ratio": null,
+      "pass": false,
       "tags": {
-        "planner": [
-          "annul",
-          "chaos-loop",
-          "desecrate",
-          "exalt-omen-side",
-          "fracture-target",
-          "liquid",
-          "omen-echoes",
-          "omen-light"
-        ],
+        "planner": [],
         "creator": [
           "annul",
           "bought-base",
@@ -591,25 +530,27 @@
           "omen-echoes",
           "omen-light"
         ],
-        "jaccard": 0.7
+        "jaccard": 0
       },
-      "topDriver": {
-        "id": "preserved-cranium",
-        "label": "Preserved Cranium",
-        "div": 75.31205347724801,
-        "share": 0.31502382479994073
-      },
+      "topDriver": null,
       "impractical": false,
       "marketDiv": 400,
-      "error": null
+      "error": {
+        "kind": "rejected",
+        "message": "these targets can't all be on one item: the modifier you picked (JewelSpellCriticalDamage) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list; the modifier you picked (JewelSpellCriticalChance) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list"
+      }
     },
     {
       "id": "jewel-time-lost-sapphire-mana-hax",
       "archetype": "jewel-time-lost",
-      "start": "bought",
+      "start": null,
       "benchmark": {
         "kind": "materials",
         "reason": null
+      },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "Targets removed from the game: spell critical damage, critical chance and spell critical chance on Time-Lost jewels. \"Critical Hit Chance Modifiers can no longer roll on Jewels\" and \"Weapon- and skill-type-specific critical damage bonus modifiers are no longer obtainable on jewels\". The route's strip of the Contempt mod is gone too: its \"+1 allowed\" mods \"are now considered Fractured Modifiers\"."
       },
       "creatorDiv": {
         "point": 327.194738,
@@ -621,36 +562,16 @@
         "low": 60,
         "high": 60
       },
-      "plannerDiv": {
-        "point": 225.8606295617074,
-        "low": 63.41043176694729,
-        "high": 634.8143599785503
-      },
+      "plannerDiv": null,
       "compared": {
-        "clean": {
-          "point": 264.33538056170744,
-          "low": 100.6212827669473,
-          "high": 677.3378109785505
-        },
-        "bought": {
-          "point": 225.8606295617074,
-          "low": 63.41043176694729,
-          "high": 634.8143599785503
-        },
-        "rule": "with-base"
+        "clean": null,
+        "bought": null,
+        "rule": "no-plan"
       },
-      "ratio": 0.6902941989296522,
-      "pass": true,
+      "ratio": null,
+      "pass": false,
       "tags": {
-        "planner": [
-          "annul",
-          "bought-base",
-          "chaos-loop",
-          "desecrate",
-          "fracture-target",
-          "omen-echoes",
-          "omen-light"
-        ],
+        "planner": [],
         "creator": [
           "bought-base",
           "desecrate",
@@ -658,17 +579,15 @@
           "omen-echoes",
           "omen-light"
         ],
-        "jaccard": 0.5
+        "jaccard": 0
       },
-      "topDriver": {
-        "id": "preserved-cranium",
-        "label": "Preserved Cranium",
-        "div": 166.41692257117197,
-        "share": 0.7745342779207368
-      },
+      "topDriver": null,
       "impractical": false,
       "marketDiv": 50,
-      "error": null
+      "error": {
+        "kind": "rejected",
+        "message": "these targets can't all be on one item: the modifier you picked (JewelRadiusSpellCriticalDamage) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list; the modifier you picked (JewelRadiusCriticalChance) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list; the modifier you picked (JewelRadiusSpellCriticalChance) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list"
+      }
     },
     {
       "id": "ring-attack-flat-alohaa-self-fracture",
@@ -677,6 +596,10 @@
       "benchmark": {
         "kind": "excluded",
         "reason": "Class (e), no fair benchmark: the route uses Omen of Greater Exaltation twice, for the pre-fracture two-mod add (1:14-1:19) and the catalysed two-suffix Perfect slam (3:04-3:11), which the planner may not use. The material counts are minimums (first T1 flat roll, blocker bone, whittle Chaos and the final bone + Omen of Light loop, 'up to hundreds of divines if you're unlucky', 6:35-6:39, are uncounted), and the only total is a bankroll floor, '200 divines to spare' (0:22-0:27), spoken about 'both of these items' (0:10-0:22), so it may cover ring and amulet together."
+      },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture. His fracture was 1 in 3 behind a desecrated blocker; since 1.0.0 the orb needs \"at least 4 Fracturable Modifiers\" and desecrated ones don't count, so it is 1 in 4."
       },
       "creatorDiv": {
         "point": 88.52595899999997,
@@ -689,12 +612,12 @@
         "high": 200
       },
       "plannerDiv": {
-        "point": 335.4368614678934,
-        "low": 152.01690079335708,
-        "high": 644.5421199808553
+        "point": 305.3973044058901,
+        "low": 126.0511740451505,
+        "high": 583.4665288568489
       },
       "compared": null,
-      "ratio": 3.789135585279494,
+      "ratio": 3.4498050950895682,
       "pass": false,
       "tags": {
         "planner": [
@@ -702,7 +625,6 @@
           "catalyse",
           "chaos-loop",
           "desecrate",
-          "essence",
           "exalt-omen-side",
           "fracture-target",
           "magic-loop",
@@ -725,13 +647,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.7142857142857143
+        "jaccard": 0.6428571428571429
       },
       "topDriver": {
         "id": "omen-of-light",
         "label": "Omen of Light",
         "div": 101.53580783424906,
-        "share": 0.3026972271023578
+        "share": 0.3324711985646811
       },
       "impractical": false,
       "marketDiv": 400,
@@ -745,6 +667,7 @@
         "kind": "excluded",
         "reason": "Class (e), no fair benchmark: the route is a catalysed Omen of Greater Exaltation + Greater Exalted Orb two-mod slam on 25-30 ex bases (9:02-9:07, 9:40-9:45), and the owner bans Omen of Greater Exaltation from the planner, so the planner must price a different route. He keeps any cold damage hit whatever the second mod (10:19-10:31), treats the batch as 'a numbers game' (14:36-14:42), still prices a soft miss at three or four div (15:10-15:16), and called four cold hits in four slams 'very lucky' (10:37-10:41)."
       },
+      "outdated": null,
       "creatorDiv": {
         "point": 2.4835499999999997,
         "low": 1.7428100000000002,
@@ -800,6 +723,10 @@
         "kind": "materials",
         "reason": null
       },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture. His fracture was 1 in 3 behind a desecrated blocker; since 1.0.0 the orb needs \"at least 4 Fracturable Modifiers\" and desecrated ones don't count, so it is 1 in 4."
+      },
       "creatorDiv": {
         "point": 289.43221100000005,
         "low": 152.248775,
@@ -811,20 +738,18 @@
         "high": 500
       },
       "plannerDiv": {
-        "point": 1303.0059296655668,
-        "low": 267.44626535933475,
-        "high": 8654.25218343455
+        "point": 1332.1751216655666,
+        "low": 283.8714573593347,
+        "high": 8708.909375434549
       },
       "compared": null,
-      "ratio": 4.50193820917039,
+      "ratio": 4.602718947773115,
       "pass": false,
       "tags": {
         "planner": [
           "annul",
           "catalyse",
           "chaos-loop",
-          "desecrate",
-          "essence",
           "exalt-omen-side",
           "fracture-target",
           "greater-exalt"
@@ -843,13 +768,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.6666666666666666
+        "jaccard": 0.5
       },
       "topDriver": {
         "id": "annul",
         "label": "Orb of Annulment",
-        "div": 998.4586420859805,
-        "share": 0.7662732911294178
+        "div": 999.5004420859805,
+        "share": 0.7502770663036734
       },
       "impractical": true,
       "marketDiv": 500,
@@ -863,6 +788,10 @@
         "kind": "materials",
         "reason": null
       },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture."
+      },
       "creatorDiv": {
         "point": 90.469946,
         "low": 49.38854599999999,
@@ -874,20 +803,18 @@
         "high": 80
       },
       "plannerDiv": {
-        "point": 345.0796030123405,
-        "low": 99.36297924691364,
-        "high": 2044.5710959134833
+        "point": 350.88479501234053,
+        "low": 104.10617124691363,
+        "high": 2052.500287913483
       },
       "compared": null,
-      "ratio": 3.8143009725278327,
+      "ratio": 3.8784680496254587,
       "pass": false,
       "tags": {
         "planner": [
           "annul",
           "catalyse",
           "chaos-loop",
-          "desecrate",
-          "essence",
           "exalt-omen-side",
           "fracture-target",
           "greater-exalt"
@@ -905,13 +832,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.5833333333333334
+        "jaccard": 0.4166666666666667
       },
       "topDriver": {
         "id": "annul",
         "label": "Orb of Annulment",
-        "div": 249.47573024690925,
-        "share": 0.7229512497091509
+        "div": 250.51753024690925,
+        "share": 0.7139594927107018
       },
       "impractical": false,
       "marketDiv": 125,
@@ -925,6 +852,10 @@
         "kind": "statedTotal",
         "reason": "Single lucky run: T2 cast speed on the first catalysed slam ('we got pretty lucky', 6:44-7:00), T1 max mana on the second ('we hit the 10%', 9:06-9:11), Essence of the Mind 50/50 won (9:56-9:59). Anchor: 'this ring cost me 200 divs ... a little less than that. Like 160 divs or 170' (12:29-12:42), the same run's total. It includes ~90 div of MCE bases and fracture attempts ('we spent 90 divs trying to hit this', 3:46-3:52) that the planner replaces with its own fracture phase, so a pass here is weak evidence."
       },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture. His fracture was 1 in 3 behind a desecrated blocker; since 1.0.0 the orb needs \"at least 4 Fracturable Modifiers\" and desecrated ones don't count, so it is 1 in 4."
+      },
       "creatorDiv": {
         "point": 101.28536999999999,
         "low": 95.57246999999998,
@@ -936,12 +867,12 @@
         "high": 170
       },
       "plannerDiv": {
-        "point": 634.0261552848319,
-        "low": 230.166864778353,
-        "high": 1419.5289372538793
+        "point": 648.0322719514987,
+        "low": 240.5228481116863,
+        "high": 1440.8353205872127
       },
       "compared": null,
-      "ratio": 3.8425827593020117,
+      "ratio": 3.927468314857568,
       "pass": false,
       "tags": {
         "planner": [
@@ -976,7 +907,7 @@
         "id": "omen-of-light",
         "label": "Omen of Light",
         "div": 280.5562234996119,
-        "share": 0.44249944763489124
+        "share": 0.43293557380211745
       },
       "impractical": false,
       "marketDiv": 325,
@@ -990,6 +921,10 @@
         "kind": "statedTotal",
         "reason": "Single lucky run: T1 cast speed first try (9:13-9:17), T1 rarity on the first reveal (10:08-10:13), T1 max mana first try (11:18-11:20), Perfect Essence 50/50 won (13:04-13:32, 14:37-14:44). Anchor: his up-front estimate 'between 150 to 300 divs' (0:32-0:36), which covers the 25-30 div MCE base (1:50-1:56) and its fracture attempts ('it could cost up to 300 divs', 4:52-4:58); the materials list leaves both out. This run's fracture phase was unlucky (6 bases, 4:58-5:03), but it is outside the materials."
       },
+      "outdated": {
+        "patch": "1.0.0",
+        "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture. His fracture was 1 in 3 behind a desecrated blocker; since 1.0.0 the orb needs \"at least 4 Fracturable Modifiers\" and desecrated ones don't count, so it is 1 in 4."
+      },
       "creatorDiv": {
         "point": 55.77872999999999,
         "low": 55.77872999999999,
@@ -1001,12 +936,12 @@
         "high": 300
       },
       "plannerDiv": {
-        "point": 712.7653162848333,
-        "low": 261.98226954758377,
-        "high": 1637.1335942130654
+        "point": 741.3719662848334,
+        "low": 279.63851954758377,
+        "high": 1687.6410442130655
       },
       "compared": null,
-      "ratio": 3.1678458501548143,
+      "ratio": 3.294986516821482,
       "pass": false,
       "tags": {
         "planner": [
@@ -1040,7 +975,7 @@
         "id": "omen-of-light",
         "label": "Omen of Light",
         "div": 280.5562234996119,
-        "share": 0.39361654823773273
+        "share": 0.3784284222473862
       },
       "impractical": false,
       "marketDiv": 400,

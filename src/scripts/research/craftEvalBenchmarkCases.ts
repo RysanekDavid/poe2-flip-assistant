@@ -25,8 +25,11 @@ function testBenchmarkDiv(): void {
 function testSummary(): void {
   const entries = [entry("a", 1), entry("b", 3), entry("c", 1, null, EXCLUDED), entry("d", 9, null, EXCLUDED), entry("e", 1.5, null, { kind: "statedTotal", reason: "lucky run" })];
   const s = summarize(entries);
-  assert.deepEqual(s, { entries: 5, counted: 3, excluded: 2, passed: 2, errored: 0 }, "an excluded entry in the band is not a pass");
-  assert.equal(summaryLine(s), "2/3 counted pass (2 excluded), 0 errored");
+  assert.deepEqual(s, { entries: 5, counted: 3, excluded: 2, outdated: 0, passed: 2, errored: 0 }, "an excluded entry in the band is not a pass");
+  assert.equal(summaryLine(s), "2/3 counted pass (2 excluded, 0 outdated by a patch), 0 errored");
+  const old = { patch: "1.0.0", reason: "the mod was removed" };
+  const aged = summarize([...entries, { ...entry("f", 1), outdated: old }, { ...entry("g", 4, null, EXCLUDED), outdated: old }]);
+  assert.deepEqual(aged, { entries: 7, counted: 3, excluded: 2, outdated: 2, passed: 2, errored: 0 }, "an outdated entry never counts, in the band or not");
 }
 
 function testCheckCoversExcluded(): void {
@@ -35,6 +38,8 @@ function testCheckCoversExcluded(): void {
   assert.deepEqual(drift.regressions.map((r) => r.split(":")[0]), ["x", "x"], drift.regressions.join("\n"));
   const moved = checkAgainstBaseline([entry("z", 3)], [entry("z", 1, null, { kind: "statedTotal", reason: "minimum counts" })], null);
   assert.equal(moved.regressions.length, 1);
+  const aged = checkAgainstBaseline([entry("z", 3)], [{ ...entry("z", 3), outdated: { patch: "1.0.0", reason: "x" } }], null);
+  assert.match(aged.regressions[0] ?? "", /z: marked outdated, ratios not comparable/, "retiring an entry can't slip through the gate");
   assert.match(moved.regressions[0]!, /z: benchmark materials → statedTotal, ratios not comparable/);
 }
 

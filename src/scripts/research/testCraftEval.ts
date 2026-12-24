@@ -93,6 +93,10 @@ ok("golden schema: benchmark defaults to materials; statedTotal and excluded nee
   rejects((d) => void (d.benchmark = "excluded"), /benchmark "excluded" needs a benchmarkReason/);
   rejects((d) => void ((d.benchmark = "statedTotal"), (d.benchmarkReason = "lucky"), (d.creator.statedTotalDiv = null)), /needs creator.statedTotalDiv/);
   rejects((d) => void (d.benchmark = "guess" as never), /Invalid enum value/);
+  const outdated = { patch: "1.0.0", reason: "the mod was removed", source: "https://poe2db.tw/us/Version_1.0.0", requestChange: null };
+  assert.ok(parse({ outdated }).success);
+  rejects((d) => void (d.outdated = { ...outdated, source: "patch notes" }), /https|url/i);
+  rejects((d) => void (d.outdated = { ...outdated, reason: "" }), /at least 1/);
 });
 
 ok("committed golden set and price snapshot parse (ids = filenames)", () => {

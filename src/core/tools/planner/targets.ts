@@ -96,7 +96,7 @@ function sourceOf(cat: CraftCatalog, combo: CatalogCombo, spec: TargetSpec): Res
 
 export function resolveOne(cat: CraftCatalog, combo: CatalogCombo, base: BaseInfo, spec: TargetSpec, idx: number): Resolution {
   const mod = cat.mods[spec.minModId];
-  if (!mod) return impossible(idx, "catalog", `unknown modifier id "${spec.minModId}"`, "vp", SRC.gameData);
+  if (!mod) return impossible(idx, "catalog", `the modifier you picked (${spec.minModId}) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list`, "vp", SRC.gameData);
   if (mod.family !== spec.family || mod.side !== spec.side) {
     return impossible(idx, "catalog", `"${mod.text}" is a ${mod.side}, not the ${spec.side} you picked`, "vp", SRC.gameData);
   }

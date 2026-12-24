@@ -94,6 +94,7 @@ export function scoreEntry(entry: GoldenEntry, deps: PlanDeps): ScoreEntry {
     archetype: entry.archetype,
     start: plan ? plan.start.kind : null,
     benchmark: { kind: entry.benchmark, reason: entry.benchmarkReason ?? null },
+    outdated: entry.outdated ? { patch: entry.outdated.patch, reason: entry.outdated.reason } : null,
     creatorDiv: creator.div,
     statedDiv: entry.creator.statedTotalDiv,
     plannerDiv,

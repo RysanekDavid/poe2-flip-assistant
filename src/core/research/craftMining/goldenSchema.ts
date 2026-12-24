@@ -122,6 +122,16 @@ export const START_MODES = ["request", "compare"] as const;
 export const BENCHMARKS = ["materials", "statedTotal", "excluded"] as const;
 export type Benchmark = (typeof BENCHMARKS)[number];
 
+/**
+ * A later patch made the creator's route or target impossible, so their cost is no longer a number the
+ * planner could match. Such an entry is planned and gated for drift but never counted, whatever its
+ * benchmark. `source` is the page the rule change is quoted from; `requestChange` says what was taken
+ * out of planRequest so the rest still plans (null = the request is the creator's, and is refused).
+ */
+export const goldenOutdatedSchema = z
+  .object({ patch: z.string().regex(/^\d+\.\d+\.\d+[a-z]?$/, "expected a patch like 1.0.0"), reason: nonEmpty, source: httpsUrl, requestChange: nonEmpty.nullable() })
+  .strict();
+
 export const goldenEntrySchema = z
   .object({
     id: kebabIdSchema,
@@ -135,6 +145,7 @@ export const goldenEntrySchema = z
     benchmark: z.enum(BENCHMARKS).default("materials"),
     /** Required unless benchmark is "materials": the claim, checked against the source, with timestamps. */
     benchmarkReason: nonEmpty.optional(),
+    outdated: goldenOutdatedSchema.optional(),
     creator: goldenCreatorSchema,
     market: goldenMarketSchema.nullable(),
     sources: z.array(goldenSourceSchema).min(1),

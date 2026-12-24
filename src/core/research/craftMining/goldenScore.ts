@@ -7,7 +7,7 @@
 import { z } from "zod/v3";
 import { BENCHMARKS, goldenBandSchema, goldenTagSchema, type GoldenBand, type GoldenCreator, type GoldenEntry } from "./goldenSchema";
 
-export const SCOREBOARD_VERSION = 2;
+export const SCOREBOARD_VERSION = 3;
 
 /** Pass = the planner lands within 2× of what the creator spent, either way. */
 export const PASS_BAND = { low: 0.5, high: 2 } as const;
@@ -89,6 +89,8 @@ export const scoreEntrySchema = z
     /** Which start the scored plan used (null when there is no plan). */
     start: z.enum(["clean", "bought"]).nullable(),
     benchmark: z.object({ kind: z.enum(BENCHMARKS), reason: z.string().min(1).nullable() }).strict(),
+    /** Why a later patch took the entry out of the count (null = its route still exists). */
+    outdated: z.object({ patch: z.string().min(1), reason: z.string().min(1) }).strict().nullable(),
     /** The creator's materials at snapshot prices (+ the bought base). */
     creatorDiv: goldenBandSchema.nullable(),
     /** The creator's stated total; the ratio's denominator when benchmark.kind is "statedTotal". */
@@ -116,28 +118,30 @@ export const scoreboardSchema = z
     prices: z.object({ league: z.string(), fetchedAt: z.string().datetime(), source: z.string() }).strict(),
     budget: z.object({ clock: z.literal("cpu"), searchMs: z.number().positive(), alternativesMs: z.number().positive() }).strict(),
     summary: z
-      .object({ entries: z.number().int().nonnegative(), counted: z.number().int().nonnegative(), excluded: z.number().int().nonnegative(), passed: z.number().int().nonnegative(), errored: z.number().int().nonnegative() })
+      .object({ entries: z.number().int().nonnegative(), counted: z.number().int().nonnegative(), excluded: z.number().int().nonnegative(), outdated: z.number().int().nonnegative(), passed: z.number().int().nonnegative(), errored: z.number().int().nonnegative() })
       .strict(),
     entries: z.array(scoreEntrySchema),
   })
   .strict();
 export type Scoreboard = z.infer<typeof scoreboardSchema>;
 
-export const isCounted = (e: Pick<ScoreEntry, "benchmark">): boolean => e.benchmark.kind !== "excluded";
+export const isCounted = (e: Pick<ScoreEntry, "benchmark" | "outdated">): boolean => e.benchmark.kind !== "excluded" && e.outdated == null;
 
-/** `passed` counts only the counted entries: an excluded entry's band result is drift data, not a score. */
+/** `passed` counts only the counted entries: an excluded or outdated entry's band result is drift data, not a score. An entry that is both is listed as outdated. */
 export function summarize(entries: readonly ScoreEntry[]): Scoreboard["summary"] {
   const counted = entries.filter(isCounted);
+  const outdated = entries.filter((e) => e.outdated != null).length;
   return {
     entries: entries.length,
     counted: counted.length,
-    excluded: entries.length - counted.length,
+    excluded: entries.length - counted.length - outdated,
+    outdated,
     passed: counted.filter((e) => e.pass).length,
     errored: entries.filter((e) => e.error).length,
   };
 }
 
-export const summaryLine = (s: Scoreboard["summary"]): string => `${s.passed}/${s.counted} counted pass (${s.excluded} excluded), ${s.errored} errored`;
+export const summaryLine = (s: Scoreboard["summary"]): string => `${s.passed}/${s.counted} counted pass (${s.excluded} excluded, ${s.outdated} outdated by a patch), ${s.errored} errored`;
 
 /** How far a ratio is from 1, symmetric in over- and under-estimates (2× and 0.5× are equally far). */
 const distance = (ratio: number): number => Math.abs(Math.log(ratio));
@@ -150,6 +154,7 @@ export interface CheckResult {
 function checkEntry(base: ScoreEntry, now: ScoreEntry): string[] {
   // A ratio against a different benchmark is not comparable: a re-classification must refresh the baseline.
   if (base.benchmark.kind !== now.benchmark.kind) return [`${now.id}: benchmark ${base.benchmark.kind} → ${now.benchmark.kind}, ratios not comparable (refresh the baseline with npm run craft:eval)`];
+  if ((base.outdated == null) !== (now.outdated == null)) return [`${now.id}: ${now.outdated ? "marked outdated" : "no longer outdated"}, ratios not comparable (refresh the baseline with npm run craft:eval)`];
   const out: string[] = [];
   if (base.pass && !now.pass) out.push(`${now.id}: pass → fail (ratio ${fmt(base.ratio)} → ${fmt(now.ratio)})`);
   if (base.ratio != null && now.ratio == null) out.push(`${now.id}: had ratio ${fmt(base.ratio)}, now none (${now.error?.kind ?? "no cost"}: ${now.error?.message ?? ""})`);

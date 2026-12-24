@@ -35,6 +35,12 @@
     "includeUnverified": false,
     "quality": null
   },
+  "outdated": {
+    "patch": "1.0.0",
+    "reason": "The route fractures 1 in 3 with a desecrated prefix as blocker. Impossible since: \"Fracturing Orbs can now only be used on a Rare item with at least 4 Fracturable Modifiers (previously 4 Modifiers)\" and \"Desecrated Modifiers now state that they cannot be Fractured\": 1 in 4 at best. (Independently of the patch, the ratio is inflated: his 3 attempts take 3 bases, but baseDiv is counted once on his side and once per attempt on the planner's.)",
+    "source": "https://poe2db.tw/us/Version_1.0.0",
+    "requestChange": null
+  },
   "creator": {
     "tags": [
       "bought-base",

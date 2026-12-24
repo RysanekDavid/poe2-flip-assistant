@@ -44,6 +44,7 @@ const band = (b: { point: number; low: number; high: number } | null): string =>
 
 const passCell = (e: ScoreEntry): string => {
   const inBand = e.pass ? "PASS" : "fail";
+  if (e.outdated) return `outdated by ${e.outdated.patch} (band: ${inBand})`;
   return isCounted(e) ? inBand : `excluded (${e.benchmark.reason ?? "no reason"}; band: ${inBand})`;
 };
 

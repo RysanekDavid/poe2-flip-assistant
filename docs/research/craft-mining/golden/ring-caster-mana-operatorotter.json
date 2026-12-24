@@ -46,11 +46,17 @@
     "includeUnverified": false,
     "quality": {
       "catalyst": "neural-catalyst",
-      "pct": 40
+      "pct": 20
     }
   },
   "benchmark": "statedTotal",
   "benchmarkReason": "Single lucky run: T1 cast speed first try (9:13-9:17), T1 rarity on the first reveal (10:08-10:13), T1 max mana first try (11:18-11:20), Perfect Essence 50/50 won (13:04-13:32, 14:37-14:44). Anchor: his up-front estimate 'between 150 to 300 divs' (0:32-0:36), which covers the 25-30 div MCE base (1:50-1:56) and its fracture attempts ('it could cost up to 300 divs', 4:52-4:58); the materials list leaves both out. This run's fracture phase was unlucky (6 bases, 4:58-5:03), but it is outside the materials.",
+  "outdated": {
+    "patch": "1.0.0",
+    "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture. His fracture was 1 in 3 behind a desecrated blocker; since 1.0.0 the orb needs \"at least 4 Fracturable Modifiers\" and desecrated ones don't count, so it is 1 in 4.",
+    "source": "https://poe2db.tw/us/Version_1.0.0",
+    "requestChange": "Quality goal lowered to the base's own 20% cap; the mods are unchanged."
+  },
   "creator": {
     "tags": [
       "fracture-target",
