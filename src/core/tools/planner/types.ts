@@ -210,6 +210,8 @@ export interface Move {
   undoRisk: boolean;
   /** Set on a start that buys a base carrying wanted mods: what it carries (the plan reports it). */
   bought?: BoughtStart;
+  /** White bases a retry loop uses up beyond the one it starts on (a miss takes the next base). */
+  bases?: Band;
 }
 
 export interface BoughtStart {

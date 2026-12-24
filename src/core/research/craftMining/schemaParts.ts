@@ -14,6 +14,9 @@ export const CRAFT_MINING_SCHEMA_VERSION = 1;
  * this list to ALL_METHODS, so a renamed or new method fails CI until the vocabulary follows.
  */
 export const PLANNER_METHOD_IDS = [
+  "base-roll",
+  "alchemy-roll",
+  "slam-once",
   "magic-loop",
   "magic-aug-filler",
   "regal",

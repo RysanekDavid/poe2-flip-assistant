@@ -73,6 +73,7 @@ export interface MoveSpec {
   checks: readonly Check[];
   undoRisk?: boolean;
   bought?: BoughtStart;
+  bases?: Move["bases"];
 }
 
 /** The Move, or null when a click is illegal or the macro's core is unknown and not admitted. */
@@ -106,6 +107,7 @@ export function makeMove(ctx: PlanCtx, spec: MoveSpec): Move | null {
     unverified: facts.length > 0 ? [...new Set(facts)].join(" · ") : null,
     undoRisk: spec.undoRisk ?? false,
     ...(spec.bought ? { bought: spec.bought } : {}),
+    ...(spec.bases ? { bases: spec.bases } : {}),
   };
 }
 

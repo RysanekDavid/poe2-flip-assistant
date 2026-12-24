@@ -34,8 +34,17 @@ export function canonical(state: PlanState): PlanState {
   return { ...state, affixes: [...state.affixes].sort(compareAffix), catalyst: state.quality > 0 ? state.catalyst : null };
 }
 
+// states are never mutated, and one is keyed many times (the search, every odds memo)
+const KEYS = new WeakMap<PlanState, string>();
+
 /** Dedup key: two states with the same key are the same abstract item. */
 export function stateKey(state: PlanState): string {
+  let key = KEYS.get(state);
+  if (key == null) KEYS.set(state, (key = computeKey(state)));
+  return key;
+}
+
+function computeKey(state: PlanState): string {
   const mods = state.affixes.map((a) => `${a.side[0]}${a.kind[0]}${a.target ?? "j"}${a.alt != null ? `.${a.alt}` : ""}${a.unrevealed ? "u" : ""}${a.special ? `:${a.special}` : ""}`);
   return `${state.rarity[0]}|q${state.quality}${state.catalyst ? `:${state.catalyst}` : ""}|${mods.join(",")}`;
 }

@@ -22,6 +22,7 @@ import { runSanityCases } from "./craftPlannerSanityCases";
 import { runWhittleCases } from "./craftPlannerWhittleCases";
 import { runCacheCases } from "./craftPlannerCacheCases";
 import { runOnceCases } from "./craftPlannerOnceCases";
+import { runRollCases } from "./craftPlannerRollCases";
 import { runPoolCases } from "./craftPlannerPoolCases";
 import { runReviewCases } from "./craftPlannerReviewCases";
 import { runFractureCases } from "./craftPlannerFractureCases";
@@ -112,7 +113,7 @@ function testOddsBasis(cat: CraftCatalog): void {
     const p = plan(cat, req);
     for (const s of p.steps) {
       assert.ok(s.odds.formula.length > 0, `${s.method} carries its formula`);
-      if (/^(chaos-loop|slam-|magic-loop|desecrate)/.test(s.method)) assert.equal(s.odds.basis, "estimate", `${s.method}: an add is an estimate`);
+      if (/^(chaos-loop|slam-|magic-loop|base-roll|desecrate)/.test(s.method)) assert.equal(s.odds.basis, "estimate", `${s.method}: an add is an estimate`);
       if (/^(acquire|plant-junk|essence|fracture|strip|blocker)/.test(s.method)) assert.equal(s.odds.basis, "exact", `${s.method}: count-based`);
       for (const m of s.materials) assert.ok(m.qty.low <= m.qty.point && m.qty.point <= m.qty.high, `${s.method} ${m.id} band`);
     }
@@ -248,6 +249,7 @@ runPlannerStateCases(cat);
 runSanityCases(cat);
 runRepairCases(cat);
 runOnceCases(cat);
+runRollCases(cat);
 runRuleFlagCases(cat);
 runFactionCases(cat);
 runWhittleCases(cat);

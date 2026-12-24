@@ -115,6 +115,13 @@ interface Props {
   ask: { value: number | null; onChange: (v: number | null) => void };
 }
 
+/** A clean plan that rolls or restarts on white bases: how many it uses up (no price source covers them). */
+function WhiteBases({ plan }: Pick<Props, "plan">) {
+  const n = plan.start.kind === "clean" ? (plan.start.bases?.point ?? 1) : 1;
+  if (n < 1.5) return null;
+  return <p className="text-sm tabular-nums text-neutral-300">Uses about {count(n)} white bases on average. Their price is not in the cost.</p>;
+}
+
 /** A bought plan: the base line (its price is the player's) and the total with it, or the prompt for the price. */
 function WithBase({ plan, ask }: Pick<Props, "plan" | "ask">) {
   const total = totalWithBase(plan, ask.value);
@@ -136,6 +143,7 @@ export function PlanSummary({ plan, over, onQty, onRun, runLabel, onAlternative,
   return (
     <aside aria-label="plan summary" className="space-y-3 rounded-lg border border-amber-900/50 bg-gradient-to-b from-amber-950/20 to-surface/80 p-4">
       <Total plan={plan} total={adjustedTotal(plan, over)} />
+      <WhiteBases plan={plan} />
       {plan.start.kind === "bought" && <WithBase plan={plan} ask={ask} />}
       <AlternativeChips plan={plan} onPick={onAlternative} />
       <Button variant="primary" className="w-full" onClick={onRun}>

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generatedAt": "2026-12-24T19:51:54.327Z",
+  "generatedAt": "2026-12-24T20:23:56.904Z",
   "prices": {
     "league": "Forbidden Rites",
     "fetchedAt": "2026-10-06T23:45:50.337Z",
@@ -49,9 +49,9 @@
       },
       "compared": {
         "clean": {
-          "point": 433.45069875449695,
-          "low": 182.47131756601,
-          "high": 1057.8882888113785
+          "point": 373.12254355449693,
+          "low": 152.19548396601,
+          "high": 937.4554904113784
         },
         "bought": {
           "point": 370.38291575449693,
@@ -284,15 +284,15 @@
       },
       "statedDiv": null,
       "plannerDiv": {
-        "point": 243.94150170318747,
-        "low": 109.14090941100415,
-        "high": 455.80802345144343
+        "point": 221.71522820318745,
+        "low": 99.58897866100415,
+        "high": 408.23306445144345
       },
       "compared": {
         "clean": {
-          "point": 243.94150170318747,
-          "low": 109.14090941100415,
-          "high": 455.80802345144343
+          "point": 221.71522820318745,
+          "low": 99.58897866100415,
+          "high": 408.23306445144345
         },
         "bought": {
           "point": 249.59848170318747,
@@ -301,7 +301,7 @@
         },
         "rule": "with-base"
       },
-      "ratio": 1.124554976049936,
+      "ratio": 1.0220932535100633,
       "pass": true,
       "tags": {
         "planner": [
@@ -329,7 +329,7 @@
         "id": "omen-of-light",
         "label": "Omen of Light",
         "div": 101.53580783424906,
-        "share": 0.4162301499553421
+        "share": 0.45795594942715506
       },
       "impractical": false,
       "marketDiv": 380,
@@ -614,12 +614,12 @@
         "high": 200
       },
       "plannerDiv": {
-        "point": 305.3973044058901,
-        "low": 126.0511740451505,
-        "high": 583.4665288568489
+        "point": 283.1710309058902,
+        "low": 116.4992432951505,
+        "high": 535.891569856849
       },
       "compared": null,
-      "ratio": 3.4498050950895682,
+      "ratio": 3.198734406321317,
       "pass": false,
       "tags": {
         "planner": [
@@ -655,7 +655,7 @@
         "id": "omen-of-light",
         "label": "Omen of Light",
         "div": 101.53580783424906,
-        "share": 0.3324711985646811
+        "share": 0.3585670734376559
       },
       "impractical": false,
       "marketDiv": 400,
@@ -681,19 +681,20 @@
         "high": 9
       },
       "plannerDiv": {
-        "point": 1.558715756794872,
-        "low": 0.646215506008371,
-        "high": 3.6494790853422785
+        "point": 1.0406916666666668,
+        "low": 0.39201250000000004,
+        "high": 3.1813833333333337
       },
       "compared": null,
-      "ratio": 0.6276160161039126,
-      "pass": true,
+      "ratio": 0.4190339097931054,
+      "pass": false,
       "tags": {
         "planner": [
           "bought-base",
-          "desecrate",
           "essence",
-          "omen-echoes"
+          "exalt-omen-side",
+          "greater-exalt",
+          "magic-loop"
         ],
         "creator": [
           "bought-base",
@@ -703,13 +704,13 @@
           "greater-exalt",
           "omen-echoes"
         ],
-        "jaccard": 0.6666666666666666
+        "jaccard": 0.375
       },
       "topDriver": {
-        "id": "preserved-collarbone",
-        "label": "Preserved Collarbone",
-        "div": 0.7849891004273505,
-        "share": 0.6879712297593474
+        "id": "greater-essence-of-opulence",
+        "label": "Greater Essence of Opulence",
+        "div": 0.22286000000000003,
+        "share": 0.45417522884363914
       },
       "impractical": false,
       "marketDiv": null,
@@ -873,13 +874,13 @@
         "high": 170
       },
       "plannerDiv": {
-        "point": 390.54464656473965,
-        "low": 152.17651402617372,
-        "high": 759.4032797183963
+        "point": 274.6588739486074,
+        "low": 110.13998379636843,
+        "high": 738.7206626665222
       },
       "compared": null,
-      "ratio": 2.366937251907513,
-      "pass": false,
+      "ratio": 1.664599236052166,
+      "pass": true,
       "tags": {
         "planner": [
           "annul",
@@ -889,9 +890,10 @@
           "essence",
           "exalt-omen-side",
           "fracture-target",
+          "greater-exalt",
+          "magic-loop",
           "omen-echoes",
           "omen-light",
-          "perfect-exalt",
           "regal"
         ],
         "creator": [
@@ -907,13 +909,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.8333333333333334
+        "jaccard": 0.6428571428571429
       },
       "topDriver": {
-        "id": "omen-of-dextral-annulment",
-        "label": "Omen of Dextral Annulment",
-        "div": 138.605,
-        "share": 0.3549018050027829
+        "id": "annul",
+        "label": "Orb of Annulment",
+        "div": 113.73937965285045,
+        "share": 0.41411143218381036
       },
       "impractical": false,
       "marketDiv": 325,
@@ -942,12 +944,12 @@
         "high": 300
       },
       "plannerDiv": {
-        "point": 597.3673371672198,
-        "low": 277.2644540251252,
-        "high": 1173.1785065820936
+        "point": 510.34905556721964,
+        "low": 233.5807372251252,
+        "high": 999.4910953820937
       },
       "compared": null,
-      "ratio": 2.6549659429654215,
+      "ratio": 2.2682180247431982,
       "pass": false,
       "tags": {
         "planner": [
@@ -959,6 +961,7 @@
           "exalt-omen-side",
           "fracture-target",
           "greater-exalt",
+          "magic-loop",
           "omen-echoes",
           "omen-light",
           "regal"
@@ -975,13 +978,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.6153846153846154
+        "jaccard": 0.5714285714285714
       },
       "topDriver": {
         "id": "omen-of-dextral-annulment",
         "label": "Omen of Dextral Annulment",
         "div": 233.43999999999994,
-        "share": 0.39078132578690616
+        "share": 0.45741242675671584
       },
       "impractical": false,
       "marketDiv": 400,

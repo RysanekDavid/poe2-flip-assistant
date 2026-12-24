@@ -46,8 +46,12 @@ export interface PlanBudget {
   now: () => number;
 }
 
-/** What the server route uses. */
-export const SERVER_PLAN_BUDGET: PlanBudget = { searchMs: 3000, alternativesMs: 1200, now: () => performance.now() };
+/**
+ * What the server route uses. The dearest six-target rings take ~1.5× the time they did before slam
+ * chains could stop one short and a miss could take a new base (3000 ms was the limit then); 4000
+ * keeps about the same headroom over them.
+ */
+export const SERVER_PLAN_BUDGET: PlanBudget = { searchMs: 4000, alternativesMs: 1200, now: () => performance.now() };
 
 export interface PlanDeps {
   cat: CraftCatalog;

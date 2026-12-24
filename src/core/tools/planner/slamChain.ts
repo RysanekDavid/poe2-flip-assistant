@@ -100,13 +100,24 @@ export function stateAt(ctx: PlanCtx, state: PlanState, scope: SlamScope, mask: 
   return withAffixes(item, [...item.affixes, ...Array.from({ length: j }, () => junk(scope.side))]);
 }
 
+// a scope belongs to one item, and every variant of it slams from the same items (j = j0)
+const SLAM_ITEMS = new WeakMap<SlamScope, Map<number, PlanState>>();
+
+function slamItemAt(ctx: PlanCtx, state: PlanState, scope: SlamScope, mask: number): PlanState {
+  let byMask = SLAM_ITEMS.get(scope);
+  if (!byMask) SLAM_ITEMS.set(scope, (byMask = new Map()));
+  let item = byMask.get(mask);
+  if (!item) byMask.set(mask, (item = stateAt(ctx, state, scope, mask, scope.j0)));
+  return item;
+}
+
 export interface Aim {
   p: Map<number, number>;
   /** The same odds at the low / high end of the Catalysing multiplier band (= p without a catalyst). */
   pLow: Map<number, number>;
   pHigh: Map<number, number>;
   catalyst: CatalystInfo | null;
-  est: Estimate;
+  est: () => Estimate;
 }
 
 /**
@@ -136,7 +147,7 @@ function aimOf(ctx: PlanCtx, scope: SlamScope, mask: number, v: SlamVariant, at:
     const odds = addOdds(ctx, at, { sides: [scope.side], floor: v.tier.floor, catalyst, quality, junkAfter }, idx);
     const progress = idx.reduce((sum, id) => sum + (odds.p.get(id) ?? 0), 0);
     const top = idx.reduce<number | null>((b, id) => ((odds.p.get(id) ?? 0) > (b == null ? 0 : odds.p.get(b)!) ? id : b), null);
-    if (top != null && (!best || progress > best.progress)) best = { aim: { p: odds.p, pLow: odds.pLow, pHigh: odds.pHigh, catalyst, est: odds.estimate(top) }, progress };
+    if (top != null && (!best || progress > best.progress)) best = { aim: { p: odds.p, pLow: odds.pLow, pHigh: odds.pHigh, catalyst, est: () => odds.estimate(top) }, progress };
   }
   if (!best) throw new NoAimError();
   return best.aim;
@@ -187,7 +198,7 @@ const AIMS = new WeakMap<PlanCtx, Map<string, Aim | null>>();
 export function aimAt(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVariant, mask: number, aims: AimCache): Aim {
   const local = aims.get(mask);
   if (local) return local;
-  const at = stateAt(ctx, state, scope, mask, scope.j0);
+  const at = slamItemAt(ctx, state, scope, mask);
   let byKey = AIMS.get(ctx);
   if (!byKey) AIMS.set(ctx, (byKey = new Map()));
   const idx = bits(mask, scope.chain.length).map((i) => scope.chain[i]!.idx);

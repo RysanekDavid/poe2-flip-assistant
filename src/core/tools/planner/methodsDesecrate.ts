@@ -6,9 +6,10 @@ import { attemptsOf, band, failuresOf, scaleBand, useOf } from "./expectation";
 import { makeMove, mat, once, sideOmen, step, targetText, type MoveSpec } from "./methodKit";
 import { rankCost } from "./rank";
 import { JEWEL_REVEAL_ASSUMPTION, JEWEL_REVEAL_TEST, revealOdds, type BoneKind, type RevealOdds } from "./reveal";
+import { basePriced, startOver } from "./methodsRoll";
 import { sources, type SourceId } from "./sources";
 import { acceptedMods, aimable, hasKind, junk, landAffix, openOf, present, withAffixes, withLanded, without } from "./state";
-import type { Estimate, Method, Move, PlanCtx, PlanState, ResolvedTarget, StepText } from "./types";
+import type { Estimate, Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
 
 /**
  * Desecration as a way to land a wanted mod: bone + side Necromancy (+ the faction omen for a Lich
@@ -30,6 +31,7 @@ const ORDINARY_AT_WELL =
 // jewels have no faction mods, so the jewellery parenthetical above would mislead there
 const ORDINARY_AT_JEWEL_WELL = "Ordinary mods at the Well: poe2db says reveals \"may include base modifiers\" and creators reveal them on screen; how the Well picks its three options is not documented.";
 const JEWEL_REVEAL = `Jewel reveals: the planner ${JEWEL_REVEAL_ASSUMPTION}. ${JEWEL_REVEAL_TEST}`;
+const LIGHT_TOO_DEAR = "Omen of Light + Orb of Annulment would free the slot for another bone, but they cost more than a new base with the same work. The bill counts the extra bases' work.";
 
 interface Desecration {
   bone: CraftMaterial;
@@ -71,10 +73,9 @@ function variantsFor(ctx: PlanCtx, t: ResolvedTarget): Variant[] {
   return loopAndOnce(ctx, (["preserved", "ancient"] as const).flatMap((bone) => [false, true].map((echoes) => ({ bone, echoes, factionOmen: null }))));
 }
 
-/** One try needs to know what a miss throws away: not offered while a bought base's price is missing (a white base counts as free, as for a fracture). */
+/** One try needs to know what a miss throws away: not offered while a bought base's price is missing. */
 function loopAndOnce(ctx: PlanCtx, variants: ReadonlyArray<Omit<Variant, "once">>): Variant[] {
-  const priced = ctx.start.kind === "clean" || ctx.start.askDiv != null;
-  return (priced ? [false, true] : [false]).flatMap((once) => variants.map((v) => ({ ...v, once })));
+  return (basePriced(ctx) ? [false, true] : [false]).flatMap((once) => variants.map((v) => ({ ...v, once })));
 }
 
 /**
@@ -152,7 +153,7 @@ function desecrateSteps(ctx: PlanCtx, state: PlanState, t: ResolvedTarget, d: De
       pick: [label],
     }));
   }
-  if (v.once) return [...steps, onceStep(label, v, e)];
+  if (v.once) return [...steps, startOver(label, attemptsOf(e), `${label} revealed on the item.`, LIGHT_TOO_DEAR)];
   steps.push(step({
     do: `${v.echoes ? "Still not" : "Not"} offered → pick any, then Omen of Light + Orb of Annulment strips only the desecrated mod.`,
     why: `Light makes the Annulment remove only desecrated mods — the slot is free for a new bone.${ordinary ? anchorNote(ctx, state, t) : ""}`,
@@ -163,19 +164,6 @@ function desecrateSteps(ctx: PlanCtx, state: PlanState, t: ResolvedTarget, d: De
     check: `${label} revealed on the item.`,
   }));
   return steps;
-}
-
-/** The miss of a one-try desecration: no repair, the next base. */
-function onceStep(label: string, v: Variant, e: Estimate): StepText {
-  const bases = Math.max(1, Math.round(attemptsOf(e).point));
-  return step({
-    do: `${v.echoes ? "Still not" : "Not"} offered → stop here and start over on a new base (about ${bases} ${bases > 1 ? "bases" : "base"} per hit).`,
-    why: "Omen of Light + Orb of Annulment would free the slot for another bone, but they cost more than a new base with the same work. The bill counts the extra bases' work.",
-    sources: sources("kb-omens", "creators"),
-    onFail: "Start over on a new base.",
-    retry: "start",
-    check: `${label} revealed on the item.`,
-  });
 }
 
 /** The item text never names belts: a creator video is the evidence, or none for an omen nobody showed there. */

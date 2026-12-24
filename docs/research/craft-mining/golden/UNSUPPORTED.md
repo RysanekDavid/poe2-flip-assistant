@@ -2,6 +2,10 @@
 
 Real creator crafts that did not get a golden file, or got one with part of the target left out. Each line says what blocks it.
 
+## Outdated by 1.0.0 (2026-12-24): scored, not counted
+
+13 golden entries carry an `outdated` block: the rule that ended their route, quoted from the 1.0.0 patch notes (https://poe2db.tw/us/Version_1.0.0). Three rules cover them all: a Breach Essence mod is Fractured, so it can no longer be stripped after the over-cap quality; a Contempt mod is Fractured, so the "5-mod jewel" strip is gone; a Fracturing Orb needs four fracturable mods, so a desecrated blocker no longer gives 1 in 3. The creators' numbers and the bands are unchanged and the ratio is still computed, but it compares a 1.0.x plan with a 0.5.x craft. Only two entries still count: the benchmark needs new creator crafts recorded on 1.0.x.
+
 ## No golden file: the planner cannot express the target
 
 | Craft | Source | Blocker |

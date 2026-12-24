@@ -1,7 +1,7 @@
 import type { BandView, PlanMaterialView, PlanStepView } from "../../../lib/tools/craftPlannerContract";
 import { assertGuideRetryRefs } from "../../craftRetry";
 import type { CraftGuide, GuideStep, RetryRef } from "../../craftRecipes";
-import { combineBasis, mergeUses, scaleBand } from "./expectation";
+import { addBand, combineBasis, mergeUses, scaleBand } from "./expectation";
 import { aimsText } from "./methodKit";
 import { impracticalOf } from "./sanity";
 import type { Band, Basis, MaterialUse, Move, PlanCtx, StepText } from "./types";
@@ -18,7 +18,7 @@ export interface Unrolled {
   bill: PlanMaterialView[];
   totals: { div: BandView | null; exalt: BandView | null; basis: Basis };
   unpriced: string[];
-  /** Bases bought on average: a step that restarts on a new base multiplies the first purchase. */
+  /** Bases used on average: a step that restarts on a new base multiplies them, a base-rolling loop takes one per miss. */
   buys: Band;
 }
 
@@ -163,6 +163,6 @@ export function unrollPlan(moves: readonly Move[], ctx: PlanCtx, exaltPerDivine:
     bill,
     totals: { div, exalt, basis: combineBasis(...moves.map((m) => m.costBasis)) },
     unpriced: bill.filter((l) => l.unitDiv == null).map((l) => l.label),
-    buys: scales[0]!,
+    buys: moves.reduce<Band>((sum, m, i) => (m.bases ? addBand(sum, mulBand(m.bases, scales[i]!)) : sum), scales[0]!),
   };
 }

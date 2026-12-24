@@ -1,6 +1,6 @@
 import { edgesFrom } from "./methods";
 import { startMoves } from "./methodsStart";
-import { rankCost } from "./rank";
+import { excessBaseCost, rankCost, startRankCost } from "./rank";
 import { allMet, stateKey } from "./state";
 import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
 
@@ -10,7 +10,9 @@ import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
  * model, deterministic and explainable: equal-cost plans are broken by the method order list.
  * Cost = expected Divine (point) + λ·(dear end − point); a fracture (or any can't-repair step)
  * restarts the plan on a new base, so its edge turns g into (g + c) / p — still monotone in g, so
- * keeping the cheapest g per state stays optimal.
+ * keeping the cheapest g per state stays optimal. One soft limit sits on top: white bases past
+ * WHITE_BASE_LIMIT add a penalty that also only grows along a path. The count is not part of the
+ * state, so a plan near that limit may miss a slightly cheaper one; below it nothing changes.
  */
 
 export const SEARCH_CAP = 5000;
@@ -74,6 +76,8 @@ interface Exact extends Rank {
   state: PlanState;
   key: string;
   path: PathLink;
+  /** White bases the path uses on average (0 for a bought start: its bases are priced). */
+  bases: number;
 }
 
 /** An unbuilt edge, queued at parent g + its admissible bound. */
@@ -95,10 +99,13 @@ type Node = Exact | Deferred;
  */
 export type EdgeMode = "lazy" | "eager";
 
-const nextG = (g: number, move: Move, ctx: PlanCtx): number => {
-  const c = rankCost(move, ctx);
-  return move.restartP != null ? (g + c) / move.restartP : g + c;
-};
+/** Cost and white-base count after a move; `g` carries the penalty for the bases past the limit. */
+function advance(from: Exact, move: Move, ctx: PlanCtx): { g: number; bases: number } {
+  const bases = from.bases + (from.bases > 0 ? (move.bases?.point ?? 0) : 0);
+  const cost = from.g - excessBaseCost(from.bases) + rankCost(move, ctx);
+  const p = move.restartP ?? 1;
+  return { g: cost / p + excessBaseCost(bases / p), bases: bases / p };
+}
 
 const sigOf = (sig: string, order: number, methodId: string): string => `${sig}${String(order).padStart(3, "0")}:${methodId}|`;
 
@@ -158,9 +165,8 @@ function unwind(link: PathLink): Move[] {
 }
 
 function child(parent: Exact | null, move: Move, order: number, rank: Omit<Rank, "g">, ctx: PlanCtx): Exact {
-  // a restart buys the base again, so its price is part of what a restart throws away
-  const g = parent ? nextG(parent.g, move, ctx) : rankCost(move, ctx) + (move.bought && ctx.start.kind === "bought" ? ctx.start.askDiv ?? 0 : 0);
-  return { kind: "exact", state: move.next, key: stateKey(move.next), g, sig: rank.sig, born: rank.born, slot: rank.slot, path: { move, order, prev: parent?.path ?? null } };
+  const { g, bases } = parent ? advance(parent, move, ctx) : { g: startRankCost(move, ctx), bases: ctx.start.kind === "clean" ? 1 : 0 };
+  return { kind: "exact", state: move.next, key: stateKey(move.next), g, bases, sig: rank.sig, born: rank.born, slot: rank.slot, path: { move, order, prev: parent?.path ?? null } };
 }
 
 /** The open list: the cheapest exact node per item, plus every unbuilt edge still worth building. */

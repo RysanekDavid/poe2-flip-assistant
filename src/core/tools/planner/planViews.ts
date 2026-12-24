@@ -23,7 +23,7 @@ export function targetViews(ctx: PlanCtx): PlanResponse["targets"] {
 /** The start the plan uses; a bought one names what it carries (the planner's pick when the player left it open). */
 export function startView(ctx: PlanCtx, moves: readonly Move[], buys: Band): PlanResponse["start"] {
   const first = moves[0];
-  if (ctx.start.kind !== "bought" || !first?.bought) return { kind: "clean" };
+  if (ctx.start.kind !== "bought" || !first?.bought) return { kind: "clean", bases: { ...buys } };
   return {
     kind: "bought",
     rarity: first.bought.rarity,

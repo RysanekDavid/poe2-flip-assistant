@@ -254,7 +254,7 @@ function slamMove(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVaria
     next: slamNext(state, ctx, scope, v),
     steps: slamSteps(state, ctx, scope, v, chain),
     uses: chainUses(state, ctx, scope, v, chain, aims),
-    odds: chain.first.est,
+    odds: chain.first.est(),
     grade: "vp",
     facts: v.catalysing ? ["Which mods a catalyst favours is our reading of the catalyst's text.", QUALITY_PER_CATALYST_NOTE] : [],
     checks,

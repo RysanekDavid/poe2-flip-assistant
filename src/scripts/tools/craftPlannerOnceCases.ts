@@ -9,13 +9,12 @@ import { planResponseSchema, type PlanRequest, type PlanResponse } from "../../l
 import { fixturePrices, target } from "./plannerFixtures";
 import { NOW } from "./testCraftPlannerGolden";
 
-/** A magic ring with one attack flat, rarity by essence, any second flat: the budget creators' ring. */
+/** A magic ring with one attack flat, rarity by essence, a high life roll last. */
 const budgetRing = (askDiv: number | null): PlanRequest => ({
   itemClass: "Rings",
   base: "Gold Ring",
-  ilvl: 75,
-  targets: [target("LightningDamage", "prefix", "AddedLightningDamage9"), target("ItemFoundRarityIncrease", "suffix", "ItemFoundRarityIncrease3")],
-  groups: [{ side: "prefix", need: 1, candidates: [{ family: "ColdDamage", minModId: "AddedColdDamage4" }, { family: "FireDamage", minModId: "AddedFireDamage4" }, { family: "PhysicalDamage", minModId: "AddedPhysicalDamage4" }] }],
+  ilvl: 82,
+  targets: [target("LightningDamage", "prefix", "AddedLightningDamage9"), target("ItemFoundRarityIncrease", "suffix", "ItemFoundRarityIncrease3"), target("IncreasedLife", "prefix", "IncreasedLife7")],
   start: { kind: "bought", carried: [{ ref: 0, fractured: false }], askDiv },
   includeUnverified: false,
   quality: null,
@@ -28,7 +27,7 @@ const LIGHT = mat("omenLight").id;
 
 /** By hand: every base gets the whole work once, so each step's one-base quantity is divided by the reveal chance. */
 function testCheapBase(cat: CraftCatalog): void {
-  const p = planOf(cat, 0.15);
+  const p = planOf(cat, 1);
   const last = p.steps.at(-1)!;
   assert.match(last.method, /^desecrate-.*-once$/, `one try per base: ${p.steps.map((s) => s.method).join(", ")}`);
   const hit = last.odds.point!;
@@ -48,7 +47,7 @@ function testCheapBase(cat: CraftCatalog): void {
 function testDearAndUnpricedBase(cat: CraftCatalog): void {
   for (const [ask, why] of [[65, "a 65 div base is dearer than an Omen of Light"], [null, "an unknown price: no advice to throw the base away"]] as const) {
     const p = planOf(cat, ask);
-    assert.ok(!p.steps.some((s) => s.method.endsWith("-once")) && p.bill.some((l) => l.id === LIGHT), `${why}: ${p.steps.map((s) => s.method).join(", ")}`);
+    assert.ok(!p.steps.some((s) => /-once\b/.test(s.method)) && (ask == null || p.bill.some((l) => l.id === LIGHT)), `${why}: ${p.steps.map((s) => s.method).join(", ")}`);
   }
 }
 

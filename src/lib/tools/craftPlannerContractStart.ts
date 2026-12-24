@@ -56,7 +56,11 @@ const bandSchema = z.object({ point: z.number().nonnegative(), low: z.number().n
 
 /** The start the plan uses, as the response reports it. */
 export const startViewSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("clean") }),
+  z.object({
+    kind: z.literal("clean"),
+    /** White bases used on average (their price is not in the totals); absent = an older server. */
+    bases: bandSchema.optional(),
+  }),
   z.object({
     kind: z.literal("bought"),
     rarity: z.enum(["Magic", "Rare"]),

@@ -109,18 +109,19 @@ function assertBoundsAdmissible(ctx: PlanCtx, states: readonly PlanState[], name
  * catalysed slams cost more, so more cheaper-looking states are expanded before the plan settles.
  * Slam chains that stop one short (methodsFill.ts slamScopes) reach more items: 1184 → 1403,
  * 2045 → 2246 and 1485 → 1650, for plans of 642 instead of 772 div and 416 instead of 595.
+ * The start-over methods (methodsRoll.ts) add a few more: 1403 → 1427, 2246 → 2341 and 1650 → 1709.
  */
 const PINS: ReadonlyArray<Case & { expanded: number }> = [
-  { name: "owner flat ring", req: OWNER_FLAT_RING, prices: pricesWithoutCatalysts, expanded: 1403 },
-  { name: "six singles T9 flats + cast/rarity/fire", req: SIX_T9_MIX, prices: fixturePrices, expanded: 2246 },
-  { name: "six singles T8 flats + cast + fire/cold", req: SIX_T8_MIX, prices: fixturePrices, expanded: 1650 },
+  { name: "owner flat ring", req: OWNER_FLAT_RING, prices: pricesWithoutCatalysts, expanded: 1427 },
+  { name: "six singles T9 flats + cast/rarity/fire", req: SIX_T9_MIX, prices: fixturePrices, expanded: 2341 },
+  { name: "six singles T8 flats + cast + fire/cold", req: SIX_T8_MIX, prices: fixturePrices, expanded: 1709 },
 ];
 
 function testBudgetPins(cat: CraftCatalog): void {
   for (const c of PINS) {
-    // `expanded` is the deterministic pin; the clock is only a gross tripwire (3× the server's limit),
+    // `expanded` is the deterministic pin; the clock is only a gross tripwire (over 2× the server's limit),
     // so a slow CI runner can't turn the deploy gate red without a real regression
-    const p = planCraft(c.req, { ...deps(cat, c.prices()), budget: { ...SERVER_PLAN_BUDGET, searchMs: 3 * SERVER_PLAN_BUDGET.searchMs } });
+    const p = planCraft(c.req, { ...deps(cat, c.prices()), budget: { ...SERVER_PLAN_BUDGET, searchMs: 9000 } });
     assert.equal(p.expanded, c.expanded, `${c.name}: expanded pinned`);
     assert.ok(p.steps.length > 0 && p.totals.div != null, `${c.name}: a priced plan`);
   }

@@ -47,7 +47,7 @@ const OWNER_WHITTLE_DIV = 3321.38;
 
 /**
  * P1 desecrated the third flat (~22 Lights) but still whittled the second (1,128.54 div). Since PR-A
- * the planner fractures a landed flat itself (magic loop, Regal, a fourth mod, 1-in-4 — KB §2), Chaos-loops the next one and desecrates the last: ~295 div, nothing whittled, no step past
+ * the planner fractures a landed flat itself (rolled on white bases, Regal, a fourth mod, 1-in-4 — KB §2), Chaos-loops the next one and desecrates the last: ~280 div, nothing whittled, no step past
  * the limit. The same flats as a pool ("any 3 of the 4 attack flats") are cheaper again; a bought
  * base carrying one of them fractured now only saves the self-fracture's work (its 65 div ask is
  * more than that). Four top flats on a Dusk Ring (no magic route on an allowance base) used to start
@@ -65,7 +65,7 @@ function testOwnerCase(cat: CraftCatalog): void {
   assert.ok(route.includes("fracture") && !route.includes("whittle-loop"), `a landed flat is self-fractured, nothing whittled: ${route.join(", ")}`);
   const desecrate = p.steps.find((s) => s.method.startsWith("desecrate-"));
   assert.ok(desecrate && desecrate.instructions[0]!.pick.some((x) => /Physical|Lightning|Cold/.test(x)), `a flat prefix is desecrated: ${route.join(", ")}`);
-  assert.ok(near(p.totals.div!.point, 301.3, 0.05), `≈301 div (P1 whittled to 1,128.54), got ${p.totals.div!.point}`);
+  assert.ok(near(p.totals.div!.point, 279.7185, 5e-4), `≈280 div (P1 whittled to 1,128.54), got ${p.totals.div!.point}`);
   assert.ok(p.totals.div!.point * 2.9 < OWNER_WHITTLE_DIV && p.totals.div!.point * 5 < OWNER_BEFORE_DIV, "well under the whittle-only and the slam plans");
   // P1's two whittle loops (~103 and ~72 Whittles, past Whittling's own limit of 50 — KB §4) are gone
   assert.deepEqual(p.steps.filter((s) => s.impractical).map((s) => s.method), [], "no step is past the limit any more");
