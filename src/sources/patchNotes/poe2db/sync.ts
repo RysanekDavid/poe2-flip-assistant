@@ -13,7 +13,7 @@ import {
 } from "../../../db/patchMirrorQueries";
 import { compareVersions, nextCandidates } from "../../../lib/patchVersions";
 import type { HttpFetcher } from "../client";
-import { versionRows } from "../notesStore";
+import { notesTarget, versionRows } from "../notesStore";
 import { fetchPoe2dbPage, Poe2dbBlockedError } from "./client";
 import { POE2DB_KNOWN_VERSIONS, POE2DB_PARSER_VERSION } from "./contracts";
 import { parsePoe2dbPage } from "./parser";
@@ -109,8 +109,9 @@ function block(run: Run, error: Poe2dbBlockedError): Poe2dbSyncResult {
 const newestOf = (pages: readonly MirrorPage[]): MirrorPage | undefined =>
   [...pages].sort((a, b) => compareVersions(b.version, a.version))[0];
 
+/** Whether the version's main notes row has text; a forum hotfix thread's text does not count. */
 const hasText = (version: string, db: Database.Database): boolean =>
-  versionRows(version, db).some((row) => row.source !== null);
+  (notesTarget(versionRows(version, db))?.source ?? null) !== null;
 
 /** Backfill in release order, then the newest page, then pages that still owe their text. */
 async function refreshKnown(run: Run): Promise<void> {

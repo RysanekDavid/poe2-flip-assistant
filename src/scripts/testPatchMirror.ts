@@ -196,6 +196,15 @@ function testLateForumThread(): void {
 async function testEmptiedRow(): Promise<void> {
   const threadId = rowOf("1.0.0b")[0]!.threadId;
   getDb().prepare("UPDATE official_patch SET body_valid = 0, body_text = NULL WHERE thread_id = ?").run(threadId);
+  // a forum hotfix thread with its own text must not hide that the main notes are gone
+  upsertIndexPatches([{
+    threadId: 4_030_002, title: "1.0.0b Hotfix 9", versionText: "1.0.0b", publishedAt: null, publishedText: "Jan 3, 2027",
+    sourceUrl: "https://www.pathofexile.com/forum/view-thread/4030002",
+  }], forumSnapshot("index", "hotfix-only", true), 4_004_106, getDb());
+  updateOfficialPatchBody(
+    { threadId: 4_030_002, title: "1.0.0b Hotfix 9", headings: [], listItems: ["Fixed a crash."], bodyText: "Fixed a crash." },
+    forumSnapshot("thread", "4030002", true), getDb(),
+  );
   await run();
   assert.equal(requests.find((r) => r.page === "1.0.0B")?.etag, null, "no conditional read without stored text");
   assert.equal(patchDetail(threadId)?.bodyValid, true);
