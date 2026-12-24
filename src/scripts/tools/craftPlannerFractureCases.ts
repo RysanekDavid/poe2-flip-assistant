@@ -107,7 +107,7 @@ function testDuskAlchemyStrip(cat: CraftCatalog): void {
   const strip = p.steps[1]!;
   assert.deepEqual(strip.materials.map((m) => m.id), ["alch", "annul"], "Alchemy and Annulments only");
   assert.ok(strip.after.rarity === "Rare" && strip.after.affixes.length === 1, "a rare with one throwaway left");
-  assert.equal(p.expanded, 125, "expanded pinned (deterministic)");
+  assert.equal(p.expanded, 155, "expanded pinned (deterministic)");
   // G5b: the last prefixes are slammed with both suffixes planted as throwaways — no Sinistral
   // Exaltation per slam (0.3 at fixture prices), and a miss repaired by a plain Annulment that
   // re-plants a suffix it takes

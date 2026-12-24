@@ -36,6 +36,9 @@ export interface WhittleScope {
   fixed: ReadonlyArray<{ level: number; side: AffixSide }>;
   /** Sorted distinct levels of every chain target and fixed mod: the bucket boundaries. */
   levels: readonly number[];
+  /** Each chain target's / fixed mod's bucket in `levels` (read at every node of the chain). */
+  chainBuckets: readonly number[];
+  fixedBuckets: readonly number[];
   /** The item without the chain targets and without the throwaway. */
   rest: readonly PlanAffix[];
   junkSide: AffixSide;
@@ -72,7 +75,9 @@ export function whittleScope(state: PlanState, ctx: PlanCtx, t: ResolvedTarget):
   if (openOf(ctx, after, t.side) < 1) return null;
   // t's own level too: once it lands, a later Whittle compares it like any kept mod
   const levels = [...new Set([...chain.map((c) => c.level), ...fixed.map((f) => f.level)])].sort((a, b) => a - b);
-  return { target: t, chain, alts, fixed, levels, rest, junkSide: j.side, missing0: 1 << (chain.length - 1) };
+  const chainBuckets = chain.map((c) => bucketOf(levels, c.level));
+  const fixedBuckets = fixed.map((f) => bucketOf(levels, f.level));
+  return { target: t, chain, alts, fixed, levels, chainBuckets, fixedBuckets, rest, junkSide: j.side, missing0: 1 << (chain.length - 1) };
 }
 
 /** Even = strictly between known levels (0 = below all), odd = equal to levels[(b − 1) / 2]. */
@@ -157,17 +162,22 @@ type Removal = { p: number; mask: number; junks: JunkCode[]; undo: boolean };
 
 /** Whittling's removal at a node: the lowest bucket goes; every mod tied there is equally likely. Null = a fixed mod could go. */
 function whittleRemovals(scope: WhittleScope, mask: number, junks: readonly JunkCode[]): Removal[] | null {
-  const kept = scope.chain.map((c, i) => ({ i, b: bucketOf(scope.levels, c.level) })).filter(({ i }) => !((mask >> i) & 1));
-  const fixedB = scope.fixed.map((f) => bucketOf(scope.levels, f.level));
-  const low = Math.min(...kept.map((k) => k.b), ...fixedB, ...junks.map(bucketOfCode));
-  if (fixedB.includes(low)) return null;
-  const tiedKept = kept.filter((k) => k.b === low);
-  const tiedJunk = junks.map((c, k) => ({ c, k })).filter(({ c }) => bucketOfCode(c) === low);
-  const n = tiedKept.length + tiedJunk.length;
-  return [
-    ...tiedKept.map((k) => ({ p: 1 / n, mask: mask | (1 << k.i), junks: [...junks], undo: true })),
-    ...tiedJunk.map(({ k }) => ({ p: 1 / n, mask, junks: junks.filter((_, x) => x !== k), undo: false })),
-  ];
+  const landed = (i: number): boolean => !((mask >> i) & 1);
+  const buckets = junks.map(bucketOfCode);
+  let low = Math.min(...scope.fixedBuckets, ...buckets);
+  scope.chainBuckets.forEach((b, i) => {
+    if (landed(i) && b < low) low = b;
+  });
+  if (scope.fixedBuckets.includes(low)) return null;
+  const out: Removal[] = [];
+  scope.chainBuckets.forEach((b, i) => {
+    if (landed(i) && b === low) out.push({ p: 1, mask: mask | (1 << i), junks: [...junks], undo: true });
+  });
+  buckets.forEach((b, k) => {
+    if (b === low) out.push({ p: 1, mask, junks: junks.filter((_, x) => x !== k), undo: false });
+  });
+  for (const r of out) r.p = 1 / out.length;
+  return out;
 }
 
 /** A side whose removable mods are all throwaways: Erasure + Chaos there removes one of them, never a kept mod. */

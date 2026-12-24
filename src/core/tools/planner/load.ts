@@ -7,7 +7,7 @@ import { comboFor, loadCraftCatalog, type CraftCatalog } from "../craftmoves/cat
 import { CATALYSTS } from "./catalystTags";
 import { alloysFor } from "./alloyOutcomes";
 import { essencesFor } from "./essenceOutcomes";
-import { BONE } from "./methodsDesecrate";
+import { BONE } from "./bones";
 import { loadCraftMining } from "../../research/craftMining/load";
 import { PLANNER_MATERIAL_IDS } from "./materialIds";
 import { planCraft, SERVER_PLAN_BUDGET } from "./plan";

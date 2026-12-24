@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generatedAt": "2026-12-24T19:27:13.420Z",
+  "generatedAt": "2026-12-24T19:45:37.986Z",
   "prices": {
     "league": "Forbidden Rites",
     "fetchedAt": "2026-10-06T23:45:50.337Z",
@@ -43,24 +43,24 @@
         "high": 100
       },
       "plannerDiv": {
-        "point": 857.5182593038326,
-        "low": 180.37911942283705,
-        "high": 5772.1976068781105
+        "point": 370.38291575449693,
+        "low": 149.09063456601,
+        "high": 934.9254058113784
       },
       "compared": {
         "clean": {
-          "point": 920.5860423038326,
-          "low": 213.75980242283703,
-          "high": 5895.160489878111
+          "point": 433.45069875449695,
+          "low": 182.47131756601,
+          "high": 1057.8882888113785
         },
         "bought": {
-          "point": 857.5182593038326,
-          "low": 180.37911942283705,
-          "high": 5772.1976068781105
+          "point": 370.38291575449693,
+          "low": 149.09063456601,
+          "high": 934.9254058113784
         },
         "rule": "with-base"
       },
-      "ratio": 11.433576790717767,
+      "ratio": 4.938438876726626,
       "pass": false,
       "tags": {
         "planner": [
@@ -68,9 +68,12 @@
           "bought-base",
           "catalyse",
           "chaos-loop",
+          "desecrate",
           "exalt-omen-side",
           "fracture-target",
-          "greater-exalt"
+          "greater-exalt",
+          "omen-echoes",
+          "omen-light"
         ],
         "creator": [
           "annul",
@@ -82,15 +85,15 @@
           "omen-light",
           "perfect-exalt"
         ],
-        "jaccard": 0.36363636363636365
+        "jaccard": 0.5
       },
       "topDriver": {
-        "id": "annul",
-        "label": "Orb of Annulment",
-        "div": 702.8692329161277,
-        "share": 0.8545332884293971
+        "id": "omen-of-light",
+        "label": "Omen of Light",
+        "div": 161.1991888695861,
+        "share": 0.48064221907947524
       },
-      "impractical": true,
+      "impractical": false,
       "marketDiv": null,
       "error": null
     },
@@ -117,18 +120,19 @@
         "high": 100
       },
       "plannerDiv": {
-        "point": 474.9935962170917,
-        "low": 103.55050006811302,
-        "high": 2501.179254068976
+        "point": 396.63758601907836,
+        "low": 148.22887626548624,
+        "high": 939.0859654532785
       },
       "compared": null,
-      "ratio": 4.749935962170917,
+      "ratio": 3.9663758601907837,
       "pass": false,
       "tags": {
         "planner": [
           "annul",
           "bought-base",
           "catalyse",
+          "chaos-loop",
           "desecrate",
           "exalt-omen-side",
           "fracture-target",
@@ -149,15 +153,15 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.42857142857142855
+        "jaccard": 0.5
       },
       "topDriver": {
-        "id": "annul",
-        "label": "Orb of Annulment",
-        "div": 292.7447100733949,
-        "share": 0.6163129617006425
+        "id": "omen-of-dextral-annulment",
+        "label": "Omen of Dextral Annulment",
+        "div": 218.85,
+        "share": 0.5517631402422696
       },
-      "impractical": false,
+      "impractical": true,
       "marketDiv": null,
       "error": null
     },
@@ -738,21 +742,24 @@
         "high": 500
       },
       "plannerDiv": {
-        "point": 1332.1751216655666,
-        "low": 283.8714573593347,
-        "high": 8708.909375434549
+        "point": 455.86708122298177,
+        "low": 175.23412950602506,
+        "high": 1069.9171761949412
       },
       "compared": null,
-      "ratio": 4.602718947773115,
-      "pass": false,
+      "ratio": 1.5750392109017255,
+      "pass": true,
       "tags": {
         "planner": [
           "annul",
           "catalyse",
           "chaos-loop",
+          "desecrate",
           "exalt-omen-side",
           "fracture-target",
-          "greater-exalt"
+          "greater-exalt",
+          "omen-echoes",
+          "omen-light"
         ],
         "creator": [
           "annul",
@@ -768,13 +775,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.5
+        "jaccard": 0.75
       },
       "topDriver": {
-        "id": "annul",
-        "label": "Orb of Annulment",
-        "div": 999.5004420859805,
-        "share": 0.7502770663036734
+        "id": "chaos",
+        "label": "Chaos Orb",
+        "div": 101.952,
+        "share": 0.22364413707277853
       },
       "impractical": true,
       "marketDiv": 500,
@@ -803,21 +810,24 @@
         "high": 80
       },
       "plannerDiv": {
-        "point": 350.88479501234053,
-        "low": 104.10617124691363,
-        "high": 2052.500287913483
+        "point": 192.50707392434535,
+        "low": 96.99979887013417,
+        "high": 376.4660604360882
       },
       "compared": null,
-      "ratio": 3.8784680496254587,
+      "ratio": 2.127856624611508,
       "pass": false,
       "tags": {
         "planner": [
           "annul",
           "catalyse",
           "chaos-loop",
+          "desecrate",
           "exalt-omen-side",
           "fracture-target",
-          "greater-exalt"
+          "greater-exalt",
+          "omen-echoes",
+          "omen-light"
         ],
         "creator": [
           "annul",
@@ -832,13 +842,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.4166666666666667
+        "jaccard": 0.6666666666666666
       },
       "topDriver": {
-        "id": "annul",
-        "label": "Orb of Annulment",
-        "div": 250.51753024690925,
-        "share": 0.7139594927107018
+        "id": "omen-of-light",
+        "label": "Omen of Light",
+        "div": 61.78427871477638,
+        "share": 0.32094549802911343
       },
       "impractical": false,
       "marketDiv": 125,
@@ -867,12 +877,12 @@
         "high": 170
       },
       "plannerDiv": {
-        "point": 648.0322719514987,
-        "low": 240.5228481116863,
-        "high": 1440.8353205872127
+        "point": 390.54464656473965,
+        "low": 152.17651402617372,
+        "high": 759.4032797183963
       },
       "compared": null,
-      "ratio": 3.927468314857568,
+      "ratio": 2.366937251907513,
       "pass": false,
       "tags": {
         "planner": [
@@ -883,9 +893,9 @@
           "essence",
           "exalt-omen-side",
           "fracture-target",
-          "greater-exalt",
           "omen-echoes",
           "omen-light",
+          "perfect-exalt",
           "regal"
         ],
         "creator": [
@@ -901,13 +911,13 @@
           "perfect-exalt",
           "whittle"
         ],
-        "jaccard": 0.6923076923076923
+        "jaccard": 0.8333333333333334
       },
       "topDriver": {
-        "id": "omen-of-light",
-        "label": "Omen of Light",
-        "div": 280.5562234996119,
-        "share": 0.43293557380211745
+        "id": "omen-of-dextral-annulment",
+        "label": "Omen of Dextral Annulment",
+        "div": 138.605,
+        "share": 0.3549018050027829
       },
       "impractical": false,
       "marketDiv": 325,
@@ -936,12 +946,12 @@
         "high": 300
       },
       "plannerDiv": {
-        "point": 741.3719662848334,
-        "low": 279.63851954758377,
-        "high": 1687.6410442130655
+        "point": 597.3673371672198,
+        "low": 277.2644540251252,
+        "high": 1173.1785065820936
       },
       "compared": null,
-      "ratio": 3.294986516821482,
+      "ratio": 2.6549659429654215,
       "pass": false,
       "tags": {
         "planner": [
@@ -972,10 +982,10 @@
         "jaccard": 0.6153846153846154
       },
       "topDriver": {
-        "id": "omen-of-light",
-        "label": "Omen of Light",
-        "div": 280.5562234996119,
-        "share": 0.3784284222473862
+        "id": "omen-of-dextral-annulment",
+        "label": "Omen of Dextral Annulment",
+        "div": 233.43999999999994,
+        "share": 0.39078132578690616
       },
       "impractical": false,
       "marketDiv": 400,

@@ -13,8 +13,13 @@ import type { Estimate, PlanAffix, PlanCtx, PlanState, ResolvedTarget } from "./
  * junk mod and the next node annuls it (the Annulment picks uniformly among the side's removable
  * mods — the junk OR a placed target, which then goes back to missing; slamRepair.ts says when it is
  * steered, and an unsteered one that takes an other-side throwaway is a self-loop through a re-plant
- * node). Terminal: nothing missing. Every non-target slot starts full, so the chain always ends with
- * the starting junk.
+ * node). Terminal: nothing missing. The chain always ends with the starting junk.
+ *
+ * Two things may stay open on the side. Spare slots: a miss is annulled before the next slam, so an
+ * open slot more changes nothing but the re-plant omen, and a side with no throwaway on it gives the
+ * Annulment nothing but the miss (and landed targets) to take. And one wanted mod the chain leaves for
+ * a later step (`leave`): what every creator does with the last mod of a side — slam the others,
+ * desecrate that one — because the chain's cost grows with the square of what it must hold at once.
  */
 
 export interface SlamScope extends RepairScope {
@@ -22,6 +27,10 @@ export interface SlamScope extends RepairScope {
   chain: readonly ResolvedTarget[];
   missing0: number;
   j0: number;
+  /** The missing target left for a later step (its slot stays open), or null when the chain fills the side's targets. */
+  leave: ResolvedTarget | null;
+  /** Open slots the chain never fills. */
+  spare: number;
   steerExalt: boolean;
 }
 
@@ -39,12 +48,17 @@ export const isPlainJunk = (a: PlanAffix): boolean => isJunk(a) && a.kind === "e
 // plain explicit junk only: stateAt re-creates the side's junk (and the chain's Annulment could take it)
 const okOnSide = (ctx: PlanCtx, a: PlanAffix): boolean => (isJunk(a) ? isPlainJunk(a) : ctx.targets[a.target!]!.source === "natural" && a.kind === "explicit");
 
-/** Null unless the side's removable mods are all junk or natural targets and its open slots = its missing targets. */
-export function slamScope(state: PlanState, ctx: PlanCtx, side: AffixSide): SlamScope | null {
+/**
+ * Null unless the side's removable mods are all junk or natural targets and its missing targets fit its
+ * open slots. A spare slot beside a throwaway is not offered: stripping or filling first is the same
+ * item for less.
+ */
+export function slamScope(state: PlanState, ctx: PlanCtx, side: AffixSide, leave: ResolvedTarget | null = null): SlamScope | null {
   if (state.rarity !== "Rare" || anyJunkCount(state) > 0) return null;
   const onSide = removable(state).filter((a) => a.side === side);
   if (!onSide.every((a) => okOnSide(ctx, a))) return null;
   const chain = ctx.targets.filter((t) => {
+    if (t === leave) return false;
     const a = present(state, t.idx);
     return t.source === "natural" && t.side === side && (!a || onSide.includes(a));
   });
@@ -53,14 +67,18 @@ export function slamScope(state: PlanState, ctx: PlanCtx, side: AffixSide): Slam
     if (!present(state, t.idx)) missing0 |= 1 << i;
   });
   const missing = bits(missing0, chain.length).length;
-  if (missing === 0 || openOf(ctx, state, side) !== missing) return null;
+  const spare = openOf(ctx, state, side) - missing;
+  const j0 = onSide.filter(isJunk).length;
+  if (missing === 0 || spare < 0 || (spare !== (leave ? 1 : 0) && j0 > 0)) return null;
   const other = otherSide(side);
   const otherLoose = removable(state).filter((a) => a.side === other);
   return {
     side,
     chain,
     missing0,
-    j0: onSide.filter(isJunk).length,
+    j0,
+    leave,
+    spare,
     steerExalt: openOf(ctx, state, other) > 0,
     otherLoose: otherLoose.length,
     otherJunkOnly: otherLoose.every(isPlainJunk),
@@ -214,7 +232,7 @@ function slamNode(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVaria
 /** The repair at node (mask, j): the side holds j junk + the placed targets, and its open slots are the missing ones not yet filled by junk. */
 function repairOf(ctx: PlanCtx, scope: SlamScope, mask: number, j: number): { repair: Repair; placed: number } {
   const placed = scope.chain.length - countBits(mask);
-  return { repair: chooseRepair(ctx, scope, j + placed, countBits(mask) - (j - scope.j0)).repair, placed };
+  return { repair: chooseRepair(ctx, scope, j + placed, countBits(mask) - (j - scope.j0) + scope.spare).repair, placed };
 }
 
 function annulNode(scope: SlamScope, mask: number, j: number, repair: Repair): ChainNode {

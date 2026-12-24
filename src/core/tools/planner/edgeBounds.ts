@@ -108,7 +108,7 @@ function solveDense(a: number[][], b: number[]): number[] | null {
  * each ≤ H(k). A_k is one finished repair at its exact expected price (slamRepair.ts): an unsteered
  * repair's self-loops through a re-plant are folded in, (N·annul + o·replant)/t, which only rescales
  * the real node's row by t/N — the same φ. The real chain picks the same repair at every node of the
- * level (it reads only t = j0 + 1 + n − k and open = k − 1), so this price is exact, not a guess, and
+ * level (it reads only t = j0 + 1 + n − k and open = k − 1 + spare), so this price is exact, not a guess, and
  * it is the cheapest repair on offer: a bound priced at the steered omen would sit above the cost of
  * a chain that repairs unsteered, and the eager check in search.ts would throw. φ solved here is a floor of the real cost (optional stopping on φ) as long as a hit
  * never leaves the player worse off than a miss, φ(S_{k−1}) ≤ φ(A_k) — checked, not assumed:
@@ -158,7 +158,7 @@ function slamClickPrices(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: Sl
   }
   const n = scope.chain.length;
   // at level k the side holds the miss and the starting junk (j0 + 1) and the n − k landed targets
-  const repair = Array.from({ length: n + 1 }, (_, k) => (k === 0 ? 0 : chooseRepair(ctx, scope, scope.j0 + 1 + n - k, k - 1).price));
+  const repair = Array.from({ length: n + 1 }, (_, k) => (k === 0 ? 0 : chooseRepair(ctx, scope, scope.j0 + 1 + n - k, k - 1 + scope.spare).price));
   return { slam, repair };
 }
 

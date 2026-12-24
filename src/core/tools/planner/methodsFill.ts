@@ -6,7 +6,8 @@ import { sources, type SourceId } from "./sources";
 import { addOdds, CATALYSING_NOTE, catalysingText } from "./odds";
 import { buildChain, isPlainJunk, NoAimError, slamScope, stateAt, type AimCache, type Chain, type RepairUse, type SlamScope, type SlamVariant } from "./slamChain";
 import { REPLANT_TIER } from "./slamRepair";
-import { aimable, isJunk, itemQualityCap, openOf, otherSide, present, removable, SIDES, targetAffix, withAffixes, withLanded, without } from "./state";
+import { BONE } from "./bones";
+import { aimable, hasKind, isJunk, itemQualityCap, openOf, otherSide, present, removable, SIDES, targetAffix, withAffixes, withLanded, without } from "./state";
 import type { LazyEdge, MaterialUse, Method, Move, PlanAffix, PlanCtx, PlanState, StepText } from "./types";
 import { whittleEdges } from "./methodsWhittle";
 import { slamBound } from "./edgeBounds";
@@ -156,13 +157,22 @@ function slamSteps(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVari
   }
   out.push(step({
     do: `${omen}${cata}${v.tier.label} → a ${side}, until ${wanted.join(" and ")}.`,
-    why: `${scope.steerExalt ? `The omen forces a ${side}` : `Only ${side} slots are open, so the mod lands there`}${v.tier.floor ? `; the ${v.tier.floor} floor keeps lower tiers out` : ""}.`,
+    why: `${scope.steerExalt ? `The omen forces a ${side}` : `Only ${side} slots are open, so the mod lands there`}${v.tier.floor ? `; the ${v.tier.floor} floor keeps lower tiers out` : ""}.${leaveText(scope)}`,
     sources: sources(...(scope.steerExalt ? (["kb-omens"] as SourceId[]) : []), ...(v.tier.floor ? (["kb-currency"] as SourceId[]) : [])),
     mats: [...(v.catalysing ? [mat("omenCatalysingExaltation")] : []), ...(scope.steerExalt ? [mat(sideOmen(side, "Exaltation").key)] : []), mat(v.tier.key)],
     check: `${wanted.join(" and ")} on the item.`,
   }));
   if (chain.annuls) out.push(repairStep(scope, chain));
   return out;
+}
+
+/** The slot kept for a later step, and what to do when that mod lands on its own. */
+function leaveText(scope: SlamScope): string {
+  const t = scope.leave;
+  if (!t) return "";
+  const kept = ` One ${scope.side} slot stays open for ${targetText(t.text)}, which a later step adds`;
+  // any other candidate of a pool the chain aims at is a hit already
+  return t.group != null && scope.chain.some((x) => x.group === t.group) ? `${kept}.` : `${kept}; if it lands here already, keep it and plan again from that item (the cost counts it as a miss).`;
 }
 
 const plural = (side: string): string => (side === "prefix" ? "prefixes" : "suffixes");
@@ -262,15 +272,23 @@ function slamNext(state: PlanState, ctx: PlanCtx, scope: SlamScope, v: SlamVaria
   return v.catalysing ? { ...done, quality: 0, catalyst: null } : done;
 }
 
-/** One edge per side × usable Exalt tier × catalysing; the variant's chain is built only on demand. */
+/** The side's chains: every missing target, and every missing target but one a desecration can still land. */
+function slamScopes(state: PlanState, ctx: PlanCtx, side: AffixSide): SlamScope[] {
+  if (state.rarity !== "Rare") return [];
+  const missing = ctx.targets.filter((t) => t.source === "natural" && t.side === side && !present(state, t.idx));
+  // a pool's slots are interchangeable: the last missing one stands for all
+  const leaves = missing.filter((t) => !t.fractured && (t.group == null || missing.filter((x) => x.group === t.group).at(-1) === t));
+  const canDesecrate = BONE[ctx.base.itemClass] != null && !hasKind(state, "desecrated") && !ctx.targets.some((t) => t.source === "desecrated");
+  return [null, ...(missing.length > 1 && canDesecrate ? leaves : [])].flatMap((leave) => slamScope(state, ctx, side, leave) ?? []);
+}
+
+/** One edge per side × scope × usable Exalt tier × catalysing; the variant's chain is built only on demand. */
 function slamEdges(state: PlanState, ctx: PlanCtx): LazyEdge[] {
   const out: LazyEdge[] = [];
-  for (const side of SIDES) {
-    const scope = slamScope(state, ctx, side);
-    if (!scope) continue;
+  for (const scope of SIDES.flatMap((side) => slamScopes(state, ctx, side))) {
     for (const tier of EXALT_TIERS.filter((t) => usableTier(ctx, t))) {
       for (const catalysing of [false, true]) {
-        if (catalysing && (ctx.base.qualityCap == null || scope.steerExalt)) continue;
+        if (catalysing && ctx.base.qualityCap == null) continue;
         const v = { tier, catalysing };
         // the bound and the build share the variant's aims: a built edge pays for them once
         const aims: AimCache = new Map();

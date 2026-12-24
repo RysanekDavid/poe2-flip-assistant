@@ -1,6 +1,7 @@
 import type { CraftMaterial, MaterialKey } from "../../craftMaterials";
 import type { AffixSide } from "../craftmoves/catalog";
 import { FACTION_OMENS, type FactionOmen } from "../craftmoves/ruleTableAbyss";
+import { ANCIENT_BONE, BONE } from "./bones";
 import { attemptsOf, failuresOf, scaleBand, useOf } from "./expectation";
 import { makeMove, mat, once, sideOmen, step, targetText, type MoveSpec } from "./methodKit";
 import { rankCost } from "./rank";
@@ -18,10 +19,6 @@ import type { Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
  * creator's last prefix). One desecrated mod per item (KB §5), so this lands one target at most.
  */
 
-/** The bone that desecrates each planner class (the UI shows its art on desecrated-pool mods). */
-export const BONE: Readonly<Record<string, MaterialKey>> = { Rings: "preservedCollarbone", Amulets: "preservedCollarbone", Belts: "preservedCollarbone", Jewels: "preservedCranium" };
-/** Ancient bones (modifier level 40+); jewels have none (no Ancient Cranium). */
-const ANCIENT_BONE: Readonly<Record<string, MaterialKey>> = { Rings: "ancientCollarbone", Amulets: "ancientCollarbone", Belts: "ancientCollarbone" };
 const TIME_LOST_DESECRATION = "Desecrating a Time-Lost jewel: no source names Time-Lost jewels.";
 const ORDINARY_AT_WELL =
   "Ordinary mods at the Well: poe2db says reveals \"may include base modifiers\" and creators reveal them on screen; how the Well picks its three options (one always a faction mod at item level 65+) is not documented.";

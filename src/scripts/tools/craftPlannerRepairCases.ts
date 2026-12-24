@@ -165,7 +165,36 @@ function testMixedRepair(cat: CraftCatalog): void {
   assert.ok(slamBound(PLAIN, ctx, slamScope(PLAIN, ctx, "prefix")!, { tier: EXALT_TIERS[0]!, catalysing: false }, new Map()) <= rankCost(move, ctx));
 }
 
+/**
+ * Three prefixes missing, three open slots, no suffix: the chain may leave one prefix for the
+ * desecration. The other two then cost exactly what two prefixes cost next to a slot that never
+ * fills — nothing else on the item for the Annulment to take, so every repair is one plain Annulment:
+ * slams by the same hand formula, Annulments = slams − 2 hits. Not offered once a desecrated mod is on
+ * the item (one per item, KB §5); a side with a throwaway on it still needs its slots to match.
+ */
+function testStopOneShort(cat: CraftCatalog): void {
+  const req: PlanRequest = { ...REQ, targets: [REQ.targets[0]!, REQ.targets[1]!, target("FireDamage", "prefix", "AddedFireDamage9")] };
+  const { ctx } = buildCtx(req, { cat, prices: fixturePrices(), exaltPerDivine: null, league: "Test", now: NOW });
+  const empty: PlanState = { rarity: "Rare", affixes: [junk("suffix", "fractured")], quality: 0, catalyst: null };
+  const fire = ctx.targets[2]!;
+  const scope = slamScope(empty, ctx, "prefix", fire);
+  assert.ok(scope && scope.leave === fire && scope.spare === 1 && scope.missing0 === 3 && scope.chain.length === 2, "two of three slammed, one slot left open");
+  const chain = buildChain(empty, ctx, scope, { tier: EXALT_TIERS[0]!, catalysing: false }, 1);
+  assert.ok(chain.repairs.every((r) => r.repair.kind === "plain"), "only prefixes to take: plain Annulments");
+  const solved = solveChain(chain.nodes, "3:0", Object.values(ids));
+  const slams = byHand(slamOdds(chain), 1, 0, 0);
+  assert.ok(near(solved[ids.exalt]!, slams, 1e-9) && near(solved[ids.annul]!, slams - 2, 1e-9), `slams and Annulments by hand: ${solved[ids.exalt]}, ${solved[ids.annul]}`);
+  const landed = (s: PlanState): string[] => movesFrom(s, ctx).filter((m) => m.move.methodId === "slam-prefix-exalt").map((m) => m.move.next.affixes.flatMap((a) => (a.target == null ? [] : [a.target])).join("+")).sort();
+  assert.deepEqual(landed(empty), ["0+1", "0+1+2", "0+2", "1+2"], "all three, or any two of them");
+  assert.deepEqual(landed({ ...empty, affixes: [...empty.affixes, junk("suffix", "desecrated")] }), ["0+1+2"], "a desecrated mod is on the item already: nothing could add the third later");
+  assert.equal(slamScope({ ...empty, affixes: [...empty.affixes, junk("prefix"), targetAffix("prefix", 0, "explicit")] }, ctx, "prefix"), null, "two missing, one open slot");
+  const v = { tier: EXALT_TIERS[0]!, catalysing: false };
+  const move = movesFrom(empty, ctx).find((m) => m.move.methodId === "slam-prefix-exalt" && m.move.next.affixes.length === 3)!.move;
+  assert.ok(slamBound(empty, ctx, scope, v, new Map()) <= rankCost(move, ctx), "the bound stays under the shorter chain");
+}
+
 export function runRepairCases(cat: CraftCatalog): void {
+  testStopOneShort(cat);
   testUnsteeredByHand(cat);
   testLoneTargetNothingToLose(cat);
   testSteeredOnlyForNonJunk(cat);
