@@ -33,7 +33,10 @@ export const PIDS = {
 const DIV_PER_EX = 2392 / 1_657_448;
 const DIV_PER_CHAOS = 130_234 / 1_451_057;
 
-export const ID_MAP: ReadonlyMap<string, string> = exchangeIdsByDigestId();
+const CATALOG_MAP = exchangeIdsByDigestId();
+// The fixture hour needs one id the catalog lacks. The 1.0.1 entity sync added the shard, so the
+// pricing cases run against a map without it.
+export const ID_MAP: ReadonlyMap<string, string> = new Map([...CATALOG_MAP].filter(([id]) => id !== PIDS.shard));
 
 /** A league's markets of a digest as stored rows at `hour`. */
 export function rowsAt(markets: readonly CxMarket[], hour: number, league = FR): CxMarketRow[] {
@@ -58,7 +61,8 @@ function testCatalogMapping(): void {
   assert.equal(ID_MAP.get(PIDS.chaos), "chaos");
   assert.equal(ID_MAP.get(PIDS.abyss), "essence-of-the-abyss");
   assert.equal(ID_MAP.get(PIDS.spirit9), "uncut-spirit-gem-9");
-  assert.equal(ID_MAP.get(PIDS.shard), undefined, "a digest id the catalog lacks stays unmapped");
+  assert.equal(CATALOG_MAP.get(PIDS.shard), "shattered-triskelion", "an item a sync adds starts mapping");
+  assert.equal(CATALOG_MAP.get(`${M}Currency/NotInTheCatalog`), undefined, "a digest id the catalog lacks stays unmapped");
   const clash = { entities: [
     { exchange_id: "a", repoe_id: "X" },
     { exchange_id: "b", repoe_id: "X" },
