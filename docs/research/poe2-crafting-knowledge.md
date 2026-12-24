@@ -7,7 +7,8 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
-**Corrections 2026-12-24 (partial, game 1.0.0):** §4 — the Crystallisation omens name Alloys in their own
+**Corrections 2026-12-24 (partial, game 1.0.0/1.0.1):** §1 — what Transmutation and Regal do, from their item
+texts; §4 — the Crystallisation omens name Alloys in their own
 text; §6 — the "strip Contempt, keep the third mod" 5-mod jewel can't be made any more; §7, §8 — the
 Breach quality mod can't be stripped, the 60% Breach Ring path is dead, item quality has a 50% hard cap,
 Refined Catalysts put quality on jewels. Source:
@@ -98,6 +99,11 @@ explicitly refuted (0-3 and 1-2 adversarial votes).
 | Greater Regal Orb | **35** | CONFIRMED (poe2db, 2026-10-07): item text "Minimum Modifier Level: 35" |
 | Greater Chaos Orb | **35** | CONFIRMED (poe2db, 2026-10-07): item text "Minimum Modifier Level: 35" |
 | Perfect Chaos Orb | **50** | CONFIRMED (poe2db, 2026-10-07): item text "Minimum Modifier Level: 50" |
+
+What the base orbs do [verified-primary — item texts, entity catalog `src/data/poe2/entities.json.gz`, game
+data 1.0.1]: Transmutation (all tiers) "Upgrades a Normal item to a Magic item with 1 modifier"; Regal (all
+tiers) "Upgrades a Magic item to a Rare item, adding 1 modifier", "Current modifiers are retained and a new
+one is added".
 
 Sources: poe2db.tw (data-mined), poe2wiki item pages, GGG 0.5.0 patch notes verbatim,
 GGG moderator forum thread 3863869.

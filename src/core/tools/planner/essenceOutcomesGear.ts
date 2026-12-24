@@ -37,7 +37,11 @@ const extra = (element: "Physical" | "Fire" | "Cold" | "Lightning"): ClassRow[] 
 const greater = (name: string, perClass: ClassRow[]): EssenceOutcomeRow[] => rows(`greater-essence-of-${name.toLowerCase().replace(/ /g, "-")}`, `Greater Essence of ${name}`, "greater", `Greater_Essence_of_${name.replace(/ /g, "_")}`, perClass);
 const perfect = (name: string, perClass: ClassRow[]): EssenceOutcomeRow[] => rows(`perfect-essence-of-${name.toLowerCase().replace(/ /g, "-")}`, `Perfect Essence of ${name}`, "perfect", `Perfect_Essence_of_${name.replace(/ /g, "_")}`, perClass);
 
-/** Enhancement raises the base's own defences: the page's one line is a different mod per defence type. */
+/**
+ * Enhancement raises the base's own defences. The page prints one line for every class, "(68-79)%
+ * increased Armour, Evasion and Energy Shield"; the split per defence type is inferred from the mods
+ * each base can roll in the game data, no page states it.
+ */
 const DEFENCES: ClassRow[] = [
   ...on([...WORN, "Tower Shields"], "LocalIncreasedPhysicalDamageReductionRatingPercent5", "(68-79)% increased Armour"),
   ...on([...WORN, "Bucklers"], "LocalIncreasedEvasionRatingPercent5", "(68-79)% increased Evasion Rating"),

@@ -4,8 +4,8 @@ import { ARMOUR_CLASSES, JEWELLERY_CLASSES, WEAPON_CLASSES, type PlannerClass } 
 /**
  * The bone that desecrates each class (item texts, poe2db Abyss page): Jawbone "a Rare Weapon or
  * Quiver", Rib "a Rare Armour", Collarbone "a Rare Amulet, Ring or Belt", Cranium "a Rare Jewel". A
- * Focus is taken as Armour because the game files it there (Items/Armours/Focii); no source shows a
- * Rib on one. The UI shows a bone's art on desecrated-pool mods.
+ * Focus is taken as Armour because the game files it there (Items/Armours/Focii); only a third-party
+ * guide says a Rib works on one (craftsimulation.com, desecrate-and-reveal), no item text does. The UI shows a bone's art on desecrated-pool mods.
  */
 const perClass = (classes: readonly PlannerClass[], key: MaterialKey): Array<[string, MaterialKey]> => classes.map((c) => [c, key]);
 
