@@ -2,6 +2,7 @@ import { MATS } from "./craftMaterials";
 import { GUIDES_6 } from "./craftGuideData6";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Sixth batch (2026-09-30 second wave, armour + weapons): the Katla's Gloom putrefaction gloves, the
@@ -71,6 +72,7 @@ export const RECIPES_6: CraftRecipe[] = [
     ],
     hitRate: 0.2,
     guide: GUIDES_6.gloves_putrefaction_decay!,
+    preview: PREVIEWS.gloves_putrefaction_decay,
   },
 
   // 2) Non-crit bow (bow_001). hitRate 0.5: the essence and exalts always land; about half the
@@ -93,6 +95,7 @@ export const RECIPES_6: CraftRecipe[] = [
     materials: bowMats(MATS.greaterEssenceAbrasion),
     hitRate: 0.5,
     guide: GUIDES_6.bow_abrasion_desecrated_prefix!,
+    preview: PREVIEWS.bow_abrasion_desecrated_prefix,
   },
 
   // 3) Crit bow (bow_002) — same process with the crit essence.
@@ -116,6 +119,7 @@ export const RECIPES_6: CraftRecipe[] = [
     materials: bowMats(MATS.greaterEssenceSeeking),
     hitRate: 0.5,
     guide: GUIDES_6.bow_seeking_desecrated_prefix!,
+    preview: PREVIEWS.bow_seeking_desecrated_prefix,
   },
 
   // 4) Beginner quarterstaff (quarterstaff_003, credited to Dopamine Hunter). hitRate 0.5: every step
@@ -152,6 +156,7 @@ export const RECIPES_6: CraftRecipe[] = [
     ],
     hitRate: 0.5,
     guide: GUIDES_6.quarterstaff_flames_desecrated_prefix!,
+    preview: PREVIEWS.quarterstaff_flames_desecrated_prefix,
   },
 
   // 5) Evasion boots (boots_003). hitRate 0.6: the base already carries the 35% MS + resistance and
@@ -196,6 +201,7 @@ export const RECIPES_6: CraftRecipe[] = [
     ],
     hitRate: 0.6,
     guide: GUIDES_6.boots_evasion_ms_ruin!,
+    preview: PREVIEWS.boots_evasion_ms_ruin,
   },
 
   // 6) Budget Evasion/ES body armour (body_armour_003). hitRate 0.6: essence, bone and exalts all land
@@ -238,5 +244,6 @@ export const RECIPES_6: CraftRecipe[] = [
     ],
     hitRate: 0.6,
     guide: GUIDES_6.armour_evasion_es_body_essence!,
+    preview: PREVIEWS.armour_evasion_es_body_essence,
   },
 ];

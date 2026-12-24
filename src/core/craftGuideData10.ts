@@ -15,9 +15,6 @@ const SHIELD_INFUSER_ODDS = "Creator's estimate: 30% is about 1 in 8–9, so he 
 const CHAOS_ON_FRACTURED = "Creator-only: Chaos Orbs on a rare whose only mod is fractured (shield video 5:44–6:00); KB §1 doesn't describe that case.";
 const FEAR_REMOVAL =
   "Unverified: that the liquid removes one of the two SUFFIXES 50/50 is the creator's footage (Emerald video 3:08–3:25) and the likeliest model in KB §6 (a); GGG's notes say only that it replaces 'a random existing mod'.";
-const FULL_PREFIX_SAFE =
-  "Creator-only: he skips the Crystallisation omen because full prefixes can't be removed (boots video 9:47–9:58). The safe play is Omen of Dextral Crystallisation, whose text covers a Corrupted Essence; for the alloy that pairing is itself only creator-demonstrated.";
-const RUNES_OVER_ASTRID = "Unverified: Perfect Iron Runes replace Astrid's Creativity in its socket; whether the second crafted mod survives that is not documented.";
 
 export const GUIDES_10: Record<string, CraftGuide> = {
   ring_gold_rarity_opulence: {
@@ -62,7 +59,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
           },
           {
             do: "Optional: a Chilling Flux when a Fire or Lightning resistance should be Cold.",
-            why: "'Transforms all Fire and Lightning Resistance modifiers on an item to equivalent Cold Resistance modifiers' (item text; the creator's second ring, video 8:13–8:40).",
+            why: "'Transforms a random Fire or Lightning Resistance modifier on an item to an equivalent Cold Resistance modifier' (item text; the creator's second ring, video 8:13–8:40).",
             mats: [MATS.chillingFlux],
           },
         ],
@@ -94,7 +91,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Perfect Orb of Transmutation.",
-            why: "Modifier-level-70 floor (KB §1): on an ilvl-81 shield the flat Armour roll is T1 (+249–277) or T2.",
+            why: "Modifier-level-70 floor (KB §1): on an ilvl-81 shield the flat Armour roll is T1 (+249–277).",
             mats: [MATS.perfectTransmute],
             pick: ["+(249–277) to Armour"],
             onFail: "No T1 flat → Orb of Annulment + Perfect Orb of Augmentation until it lands (the creator estimates ~8 Augs and ~7 Annuls at ilvl 81, video 2:30–3:44).",
@@ -131,7 +128,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         title: "T1 % Armour",
         steps: [
           {
-            do: "Orbs of Annulment down to the fractured flat Armour, then Chaos Orbs until T1 (101–110)% increased Armour.",
+            do: "Orbs of Annulment down to the fractured flat Armour + one other mod, then Chaos Orbs until T1 (101–110)% increased Armour.",
             why: "Take the plain T1 % Armour here, not the % Armour + Stun Threshold hybrid — the desecration below is the better route to the hybrid (video 5:51–6:00, 7:11–7:25).",
             mats: [MATS.annul, MATS.chaos],
             unverified: CHAOS_ON_FRACTURED,
@@ -275,21 +272,20 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         title: "Crafted suffixes",
         steps: [
           {
-            do: "Astrid's Creativity in a socket, then Omen of Greater Exaltation + an Exalted Orb to fill the suffixes.",
+            do: "Astrid's Creativity in a socket, then an Exalted Orb to fill the open suffix (two open: Omen of Greater Exaltation first).",
             why: "Astrid's Creativity: 'Can have 1 additional Crafted Modifiers' (poe2db) — room for both crafted suffixes below (KB §7).",
             mats: [MATS.astridsCreativity, MATS.omenGreaterExaltation, MATS.exalted],
           },
           {
-            do: "Omen of Dextral Crystallisation + Essence of Horror, then a Mystic Alloy.",
+            do: "Omen of Dextral Crystallisation before each: Essence of Horror, then a Mystic Alloy.",
             why: "Essence of Horror adds '60% increased effect of Socketed Augment Items' and the Mystic Alloy '+(10—15) to Spirit' on boots, each replacing a mod (poe2db; video 9:09–10:00).",
             mats: [MATS.omenDextralCrystallisation, MATS.essenceOfHorror, MATS.mysticAlloy],
             warning: "Either can remove a good unfractured suffix; the creator repaired that with Dextral Erasure or Whittling + Chaos and a Perfect Exalt (video 18:00–20:08).",
-            unverified: FULL_PREFIX_SAFE,
           },
           {
-            do: "Two Perfect Iron Runes and Armourer's Scraps to 20% quality.",
+            do: "One Perfect Iron Rune in the second socket and Armourer's Scraps to 20% quality.",
             mats: [MATS.perfectIronRune, MATS.scrap],
-            unverified: RUNES_OVER_ASTRID,
+            warning: "Leave Astrid's Creativity in its socket: another rune can replace it, and whether the second crafted mod survives that is not documented.",
           },
         ],
       },

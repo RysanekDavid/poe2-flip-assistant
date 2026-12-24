@@ -38,14 +38,16 @@ and fitted into 64×64 transparent PNGs. Standard/Hardcore have no emblem; HC/SS
 the parent league's emblem with a text badge (`src/lib/leagueEmblem.ts`). A new league needs its
 emblem cut the same way, a line in `leagueEmblem.ts` and a line in `components/LeagueEmblem.tsx`.
 
-### Base art (Craft › Planner)
+### Base art (item windows)
 
-`items/bases/*.webp` holds one icon per base the planner offers (rings, amulets, belts, basic and
-Time-Lost jewels): 63 files, 2–13 KB each. `npm run sync:base-art` (`src/scripts/syncBaseArt.ts`)
+`items/bases/*.webp` holds one icon per base (63 files, 2–13 KB each: the planner's rings,
+amulets, belts, basic and Time-Lost jewels). The script also covers every base a recipe preview
+draws; the weapon and armour bases among them are not downloaded yet, so those windows show the
+comparable listing's icon or a class glyph until the script is run again. `npm run sync:base-art` (`src/scripts/syncBaseArt.ts`)
 takes each base's RePoE 0.5.5b `visual_identity.dds_file` from the committed snapshot, fetches
 `https://cdn.poe2db.tw/image/<dds path, .dds → .webp>` once (one request at a time, 400 ms apart,
 User-Agent with the operator contact), keeps the original webp, and writes the static-import map
-`src/components/craft/planner/baseArtMap.ts`. Downloaded 2026-10-02. Existing files are kept, so a
+`src/components/ui/item/baseArtMap.ts`. Downloaded 2026-10-02. Existing files are kept, so a
 re-run fetches only new bases. Distorted Amulet and Twisted Amulet have no file on that CDN (HTTP
 403): they show a neutral box until one appears. The script needs `DATA_SOURCE_CONTACT` (or
 `POE_CONTACT`): its User-Agent carries the operator contact, like every other data request.

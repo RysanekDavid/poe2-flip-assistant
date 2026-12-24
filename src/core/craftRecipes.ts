@@ -1,5 +1,6 @@
 import { z } from "zod/v3";
 import type { CraftMaterial } from "./craftMaterials";
+import type { RecipePreview } from "./craftPreview/schema";
 import type { Rarity } from "../lib/tradeLink";
 import { HIT_RATE_BASES } from "./craftProvenance/schema";
 
@@ -132,6 +133,7 @@ export interface CraftRecipe {
   materials: RecipeMaterialLine[];
   hitRate: number; // 0..1 curated probability of a sellable result; calibration.ts shrinks logged attempts toward it ((hits + 20·hitRate) ÷ (n + 20))
   guide: CraftGuide;
+  preview: RecipePreview; // the item through the craft — required, no recipe ships without one (testCraftPreview)
 }
 
 // Report types are zod schemas (not bare interfaces) because reports are persisted as JSON and

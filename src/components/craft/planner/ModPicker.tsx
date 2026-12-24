@@ -6,7 +6,8 @@ import type { PlannerPool } from "../../../lib/tools/craftPlannerContract";
 import { Drawer } from "../../ui/Drawer";
 import { Toggle } from "../../ui/Toggle";
 import { familyKey, genericText, type PoolFamily, type Side, type SlotPick } from "./plannerModel";
-import { ArtBadge } from "./tooltipParts";
+import { ArtBadge } from "../../ui/item/ItemFrame";
+import { MOD_TONE } from "../../ui/item/itemTone";
 import { TierLadder } from "./TierLadder";
 
 /**
@@ -60,7 +61,7 @@ function FamilyBadges({ f, pool }: { f: PoolFamily; pool: PlannerPool }) {
         <ArtBadge key={e.id} src={e.icon} label={`${e.label} writes ${f.tiers.find((t) => t.modId === e.modId)?.text ?? e.modId}`} />
       ))}
       {f.source === "desecrated" && <ArtBadge src={pool.bone.icon} label={`${pool.bone.label} — desecrated pool`} />}
-      {f.faction && <span className="rounded border border-purple-900 px-1 text-xs capitalize text-[#c9a0ff]">{f.faction}</span>}
+      {f.faction && <span className={`rounded border border-purple-900 px-1 text-xs capitalize ${MOD_TONE.desecrated}`}>{f.faction}</span>}
     </span>
   );
 }
@@ -91,7 +92,7 @@ function FamilyRow({ f, pool, ilvl, open, taken, current, onToggle, onTier }: Ro
       >
         <ChevronRight aria-hidden className={`h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform ${open ? "rotate-90" : ""}`} />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm text-[#8888ff]">{genericText(top.text)}</span>
+          <span className={`block text-sm ${MOD_TONE.explicit}`}>{genericText(top.text)}</span>
           <span className="block text-xs text-neutral-500">
             {f.tiers.length} {f.tiers.length === 1 ? "tier" : "tiers"} · best needs ilvl {top.level}
             {taken ? " · already picked" : ""}

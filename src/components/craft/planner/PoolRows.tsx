@@ -5,7 +5,8 @@ import type { FeasibilityIssueView, PlannerPool } from "../../../lib/tools/craft
 import { IssueLine } from "./IssueLine";
 import { findFamily, genericText, tierOf, type Side, type SidePool, type SlotPick } from "./plannerModel";
 import { poolRowText } from "./plannerStartModel";
-import { MOD_TONE, SideChip } from "./tooltipParts";
+import { SideChip } from "../../ui/item/ItemFrame";
+import { MOD_TONE } from "../../ui/item/itemTone";
 
 /**
  * A side in pool mode: `need` rows that each read "any of: …", then the pool itself — its
@@ -32,7 +33,7 @@ function Chip({ c, data, onRemove }: { c: SlotPick; data: PlannerPool; onRemove:
   const t = fam ? tierOf(fam, c.minModId) : null;
   const name = genericText((t?.tier.text ?? c.minModId).split("\n")[0] ?? c.minModId);
   return (
-    <li className="inline-flex max-w-full items-center gap-1 rounded border border-indigo-400/40 bg-indigo-950/30 py-0.5 pl-1.5 pr-0.5 text-xs text-[#b4b4ff]">
+    <li className={`inline-flex max-w-full items-center gap-1 rounded border border-indigo-400/40 bg-indigo-950/30 py-0.5 pl-1.5 pr-0.5 text-xs ${MOD_TONE.crafted}`}>
       <span className="truncate" title={t ? `tier ${t.k} of ${t.n} or better · ${t.tier.text}` : c.minModId}>
         {name}
       </span>

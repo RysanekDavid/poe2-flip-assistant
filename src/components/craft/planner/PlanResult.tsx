@@ -5,7 +5,7 @@ import { Ban, Hammer, RefreshCw } from "lucide-react";
 import type { AlternativeView, PlanResponse } from "../../../lib/tools/craftPlannerContract";
 import { Button } from "../../ui/Button";
 import { flattenGuide } from "../../../core/craftRetry";
-import { readStored } from "../GuideRunner";
+import { readStored } from "../guideStorage";
 import { planSessionId, type QtyOverrides } from "./plannerModel";
 import { IssueLine } from "./IssueLine";
 import type { PlanState } from "./plannerClient";

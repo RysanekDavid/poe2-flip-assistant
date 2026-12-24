@@ -1,6 +1,7 @@
 import { MATS } from "./craftMaterials";
 import { GUIDES_7 } from "./craftGuideData7";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Seventh batch (2026-09-30 second wave, jewellery): the compilation's life/resistance belt and its
@@ -50,6 +51,7 @@ export const RECIPES_7: CraftRecipe[] = [
     ],
     hitRate: 0.6,
     guide: GUIDES_7.belt_life_res_desecrated_hybrid!,
+    preview: PREVIEWS.belt_life_res_desecrated_hybrid,
   },
 
   // 2) Prismatic attack ring (ring_001). hitRate 0.3: two exalt slams must each land a damage line —
@@ -87,5 +89,6 @@ export const RECIPES_7: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES_7.ring_prismatic_catalyst_attack!,
+    preview: PREVIEWS.ring_prismatic_catalyst_attack,
   },
 ];

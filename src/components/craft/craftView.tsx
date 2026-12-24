@@ -4,6 +4,7 @@
 // components instead of hand-duplicating them (which drifts from the engine).
 import type { CraftDomain, CraftGuide, CraftPurpose, MaterialReportLine, RecipeMarginReport } from "../../core/craftRecipes";
 import type { RankGate } from "../../core/craftValuation";
+import type { ResolvedPreview } from "../../core/itemView";
 import type { ProvenanceView } from "../../core/craftProvenance/schema";
 
 /** The margins-route response row: static recipe meta + the latest live report + EV history. */
@@ -14,6 +15,8 @@ export interface RecipeView {
   purpose: CraftPurpose; // "use" = craft-to-use: never scanned, no margin
   heroIcon: string | null;
   guide: CraftGuide;
+  // the item through the craft, from /api/craft/previews; null until it arrives (or if it failed)
+  preview: ResolvedPreview | null;
   // sources, verified patch, staleness, step legality and the hit rate the EV uses (calibrated)
   provenance: ProvenanceView;
   baseSpec: { label: string; note: string };

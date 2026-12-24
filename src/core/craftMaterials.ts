@@ -151,7 +151,7 @@ export const MATS = {
   vaalArcanistsInfuser: { id: "vaal-arcanists-infuser", label: "Vaal Arcanist's Infuser", group: "currency" },
   vaalBlacksmithsInfuser: { id: "vaal-blacksmiths-infuser", label: "Vaal Blacksmith's Infuser", group: "currency" },
   vaalCatalysingInfuser: { id: "vaal-catalysing-infuser", label: "Vaal Catalysing Infuser", group: "currency" },
-  // The "additional crafted modifier" orb (auto-captioned "Acid's Creativity" in the source video).
+  // Rune, any equipment: "Can have 1 additional Crafted Modifier" (RePoE); auto-captioned "Acid's Creativity".
   astridsCreativity: { id: "astrids-creativity", label: "Astrid's Creativity", group: "currency" },
 
   // --- delirium instills (ninja category "Delirium") ---

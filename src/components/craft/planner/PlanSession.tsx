@@ -5,9 +5,11 @@ import { fmtDivOrEx } from "../../../lib/format";
 import { Button } from "../../ui/Button";
 import { Drawer } from "../../ui/Drawer";
 import { ItemArt } from "../../ui/ItemArt";
-import { GuideRunner, useGuideScreen } from "../GuideRunner";
+import { GuideRunner } from "../GuideRunner";
+import { useGuideScreen } from "../guideStorage";
 import type { MatInfoFn } from "../craftView";
 import type { Screen } from "../SessionStep";
+import { planStepItems } from "./planItemView";
 import { qtyText } from "./StepCard";
 
 /**
@@ -83,6 +85,8 @@ export function PlanSession({ plan, sessionId, onClose }: Props) {
     <Drawer title={`Run this plan — ${plan.base.name}`} onClose={onClose}>
       <GuideRunner
         guide={plan.guide}
+        itemsAt={planStepItems(plan)}
+        liveIcon={null}
         screen={screen}
         go={go}
         matInfo={matInfo}

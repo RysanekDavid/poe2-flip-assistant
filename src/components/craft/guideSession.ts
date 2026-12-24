@@ -2,14 +2,14 @@ import { z } from "zod/v3";
 import type { Screen } from "./SessionStep";
 
 /**
- * The saved position of a guide run (no React, no storage access: the hook in GuideRunner.tsx
+ * The saved position of a guide run (no React, no storage access: the hook in guideStorage.ts
  * reads and writes, this decides what a saved value means). A saved step must exist in the guide
  * it is restored into — a stale index after the guide changed restarts at the shopping list.
  */
 
 const screenSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("shop") }),
-  z.object({ kind: z.literal("step"), idx: z.number().int().nonnegative(), failed: z.boolean() }),
+  z.object({ kind: z.literal("step"), idx: z.number().int().nonnegative(), failed: z.boolean(), misses: z.array(z.number().int().positive()).optional() }),
   z.object({ kind: z.literal("outcome"), brick: z.boolean() }),
 ]);
 const storedSchema = z.object({ key: z.string(), screen: screenSchema });

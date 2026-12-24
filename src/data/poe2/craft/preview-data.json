@@ -1,0 +1,333 @@
+{
+  "sourceSha256": "62eb27fc593c68a6d2e09f0b536bb54a0841c243ec90bc030b1d4d841f89d39b",
+  "gameDataPatch": "1.0.1",
+  "bases": {
+    "Ancestral Tiara": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Energy Shield",
+          "value": "109"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 115 Int"
+        }
+      ]
+    },
+    "Austere Garb": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Evasion Rating",
+          "value": "248"
+        },
+        {
+          "label": "Energy Shield",
+          "value": "76"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 67 Dex, 67 Int"
+        }
+      ]
+    },
+    "Breach Ring": {
+      "dropLevel": 40,
+      "properties": []
+    },
+    "Drakeskin Boots": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Evasion Rating",
+          "value": "255"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 108 Dex"
+        }
+      ]
+    },
+    "Dueling Wand": {
+      "dropLevel": 61,
+      "properties": [
+        {
+          "label": "Requires",
+          "value": "Level 61, 108 Int"
+        }
+      ]
+    },
+    "Emerald": {
+      "dropLevel": 20,
+      "properties": []
+    },
+    "Gold Amulet": {
+      "dropLevel": 35,
+      "properties": []
+    },
+    "Gold Ring": {
+      "dropLevel": 40,
+      "properties": []
+    },
+    "Grand Spear": {
+      "dropLevel": 79,
+      "properties": [
+        {
+          "label": "Physical Damage",
+          "value": "56-84"
+        },
+        {
+          "label": "Critical Hit Chance",
+          "value": "5.00%"
+        },
+        {
+          "label": "Attacks per Second",
+          "value": "1.40"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 79, 68 Str, 109 Dex"
+        }
+      ]
+    },
+    "Heavy Belt": {
+      "dropLevel": 50,
+      "properties": []
+    },
+    "Luxurious Slippers": {
+      "dropLevel": 70,
+      "properties": [
+        {
+          "label": "Energy Shield",
+          "value": "73"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 70, 93 Int"
+        }
+      ]
+    },
+    "Polished Bracers": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Evasion Rating",
+          "value": "170"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 101 Dex"
+        }
+      ]
+    },
+    "Primed Quiver": {
+      "dropLevel": 51,
+      "properties": []
+    },
+    "Prismatic Ring": {
+      "dropLevel": 35,
+      "properties": []
+    },
+    "Razor Quarterstaff": {
+      "dropLevel": 77,
+      "properties": [
+        {
+          "label": "Physical Damage",
+          "value": "62-104"
+        },
+        {
+          "label": "Critical Hit Chance",
+          "value": "10.00%"
+        },
+        {
+          "label": "Attacks per Second",
+          "value": "1.35"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 77, 127 Dex, 50 Int"
+        }
+      ]
+    },
+    "Ruby Ring": {
+      "dropLevel": 8,
+      "properties": []
+    },
+    "Secured Wraps": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Evasion Rating",
+          "value": "94"
+        },
+        {
+          "label": "Energy Shield",
+          "value": "29"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 55 Dex, 55 Int"
+        }
+      ]
+    },
+    "Sekhema Sandals": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Energy Shield",
+          "value": "83"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 108 Int"
+        }
+      ]
+    },
+    "Siege Crossbow": {
+      "dropLevel": 79,
+      "properties": [
+        {
+          "label": "Physical Damage",
+          "value": "24-114"
+        },
+        {
+          "label": "Critical Hit Chance",
+          "value": "5.00%"
+        },
+        {
+          "label": "Attacks per Second",
+          "value": "1.55"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 79, 89 Str, 89 Dex"
+        }
+      ]
+    },
+    "Solar Amulet": {
+      "dropLevel": 30,
+      "properties": []
+    },
+    "Stellar Amulet": {
+      "dropLevel": 25,
+      "properties": []
+    },
+    "Tawhoan Tower Shield": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Block chance",
+          "value": "26%"
+        },
+        {
+          "label": "Armour",
+          "value": "264"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 115 Str"
+        }
+      ]
+    },
+    "Time-Lost Sapphire": {
+      "dropLevel": 20,
+      "properties": []
+    },
+    "Vile Robe": {
+      "dropLevel": 65,
+      "properties": [
+        {
+          "label": "Energy Shield",
+          "value": "171"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 65, 121 Int"
+        }
+      ]
+    },
+    "Warmonger Bow": {
+      "dropLevel": 77,
+      "properties": [
+        {
+          "label": "Physical Damage",
+          "value": "56-84"
+        },
+        {
+          "label": "Critical Hit Chance",
+          "value": "5.00%"
+        },
+        {
+          "label": "Attacks per Second",
+          "value": "1.20"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 77, 163 Dex"
+        }
+      ]
+    }
+  },
+  "runeMods": {
+    "DecayInfluenceAilmentDuration2": {
+      "side": "suffix",
+      "level": 75,
+      "text": "(20-30)% increased Duration of Damaging Ailments on Enemies"
+    },
+    "DecayInfluenceAilmentMagnitude2": {
+      "side": "prefix",
+      "level": 75,
+      "text": "(26-32)% increased Magnitude of Ailments you inflict"
+    },
+    "DecayInfluenceBleedMagnitude2": {
+      "side": "prefix",
+      "level": 75,
+      "text": "(30-42)% increased Magnitude of Bleeding you inflict"
+    },
+    "DecayInfluenceFasterDamagingAilments2": {
+      "side": "prefix",
+      "level": 75,
+      "text": "Damaging Ailments deal damage (14-20)% faster"
+    },
+    "MarksmanInfluenceProjectileSkills2": {
+      "side": "suffix",
+      "level": 65,
+      "text": "+2 to Level of all Projectile Skills"
+    }
+  },
+  "augments": {
+    "astrids-creativity": {
+      "All": "Can have 1 additional Crafted Modifier"
+    },
+    "farruls-rune-of-the-hunt": {
+      "Martial Weapon": "50% increased Attack Damage against Rare or Unique Enemies"
+    },
+    "greater-desert-rune": {
+      "Armour": "+18% to Fire Resistance",
+      "Martial Weapon": "Adds 13 to 16 Fire Damage",
+      "Wand or Staff": "Gain 16% of Damage as Extra Fire Damage"
+    },
+    "greater-iron-rune": {
+      "Armour": "18% increased Armour, Evasion and Energy Shield",
+      "Martial Weapon": "18% increased Physical Damage",
+      "Wand or Staff": "50% increased Spell Damage"
+    },
+    "iron-rune": {
+      "Armour": "16% increased Armour, Evasion and Energy Shield",
+      "Martial Weapon": "16% increased Physical Damage",
+      "Wand or Staff": "40% increased Spell Damage"
+    },
+    "katlas-gloom": {
+      "Gloves": "Can roll Decay modifiers"
+    },
+    "kolrs-hunt": {
+      "Gloves": "Can roll Marksman modifiers"
+    },
+    "perfect-iron-rune": {
+      "Armour": "20% increased Armour, Evasion and Energy Shield",
+      "Martial Weapon": "20% increased Physical Damage",
+      "Wand or Staff": "60% increased Spell Damage"
+    }
+  }
+}

@@ -177,11 +177,12 @@ export const GUIDES_4: Record<string, CraftGuide> = {
             do: "Omen of Greater Exaltation + a Perfect Exalted Orb on the open suffixes.",
             why: "The prefixes are full, so both mods land on suffixes; the Perfect floor (50) cuts the low resistance tiers (KB §1). T1 resistances need ilvl 82 (KB §3) — an ilvl 80 Tiara tops at T2 36–40%. The compilation spends the Perfect pair when the hybrid landed T1; plain exalts otherwise.",
             mats: [MATS.omenGreaterExaltation, MATS.perfectExalted],
-            check: "Six mods: three ES prefixes + resistances.",
+            check: "Three ES prefixes + at least two resistance suffixes.",
           },
           {
-            do: "Optional: add a socket first, then a Vaal Armourer's Infuser for quality above 20%.",
+            do: "Optional: Scraps to 20% and a socket first, then a Vaal Armourer's Infuser for quality above 20%.",
             why: "The Infuser 'exceeds maximum quality by up to 10%' on armour at max quality (item text).",
+            mats: [MATS.scrap, MATS.artificers, MATS.vaalArmourersInfuser],
             unverified: VAAL_NO_BRICK,
           },
         ],
@@ -224,7 +225,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
               "prefix: (41–45)% increased Damage with Bow Skills — T1, modifier level 81",
               "prefix: flat Physical or Lightning damage to Attacks",
               "prefix: 'Increases and Reductions to Projectile Speed also apply to Damage with Bows' (Ulaman, RePoE AbyssModQuiverUlamanPrefixIncreasesToProjectileSpeedApplyToDamage)",
-              "suffix: +(41–60)% Surpassing chance to fire an additional Arrow — modifier level 80",
+              "suffix: Bow Attacks have +(41–60)% Surpassing chance to fire an additional Projectile — modifier level 80",
               "suffix: Critical Damage Bonus / Critical Hit Chance for Attacks",
               "suffix: Attack Speed",
             ],
@@ -280,7 +281,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
           {
             do: "Well of Souls: reveal the desecrated prefix; Omen of Abyssal Echoes rerolls the three options once if the ballista line is missing.",
             mats: [MATS.omenAbyssalEchoes],
-            pick: ["+1 to Ballista Totem Limit", "Attacks with this Weapon Penetrate (15–25)% Lightning Resistance (the other Ulaman prefix)"],
+            pick: ["+1 to Ballista Totem Limit", "Hits with this Weapon Penetrate (15–25)% Lightning Resistance (the other Ulaman prefix)"],
             onFail:
               "Penetration only → it still sells as a 310+ pdps crossbow; or strip it with Omen of Light + Orb of Annulment (the Annulment then removes only desecrated mods) and desecrate again.",
             retryFrom: { phase: "Ulaman prefix", step: 1 },

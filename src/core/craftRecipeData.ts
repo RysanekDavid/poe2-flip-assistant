@@ -2,6 +2,7 @@ import { MATS } from "./craftMaterials";
 import { GUIDES } from "./craftGuideData";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * The five curated recipes, transcribed from the user's guide collection (crafting chat +
@@ -31,6 +32,11 @@ export const PUTREFACTION_MATS: CraftRecipe["materials"] = [
   },
 ];
 
+/** Boots take one augment socket from Artificer's Orbs, body armour two. */
+const BOOT_PUTREFACTION_MATS: CraftRecipe["materials"] = PUTREFACTION_MATS.map((m) =>
+  m.material.id === MATS.artificers.id ? { ...m, qtyPerAttempt: 1, note: "The socket BEFORE the omen." } : m,
+);
+
 export const RECIPES: CraftRecipe[] = [
 
   // 2) Guaranteed-attack-speed phys bow: essence crit + Liege-forced Amanamu suffix.
@@ -41,9 +47,10 @@ export const RECIPES: CraftRecipe[] = [
     base: {
       label: "%phys bow base (Warmonger/Obliterator)",
       category: "weapon.bow",
+      rarity: "magic",
       ilvlMin: 75,
       stats: [{ text: "#% increased Physical Damage", min: 60 }],
-      note: "Magic/rare %phys base, ilvl 75+ (82 for T1 %phys, pricier). Warmonger base physical DPS is 84 to the Obliterator's 80.5 (1.0.0); the Obliterator keeps its Bow Rain implicit. AUG a one-mod magic base first for double essence effect.",
+      note: "Magic %phys base, ilvl 75+ (82 for T1 %phys, pricier). Warmonger base physical DPS is 84 to the Obliterator's 80.5 (1.0.0); the Obliterator keeps its Bow Rain implicit. AUG a one-mod magic base first.",
     },
     result: {
       label: "Rare bow · 360+ pdps",
@@ -71,6 +78,7 @@ export const RECIPES: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES.bow_amanamu!,
+    preview: PREVIEWS.bow_amanamu,
   },
 
   // 3) Catalysed double exalt slam fishing flat cold on a fire/lightning-flat magic ring.
@@ -112,6 +120,7 @@ export const RECIPES: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES.ring_catalysing_exalt!,
+    preview: PREVIEWS.ring_catalysing_exalt,
   },
 
   // 4) Fracture the +3-levels mod (1-in-4), then finish out of profit.
@@ -154,6 +163,7 @@ export const RECIPES: CraftRecipe[] = [
     // 1.0.0: desecrated mods can't be fractured and the orb needs 4 fracturable mods (https://poe2db.tw/us/Version_1.0.0).
     hitRate: 0.25,
     guide: GUIDES.amulet_fracture_plus3!,
+    preview: PREVIEWS.amulet_fracture_plus3,
   },
 
 
@@ -187,9 +197,10 @@ export const RECIPES: CraftRecipe[] = [
       ],
       note: "Valued from instant-buyout CORRUPTED comparables: 30%+ MS on an ES base (40+ ES), with 60%+ total elemental res when enough are listed (else MS + ES alone).",
     },
-    materials: PUTREFACTION_MATS,
+    materials: BOOT_PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES.boots_putrefaction!,
+    preview: PREVIEWS.boots_putrefaction,
   },
 
   {
@@ -219,8 +230,9 @@ export const RECIPES: CraftRecipe[] = [
       ],
       note: "Valued from instant-buyout CORRUPTED comparables: 30%+ MS on a 300+ evasion base, with 60%+ total elemental res when enough are listed — attack builds (Deadeye/Amazon) are the buyers.",
     },
-    materials: PUTREFACTION_MATS,
+    materials: BOOT_PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES.boots_putrefaction_ev!,
+    preview: PREVIEWS.boots_putrefaction_ev,
   },
 ];

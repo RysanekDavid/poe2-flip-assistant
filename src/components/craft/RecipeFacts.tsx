@@ -1,0 +1,40 @@
+import { evLabel, materialsTotal, priceLabel, type RecipeView } from "./craftView";
+import { basisWord, pct, recipeHitRate } from "./ProvenanceChips";
+
+/** Cost, sale price and hit rate beside the item, from the same report as the breakdown below. */
+
+/** Why a price is missing, in the report's own terms; null when nothing is. */
+function missingReason(r: RecipeView): string | null {
+  if (r.purpose === "use") return null;
+  const rep = r.report;
+  if (!rep) return "not scanned yet";
+  if (rep.status !== "ok") return rep.status.replace("-", " ");
+  return rep.base && rep.result ? null : "a leg found no listing that passed its price floor";
+}
+
+function Fact({ label, value, tone = "text-neutral-100" }: { label: string; value: string; tone?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="text-xs uppercase tracking-wide text-neutral-400">{label}</dt>
+      <dd className={`text-base font-semibold tabular-nums ${tone}`}>{value}</dd>
+    </div>
+  );
+}
+
+export function RecipeFacts({ r, ex }: { r: RecipeView; ex: number | null }) {
+  const rep = r.report;
+  const hit = recipeHitRate(r);
+  const sells = r.purpose === "sell";
+  const ev = rep?.status === "ok" ? rep.evDiv : null;
+  const reason = missingReason(r);
+  return (
+    <dl className="space-y-1.5 rounded-md border border-neutral-800 bg-neutral-950/40 p-3">
+      <Fact label="base" value={priceLabel(rep?.base?.priceDiv ?? null, ex)} />
+      <Fact label="materials" value={priceLabel(materialsTotal(r), ex)} />
+      {sells ? <Fact label="sells for" value={priceLabel(rep?.result?.priceDiv ?? null, ex)} /> : <Fact label="sells for" value="craft to use" tone="text-neutral-300" />}
+      <Fact label={`hit rate · ${basisWord(hit)}`} value={hit.effective > 0 ? pct(hit.effective) : "—"} />
+      {sells && <Fact label="EV / attempt" value={ev == null ? "—" : evLabel(ev, ex)} tone={ev != null && ev >= 0 ? "text-good" : "text-neutral-300"} />}
+      {reason && <p className="text-xs text-amber-300">{reason}</p>}
+    </dl>
+  );
+}
