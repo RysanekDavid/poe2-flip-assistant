@@ -8,7 +8,7 @@ import { buildStrategyViews } from "../core/strategies/board";
 import { loadStrategies } from "../core/strategies/load";
 import type { Candidate } from "../lib/discoverContract";
 import type { OpportunitiesResponse, RisingUnique } from "../lib/opportunitiesContract";
-import type { PatchListItem } from "../lib/patchesContract";
+import type { PatchCardData } from "../lib/patchesContract";
 import { viewsOfKind } from "../lib/strategiesContract";
 
 const ok = (p: HomePick): Extract<HomePick, { kind: "ok" }> => {
@@ -87,14 +87,15 @@ function testOpportunityPick(): void {
   assert.equal(pickOpportunity({ snipes, rising: { status: "error", error: "scout down" } }).kind, "empty");
 }
 
-function patch(title: string): PatchListItem {
-  return { threadId: 1, title, versionText: "0.5.5b", publishedAt: null, publishedText: "Sep 30", sourceUrl: "https://www.pathofexile.com/forum/view-thread/1", bodyValid: true, movedUrl: null, review: null, summary: null };
+function patch(title: string): PatchCardData {
+  const main = { threadId: 1, title, versionText: "0.5.5b", publishedAt: null, publishedText: "Sep 30", sourceUrl: "https://www.pathofexile.com/forum/view-thread/1", bodyValid: true, movedUrl: null, textSource: "forum" as const, textUrl: null, publishedApproximate: false, review: null, summary: null };
+  return { key: "0.5.5b", version: "0.5.5b", main, related: [], hotfixes: [], newerOnWiki: [], wikiUrl: null };
 }
 
 function testSmallPicks(): void {
-  const p = ok(pickPatch({ patches: [patch("0.5.5b Hotfix 2"), patch("older")] }));
+  const p = ok(pickPatch({ cards: [patch("0.5.5b Hotfix 2"), patch("older")] }));
   assert.deepEqual([p.text, p.detail, p.href], ["0.5.5b Hotfix 2", "latest patch · Sep 30", "?tab=learn&tool=patches"]);
-  assert.equal(pickPatch({ patches: [] }).kind, "empty");
+  assert.equal(pickPatch({ cards: [] }).kind, "empty");
   assert.equal(pickNetWorth({ netWorthDiv: null, change24hPct: null }).kind, "empty", "no read yet → say so, never 0");
   const nw = ok(pickNetWorth({ netWorthDiv: 1234.4, change24hPct: -2.25 }));
   assert.deepEqual([nw.text, nw.detail, nw.href], ["Net worth 1,234 Div", "from your last stash read · −2.3% in 24 h", "?tab=stash&tool=worth"]);

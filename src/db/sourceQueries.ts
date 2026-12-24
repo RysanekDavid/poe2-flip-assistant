@@ -265,12 +265,21 @@ export function updateOfficialPatchBody(
   apply();
 }
 
+/** True when the row's text came from the owner or the poe2db mirror, not from the forum post. */
+function hasExternalBody(threadId: number, db: Db): boolean {
+  return db.prepare(`
+    SELECT 1 FROM official_patch p JOIN source_snapshot s ON s.id = p.body_snapshot_id
+    WHERE p.thread_id = ? AND p.body_valid = 1 AND s.parser_name IN ('owner-paste', 'poe2db')
+  `).get(threadId) !== undefined;
+}
+
 /**
  * Record that the forum post only points at the new Patch Notes site. Unlike an invalid body this
  * is expected: no review is reset, no summary job is queued (a pointer has nothing to summarize),
  * and the sync does not fail. body_valid stays 0 so nothing treats the pointer as patch text.
  * A pointer that moves to a different link reopens the review: the notes the owner read may not
- * be the ones linked now. Returns whether the stored pointer changed.
+ * be the ones linked now. Returns whether the stored pointer changed. Text stored from elsewhere
+ * (owner paste, poe2db) stays: the forum holds nothing that could replace it.
  */
 export function markOfficialPatchMoved(
   threadId: number,
@@ -282,11 +291,16 @@ export function markOfficialPatchMoved(
     const current = db.prepare("SELECT moved_url AS movedUrl FROM official_patch WHERE thread_id = ?")
       .get(threadId) as { movedUrl: string | null } | undefined;
     if (!current) throw new Error(`official patch ${threadId} does not exist`);
-    db.prepare(`
-      UPDATE official_patch SET body_snapshot_id = ?, body_valid = 0, moved_url = ?,
-        headings_json = NULL, list_items_json = NULL, body_text = NULL, updated_at = CURRENT_TIMESTAMP
-      WHERE thread_id = ?
-    `).run(snapshotId, movedUrl, threadId);
+    if (hasExternalBody(threadId, db)) {
+      db.prepare("UPDATE official_patch SET moved_url = ?, updated_at = CURRENT_TIMESTAMP WHERE thread_id = ?")
+        .run(movedUrl, threadId);
+    } else {
+      db.prepare(`
+        UPDATE official_patch SET body_snapshot_id = ?, body_valid = 0, moved_url = ?,
+          headings_json = NULL, list_items_json = NULL, body_text = NULL, updated_at = CURRENT_TIMESTAMP
+        WHERE thread_id = ?
+      `).run(snapshotId, movedUrl, threadId);
+    }
     const changed = current.movedUrl !== movedUrl;
     if (changed && current.movedUrl != null) ensurePendingReview(threadId, db);
     return changed;
@@ -296,6 +310,8 @@ export function markOfficialPatchMoved(
 
 export function markOfficialPatchBodyInvalid(threadId: number, db: Db = getDb()): void {
   const apply = db.transaction(() => {
+    // the drifted thread still turns the sync red; it must not take down text it never supplied
+    if (hasExternalBody(threadId, db)) return;
     const result = db.prepare(`
       UPDATE official_patch SET body_valid = 0, moved_url = NULL, updated_at = CURRENT_TIMESTAMP
       WHERE thread_id = ?

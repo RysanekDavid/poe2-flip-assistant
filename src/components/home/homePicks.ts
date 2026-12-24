@@ -82,8 +82,8 @@ export function pickOpportunity(data: Pick<OpportunitiesResponse, "snipes" | "ri
   return { kind: "empty", text: "Nothing under value or rising on the trade site right now." };
 }
 
-export function pickPatch(data: Pick<PatchesResponse, "patches">): HomePick {
-  const latest = data.patches[0];
+export function pickPatch(data: Pick<PatchesResponse, "cards">): HomePick {
+  const latest = data.cards[0]?.main;
   if (!latest) return { kind: "empty", text: "No patch notes stored yet." };
   const detail = latest.publishedText === "" ? "latest patch notes" : `latest patch · ${latest.publishedText}`;
   return { kind: "ok", text: latest.title, detail, href: tabRouteHref({ tab: "learn", tool: "patches" }), art: null };

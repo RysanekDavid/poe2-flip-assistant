@@ -11,7 +11,7 @@ import { migrateGameData } from "../db/gameDataMigrations";
 import { listGameDataUpdates, readGameDataBaseline, writeGameDataBaseline } from "../db/gameDataQueries";
 import { mergeTimeline } from "../lib/patchesTimeline";
 import type { DataUpdate } from "../lib/gameDataContract";
-import type { PatchListItem } from "../lib/patchesContract";
+import type { PatchCardData } from "../lib/patchesContract";
 import { checkGameData, type GameDataDeps } from "../sources/gameData/check";
 import { diffSlim } from "../sources/gameData/diff";
 import { extractSlim } from "../sources/gameData/extract";
@@ -223,18 +223,26 @@ function testIndirectRecipeUse(): void {
 }
 
 function testTimeline(): void {
-  const patch = (threadId: number, publishedText: string): PatchListItem => ({
-    threadId, title: "t", versionText: "v", publishedAt: null, publishedText, sourceUrl: "https://x.invalid",
-    bodyValid: true, movedUrl: null, review: null, summary: null,
+  const card = (version: string): PatchCardData => ({
+    key: version, version, related: [], hotfixes: [], newerOnWiki: [], wikiUrl: null,
+    main: {
+      threadId: 1, title: "t", versionText: version, publishedAt: null, publishedText: "Dec 8, 2026, 12:40:06 AM",
+      sourceUrl: "https://x.invalid", bodyValid: true, movedUrl: null, textSource: "forum", textUrl: null,
+      publishedApproximate: false, review: null, summary: null,
+    },
   });
   const update: DataUpdate = { version: "1.0.1.2.2", previousVersion: "1.0.0", patch: "1.0.1", publishedOn: "2026-12-23", groups: [] };
-  const keys = (hasOlder: boolean, patches: PatchListItem[]) => mergeTimeline(patches, [update], hasOlder).map((e) => e.key);
-  const newer = patch(2, "Dec 24, 2026");
-  const older = patch(1, "Dec 10, 2026");
-  assert.deepEqual(keys(false, [newer, older]), ["patch:2", "data:1.0.1.2.2", "patch:1"]);
-  assert.deepEqual(keys(true, [newer]), ["patch:2"], "waits for the older page");
-  assert.deepEqual(keys(false, []), ["data:1.0.1.2.2"]);
-  console.log("PASS  timeline merges updates by date");
+  const shape = (hasOlder: boolean, versions: string[]) => mergeTimeline(versions.map(card), [update], hasOlder)
+    .map((e) => (e.kind === "data" ? "data" : `${e.card.version}${e.updates.length > 0 ? "+data" : ""}`));
+  assert.deepEqual(shape(false, ["1.0.1", "1.0.0"]), ["1.0.1+data", "1.0.0"], "inside the version's card");
+  assert.deepEqual(shape(true, ["1.0.1"]), ["1.0.1+data"]);
+  // no notes for 1.0.1 yet: listed by version, whatever dates the forum rows carry
+  assert.deepEqual(shape(false, ["1.0.0c", "1.0.0"]), ["data", "1.0.0c", "1.0.0"]);
+  assert.deepEqual(shape(true, ["1.0.0"]), ["data", "1.0.0"], "never withheld while a card is older");
+  assert.deepEqual(shape(true, ["1.0.2"]), ["1.0.2"], "waits for the older page");
+  assert.deepEqual(shape(false, ["1.0.2"]), ["1.0.2", "data"]);
+  assert.deepEqual(shape(false, []), ["data"]);
+  console.log("PASS  an item data update sits inside its version's card, never hidden by dates");
 }
 
 async function testExtractor(): Promise<void> {

@@ -7,7 +7,8 @@ const LINK_CLASS = "inline-flex items-center gap-1 text-sky-300 hover:text-sky-2
 export function PatchesSourceLine() {
   return (
     <p className="text-sm text-neutral-400">
-      Game data entries cover items only, not skill balance.{" "}
+      Notes come from GGG&apos;s forum, from poe2db.tw (a community copy of the official notes) or are added by the site owner. Item
+      data changes cover items only.{" "}
       <a href={NEW_PATCH_NOTES_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
         Official patch notes
         <ExternalLink aria-hidden className="h-3.5 w-3.5" />

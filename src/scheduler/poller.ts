@@ -12,6 +12,7 @@ import { startCraftMargin } from "./craftLoop";
 import { withHeartbeat } from "../core/heartbeat";
 import { startPatchNotesWatcher } from "../sources/patchNotes/watcher";
 import { startGameDataWatcher } from "../sources/gameData/watcher";
+import { startPoe2dbWatcher } from "../sources/patchNotes/poe2db/watcher";
 import { startLeagueWatcher } from "./leagueWatcher";
 import { getPolledLeagues } from "../core/leagueUsers";
 import { balanceProblem, snapshotBalancesAll } from "./balanceLoop";
@@ -31,6 +32,7 @@ function start(): void {
   // background scans may sit out the shared trade2 pace inline; web requests fail fast instead
   setMaxInlineWaitMs(POLLER_MAX_INLINE_WAIT_MS);
   startPatchNotesWatcher();
+  startPoe2dbWatcher();
   startGameDataWatcher();
   startLeagueWatcher();
   startMarketCycle();

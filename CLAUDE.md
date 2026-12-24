@@ -24,6 +24,10 @@ Rozpracované:
   odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,
   ukáže to v Patch notes a pošle jeden alert; owner může vložit text oficiálních notes (Add patch notes).
   Seed 1.0.0 → 1.0.1 je v `src/data/poe2/updates/seed.json`.
+- **Patch notes viditelné** (PR `fix/patches-visible`): text verzí včetně hotfixů čte poller job
+  `patch-mirror` z poe2db.tw (CC BY-NC-SA, na kartě odkaz), Patch notes = jedna karta na verzi.
+  Vložený text ownera má přednost. Proti živému poe2db klient v repu zatím neběžel (bez kontaktu);
+  po deployi zkontrolovat System › „Patch notes (poe2db)“.
 
 Známé problémy (1.0.1):
 
@@ -495,6 +499,9 @@ Rozpracované / otevřená rozhodnutí (patch notes):
   zůstane 0, sync nehlásí selhání a UI odkazuje na nový web.
 - Pointer vlákno dál čeká na ruční review (`npm run patch:review`), dokud owner nepřečte 1.0.0 na novém
   webu; do té doby Coach hlásí `recommendations_ready = false` (poctivé: 1.0.0 mohlo změnit data).
+- Text notes (1.0.0, 1.0.0b, 1.0.0c, 1.0.1 a další) dodává od `fix/patches-visible` poe2db
+  (`src/sources/patchNotes/poe2db`); nové verze a hotfixy se hlásí jedním alertem, backfill ne.
+  Každá taková karta čeká na `patch:review` (Coach gate beze změny).
 - Owner-paste notes je hotový (tlačítko Add patch notes, jen owner). Změny item dat hlídá aplikace sama
   přes RePoE (`src/sources/gameData`).
 - **Čeká na rozhodnutí ownera:** napsat GGG o feed/písemné povolení.

@@ -212,8 +212,13 @@ export interface PatchListRow {
   publishedText: string;
   sourceUrl: string;
   bodyValid: boolean;
-  /** Forum post that only points at the new Patch Notes site; there is no body to read. */
+  /** Forum post that only points at the new Patch Notes site. */
   movedUrl: string | null;
+  /** Parser of the stored text and where it was read; null without a stored text. */
+  textParser: string | null;
+  textUrl: string | null;
+  /** The mirror found this version without knowing when it came out. */
+  dateApproximate: boolean;
   disposition: "pending" | "no_gameplay_impact" | "data_refreshed" | null;
   summaryStatus: SummaryStatus | null;
   model: string | null;
@@ -224,31 +229,48 @@ export interface PatchListRow {
   lastError: string | null;
 }
 
-type RawListRow = Omit<PatchListRow, "bodyValid" | "truncated"> & { bodyValid: number; truncated: number | null };
+type RawListRow = Omit<PatchListRow, "bodyValid" | "truncated" | "dateApproximate"> & {
+  bodyValid: number;
+  truncated: number | null;
+  dateApproximate: number;
+};
 
 const LIST_SELECT = `
   SELECT p.thread_id AS threadId, p.source_order AS sourceOrder, p.title, p.version_text AS versionText,
     p.published_at AS publishedAt, p.published_text AS publishedText, p.source_url AS sourceUrl,
     p.body_valid AS bodyValid, p.moved_url AS movedUrl, e.disposition,
+    b.parser_name AS textParser, b.source_url AS textUrl,
+    CASE WHEN b.parser_name = 'poe2db' AND m.date_approximate = 1 THEN 1 ELSE 0 END AS dateApproximate,
     CASE WHEN s.status = 'waiting' THEN NULL ELSE s.status END AS summaryStatus, s.model,
     s.prompt_version AS promptVersion, s.summarized_at AS summarizedAt, s.truncated,
     s.summary_json AS summaryJson, s.last_error AS lastError
   FROM official_patch p
   LEFT JOIN pending_patch_effect e ON e.thread_id = p.thread_id
   LEFT JOIN patch_summary s ON s.thread_id = p.thread_id
+  LEFT JOIN source_snapshot b ON b.id = p.body_snapshot_id AND p.body_valid = 1
+  LEFT JOIN patch_mirror m ON m.version = lower(p.version_text) AND m.thread_id = p.thread_id
 `;
 
-const toListRow = (row: RawListRow): PatchListRow => ({ ...row, bodyValid: row.bodyValid === 1, truncated: row.truncated === 1 });
+const toListRow = (row: RawListRow): PatchListRow => ({
+  ...row,
+  bodyValid: row.bodyValid === 1,
+  truncated: row.truncated === 1,
+  dateApproximate: row.dateApproximate === 1,
+});
 
 /**
- * Newest patches first; `beforeOrder` pages to older ones. source_order is the forum thread id;
- * pasted notes take a range above every forum id (sources/patchNotes/pasted.ts).
+ * Every patch row without its body (a few hundred at most). The tab groups them by version, so
+ * paging happens after grouping (lib/patchCards).
  */
-export function listPatches(limit: number, beforeOrder: number | null, db: Db = getDb()): PatchListRow[] {
-  const rows = db.prepare(`${LIST_SELECT}
-    WHERE (@before IS NULL OR p.source_order < @before) ORDER BY p.source_order DESC LIMIT @limit
-  `).all({ before: beforeOrder, limit }) as RawListRow[];
+export function listPatches(db: Db = getDb()): PatchListRow[] {
+  const rows = db.prepare(`${LIST_SELECT} ORDER BY p.source_order DESC`).all() as RawListRow[];
   return rows.map(toListRow);
+}
+
+/** Stored texts of the given threads; the card reads its hotfix sections out of them. */
+export function patchBodyTexts(threadIds: readonly number[], db: Db = getDb()): Map<number, string> {
+  const select = db.prepare("SELECT body_text AS text FROM official_patch WHERE thread_id = ?");
+  return new Map(threadIds.map((id) => [id, (select.get(id) as { text: string | null } | undefined)?.text ?? ""]));
 }
 
 export interface PatchDetailRow extends PatchListRow {
