@@ -10,12 +10,13 @@ import assert from "node:assert/strict";
 import { loadCraftCatalog } from "../../core/tools/craftmoves/catalog";
 import { ALL_METHODS } from "../../core/tools/planner/methods";
 import { planCraft } from "../../core/tools/planner/plan";
+import type { PlanRequest } from "../../lib/tools/craftPlannerContract";
 import { readGoldenEntries, readPriceSnapshot } from "../../core/research/craftMining/goldenLoad";
 import { buildSnapshot, priceSnapshotSchema } from "../../core/research/craftMining/goldenPrices";
 import { goldenEntrySchema, GOLDEN_TAGS, type GoldenEntryInput } from "../../core/research/craftMining/goldenSchema";
 import { macroOf, MACRO_METHOD_IDS, METHOD_TAGS, planTags, START_METHOD_IDS, stepTags, STEP_PATTERNS } from "../../core/research/craftMining/goldenTags";
 import { RETIRED_METHOD_IDS } from "../../core/research/craftMining/schemaParts";
-import { BREACH_RING, FOUR_FLAT_DUSK, FRACTURE_PLUS3_AMULET, FRACTURED_T1RES_RING, OWNER_FLAT_RING, OWNER_POOL_RING, fixturePrices } from "../tools/plannerFixtures";
+import { BREACH_RING, FOUR_FLAT_DUSK, FRACTURE_PLUS3_AMULET, FRACTURED_T1RES_RING, OWNER_FLAT_RING, OWNER_POOL_RING, fixturePrices, target } from "../tools/plannerFixtures";
 import { runBenchmarkCases } from "./craftEvalBenchmarkCases";
 import { runScoreCases } from "./craftEvalScoreCases";
 
@@ -156,7 +157,9 @@ ok("tag derivation: materials name the Exalt tier and omens; unused materials do
 
 ok("tag derivation: every step of the fixture plans maps (clean and bought starts)", () => {
   const cat = loadCraftCatalog();
-  const reqs = [BREACH_RING, FRACTURED_T1RES_RING, FRACTURE_PLUS3_AMULET, OWNER_FLAT_RING, FOUR_FLAT_DUSK, OWNER_POOL_RING(undefined), OWNER_POOL_RING({ kind: "bought", carried: null, askDiv: null })];
+  // a wanted Abyssal prefix takes the one desecrated slot, so nothing else can be left to a desecration: these flats and resistances still whittle
+  const abyssal: PlanRequest = { ...BREACH_RING, targets: [target("PhysicalDamage", "prefix", "AddedPhysicalDamage9"), target("LightningDamage", "prefix", "AddedLightningDamage9"), BREACH_RING.targets[2]!, ...(["Fire", "Cold", "Lightning"] as const).map((e) => target(`${e}Resistance`, "suffix", `${e}Resist8`))] };
+  const reqs = [abyssal, BREACH_RING, FRACTURED_T1RES_RING, FRACTURE_PLUS3_AMULET, OWNER_FLAT_RING, FOUR_FLAT_DUSK, OWNER_POOL_RING(undefined), OWNER_POOL_RING({ kind: "bought", carried: null, askDiv: null })];
   const seen = new Set<string>();
   for (const req of reqs) {
     const plan = planCraft(req, { cat, prices: fixturePrices(), exaltPerDivine: 250, league: "Test", now: new Date("2026-10-07T00:00:00Z") });
