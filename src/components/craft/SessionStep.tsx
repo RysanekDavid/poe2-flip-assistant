@@ -6,6 +6,8 @@ import type { RetryTarget } from "../../core/craftRetry";
 import type { StepLegality } from "../../core/craftProvenance/schema";
 import { LegalityChip } from "./ProvenanceChips";
 import type { MatInfoFn } from "./craftView";
+import type { StepItems } from "./recipeStates";
+import { StepItemsPanel } from "./StepItemsPanel";
 
 /** Screens of an inline craft session. */
 export type Screen = { kind: "shop" } | { kind: "step"; idx: number; failed: boolean } | { kind: "outcome"; brick: boolean };
@@ -28,7 +30,7 @@ function StepMats({ step, matInfo }: { step: GuideStep; matInfo: MatInfoFn }) {
               )}
             </div>
             <span className="text-xs leading-tight text-neutral-300">{m.label}</span>
-            {price && <span className="text-[11px] text-neutral-500">{price}</span>}
+            {price && <span className="text-xs text-neutral-400">{price}</span>}
           </div>
         );
       })}
@@ -126,13 +128,19 @@ interface StepNavProps {
   failed: boolean;
   retry: RetryTarget | null;
   go: (s: Screen) => void;
+  /** The preview draws a miss for this step, even where the guide has no failure note on it. */
+  hasMiss: boolean;
 }
 
+/** A reveal step's miss is often handled by the step after it. */
+const MISS_WITHOUT_NOTE = "Not the roll you wanted? This step's text and the next one say what to do.";
+
 /** Done / back / failed controls, or the failure branch once "it failed" was pressed. */
-function StepNav({ step, idx, last, failed, retry, go }: StepNavProps) {
+function StepNav({ step, idx, last, failed, retry, go, hasMiss }: StepNavProps) {
+  const onFail = step.onFail ?? (hasMiss ? MISS_WITHOUT_NOTE : null);
   const next: Screen = last ? { kind: "outcome", brick: false } : { kind: "step", idx: idx + 1, failed: false };
   const prev: Screen = idx === 0 ? { kind: "shop" } : { kind: "step", idx: idx - 1, failed: false };
-  if (failed && step.onFail) return <FailPanel onFail={step.onFail} idx={idx} retry={retry} next={next} prev={prev} go={go} />;
+  if (failed && onFail) return <FailPanel onFail={onFail} idx={idx} retry={retry} next={next} prev={prev} go={go} />;
   return (
     <div className="flex items-center gap-2 pt-1">
       <button
@@ -147,7 +155,7 @@ function StepNav({ step, idx, last, failed, retry, go }: StepNavProps) {
       >
         <Check className="h-4 w-4" /> {last ? "done — finish" : "done → next"}
       </button>
-      {step.onFail && (
+      {onFail && (
         <button onClick={() => go({ kind: "step", idx, failed: true })} className="rounded-md border border-amber-800/60 px-3 py-1.5 text-sm text-amber-400 hover:bg-amber-950/30">
           ✗ it failed
         </button>
@@ -168,22 +176,35 @@ interface StepScreenProps {
   legality: StepLegality | null;
   /** Where the failure panel's retry button jumps; null when the guide names no retry step. */
   retry: RetryTarget | null;
+  /** The item before and after this step; null when there is nothing to draw. */
+  items: StepItems | null;
+  liveIcon: string | null;
 }
 
-export function StepScreen({ step, idx, total, failed, matInfo, go, legality, retry }: StepScreenProps) {
+export function StepScreen({ step, idx, total, failed, matInfo, go, legality, retry, items, liveIcon }: StepScreenProps) {
   return (
-    <div className="space-y-4 p-4">
-      <div className="flex items-center justify-center gap-2 text-xs text-neutral-500">
+    <div className="space-y-4 p-2 sm:p-4">
+      <div className="flex items-center justify-center gap-2 text-xs text-neutral-400">
         <span className="uppercase tracking-wide">
           step {idx + 1} / {total}
         </span>
         {legality && <LegalityChip step={legality} />}
       </div>
-      <StepMats step={step} matInfo={matInfo} />
-      <p className="text-center text-lg font-medium text-neutral-100">{step.do}</p>
-      {step.why && <p className="text-center text-sm text-neutral-500">{step.why}</p>}
-      <StepNotes step={step} />
-      <StepNav step={step} idx={idx} last={idx === total - 1} failed={failed} retry={retry} go={go} />
+      {/* instruction beside the item on a wide card, stacked above it in a drawer or on a phone */}
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="min-w-0 grow basis-[18rem] space-y-4">
+          <StepMats step={step} matInfo={matInfo} />
+          <p className="text-center text-lg font-medium text-neutral-100">{step.do}</p>
+          {step.why && <p className="text-center text-sm text-neutral-400">{step.why}</p>}
+          <StepNotes step={step} />
+        </div>
+        {items && (
+          <div className="min-w-0 grow-[2] basis-[32rem]">
+            <StepItemsPanel items={items} failed={failed} liveIcon={liveIcon} />
+          </div>
+        )}
+      </div>
+      <StepNav step={step} idx={idx} last={idx === total - 1} failed={failed} retry={retry} go={go} hasMiss={items?.miss != null} />
     </div>
   );
 }

@@ -1,0 +1,69 @@
+import type { ItemView, ItemViewLine } from "../../../core/itemView";
+import type { ItemStateView, PlanResponse } from "../../../lib/tools/craftPlannerContract";
+import type { StepItemsFn } from "../recipeStates";
+
+/**
+ * The planner's abstract item (wanted mods + junk of a side) as the shared item window reads it.
+ * The plan has no rolls for junk, so such a line names its role.
+ */
+
+type Affix = ItemStateView["affixes"][number];
+type Target = PlanResponse["targets"][number];
+
+const sigOf = (a: Affix): string => `${a.side}|${a.kind}|${a.target ?? "-"}|${a.alt ?? "-"}|${a.unrevealed ? 1 : 0}`;
+
+function line(a: Affix, targets: readonly Target[]): Pick<ItemViewLine, "text" | "origin"> {
+  if (a.unrevealed) return { text: `unrevealed desecrated ${a.side === "any" ? "mod" : a.side} — reveal at the Well`, origin: "hidden" };
+  const t = a.target != null ? targets[a.target] : undefined;
+  // a pool slot shows the candidate the plan assumes landed (any other one of the pool is as good)
+  const landed = t && a.alt != null ? t.candidates[a.alt] : undefined;
+  if (landed) return { text: `${landed.text} (or another of the pool)`, origin: a.kind };
+  if (t) return { text: t.text, origin: a.kind };
+  const role = a.kind === "fractured" ? "fractured anchor" : a.kind === "crafted" ? "crafted mod" : "a mod you don't need";
+  return { text: `${role}${a.side === "any" ? " (either side)" : ""}`, origin: a.kind === "explicit" ? "junk" : a.kind };
+}
+
+export function planItemView(state: ItemStateView, plan: PlanResponse): ItemView {
+  // keys count repeats, so two identical junk mods stay two lines and the step diff sees one leave
+  const seen = new Map<string, number>();
+  const lines = state.affixes.map((a): ItemViewLine => {
+    const n = (seen.get(sigOf(a)) ?? 0) + 1;
+    seen.set(sigOf(a), n);
+    return { key: `${sigOf(a)}#${n}`, side: a.side, tier: null, target: false, ...line(a, plan.targets) };
+  });
+  return {
+    name: null,
+    baseName: plan.base.name,
+    itemClass: plan.base.itemClass,
+    rarity: state.rarity,
+    ilvl: plan.base.ilvl,
+    properties: [],
+    quality: state.quality,
+    qualityNote: state.catalyst ? (plan.bill.find((m) => m.id === state.catalyst)?.label ?? state.catalyst) : null,
+    sockets: 0,
+    augments: [],
+    implicits: [],
+    lines,
+    open: null,
+    corrupted: false,
+    sanctified: false,
+  };
+}
+
+/** Guide step → the item around it. A plan knows the item per part (phase), not per click. */
+export function planStepItems(plan: PlanResponse): StepItemsFn {
+  // guide phase i is the unrolled plan step i
+  const partOf = plan.guide.phases.flatMap((phase, i) => phase.steps.map(() => ({ i, clicks: phase.steps.length })));
+  return (idx) => {
+    const part = partOf[idx];
+    const step = part ? plan.steps[part.i] : undefined;
+    if (!part || !step) throw new Error(`planner: guide step ${idx + 1} has no plan step`);
+    const before = plan.steps[part.i - 1];
+    return {
+      now: before ? planItemView(before.after, plan) : null,
+      after: planItemView(step.after, plan),
+      miss: null,
+      afterLabel: part.clicks > 1 ? "after this part" : "after this step",
+    };
+  };
+}

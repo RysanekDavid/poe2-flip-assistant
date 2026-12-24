@@ -6,7 +6,8 @@ import { IssueLine } from "./IssueLine";
 import { NumberField } from "./NumberField";
 import { findFamily, tierOf, type CatalogBase, type Pools, type Side, type SidePool, type SlotPick, type Slots } from "./plannerModel";
 import { PoolRows } from "./PoolRows";
-import { ArtBadge, MOD_TONE, Separator, SideChip, TooltipFrame } from "./tooltipParts";
+import { ArtBadge, ItemFrame, Separator, SideChip } from "../../ui/item/ItemFrame";
+import { MOD_TONE } from "../../ui/item/itemTone";
 
 /**
  * The input: an in-game item tooltip you build. Base header + implicits, then one row per affix
@@ -120,7 +121,7 @@ function FilledRow({ pick, pool, onOpen, onClear }: { pick: SlotPick; pool: Plan
         <SideChip side={pick.side} tier={t ? `${t.k}+` : "?"} />
         <span className={`min-w-0 flex-1 text-sm sm:text-base ${tone}`}>
           {t?.tier.text ?? pick.minModId}
-          {pick.fractured && <span className="ml-1.5 text-xs uppercase tracking-wide text-[#c4b17a]/80">fractured</span>}
+          {pick.fractured && <span className="ml-1.5 text-xs uppercase tracking-wide opacity-80">fractured</span>}
         </span>
         {sourceBadge(pick, pool)}
       </button>
@@ -169,7 +170,7 @@ function SlotList({ side, props }: { side: Side; props: Props }) {
 export function ItemTooltip(props: Props) {
   const { base } = props;
   return (
-    <TooltipFrame title={base.name} subtitle={`Rare · ${base.caps.p} prefix + ${base.caps.s} suffix slots`} art={props.art}>
+    <ItemFrame rarity="Rare" title={base.name} subtitle={`Rare · ${base.caps.p} prefix + ${base.caps.s} suffix slots`} art={props.art}>
       <IlvlStepper ilvl={props.ilvl} onIlvl={props.onIlvl} />
       {props.qualityLine && <p className="mt-1 text-center text-sm text-neutral-400">{props.qualityLine}</p>}
       {base.implicits.length > 0 && (
@@ -186,6 +187,6 @@ export function ItemTooltip(props: Props) {
       <SideSlots side="prefix" props={props} />
       <div className="h-2" />
       <SideSlots side="suffix" props={props} />
-    </TooltipFrame>
+    </ItemFrame>
   );
 }

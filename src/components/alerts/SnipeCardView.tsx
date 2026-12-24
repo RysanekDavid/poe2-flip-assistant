@@ -10,25 +10,23 @@ import type { CardModKind, SnipeCard } from "../../lib/snipeCard";
 import { tradeCurrencyArt } from "../../lib/currencyArt";
 import { fmtDivOrEx } from "../../lib/format";
 import { LeagueTag } from "./AlertBits";
+import { MOD_TONE, RARITY_TONE, type Rarity } from "../ui/item/itemTone";
 import { outcomeChip, type CardOutcome } from "../../lib/snipeOutcomeContract";
 
-/** In-game item-frame palette: header band + name colour by rarity. */
-const RARE_TONE = { band: "border-[#6b5a24] from-[#352b10] to-[#140f05]", name: "text-[#ffff77]" };
-const RARITY: Record<string, { band: string; name: string }> = {
-  unique: { band: "border-[#8a4b1f] from-[#3b200f] to-[#140b05]", name: "text-[#af6025]" },
-  rare: RARE_TONE,
-  magic: { band: "border-[#3c3c7a] from-[#1c1c3a] to-[#0b0b18]", name: "text-[#8888ff]" },
-  normal: { band: "border-neutral-600 from-neutral-800 to-neutral-950", name: "text-[#c8c8c8]" },
+const MOD_STYLE: Record<CardModKind, { cls: string; hint: string }> = {
+  implicit: { cls: MOD_TONE.implicit, hint: "implicit" },
+  enchant: { cls: MOD_TONE.rune, hint: "enchant" },
+  rune: { cls: MOD_TONE.rune, hint: "rune / socketed" },
+  fractured: { cls: MOD_TONE.fractured, hint: "fractured — cannot be changed" },
+  explicit: { cls: MOD_TONE.explicit, hint: "explicit" },
+  crafted: { cls: MOD_TONE.crafted, hint: "crafted" },
+  desecrated: { cls: MOD_TONE.desecrated, hint: "desecrated" },
 };
 
-const MOD_TONE: Record<CardModKind, { cls: string; hint: string }> = {
-  implicit: { cls: "text-[#8888ff]", hint: "implicit" },
-  enchant: { cls: "text-[#b4b4ff]", hint: "enchant" },
-  rune: { cls: "text-[#b4b4ff]", hint: "rune / socketed" },
-  fractured: { cls: "text-[#a29162]", hint: "fractured — cannot be changed" },
-  explicit: { cls: "text-[#8888ff]", hint: "explicit" },
-  crafted: { cls: "text-[#b4b4ff]", hint: "crafted" },
-  desecrated: { cls: "text-[#c9a0ff]", hint: "desecrated" },
+/** The header's frame colours; a listing with no rarity word is a rare (what the scanner hunts). */
+const headerTone = (rarity: string | null) => {
+  const word = rarity ? rarity.charAt(0).toUpperCase() + rarity.slice(1).toLowerCase() : "";
+  return RARITY_TONE[word in RARITY_TONE ? (word as Rarity) : "Rare"];
 };
 
 /** Compact relative age: "4m", "3h", "2d". */
@@ -66,9 +64,9 @@ function OutcomeChip({ outcome }: { outcome: CardOutcome | null }) {
 }
 
 function Header({ card, alert, outcome }: { card: SnipeCard; alert: CardMeta; outcome: CardOutcome | null }) {
-  const tone = RARITY[(card.rarity ?? "").toLowerCase()] ?? RARE_TONE;
+  const tone = headerTone(card.rarity);
   return (
-    <div className={`flex items-start gap-3 border-b bg-gradient-to-b px-3 py-2 ${tone.band}`}>
+    <div className={`flex items-start gap-3 border-b bg-gradient-to-b to-[#120d08] px-3 py-2 ${tone.border} ${tone.header}`}>
       <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-neutral-800 bg-black/50">
         {/* eslint-disable-next-line @next/next/no-img-element -- poecdn item art */}
         {card.icon ? <img src={card.icon} alt="" className="max-h-16 max-w-16 object-contain" /> : <span className="text-xs text-neutral-500">no art</span>}
@@ -78,8 +76,8 @@ function Header({ card, alert, outcome }: { card: SnipeCard; alert: CardMeta; ou
         {card.baseType !== card.name && <div className={`truncate text-sm opacity-80 ${tone.name}`}>{card.baseType}</div>}
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
           {card.itemLevel != null && <span className="rounded bg-black/40 px-1 text-neutral-300" title="item level">ilvl {card.itemLevel}</span>}
-          {card.corrupted && <span className="rounded bg-red-950/60 px-1 text-[#d20000]">corrupted</span>}
-          {card.desecrated && <span className="rounded bg-purple-950/60 px-1 text-[#c9a0ff]">desecrated</span>}
+          {card.corrupted && <span className="rounded bg-red-950/60 px-1 text-red-400">corrupted</span>}
+          {card.desecrated && <span className={`rounded bg-purple-950/60 px-1 ${MOD_TONE.desecrated}`}>desecrated</span>}
           <LeagueTag league={alert.foreign_league} />
         </div>
       </div>
@@ -103,7 +101,7 @@ function Mods({ card }: { card: SnipeCard }) {
         // a thin rule between tooltip blocks, like the in-game separator
         const split = prev != null && (prev === "implicit" || prev === "enchant" || prev === "rune") && m.kind !== prev;
         prev = m.kind;
-        const tone = MOD_TONE[m.kind];
+        const tone = MOD_STYLE[m.kind];
         return (
           <li key={i} title={tone.hint} className={`${tone.cls} ${split ? "mt-1 border-t border-neutral-800 pt-1" : ""}`}>
             {m.text}

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { priceLabel, pricedMaterials, type MatInfoFn, type RecipeView } from "./craftView";
 import { PNL_CHANGED_EVENT } from "../CraftPnlPanel";
 import { GuideRunner } from "./GuideRunner";
+import { recipeStepItems } from "./recipeStates";
 import { ShopScreen, type CostField, type ManualCosts } from "./SessionShop";
 import type { Screen } from "./SessionStep";
 
@@ -156,6 +157,8 @@ export function CraftSessionInline({ r, ex, icons }: { r: RecipeView; ex: number
   return (
     <GuideRunner
       guide={r.guide}
+      itemsAt={recipeStepItems(r.preview)}
+      liveIcon={r.report?.base?.icon ?? null}
       screen={s.screen}
       go={s.setScreen}
       matInfo={matInfo}
