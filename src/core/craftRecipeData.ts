@@ -2,6 +2,7 @@ import { MATS } from "./craftMaterials";
 import { GUIDES } from "./craftGuideData";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * The five curated recipes, transcribed from the user's guide collection (crafting chat +
@@ -71,6 +72,7 @@ export const RECIPES: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES.bow_amanamu!,
+    preview: PREVIEWS.bow_amanamu,
   },
 
   // 3) Catalysed double exalt slam fishing flat cold on a fire/lightning-flat magic ring.
@@ -112,6 +114,7 @@ export const RECIPES: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES.ring_catalysing_exalt!,
+    preview: PREVIEWS.ring_catalysing_exalt,
   },
 
   // 4) Fracture the +3-levels mod (1-in-4), then finish out of profit.
@@ -154,6 +157,7 @@ export const RECIPES: CraftRecipe[] = [
     // 1.0.0: desecrated mods can't be fractured and the orb needs 4 fracturable mods (https://poe2db.tw/us/Version_1.0.0).
     hitRate: 0.25,
     guide: GUIDES.amulet_fracture_plus3!,
+    preview: PREVIEWS.amulet_fracture_plus3,
   },
 
 
@@ -190,6 +194,7 @@ export const RECIPES: CraftRecipe[] = [
     materials: PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES.boots_putrefaction!,
+    preview: PREVIEWS.boots_putrefaction,
   },
 
   {
@@ -222,5 +227,6 @@ export const RECIPES: CraftRecipe[] = [
     materials: PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES.boots_putrefaction_ev!,
+    preview: PREVIEWS.boots_putrefaction_ev,
   },
 ];

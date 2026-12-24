@@ -2,6 +2,7 @@ import { MATS } from "./craftMaterials";
 import { GUIDES_10 } from "./craftGuideData10";
 import type { CraftRecipe } from "./craftRecipes";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Ninth batch (2026-10-01 creator-video wave, armour/jewellery/jewel): the Gold Ring rarity ring
@@ -39,6 +40,7 @@ export const RECIPES_9: CraftRecipe[] = [
     ],
     hitRate: 0.8,
     guide: GUIDES_10.ring_gold_rarity_opulence!,
+    preview: PREVIEWS.ring_gold_rarity_opulence,
   },
 
   // 2) Fractured-armour Tower Shield (LilBotQ). hitRate 0.22: 1-in-4 fracture (1.0.0: no desecrated blocker), shaded for corrupting infusers.
@@ -85,6 +87,7 @@ export const RECIPES_9: CraftRecipe[] = [
     ],
     hitRate: 0.22,
     guide: GUIDES_10.shield_armour_fracture!,
+    preview: PREVIEWS.shield_armour_fracture,
   },
 
   // 3) Liquid Fear Emerald (LilBotQ budget section). hitRate 0.5: the creator's 50/50, KB §6 (a) model.
@@ -116,6 +119,7 @@ export const RECIPES_9: CraftRecipe[] = [
     materials: [{ material: MATS.concentratedLiquidFear, qtyPerAttempt: 1, note: "The crafted (12–18)% increased Critical Damage Bonus suffix (poe2db)." }],
     hitRate: 0.5,
     guide: GUIDES_10.jewel_liquid_fear_4mod_budget!,
+    preview: PREVIEWS.jewel_liquid_fear_4mod_budget,
   },
 
   // 5) 35% MS ES boots (ASaVeQ). hitRate 0.26: the creator keeps most fractures (1.0.0: 4 natural mods); the prefix loops add cost.
@@ -167,5 +171,6 @@ export const RECIPES_9: CraftRecipe[] = [
     ],
     hitRate: 0.26,
     guide: GUIDES_10.boots_es_ms_spirit_fracture!,
+    preview: PREVIEWS.boots_es_ms_spirit_fracture,
   },
 ];

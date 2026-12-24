@@ -1,6 +1,7 @@
 import { MATS } from "./craftMaterials";
 import { GUIDES_5 } from "./craftGuideData5";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Fifth batch (2026-09-30 expansion, jewellery + jewel): the Breach Ring mana stacker, the fractured
@@ -59,6 +60,7 @@ export const RECIPES_5: CraftRecipe[] = [
     ],
     hitRate: 0.5,
     guide: GUIDES_5.ring_breach_mana_stacker!,
+    preview: PREVIEWS.ring_breach_mana_stacker,
   },
 
   // 2) Fractured Large-radius Time-Lost Sapphire. hitRate 0.25: 1-in-4 on four natural mods; a desecrated
@@ -92,6 +94,7 @@ export const RECIPES_5: CraftRecipe[] = [
     ],
     hitRate: 0.25,
     guide: GUIDES_5.jewel_timelost_fractured_radius!,
+    preview: PREVIEWS.jewel_timelost_fractured_radius,
   },
 
   // 3) Fractured +3 Projectile amulet + chaos-spammed Spirit (merges our fracture-+3 and giga-Spirit
@@ -135,6 +138,7 @@ export const RECIPES_5: CraftRecipe[] = [
     ],
     hitRate: 0.5,
     guide: GUIDES_5.amulet_plus3_spirit_chaos!,
+    preview: PREVIEWS.amulet_plus3_spirit_chaos,
   },
 
   // 4) +3 → "+4" Spell Skills via Breach-essence max quality + caster catalyst. DRAFT: the whole value
@@ -172,5 +176,6 @@ export const RECIPES_5: CraftRecipe[] = [
     ],
     hitRate: 0.2,
     guide: GUIDES_5.amulet_plus4_breach_quality!,
+    preview: PREVIEWS.amulet_plus4_breach_quality,
   },
 ];

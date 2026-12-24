@@ -3,6 +3,7 @@ import { GUIDES_2 } from "./craftGuideData2";
 import { PUTREFACTION_MATS } from "./craftRecipeData";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Second batch of curated recipes (docs/kb/creator-videos.md, "Recipe candidates for the app"
@@ -42,6 +43,7 @@ export const RECIPES_2: CraftRecipe[] = [
     materials: PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES_2.armour_putrefaction!,
+    preview: PREVIEWS.armour_putrefaction,
   },
 
   // 2) Alt/chaos-spam the +2, fracture-lock it (1-in-4), finish with essence + desecration.
@@ -87,6 +89,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.15,
     guide: GUIDES_2.gloves_projectile_plus2!,
+    preview: PREVIEWS.gloves_projectile_plus2,
   },
 
   // 3) Essence crit + Astrid's crafted slot + alloy-forced cast speed + perfect-exalt spell damage.
@@ -133,6 +136,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES_2.wand_alloy_crystallisation!,
+    preview: PREVIEWS.wand_alloy_crystallisation,
   },
 
   // 4) Chaos-spam Spirit on a RARE amulet, convert a suffix to global defence, catalyse res.
@@ -183,6 +187,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.4,
     guide: GUIDES_2.amulet_giga_spirit!,
+    preview: PREVIEWS.amulet_giga_spirit,
   },
 
   // 6) Quarterstaff desecrate-FIRST crit — a staff's Amanamu mods are fire, combo, penetration and Spirit
@@ -219,6 +224,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES_2.quarterstaff_desecrate_crit!,
+    preview: PREVIEWS.quarterstaff_desecrate_crit,
   },
 
   // 7) Cheap magic amulet → guaranteed T1 rarity + desecrated jackpot. hitRate 0.5: Greater Essence of
@@ -256,6 +262,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.5,
     guide: GUIDES_2.amulet_desecrated_beginner!,
+    preview: PREVIEWS.amulet_desecrated_beginner,
   },
 
 ];
