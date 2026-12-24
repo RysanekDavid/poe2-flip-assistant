@@ -15,12 +15,13 @@ import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
  * state, so a plan near that limit may miss a slightly cheaper one; below it nothing changes.
  */
 
-export const SEARCH_CAP = 5000;
+/** A bound for callers without a deadline; the server stops at its time budget first (six T3 mods on boots need just over 5,000). */
+export const SEARCH_CAP = 12_000;
 export { RISK_LAMBDA, UNPRICED_RANK_DIV, rankCost } from "./rank";
 
 export class SearchCappedError extends Error {
   constructor(expanded: number) {
-    super(`the planner stopped after ${expanded} states — try fewer targets, or turn off "include unverified methods"`);
+    super(`the planner stopped after ${expanded} states — try fewer targets or easier tiers`);
     this.name = "SearchCappedError";
   }
 }
