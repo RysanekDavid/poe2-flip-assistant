@@ -28,6 +28,13 @@ therefore cross-checks Alloy and non-natural Essence outcomes against the curren
 set changes, preventing a new patch from silently applying a Staff outcome to a quarterstaff,
 jewellery, or armour.
 
+## Item data updates shown in the app
+
+`updates/seed.json` is the 1.0.0 → 1.0.1 diff of two committed snapshots, so the Patch notes tab
+shows that update right after a deploy (`npm run build:game-data-seed -- --from
+<rev>:src/data/poe2/repoe/<old catalog>.json.gz --published YYYY-MM-DD`). It is history: a snapshot
+refresh does not need to rebuild it. Later versions are detected and diffed by the poller.
+
 ## Derived artifact: craft catalog
 
 `craft/craft-catalog.json.gz` is the slim catalog the Tools → Craft moves panel reads. The web

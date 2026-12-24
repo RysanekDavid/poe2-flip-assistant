@@ -99,6 +99,7 @@ const CFG: SubsystemConfig = {
   craftMargin: { ...config.craftMargin, enabled: true, intervalMin: 10 },
   balanceIntervalMin: 0,
   patchNotes: { ...config.patchNotes, enabled: true, intervalMin: 30 },
+  gameData: { ...config.gameData, enabled: true },
   snipeOutcomes: { ...config.snipeOutcomes, enabled: true },
   leagueStart: { ...config.leagueStart, backfillEnabled: true },
   uniqueTradeValues: { ...config.uniqueTradeValues, enabled: true },

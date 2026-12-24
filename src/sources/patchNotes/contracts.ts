@@ -4,6 +4,11 @@ export const PATCH_SOURCE_ID = "ggg_poe2_patch_notes" as const;
 // GGG forum ids are per language, not per request: 2222 is the German "Patch-Notes" forum,
 // 2233 French, 2243 Spanish. 2212 "Early Access Patch Notes" is the English PoE2 source.
 export const PATCH_FORUM_ID = "2212" as const;
+/**
+ * Notes the owner pastes from the official site have no forum thread. They take ids from this range:
+ * far above forum thread ids (~4 million today), and never fetched by the watcher.
+ */
+export const PASTED_THREAD_BASE = 1_000_000_000;
 export const PATCH_INDEX_URL = `https://www.pathofexile.com/forum/view-forum/${PATCH_FORUM_ID}` as const;
 export const PATCH_ARTIFACT_DIR = "source-snapshots/ggg-patch-notes" as const;
 export const PATCH_PARSER_NAME = "ggg-forum-patch-notes" as const;
@@ -37,6 +42,16 @@ export const movedPatchUrlSchema = z.string().refine(
   (value) => parseMovedPatchUrl(value) === value,
   "expected an https pathofexile2.com /community/ link",
 );
+
+/**
+ * The link an owner may attach to pasted notes: the official notes site or the official forum
+ * thread. It is shown to readers and never requested by this app.
+ */
+export const officialNotesUrlSchema = z.string().trim().max(500).refine(
+  (value) => parseMovedPatchUrl(value) !== null || FORUM_THREAD_URL.test(value),
+  "expected an official https link (pathofexile2.com/community/… or a pathofexile.com forum thread)",
+);
+const FORUM_THREAD_URL = /^https:\/\/www\.pathofexile\.com\/forum\/view-thread\/\d+\/?$/;
 
 // The forum is part of the policy so a stored index from another forum never passes as current.
 export function patchIndexValidationPolicy(minimumEntries: number, baselineThreadId: number): string {

@@ -1,5 +1,5 @@
 import { z } from "zod/v3";
-import { movedPatchUrlSchema } from "../sources/patchNotes/contracts";
+import { movedPatchUrlSchema, officialNotesUrlSchema, PATCH_VERSION_RE } from "../sources/patchNotes/contracts";
 import {
   patchSummarySchema,
   SUMMARY_STATUSES,
@@ -63,6 +63,24 @@ export const patchesQuerySchema = z.object({
 });
 
 export const patchThreadIdSchema = z.coerce.number().int().positive();
+
+/** Owner paste box. The text cap is well above the largest league-launch notes. */
+export const PASTE_TEXT_MAX_CHARS = 200_000;
+export const PASTE_BODY_MAX_BYTES = 1_000_000;
+
+export const pastePatchSchema = z.object({
+  version: z.string().trim().regex(PATCH_VERSION_RE, "version looks like 1.0.1 or 1.0.1b").max(40),
+  link: officialNotesUrlSchema,
+  /** When the notes came out; price impact is measured from it. Left out = today, or unchanged on a re-paste. */
+  publishedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine((day) => !Number.isNaN(Date.parse(day)) && Date.parse(day) <= Date.now(), "published date is not a past date")
+    .optional(),
+  text: z.string().trim().min(40, "paste the whole patch notes text").max(PASTE_TEXT_MAX_CHARS),
+});
+export type PastePatchRequest = z.infer<typeof pastePatchSchema>;
+
+export const pastePatchResponseSchema = z.object({ threadId: z.number().int().positive(), updated: z.boolean() });
+export type PastePatchResponse = z.infer<typeof pastePatchResponseSchema>;
 
 export const patchActionSchema = z.object({ action: z.literal("resummarize") });
 

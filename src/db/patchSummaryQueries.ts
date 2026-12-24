@@ -20,6 +20,11 @@ export function markDiscoveredAsNews(threadIds: readonly number[], db: Db = getD
     "SELECT last_success_at AS lastSuccessAt FROM source_sync_state WHERE source_id = ?",
   ).get(PATCH_SOURCE_ID) as { lastSuccessAt: string | null } | undefined;
   if (prior?.lastSuccessAt == null) return 0;
+  return queueNewsJobs(threadIds, db);
+}
+
+/** A 'waiting' job that announces once its body has been summarized. Existing jobs are left alone. */
+export function queueNewsJobs(threadIds: readonly number[], db: Db = getDb()): number {
   const insert = db.prepare(`
     INSERT INTO patch_summary (thread_id, input_sha256, status, announce) VALUES (?, '', 'waiting', 1)
     ON CONFLICT(thread_id) DO NOTHING
