@@ -247,7 +247,7 @@ function testPatchStaleDb(): void {
   ok("boots_putrefaction (uses the Omen of Putrefaction) reads stale after the 0.5.6b notes", boots?.status === "stale" && boots.stale.some((s) => s.kind === "patch" && s.version === "0.5.6b"), JSON.stringify(boots?.stale));
   const bow = views.get("bow_amanamu");
   ok("an Exalted Orb mention alone adds no patch reason", bow !== undefined && !bow.stale.some((s) => s.kind === "patch"), JSON.stringify(bow?.stale));
-  ok("a recipe not re-checked since the 1.0.0 game data reads stale", bow?.status === "stale" && bow.stale.some((s) => s.kind === "game-data" && s.version === "1.0.0"));
+  ok("a recipe not re-checked since the 1.0.0 game data reads stale", bow?.status === "stale" && bow.stale.some((s) => s.kind === "game-data" && s.version === "1.0.1"));
   ok("a hotfix letter or the same release is not game-data stale", gameDataStale("1.0.0c", "1.0.0").length === 0 && gameDataStale("1.0.0", "1.0.0b").length === 0);
 
   const liege = [{ key: "bow_amanamu", patchVerified: "0.5.5b", names: ["Omen of the Liege"] }];

@@ -3,6 +3,7 @@ import { GUIDES_2 } from "./craftGuideData2";
 import { PUTREFACTION_MATS } from "./craftRecipeData";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Second batch of curated recipes (docs/kb/creator-videos.md, "Recipe candidates for the app"
@@ -42,9 +43,10 @@ export const RECIPES_2: CraftRecipe[] = [
     materials: PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES_2.armour_putrefaction!,
+    preview: PREVIEWS.armour_putrefaction,
   },
 
-  // 2) Alt/chaos-spam the +2, fracture-lock it (1-in-4), finish with essence + desecration.
+  // 2) Chaos-spam the +2, fracture-lock it (1-in-4), finish with essence + desecration.
   //    hitRate 0.15: the fracture is the dominant gate and the finish adds brick risk —
   //    lower than the putrefaction slot machine because a missed fracture restarts the whole base.
   {
@@ -58,7 +60,7 @@ export const RECIPES_2: CraftRecipe[] = [
       rarity: "rare",
       ilvlMin: 82,
       stats: [],
-      note: "Cheapest rare ilvl82+ gloves — you roll the +2 yourself (Method 1: chaos/annul-spam), so a plain base is the buy. 82 needed for the T1 flat-damage finish.",
+      note: "Cheapest rare ilvl82+ gloves — you roll the +2 yourself (Method 1: chaos/annul-spam), so a plain base is the buy. T1 flat damage on gloves is modifier level 75; the search asks 82+.",
     },
     result: {
       label: "Rare gloves · +2 Projectile Skills",
@@ -77,6 +79,7 @@ export const RECIPES_2: CraftRecipe[] = [
       { material: MATS.annul, qtyPerAttempt: 5, note: "Clear wrong mods between chaos passes — 50/50 gamble each with 2+ mods." },
       // 1.0.0: desecrated mods can't be fractured and the orb needs 4 fracturable mods (https://poe2db.tw/us/Version_1.0.0).
       { material: MATS.fracturing, qtyPerAttempt: 1, note: "1-in-4 to lock the +2 at exactly 4 fracturable mods (+2 + 3 junk). Miss = restart on a fresh base — the loss lives in hitRate." },
+      { material: MATS.omenDextralCrystallisation, qtyPerAttempt: 1, note: "Makes the Essence of Hysteria remove a suffix only." },
       { material: MATS.essenceOfHysteria, qtyPerAttempt: 1, note: "On gloves the one outcome is (25–29)% increased Critical Damage Bonus (poe2db). It removes a random modifier first." },
       { material: MATS.exalted, qtyPerAttempt: 3, note: "One for the 4th mod before the fracture, two to fill after the lock." },
       // KB §5: Ancient bone = modifier level 40+ floor; Preserved already works on any item level
@@ -87,9 +90,10 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.15,
     guide: GUIDES_2.gloves_projectile_plus2!,
+    preview: PREVIEWS.gloves_projectile_plus2,
   },
 
-  // 3) Essence crit + Astrid's crafted slot + alloy-forced cast speed + perfect-exalt spell damage.
+  // 3) Natural crit + Astrid's crafted slot + alloy-forced cast speed + perfect-exalt spell damage.
   //    hitRate 0.3: each guaranteed step is deterministic; the gate is the final T1 'gain' exalt
   //    (~1-in-3 to 1-in-4) plus the buggy mana-block conversion, but a miss still sells as a mid wand.
   {
@@ -102,7 +106,7 @@ export const RECIPES_2: CraftRecipe[] = [
       rarity: "rare",
       ilvlMin: 80,
       stats: [{ text: "#% increased Critical Hit Chance for Spells" }],
-      note: "~5 div wand with 2 open suffixes or an existing T3+ crit mod, ilvl 80+. Prefix content is irrelevant — the alloy overwrites it. Cheapest such wands ≈ the buy.",
+      note: "~5 div rare wand with a natural T3+ crit mod, an open suffix and 2 junk prefixes, ilvl 80+. The alloy and the Essence of the Abyss each remove one of those prefixes.",
     },
     result: {
       label: "Rare wand · cast speed + spell dmg + crit",
@@ -119,10 +123,9 @@ export const RECIPES_2: CraftRecipe[] = [
       note: "Valued from instant-buyout comparables: 32%+ more spell damage, cast speed 15%+ and crit for spells, plus a mana line when enough are listed. Typical sale ~80-100 div; the T1 'gain' tail sits above the band.",
     },
     materials: [
-      { material: MATS.greaterEssenceSeeking, qtyPerAttempt: 1, note: "Guaranteed T3 crit chance suffix." },
-      // RePoE catalog lists Astrid's Creativity as a SoulCore (Augment socket), and 0.5 has no crafting bench
-      { material: MATS.astridsCreativity, qtyPerAttempt: 1, note: "UNVERIFIED: guide calls it the 'additional crafted modifier' orb (~4-5 div) for a final bench craft — RePoE says it's a Soul Core for an Augment socket, and 0.5 has no bench." },
-      { material: MATS.omenSinistralCrystallisation, qtyPerAttempt: 1, note: "The alloy then removes a prefix, so it cannot strip the crit suffix." },
+      { material: MATS.artificers, qtyPerAttempt: 1, note: "The socket for Astrid's Creativity." },
+      { material: MATS.astridsCreativity, qtyPerAttempt: 1, note: "Rune: 'Can have 1 additional Crafted Modifier' (limit 1)." },
+      { material: MATS.omenSinistralCrystallisation, qtyPerAttempt: 2, note: "One for the alloy, one for the Essence of the Abyss: each then removes a prefix, so the crit suffix survives." },
       { material: MATS.transcendentAlloy, qtyPerAttempt: 1, note: "On wands a SUFFIX: (26–31)% increased Cast Speed + (7–11)% of Elemental Damage as Extra Cold (poe2db)." },
       { material: MATS.essenceOfTheAbyss, qtyPerAttempt: 1, note: "Mana-block route: marks a mod for the Jawbone conversion." },
       { material: MATS.preservedJawbone, qtyPerAttempt: 1.5, note: "Converts the mark to a Desecrated slot — the conversion bug needs repeat attempts (~1.5 avg)." },
@@ -133,6 +136,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES_2.wand_alloy_crystallisation!,
+    preview: PREVIEWS.wand_alloy_crystallisation,
   },
 
   // 4) Chaos-spam Spirit on a RARE amulet, convert a suffix to global defence, catalyse res.
@@ -178,11 +182,12 @@ export const RECIPES_2: CraftRecipe[] = [
       { material: MATS.omenCatalysingExaltation, qtyPerAttempt: 1 },
       { material: MATS.omenGreaterExaltation, qtyPerAttempt: 1 },
       { material: MATS.perfectExalted, qtyPerAttempt: 1, note: "Fire/Elemental Res slam." },
-      { material: MATS.preservedCollarbone, qtyPerAttempt: 1, note: "Fills the last slot (high Life/ES/Evasion/Rarity)." },
+      { material: MATS.preservedCollarbone, qtyPerAttempt: 1, note: "Fills the last slot, a suffix (e.g. Rarity)." },
       { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "S11: '100% worth it here' on the final reveal." },
     ],
     hitRate: 0.4,
     guide: GUIDES_2.amulet_giga_spirit!,
+    preview: PREVIEWS.amulet_giga_spirit,
   },
 
   // 6) Quarterstaff desecrate-FIRST crit — a staff's Amanamu mods are fire, combo, penetration and Spirit
@@ -193,12 +198,12 @@ export const RECIPES_2: CraftRecipe[] = [
     domain: "weapon",
     label: "Quarterstaff · desecrate-first crit",
     base: {
-      label: "Rare quarterstaff · top flat-roll",
+      label: "Magic quarterstaff · top flat-roll",
       category: "weapon.warstaff",
-      rarity: "rare",
+      rarity: "magic",
       ilvlMin: 80,
       stats: [{ text: "#% increased Physical Damage", min: 60 }],
-      note: "Rare quarterstaff bought near the TOP of its flat-roll range, ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
+      note: "Magic quarterstaff bought near the TOP of its flat-roll range, ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
     },
     result: {
       label: "Rare quarterstaff · ~490 pdps crit",
@@ -219,6 +224,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES_2.quarterstaff_desecrate_crit!,
+    preview: PREVIEWS.quarterstaff_desecrate_crit,
   },
 
   // 7) Cheap magic amulet → guaranteed T1 rarity + desecrated jackpot. hitRate 0.5: Greater Essence of
@@ -256,6 +262,7 @@ export const RECIPES_2: CraftRecipe[] = [
     ],
     hitRate: 0.5,
     guide: GUIDES_2.amulet_desecrated_beginner!,
+    preview: PREVIEWS.amulet_desecrated_beginner,
   },
 
 ];

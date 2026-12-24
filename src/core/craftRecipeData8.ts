@@ -1,6 +1,7 @@
 import { MATS } from "./craftMaterials";
 import { GUIDES_8 } from "./craftGuideData8";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Eighth batch (2026-10-01 creator-video wave, weapons): the bleed spear and the cold-spell wand
@@ -49,9 +50,11 @@ export const RECIPES_8: CraftRecipe[] = [
       { material: MATS.omenGreaterExaltation, qtyPerAttempt: 1, note: "Two suffixes from one exalt." },
       { material: MATS.greaterExalted, qtyPerAttempt: 1, note: "Modifier-level 35 floor (KB §1); a Perfect Exalted Orb is the pricier option." },
       { material: MATS.whetstone, qtyPerAttempt: 20, note: "Quality to 20% — worst-case count." },
+      { material: MATS.artificers, qtyPerAttempt: 1, note: "The one socket a one-handed spear takes." },
     ],
     hitRate: 0.75,
     guide: GUIDES_8.spear_bleed_abrasion_necro!,
+    preview: PREVIEWS.spear_bleed_abrasion_necro,
   },
 
   // 2) Cold-spell wand (ASaVeQ). For your own character; every step lands, the reveal loop is optional.
@@ -89,6 +92,7 @@ export const RECIPES_8: CraftRecipe[] = [
     ],
     hitRate: 0.6,
     guide: GUIDES_8.wand_cold_skills_sorcery_desecrate!,
+    preview: PREVIEWS.wand_cold_skills_sorcery_desecrate,
   },
 
   // 3) ilvl-80 Perfect-orb lottery (Belton). hitRate 0.05: the creator hit 6 of 41 bases across four
@@ -122,6 +126,7 @@ export const RECIPES_8: CraftRecipe[] = [
     ],
     hitRate: 0.05,
     guide: GUIDES_8.wand_ilvl80_perfect_orb_lottery!,
+    preview: PREVIEWS.wand_ilvl80_perfect_orb_lottery,
   },
 
 ];

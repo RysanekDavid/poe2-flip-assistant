@@ -4,6 +4,7 @@ import type { PriceCheckLiveResponse, PriceCheckResponse, ValueOrigin } from "..
 import { ItemArt } from "../../ui/ItemArt";
 import { PriceChip } from "../../ui/PriceChip";
 import { StaleBadge } from "../../ui/StaleBadge";
+import { RARITY_TONE } from "../../ui/item/itemTone";
 
 const KIND_LABEL: Record<PriceCheckResponse["kind"], string> = {
   currency: "exchange item",
@@ -60,6 +61,14 @@ function LiveLine({ v, ex }: { v: PriceCheckLiveResponse; ex: number | null }) {
   );
 }
 
+/** Item names take their rarity colour; an exchange item has no rarity. */
+const NAME_TONE: Record<PriceCheckResponse["kind"], string> = {
+  currency: "text-neutral-100",
+  unique: RARITY_TONE.Unique.name,
+  rare: RARITY_TONE.Rare.name,
+  other: "text-neutral-100",
+};
+
 /** What the pasted item is: art, name, value per unit and for the stack, and where the value came from. */
 export function ValueCard({ r, live }: { r: PriceCheckResponse; live: PriceCheckLiveResponse | null }) {
   const ex = r.exPerDiv;
@@ -69,7 +78,7 @@ export function ValueCard({ r, live }: { r: PriceCheckResponse; live: PriceCheck
       <ItemArt src={r.icon} size={12} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <h3 className="truncate text-lg font-semibold text-neutral-100">{r.name || r.baseType}</h3>
+          <h3 className={`truncate text-lg font-semibold ${NAME_TONE[r.kind]}`}>{r.name || r.baseType}</h3>
           {r.baseType !== r.name && r.baseType !== "" && <span className="text-sm text-neutral-400">{r.baseType}</span>}
           <Chip>{KIND_LABEL[r.kind]}</Chip>
         </div>

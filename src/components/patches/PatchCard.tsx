@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { ChevronDown, ExternalLink, RotateCcw } from "lucide-react";
 import { assertOk, describeError } from "../../lib/clientWarn";
 import { resummarizeResponseSchema, reviewHintLabel, reviewLabel, summaryBadge, type PatchListItem } from "../../lib/patchesContract";
+import { PASTED_THREAD_BASE } from "../../sources/patchNotes/contracts";
 import type { SummaryKind } from "../../sources/patchNotes/summaryContract";
 import { Button } from "../ui/Button";
 import { Tooltip } from "../ui/Tooltip";
@@ -75,6 +76,7 @@ function ReviewChip({ patch }: { patch: PatchListItem }) {
 
 function HeaderRight({ patch, canResummarize, onChanged }: Pick<PatchCardProps, "patch" | "canResummarize" | "onChanged">) {
   const resummarize = useResummarize(patch.threadId, onChanged);
+  const source = patch.threadId >= PASTED_THREAD_BASE ? "Official patch notes" : "Official forum thread";
   // A finished summary is announced once, by its own ⓘ; the header only flags pending/failed.
   const status = patch.summary?.status;
   const badge = status && status !== "done" ? summaryBadge(status) : null;
@@ -97,8 +99,8 @@ function HeaderRight({ patch, canResummarize, onChanged }: Pick<PatchCardProps, 
         href={patch.sourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Official forum thread"
-        title="Official forum thread"
+        aria-label={source}
+        title={source}
         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-sky-300 hover:bg-neutral-800 hover:text-sky-200"
       >
         <ExternalLink className="h-4 w-4" aria-hidden />

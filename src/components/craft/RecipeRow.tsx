@@ -7,6 +7,7 @@ import { Sparkline } from "../ui/Sparkline";
 import { evLabel, type RecipeView } from "./craftView";
 import { GateNote } from "./GateNote";
 import { MarginBreakdown } from "./MarginBreakdown";
+import { RecipeArt } from "./RecipeArt";
 import { HitRateChip, recipeHitRate, StatusChip } from "./ProvenanceChips";
 import { DurabilityTip } from "../farm/strategies/Durability";
 
@@ -75,7 +76,6 @@ interface Props {
 
 /** One recipe: art, name, hit rate, gate note, EV trend + EV, and Craft (or Review). Expands inline. */
 export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, intervalMin }: Props) {
-  const DomainIcon = meta.icon;
   const rep = r.report;
   const heroIcon = r.heroIcon ?? rep?.result?.icon ?? rep?.base?.icon ?? null;
   const craftable = isCraftable(r);
@@ -86,40 +86,44 @@ export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, interval
   };
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-neutral-950/40">
-      <div role="button" tabIndex={0} aria-expanded={open} onClick={onToggle} onKeyDown={onKey} className="flex cursor-pointer flex-wrap items-center gap-3 px-3 py-2.5 hover:bg-neutral-800/30 sm:flex-nowrap">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-neutral-900">
-          {heroIcon ? <img src={heroIcon} alt="" className="max-h-11 max-w-11 object-contain" /> : <DomainIcon aria-hidden className="h-6 w-6 text-neutral-500" />}
-        </div>
-        {/* phones: the name takes the first line beside the art, EV + button wrap under it */}
-        <div className="min-w-0 flex-1 basis-[calc(100%-3.75rem)] sm:basis-0">
-          <div className="truncate font-medium text-neutral-100">{r.label}</div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-neutral-400">
-            <span>{meta.title}</span>
-            <HitRateChip h={recipeHitRate(r)} live={r.provenance.hitRate} />
-            <StatusChip p={r.provenance} />
-            {r.provenance.durability && <DurabilityTip durability={r.provenance.durability} />}
-            {scanLabel(r) && <span className="text-amber-300">· {scanLabel(r)}</span>}
-            {rep?.status === "ok" && <GateNote r={r} intervalMin={intervalMin} />}
+      <div className="flex items-start gap-3 py-2.5 pl-3 sm:items-center">
+        {/* beside the row's button, not inside it: the art opens its own preview */}
+        <RecipeArt r={r} liveIcon={heroIcon} />
+        <div role="button" tabIndex={0} aria-expanded={open} onClick={onToggle} onKeyDown={onKey} className="-my-2.5 flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-3 py-2.5 pr-3 hover:bg-neutral-800/30 sm:flex-nowrap">
+          {/* phones: the name takes the first line, EV + button wrap under it */}
+          <div className="min-w-0 flex-1 basis-full sm:basis-0">
+            <div className="truncate font-medium text-neutral-100">{r.label}</div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-neutral-400">
+              <span className="inline-flex items-center gap-1">
+                <meta.icon aria-hidden className="h-3.5 w-3.5" />
+                {meta.title}
+              </span>
+              <HitRateChip h={recipeHitRate(r)} live={r.provenance.hitRate} />
+              <StatusChip p={r.provenance} />
+              {r.provenance.durability && <DurabilityTip durability={r.provenance.durability} />}
+              {scanLabel(r) && <span className="text-amber-300">· {scanLabel(r)}</span>}
+              {rep?.status === "ok" && <GateNote r={r} intervalMin={intervalMin} />}
+            </div>
           </div>
+          {r.evHistory.length >= 2 && (
+            <span title="EV trend across the last scans">
+              <Sparkline data={r.evHistory} />
+            </span>
+          )}
+          <EvCell r={r} ex={ex} />
+          <Button
+            variant={craftable ? "primary" : "secondary"}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpen(); // the session lives at the top of the card
+            }}
+            title={buttonTitle(r, craftable)}
+          >
+            {craftable ? <Hammer aria-hidden className="h-4 w-4" /> : null}
+            {craftable ? "Craft" : r.purpose === "use" ? "Guide" : "Review"}
+          </Button>
+          {open ? <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-neutral-400" /> : <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-neutral-400" />}
         </div>
-        {r.evHistory.length >= 2 && (
-          <span title="EV trend across the last scans">
-            <Sparkline data={r.evHistory} />
-          </span>
-        )}
-        <EvCell r={r} ex={ex} />
-        <Button
-          variant={craftable ? "primary" : "secondary"}
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpen(); // the session lives at the top of the card
-          }}
-          title={buttonTitle(r, craftable)}
-        >
-          {craftable ? <Hammer aria-hidden className="h-4 w-4" /> : null}
-          {craftable ? "Craft" : r.purpose === "use" ? "Guide" : "Review"}
-        </Button>
-        {open ? <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-neutral-400" /> : <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-neutral-400" />}
       </div>
       {open && <MarginBreakdown r={r} ex={ex} icons={icons} intervalMin={intervalMin} />}
     </div>

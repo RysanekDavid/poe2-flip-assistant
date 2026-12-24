@@ -3,7 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import type { PlannerCatalog } from "../../../lib/tools/craftPlannerContract";
 import { ItemArt } from "../../ui/ItemArt";
-import { BASE_ART } from "./baseArtMap";
+import { BASE_ART } from "../../ui/item/baseArtMap";
 import { GRID_LIMIT, visibleBases, type CatalogBase, type ItemClass } from "./plannerModel";
 
 /**

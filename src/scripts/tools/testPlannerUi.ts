@@ -169,7 +169,7 @@ async function testReadStored(): Promise<void> {
   const realError = console.error;
   console.error = (...args: unknown[]) => void errors.push(args);
   try {
-    const { readStored } = await import("../../components/craft/GuideRunner");
+    const { readStored } = await import("../../components/craft/guideStorage");
     store.set("craft-plan-session", serializeScreen("plan-x", { kind: "step", idx: 4, failed: true }));
     assert.deepEqual(readStored("craft-plan-session", "plan-x", 5), { kind: "step", idx: 4, failed: true });
     assert.equal(readStored("craft-plan-session", "plan-x", 4), null, "step 5 of a 4-step guide starts at the shop");

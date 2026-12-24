@@ -1,4 +1,5 @@
 import type { PoolFamily } from "./plannerModel";
+import { MOD_TONE } from "../../ui/item/itemTone";
 
 /**
  * A family's tiers, best first: "tier k of n · level L · roll range". Tier numbers count up in game
@@ -29,7 +30,7 @@ export function TierLadder({ family, ilvl, current, onPick }: { family: PoolFami
                 tier {k} of {n}
               </span>
               <span className="w-16 shrink-0 text-xs tabular-nums text-neutral-400">level {t.level}</span>
-              <span className="min-w-0 flex-1 text-[#8888ff]">{t.text}</span>
+              <span className={`min-w-0 flex-1 ${MOD_TONE.explicit}`}>{t.text}</span>
               {short && <span className="text-xs text-amber-300">needs ilvl {t.level}</span>}
             </button>
           </li>

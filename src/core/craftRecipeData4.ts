@@ -2,6 +2,7 @@ import { MATS } from "./craftMaterials";
 import { GUIDES_4 } from "./craftGuideData4";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
 import type { CraftRecipe } from "./craftRecipes";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Fourth batch (2026-09-30 expansion, armour + weapons): the Tiara ES helmet, the Vile Robe essence
@@ -65,9 +66,13 @@ export const RECIPES_4: CraftRecipe[] = [
       { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 0.2, note: "Only when the offered options carry no hybrid %ES line (the triple-T1 variant's reroll)." },
       { material: MATS.omenGreaterExaltation, qtyPerAttempt: 0.35, note: "Two suffixes from one Perfect Exalt once the prefixes are full." },
       { material: MATS.perfectExalted, qtyPerAttempt: 0.35, note: "Modifier-level 50 floor (KB §1) — resistances on the open suffixes." },
+      { material: MATS.scrap, qtyPerAttempt: 7, note: "Optional quality step: 20 to reach 20%, on the ~0.35 bases that get this far." },
+      { material: MATS.artificers, qtyPerAttempt: 0.35, note: "Optional: the socket." },
+      { material: MATS.vaalArmourersInfuser, qtyPerAttempt: 0.35, note: "Optional: quality above 20%." },
     ],
     hitRate: 0.25,
     guide: GUIDES_4.helmet_tiara_es!,
+    preview: PREVIEWS.helmet_tiara_es,
   },
 
   // 2) Vile Robe Spirit flip. hitRate 0.5: the essence and exalts always complete; ~half the robes
@@ -99,6 +104,7 @@ export const RECIPES_4: CraftRecipe[] = [
     materials: VILE_ROBE_MATS,
     hitRate: 0.5,
     guide: GUIDES_4.armour_vile_robe_spirit!,
+    preview: PREVIEWS.armour_vile_robe_spirit,
   },
 
   // 3) Vile Robe flat-ES flip — same process on a T1 flat ES magic base.
@@ -130,6 +136,7 @@ export const RECIPES_4: CraftRecipe[] = [
     materials: VILE_ROBE_MATS,
     hitRate: 0.5,
     guide: GUIDES_4.armour_vile_robe_es!,
+    preview: PREVIEWS.armour_vile_robe_es,
   },
 
   // 4) Putrefaction quiver — the boots/body slot machine on a quiver (Jawbone = "Weapon or Quiver").
@@ -166,6 +173,7 @@ export const RECIPES_4: CraftRecipe[] = [
     ],
     hitRate: 0.3,
     guide: GUIDES_4.quiver_putrefaction!,
+    preview: PREVIEWS.quiver_putrefaction,
   },
 
   // 5) Sovereign ballista crossbow. hitRate 0.6: essence + exalts complete every time; the gate is the
@@ -207,5 +215,6 @@ export const RECIPES_4: CraftRecipe[] = [
     ],
     hitRate: 0.6,
     guide: GUIDES_4.crossbow_sovereign_ballista!,
+    preview: PREVIEWS.crossbow_sovereign_ballista,
   },
 ];

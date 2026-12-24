@@ -99,6 +99,11 @@ export const config = {
     minIndexEntries: num("PATCH_NOTES_MIN_ENTRIES", 3),
     maxResponseBytes: num("PATCH_NOTES_MAX_BYTES", 2_000_000),
   },
+  // RePoE index check for a newer game data version (sources/gameData)
+  gameData: {
+    enabled: flag("GAME_DATA_WATCH_ENABLED", true),
+    intervalMin: atLeast("GAME_DATA_INTERVAL_MIN", 360, 60),
+  },
   retentionDays: num("RETENTION_DAYS", 30), // price_snapshots older than this are pruned each poll
   // The ONE gate every SNIPE alert passes. Before it
   // existed, 84/109 production SNIPE alerts were "0 vs ~N Div" bait: 0/1-ex asks, zero-mod

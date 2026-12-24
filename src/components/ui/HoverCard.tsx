@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -20,29 +21,44 @@ const EDGE = 8;
 // Long enough to cross the gap from trigger to card without the card closing under the pointer.
 const CLOSE_DELAY_MS = 150;
 
+type Refs = { trigger: RefObject<HTMLButtonElement | null>; card: RefObject<HTMLDivElement | null> };
+
 interface Position {
   top: number;
   left: number;
   above: boolean;
 }
 
+const inViewport = (r: DOMRect): boolean =>
+  r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < document.documentElement.clientWidth;
+
 /** Below the trigger when it fits, else above; always inside the viewport horizontally. */
-function placeCard(trigger: DOMRect, cardHeight: number): Position {
+function placeCard(trigger: DOMRect, cardHeight: number, cardWidth: number): Position {
   const below = trigger.bottom + GAP;
   const above = window.innerHeight - below < cardHeight + EDGE && trigger.top - GAP - cardHeight > EDGE;
   // clientWidth excludes the page scrollbar; innerWidth would tuck the card under it.
   const viewport = document.documentElement.clientWidth;
-  const left = Math.min(Math.max(EDGE, trigger.left), viewport - CARD_WIDTH - EDGE);
-  return { top: above ? trigger.top - GAP - cardHeight : below, left: Math.max(EDGE, left), above };
+  const left = Math.min(Math.max(EDGE, trigger.left), viewport - cardWidth - EDGE);
+  // a card too tall for either side is pulled up so all of it stays reachable
+  const top = above ? trigger.top - GAP - cardHeight : Math.max(EDGE, Math.min(below, window.innerHeight - cardHeight - EDGE));
+  return { top, left: Math.max(EDGE, left), above };
 }
 
-function usePlacement(open: boolean, triggerRef: RefObject<HTMLElement | null>, cardRef: RefObject<HTMLElement | null>) {
+function usePlacement(open: boolean, refs: Refs, width: number, close: (restore: boolean) => void) {
   const [position, setPosition] = useState<Position | null>(null);
   const place = useCallback(() => {
-    const trigger = triggerRef.current;
+    const trigger = refs.trigger.current;
     if (!trigger) return;
-    setPosition(placeCard(trigger.getBoundingClientRect(), cardRef.current?.offsetHeight ?? 0));
-  }, [triggerRef, cardRef]);
+    const rect = trigger.getBoundingClientRect();
+    // the card is clamped into the viewport, so it must not outlive a trigger that scrolled away
+    if (!inViewport(rect)) {
+      // hand focus back without scrolling the page to it again
+      if (refs.card.current?.contains(document.activeElement)) trigger.focus({ preventScroll: true });
+      close(false);
+      return;
+    }
+    setPosition(placeCard(rect, refs.card.current?.offsetHeight ?? 0, width));
+  }, [refs, width, close]);
   useLayoutEffect(() => {
     if (!open) return;
     place();
@@ -59,8 +75,6 @@ function usePlacement(open: boolean, triggerRef: RefObject<HTMLElement | null>, 
   return position;
 }
 
-
-type Refs = { trigger: RefObject<HTMLButtonElement | null>; card: RefObject<HTMLDivElement | null> };
 
 /** Close; `restore` hands focus back to the trigger (Escape, Tab out of the card, re-activation). */
 function useCloser(refs: Refs, cancelClose: () => void, setHovered: (v: boolean) => void, setPinned: (v: boolean) => void) {
@@ -156,27 +170,57 @@ function trapExit(event: ReactKeyboardEvent<HTMLDivElement>, close: (restore: bo
   }
 }
 
+/** Keyboard focus opens the card; a click, or the window coming back to the front, does not. */
+function useOpenOnFocus(enabled: boolean, cardRef: RefObject<HTMLElement | null>, state: { enter: () => void; leave: () => void }) {
+  // the trigger stays the active element while the window is away, and is focused again on return
+  const awayWithFocus = useRef(false);
+  // focus returning from the card (Escape) must not reopen it
+  const fromCard = (related: EventTarget | null): boolean => related instanceof Node && Boolean(cardRef.current?.contains(related));
+  if (!enabled) return { onFocus: undefined, onBlur: undefined };
+  return {
+    onFocus: (event: FocusEvent<HTMLButtonElement>) => {
+      const returning = awayWithFocus.current;
+      awayWithFocus.current = false;
+      if (!returning && !fromCard(event.relatedTarget) && event.target.matches(":focus-visible")) state.enter();
+    },
+    onBlur: (event: FocusEvent<HTMLButtonElement>) => {
+      awayWithFocus.current = document.activeElement === event.currentTarget;
+      if (!fromCard(event.relatedTarget)) state.leave();
+    },
+  };
+}
+
 interface HoverCardProps {
   /** Inline trigger content; it is rendered inside a <button>, so keep it phrasing content. */
   trigger: ReactNode;
   triggerClassName: string;
   /** Card body; put `id={titleId}` on the element that names the card (aria-labelledby). */
   children: (titleId: string) => ReactNode;
+  width?: number;
+  /** The body draws its own frame (an item window): no card padding or border. */
+  bare?: boolean;
+  /** Also open while the trigger holds focus, for a preview that has nothing to click. */
+  openOnFocus?: boolean;
 }
+
+const CARD_FRAME = "rounded-lg border border-line bg-neutral-900 p-3";
 
 /**
  * An interactive popover card for inline triggers. Unlike Tooltip it may hold links, and it is
  * portalled with fixed positioning so a scroll or `overflow-hidden` ancestor (chat bubbles) never
  * clips it.
  */
-export function HoverCard({ trigger, triggerClassName, children }: HoverCardProps) {
+export function HoverCard({ trigger, triggerClassName, children, width = CARD_WIDTH, bare = false, openOnFocus = false }: HoverCardProps) {
   const id = useId();
   const titleId = `${id}-title`;
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const refs = useMemo<Refs>(() => ({ trigger: triggerRef, card: cardRef }), []);
   const state = useHoverCardState(refs);
-  const position = usePlacement(state.open, triggerRef, cardRef);
+  // the viewport can be narrower than the card (a phone)
+  const fitted = typeof document === "undefined" ? width : Math.min(width, document.documentElement.clientWidth - 2 * EDGE);
+  const position = usePlacement(state.open, refs, fitted, state.close);
+  const focus = useOpenOnFocus(openOnFocus, cardRef, state);
   return (
     <>
       <button
@@ -187,6 +231,8 @@ export function HoverCard({ trigger, triggerClassName, children }: HoverCardProp
         aria-controls={state.open ? id : undefined}
         onMouseEnter={state.enter}
         onMouseLeave={state.leave}
+        onFocus={focus.onFocus}
+        onBlur={focus.onBlur}
         onClick={(event) => state.activate(event.detail === 0)}
         className={triggerClassName}
       >
@@ -203,8 +249,8 @@ export function HoverCard({ trigger, triggerClassName, children }: HoverCardProp
             onMouseEnter={state.enter}
             onMouseLeave={state.leave}
             onKeyDown={(event) => trapExit(event, state.close)}
-            style={{ top: position?.top ?? -9999, left: position?.left ?? -9999, width: CARD_WIDTH }}
-            className="fixed z-50 rounded-lg border border-line bg-neutral-900 p-3 text-left text-sm font-normal normal-case not-italic tracking-normal text-neutral-200 shadow-xl shadow-black/40 outline-none"
+            style={{ top: position?.top ?? -9999, left: position?.left ?? -9999, width: fitted, maxHeight: `calc(100vh - ${2 * EDGE}px)` }}
+            className={`${bare ? "" : CARD_FRAME} fixed z-50 overflow-y-auto text-left text-sm font-normal normal-case not-italic tracking-normal text-neutral-200 shadow-xl shadow-black/40 outline-none`}
           >
             {children(titleId)}
           </div>,

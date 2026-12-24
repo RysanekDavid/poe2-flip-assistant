@@ -41,7 +41,7 @@ const BOW: Record<BowVariant, BowText> = {
     want: [
       "flat Cold damage — the compilation's priority for non-crit (Ice Shot) bows; top tier Adds (72–81) to (110–123), modifier level 81",
       "flat Fire or Lightning damage",
-      "desecrated: Attacks with this Weapon Penetrate (15–25)% Cold/Fire/Lightning Resistance",
+      "desecrated: Hits with this Weapon Penetrate (15–25)% Cold/Fire/Lightning Resistance",
     ],
   },
   seeking: {

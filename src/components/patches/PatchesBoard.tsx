@@ -8,8 +8,12 @@ import { useVisiblePoll } from "../../lib/useVisiblePoll";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { PageHeader } from "../ui/PageHeader";
-import { PatchesMovedBanner } from "./MovedNotices";
+import { mergeTimeline, type TimelineEntry } from "../../lib/patchesTimeline";
+import { DataUpdateCard } from "./DataUpdateCard";
+import { PatchesSourceLine } from "./MovedNotices";
+import { PasteNotesForm } from "./PasteNotesForm";
 import { PatchCard } from "./PatchCard";
+import { useDataUpdates } from "./useDataUpdates";
 import artPatches from "../../assets/Patches.png";
 
 // The poller checks the forum every 30 minutes; a quarter-hour poll shows a new summary promptly.
@@ -63,37 +67,68 @@ function usePatches() {
 }
 
 const LEGEND =
-  "Summaries are AI-generated from the official forum thread and can be wrong or incomplete; verify anything that matters in-game " +
+  "Summaries are AI-generated from the official patch text and can be wrong or incomplete; verify anything that matters in-game " +
   "or in the linked notes. Trading impact is a hint, not a price prediction. New patches also reach the alert feed (and Discord, " +
   "if enabled in Alerts). Very long notes are summarized from their first part and say so.";
 
+function Timeline({ entries, canResummarize, onChanged }: { entries: TimelineEntry[]; canResummarize: boolean; onChanged: () => void }) {
+  const newestPatch = entries.find((entry) => entry.kind === "patch")?.key;
+  return entries.map((entry, index) =>
+    entry.kind === "data" ? (
+      <DataUpdateCard key={entry.key} update={entry.update} defaultOpen={index < OPEN_BY_DEFAULT} />
+    ) : (
+      <PatchCard key={entry.key} patch={entry.patch} newest={entry.key === newestPatch} canResummarize={canResummarize} defaultOpen={index < OPEN_BY_DEFAULT} onChanged={onChanged} />
+    ),
+  );
+}
+
 export function PatchesBoard() {
   const { first, patches, error, reload, loadOlder, hasOlder, loadingOlder } = usePatches();
+  const data = useDataUpdates();
+  const [pasting, setPasting] = useState(false);
+  const entries = mergeTimeline(patches, data.updates, hasOlder);
+  const refresh = (): void => {
+    reload();
+    data.reload();
+  };
+  const loadError = error ?? data.error;
   return (
     <div className="space-y-4">
       <PageHeader
         title="Patch notes"
-        purpose="Official PoE2 patch threads, newest first — what changed and what it may mean for prices."
+        purpose="See what each PoE2 patch changed and what it may mean for prices."
         legend={LEGEND}
         art={artPatches.src}
         action={
-          <Button size="sm" variant="ghost" onClick={reload} aria-label="Refresh patch notes">
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Refresh
-          </Button>
+          <>
+            {first?.canResummarize && (
+              <Button size="sm" onClick={() => setPasting((open) => !open)} aria-expanded={pasting}>
+                Add patch notes
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={refresh} aria-label="Refresh patch notes">
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Refresh
+            </Button>
+          </>
         }
       />
-      <PatchesMovedBanner />
-      {error && (
-        <EmptyState icon={<TriangleAlert className="h-5 w-5 text-amber-300" />} sentence={`Could not load patch notes: ${error}`} />
+      <PatchesSourceLine />
+      {pasting && (
+        <PasteNotesForm
+          onSaved={() => {
+            setPasting(false);
+            reload();
+          }}
+        />
       )}
-      {first && patches.length === 0 && (
+      {loadError && (
+        <EmptyState icon={<TriangleAlert className="h-5 w-5 text-amber-300" />} sentence={`Could not load patch notes: ${loadError}`} />
+      )}
+      {first && entries.length === 0 && (
         <EmptyState icon={<ScrollText className="h-5 w-5" />} sentence="No patch threads stored yet — the watcher fills this after its first forum check." />
       )}
       {!first && !error && <p className="text-sm text-neutral-400">Loading patch notes…</p>}
-      {first &&
-        patches.map((patch, index) => (
-          <PatchCard key={patch.threadId} patch={patch} newest={index === 0} canResummarize={first.canResummarize} defaultOpen={index < OPEN_BY_DEFAULT} onChanged={reload} />
-        ))}
+      {first && <Timeline entries={entries} canResummarize={first.canResummarize} onChanged={reload} />}
       {hasOlder && (
         <div className="flex justify-center">
           <Button size="sm" onClick={loadOlder} disabled={loadingOlder}>

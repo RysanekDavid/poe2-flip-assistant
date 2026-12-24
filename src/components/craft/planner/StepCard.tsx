@@ -5,11 +5,12 @@ import { ChevronDown, FlaskConical, RotateCcw, Skull } from "lucide-react";
 import type { ItemStateView, PlanResponse, PlanStepView } from "../../../lib/tools/craftPlannerContract";
 import { ClaimBadge } from "../../ui/ClaimBadge";
 import { ItemArt } from "../../ui/ItemArt";
+import { ItemWindow } from "../../ui/item/ItemWindow";
 import { Tooltip } from "../../ui/Tooltip";
 import { claimOf } from "./IssueLine";
 import { ImpracticalBanner } from "./ImpracticalBanner";
 import { bandText, OddsChip } from "./OddsChip";
-import { StepItemPreview } from "./StepItemPreview";
+import { planItemView } from "./planItemView";
 import { WhyCard } from "./WhyCard";
 
 /** The step's evidence for its grade chip: the sources its instructions name, as readable labels. */
@@ -19,7 +20,7 @@ const stepEvidence = (step: PlanStepView): string =>
 /**
  * One bench step: the materials as large art, the action written as a target, the why in one line
  * (the full reasoning behind ⓘ), the odds with their basis, the failure branch as a jump back to
- * a step, and — on demand — the item as it looks after the step.
+ * a step, and the item as it looks after the step.
  */
 
 type Instruction = PlanStepView["instructions"][number];
@@ -176,25 +177,28 @@ export function StepCard({ step, plan, before, baseArt, stepNo }: StepCardProps)
         aria-label={`step ${self}: ${step.phase}`}
         className="scroll-mt-[calc(var(--shell-h,0px)+1rem)] rounded-lg border border-line bg-surface/70 p-3 outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 md:p-4"
       >
-        <p className="mb-2 truncate text-xs uppercase tracking-wide text-neutral-500" title={step.phase}>
-          {step.phase}
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <MatArt step={step} plan={plan} />
-          <Instructions step={step} stepNo={stepNo} self={self} />
-        </div>
-        {step.impractical && <ImpracticalBanner imp={step.impractical} plan={plan} />}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <Chips step={step} plan={plan} />
-          <button type="button" aria-expanded={showItem} onClick={() => setShowItem((v) => !v)} className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-neutral-400 hover:bg-white/5 hover:text-neutral-200">
-            item after <ChevronDown aria-hidden className={`h-3 w-3 transition-transform ${showItem ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        {showItem && (
-          <div className="mt-3 max-w-sm">
-            <StepItemPreview after={step.after} before={before} plan={plan} art={baseArt} />
+        {/* the item sits beside the step on a wide screen and folds under it on a narrow one */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start xl:gap-4">
+          <div>
+            <p className="mb-2 truncate text-xs uppercase tracking-wide text-neutral-500" title={step.phase}>
+              {step.phase}
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <MatArt step={step} plan={plan} />
+              <Instructions step={step} stepNo={stepNo} self={self} />
+            </div>
+            {step.impractical && <ImpracticalBanner imp={step.impractical} plan={plan} />}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <Chips step={step} plan={plan} />
+              <button type="button" aria-expanded={showItem} onClick={() => setShowItem((v) => !v)} className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-neutral-400 hover:bg-white/5 hover:text-neutral-200 xl:hidden">
+                item after <ChevronDown aria-hidden className={`h-3 w-3 transition-transform ${showItem ? "rotate-180" : ""}`} />
+              </button>
+            </div>
           </div>
-        )}
+          <div className={`${showItem ? "mt-3 block" : "hidden"} max-w-sm xl:mt-0 xl:block`}>
+            <ItemWindow item={planItemView(step.after, plan)} previous={before ? planItemView(before, plan) : null} liveIcon={baseArt} />
+          </div>
+        </div>
       </article>
     </li>
   );

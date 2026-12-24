@@ -1,20 +1,7 @@
 "use client";
 
 import type { AffixView, ItemStateView } from "../../../lib/tools/craftMovesContract";
-
-const RARITY_TONE: Record<string, string> = {
-  Normal: "text-neutral-200",
-  Magic: "text-[#8888ff]",
-  Rare: "text-[#ffff77]",
-  Unique: "text-[#af6025]",
-};
-
-const KIND_TONE: Record<AffixView["kind"], string> = {
-  explicit: "text-[#8888ff]",
-  crafted: "text-[#b4b4ff]",
-  fractured: "text-[#a29162]",
-  desecrated: "text-[#c9a0ff]",
-};
+import { MOD_TONE, RARITY_TONE, rarityOf } from "../../ui/item/itemTone";
 
 /** Filled / open / unknown slot pips for one side. `open` null = cannot prove how many are open. */
 function Pips({ label, used, cap, open }: { label: string; used: number; cap: number; open: number | null }) {
@@ -44,7 +31,7 @@ function AffixLine({ a }: { a: AffixView }) {
   return (
     <li className="flex items-baseline gap-2" title={title}>
       <span className="w-4 shrink-0 text-center text-xs uppercase text-neutral-500">{a.side ? a.side[0] : "?"}</span>
-      <span className={unknown ? "text-amber-400" : KIND_TONE[a.kind]}>{a.lines.join(" / ")}</span>
+      <span className={unknown ? "text-amber-400" : MOD_TONE[a.kind]}>{a.lines.join(" / ")}</span>
       {a.tier && <span className="text-xs tabular-nums text-neutral-500">T{a.tier.rank}</span>}
     </li>
   );
@@ -54,10 +41,10 @@ function Tags({ s }: { s: ItemStateView }) {
   const tags: Array<[string, string, string]> = [];
   if (s.corrupted) tags.push(["corrupted", "text-red-400 border-red-900", "no currency can modify it"]);
   if (s.mirrored) tags.push(["mirrored", "text-sky-300 border-sky-900", "a mirrored copy cannot be modified"]);
-  if (s.slots.fractured > 0) tags.push(["fractured", "text-[#a29162] border-[#4d4430]", "one fracture per item, ever"]);
-  if (s.slots.crafted > 0) tags.push([`crafted ${s.slots.crafted}/1`, "text-[#b4b4ff] border-indigo-900", "one crafted mod per item"]);
-  if (s.slots.desecrated > 0) tags.push([`desecrated ${s.slots.desecrated}/1`, "text-[#c9a0ff] border-purple-900", "one desecrated mod per item"]);
-  if (s.slots.unrevealed > 0) tags.push(["unrevealed", "text-[#c9a0ff] border-purple-900", "reveal at the Well of Souls"]);
+  if (s.slots.fractured > 0) tags.push(["fractured", `${MOD_TONE.fractured} border-[#4d4430]`, "one fracture per item, ever"]);
+  if (s.slots.crafted > 0) tags.push([`crafted ${s.slots.crafted}/1`, `${MOD_TONE.crafted} border-indigo-900`, "one crafted mod per item"]);
+  if (s.slots.desecrated > 0) tags.push([`desecrated ${s.slots.desecrated}/1`, `${MOD_TONE.desecrated} border-purple-900`, "one desecrated mod per item"]);
+  if (s.slots.unrevealed > 0) tags.push(["unrevealed", `${MOD_TONE.desecrated} border-purple-900`, "reveal at the Well of Souls"]);
   if (s.timeLost) tags.push(["Time-Lost", "text-neutral-300 border-neutral-700", "Ancient liquids only"]);
   return (
     <div className="flex flex-wrap gap-1">
@@ -76,7 +63,7 @@ export function ItemStateCard({ s }: { s: ItemStateView }) {
   return (
     <section className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className={`font-semibold ${RARITY_TONE[s.rarity] ?? "text-neutral-200"}`} title={s.itemClass ?? "unknown class"}>
+        <h3 className={`font-semibold ${RARITY_TONE[rarityOf(s.rarity)].name}`} title={s.itemClass ?? "unknown class"}>
           {s.baseType ?? "unknown base"}
         </h3>
         <span className="text-xs tabular-nums text-neutral-500" title="item level gates the tiers it can roll">

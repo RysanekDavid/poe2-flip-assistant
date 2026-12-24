@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import type { CraftGuide } from "../../core/craftRecipes";
 import { flattenGuide, resolveRetry, type RetryTarget } from "../../core/craftRetry";
 import type { StepLegality } from "../../core/craftProvenance/schema";
 import type { MatInfoFn } from "./craftView";
-import { parseStoredScreen, serializeScreen } from "./guideSession";
+import type { StepItemsFn } from "./recipeStates";
 import { StepScreen, type Screen } from "./SessionStep";
 
 /**
@@ -76,9 +76,13 @@ export interface GuideRunnerProps {
   shop: ReactNode;
   /** The result screen. */
   outcome: (brick: boolean) => ReactNode;
+  /** The item before and after a step. */
+  itemsAt: StepItemsFn;
+  /** Live art for a base with no self-hosted icon. */
+  liveIcon: string | null;
 }
 
-export function GuideRunner({ guide, screen, go, matInfo, legality, onReset, shop, outcome }: GuideRunnerProps) {
+export function GuideRunner({ guide, screen, go, matInfo, legality, onReset, shop, outcome, itemsAt, liveIcon }: GuideRunnerProps) {
   const steps = useMemo(() => flattenGuide(guide), [guide]);
   const cur = screen.kind === "step" ? steps[screen.idx] : undefined;
   return (
@@ -91,61 +95,16 @@ export function GuideRunner({ guide, screen, go, matInfo, legality, onReset, sho
           idx={screen.idx}
           total={steps.length}
           failed={screen.failed}
+          misses={screen.misses ?? []}
           matInfo={matInfo}
           go={go}
           legality={legality(screen.idx)}
           retry={retryTargetFor(guide, screen.idx)}
+          items={itemsAt({ idx: screen.idx, failed: screen.failed, misses: screen.misses ?? [] })}
+          liveIcon={liveIcon}
         />
       )}
       {screen.kind === "outcome" && outcome(screen.brick)}
     </div>
   );
-}
-
-/** The saved screen of `sessionKey` in `storageKey`; null when none fits (an unusable one is logged). */
-export function readStored(storageKey: string, sessionKey: string, stepCount: number): Screen | null {
-  let raw: string | null = null;
-  try {
-    raw = localStorage.getItem(storageKey);
-  } catch (e: unknown) {
-    console.error(`[guide-runner] could not read ${storageKey}`, e);
-    return null;
-  }
-  const stored = parseStoredScreen(raw, sessionKey, stepCount);
-  if (stored.ok) return stored.screen;
-  console.error(`[guide-runner] ${storageKey}: ${stored.reason} — starting at the shopping list`);
-  return null;
-}
-
-/** A failed write (storage full, private mode) costs only the resume — said loudly, never thrown mid-craft. */
-function writeStored(storageKey: string, value: string | null): void {
-  try {
-    if (value == null) localStorage.removeItem(storageKey);
-    else localStorage.setItem(storageKey, value);
-  } catch (e: unknown) {
-    console.error(`[guide-runner] could not save ${storageKey} — a refresh will not resume this step`, e);
-  }
-}
-
-/**
- * Screen state for a guide with no attempt logging, kept in `storageKey` under `sessionKey` so an
- * alt-tab to the game or a refresh resumes the same step. A different session key starts fresh; an
- * idle shopping screen never writes, so opening a guide can't overwrite another one's progress.
- */
-export function useGuideScreen(storageKey: string, sessionKey: string, guide: CraftGuide): { screen: Screen; go: (s: Screen) => void; reset: () => void } {
-  const stepCount = useMemo(() => flattenGuide(guide).length, [guide]);
-  const [state, setState] = useState<{ key: string; screen: Screen }>({ key: sessionKey, screen: { kind: "shop" } });
-  useEffect(() => {
-    setState({ key: sessionKey, screen: readStored(storageKey, sessionKey, stepCount) ?? { kind: "shop" } });
-  }, [storageKey, sessionKey, stepCount]);
-  const screen = state.key === sessionKey ? state.screen : { kind: "shop" as const };
-  const go = (next: Screen): void => {
-    setState({ key: sessionKey, screen: next });
-    writeStored(storageKey, serializeScreen(sessionKey, next));
-  };
-  const reset = (): void => {
-    writeStored(storageKey, null);
-    setState({ key: sessionKey, screen: { kind: "shop" } });
-  };
-  return { screen, go, reset };
 }

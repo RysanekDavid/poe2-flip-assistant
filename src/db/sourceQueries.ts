@@ -3,6 +3,7 @@ import { getDb } from "./database";
 import { markDiscoveredAsNews, upsertSummaryJob } from "./patchSummaryQueries";
 import { patchSummaryInputSha256 } from "../sources/patchNotes/summaryInput";
 import {
+  PASTED_THREAD_BASE,
   type ConditionalHeaders,
   type PatchDocument,
   type PatchIndexEntry,
@@ -213,8 +214,8 @@ export function upsertIndexPatches(
 export function patchBodyTargets(baselineThreadId: number, db: Db = getDb()): PatchBodyTarget[] {
   const rows = db.prepare(`
     SELECT thread_id AS threadId, source_url AS sourceUrl, body_valid AS bodyValid
-    FROM official_patch WHERE source_order >= ? ORDER BY source_order DESC
-  `).all(baselineThreadId) as Array<Omit<PatchBodyTarget, "bodyValid"> & { bodyValid: number }>;
+    FROM official_patch WHERE source_order >= ? AND thread_id < ? ORDER BY source_order DESC
+  `).all(baselineThreadId, PASTED_THREAD_BASE) as Array<Omit<PatchBodyTarget, "bodyValid"> & { bodyValid: number }>;
   return rows.map((row) => ({ ...row, bodyValid: row.bodyValid === 1 }));
 }
 
@@ -334,7 +335,7 @@ export function conditionalRequestForParser(
   };
 }
 
-function ensurePendingReview(threadId: number, db: Db): void {
+export function ensurePendingReview(threadId: number, db: Db): void {
   db.prepare(`
     INSERT INTO pending_patch_effect (thread_id) VALUES (?) ON CONFLICT(thread_id) DO NOTHING
   `).run(threadId);

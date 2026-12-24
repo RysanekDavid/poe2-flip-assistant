@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "artifact_sha256": "432a0b66c3ce4372d1a2703f4bfd4d02184ef5c3e57ea67579ad2e5e95ed5f4e",
-  "repoe_version": "1.0.0.5.3",
-  "game_data_patch": "1.0.0",
+  "artifact_sha256": "62eb27fc593c68a6d2e09f0b536bb54a0841c243ec90bc030b1d4d841f89d39b",
+  "repoe_version": "1.0.1.2.2",
+  "game_data_patch": "1.0.1",
   "recipes": {
     "bow_amanamu": {
       "entityRefs": [
@@ -36,7 +36,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -48,7 +48,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -72,7 +72,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -90,7 +90,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -120,7 +120,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -163,7 +163,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -187,7 +187,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -199,7 +199,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -211,7 +211,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -247,7 +247,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -265,7 +265,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -283,7 +283,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -298,7 +298,8 @@
         "omen-of-catalysing-exaltation",
         "omen-of-greater-exaltation",
         "perfect-exalted-orb",
-        "perfect-orb-of-augmentation"
+        "perfect-orb-of-augmentation",
+        "xophs-catalyst"
       ],
       "baselinePatch": "0.5.5b",
       "baselineDigests": {
@@ -308,7 +309,8 @@
         "omen-of-catalysing-exaltation": "a576a0c93afd6dd0",
         "omen-of-greater-exaltation": "b3a56bc362a5d642",
         "perfect-exalted-orb": "9cd3b59ea993c8e9",
-        "perfect-orb-of-augmentation": "c68b77de64b20acb"
+        "perfect-orb-of-augmentation": "c68b77de64b20acb",
+        "xophs-catalyst": "3ba6f489d8b918af"
       },
       "repoeChanged": [
         "fracturing-orb"
@@ -322,7 +324,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -346,7 +348,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -358,7 +360,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -370,7 +372,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -382,7 +384,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -408,6 +410,18 @@
               "verdict": "ok",
               "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
               "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 6,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
             }
           ]
         }
@@ -439,7 +453,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -451,7 +465,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -469,7 +483,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -508,7 +522,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -520,7 +534,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -538,7 +552,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -577,7 +591,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -589,7 +603,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -607,7 +621,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -630,7 +644,8 @@
         "exalted",
         "fracturing-orb",
         "kolrs-hunt",
-        "omen-of-abyssal-echoes"
+        "omen-of-abyssal-echoes",
+        "omen-of-dextral-crystallisation"
       ],
       "baselinePatch": "0.5.5b",
       "baselineDigests": {
@@ -642,7 +657,8 @@
         "exalted": "3b6942816e615f60",
         "fracturing-orb": "62844bf1ecff4fa7",
         "kolrs-hunt": "4ee765f53444d8b7",
-        "omen-of-abyssal-echoes": "ade6ae704af55982"
+        "omen-of-abyssal-echoes": "ade6ae704af55982",
+        "omen-of-dextral-crystallisation": "50014286bc98afa1"
       },
       "repoeChanged": [
         "fracturing-orb"
@@ -656,7 +672,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -668,7 +684,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -680,7 +696,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -692,7 +708,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -716,8 +732,14 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Dextral Crystallisation pairing matches verified rule omen-dextral-crystallisation",
+              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §7"
             }
           ]
         }
@@ -726,9 +748,9 @@
     "wand_alloy_crystallisation": {
       "entityRefs": [
         "annul",
+        "artificers",
         "astrids-creativity",
         "essence-of-the-abyss",
-        "greater-essence-of-seeking",
         "omen-of-greater-exaltation",
         "omen-of-sinistral-crystallisation",
         "perfect-exalted-orb",
@@ -738,9 +760,9 @@
       "baselinePatch": "0.5.5b",
       "baselineDigests": {
         "annul": "70028b2010483187",
+        "artificers": "96f0053ac8b95eef",
         "astrids-creativity": "e122b841422c843b",
         "essence-of-the-abyss": "69be8fc19d42cd82",
-        "greater-essence-of-seeking": "a34601b61fa1de4e",
         "omen-of-greater-exaltation": "b3a56bc362a5d642",
         "omen-of-sinistral-crystallisation": "7a4c6cdcffc7b9dd",
         "perfect-exalted-orb": "9cd3b59ea993c8e9",
@@ -759,31 +781,19 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
         },
         {
           "idx": 1,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
-              "source": "entity catalog"
-            }
-          ]
-        },
-        {
-          "idx": 2,
           "verdict": "unknown",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -795,25 +805,31 @@
           ]
         },
         {
-          "idx": 3,
+          "idx": 2,
           "verdict": "ok",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Crystallisation pairing matches verified rule omen-sinistral-crystallisation",
+              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §7"
             }
           ]
         },
         {
-          "idx": 4,
+          "idx": 3,
           "verdict": "unknown",
           "checks": [
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -833,18 +849,6 @@
               "verdict": "ok",
               "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
               "source": "poe2-crafting-knowledge.md §4"
-            }
-          ]
-        },
-        {
-          "idx": 5,
-          "verdict": "ok",
-          "checks": [
-            {
-              "kind": "catalog",
-              "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
-              "source": "entity catalog"
             }
           ]
         }
@@ -892,7 +896,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -904,7 +908,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -940,7 +944,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -982,7 +986,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1021,7 +1025,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1033,7 +1037,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1051,7 +1055,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1086,7 +1090,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1110,7 +1114,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1128,7 +1132,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1143,6 +1147,7 @@
     },
     "helmet_tiara_es": {
       "entityRefs": [
+        "artificers",
         "greater-essence-of-enhancement",
         "omen-of-abyssal-echoes",
         "omen-of-greater-exaltation",
@@ -1150,10 +1155,13 @@
         "perfect-exalted-orb",
         "perfect-orb-of-augmentation",
         "perfect-orb-of-transmutation",
-        "preserved-rib"
+        "preserved-rib",
+        "scrap",
+        "vaal-armourers-infuser"
       ],
       "baselinePatch": "0.5.5b",
       "baselineDigests": {
+        "artificers": "96f0053ac8b95eef",
         "greater-essence-of-enhancement": "29bb622c326d7510",
         "omen-of-abyssal-echoes": "ade6ae704af55982",
         "omen-of-greater-exaltation": "b3a56bc362a5d642",
@@ -1161,7 +1169,9 @@
         "perfect-exalted-orb": "9cd3b59ea993c8e9",
         "perfect-orb-of-augmentation": "c68b77de64b20acb",
         "perfect-orb-of-transmutation": "f206add958bbeacf",
-        "preserved-rib": "a9abfc1318aab64f"
+        "preserved-rib": "a9abfc1318aab64f",
+        "scrap": "7ed163a8694f87b6",
+        "vaal-armourers-infuser": "48d24749052145c8"
       },
       "repoeChanged": [],
       "verdict": "unknown",
@@ -1173,7 +1183,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1197,7 +1207,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1221,7 +1231,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1233,7 +1243,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1251,7 +1261,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1269,7 +1279,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1289,6 +1299,18 @@
               "verdict": "ok",
               "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
               "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 6,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
             }
           ]
         }
@@ -1326,7 +1348,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1338,7 +1360,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1374,7 +1396,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1386,7 +1408,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1404,7 +1426,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1443,7 +1465,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1455,7 +1477,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1491,7 +1513,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1503,7 +1525,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1521,7 +1543,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1550,7 +1572,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1568,7 +1590,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1615,7 +1637,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1627,7 +1649,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1651,7 +1673,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1681,7 +1703,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1699,7 +1721,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1752,7 +1774,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1764,7 +1786,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1788,7 +1810,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1812,7 +1834,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1830,7 +1852,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1860,7 +1882,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -1899,7 +1921,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1911,7 +1933,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1923,7 +1945,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1970,7 +1992,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -1982,7 +2004,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2018,7 +2040,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2048,7 +2070,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2104,7 +2126,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2128,7 +2150,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2140,7 +2162,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2195,7 +2217,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2207,7 +2229,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2219,7 +2241,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2260,7 +2282,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2272,7 +2294,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2290,7 +2312,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2308,7 +2330,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2361,7 +2383,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2373,7 +2395,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2391,7 +2413,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2409,7 +2431,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2460,7 +2482,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2472,7 +2494,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2490,7 +2512,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2535,7 +2557,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2547,7 +2569,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2571,7 +2593,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2601,7 +2623,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2625,7 +2647,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2660,7 +2682,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2672,7 +2694,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2690,7 +2712,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2702,7 +2724,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2735,7 +2757,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2747,7 +2769,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2771,7 +2793,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2810,7 +2832,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2822,7 +2844,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2846,7 +2868,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2876,7 +2898,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2898,6 +2920,7 @@
     "spear_bleed_abrasion_necro": {
       "entityRefs": [
         "annul",
+        "artificers",
         "greater-essence-of-abrasion",
         "greater-exalted-orb",
         "omen-of-abyssal-echoes",
@@ -2911,6 +2934,7 @@
       "baselinePatch": "0.5.5b",
       "baselineDigests": {
         "annul": "70028b2010483187",
+        "artificers": "96f0053ac8b95eef",
         "greater-essence-of-abrasion": "72c427783ad14edf",
         "greater-exalted-orb": "b1138c83a9985478",
         "omen-of-abyssal-echoes": "ade6ae704af55982",
@@ -2931,7 +2955,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -2943,7 +2967,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2961,7 +2985,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -2979,7 +3003,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3009,7 +3033,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3021,7 +3045,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3056,7 +3080,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3068,7 +3092,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3098,7 +3122,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3129,7 +3153,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3141,7 +3165,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3177,7 +3201,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3220,7 +3244,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3232,7 +3256,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3256,7 +3280,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3292,7 +3316,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3356,7 +3380,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3368,7 +3392,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3392,7 +3416,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3416,7 +3440,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3428,7 +3452,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3440,7 +3464,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3452,7 +3476,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3464,7 +3488,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3494,7 +3518,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3506,7 +3530,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3536,7 +3560,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3569,7 +3593,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3581,7 +3605,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3650,7 +3674,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3674,7 +3698,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3698,7 +3722,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3710,7 +3734,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3734,7 +3758,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3746,7 +3770,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3782,7 +3806,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3830,7 +3854,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3848,7 +3872,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {
@@ -3866,7 +3890,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             }
           ]
@@ -3878,7 +3902,7 @@
             {
               "kind": "catalog",
               "verdict": "ok",
-              "detail": "every material exists in the 1.0.0 game data",
+              "detail": "every material exists in the 1.0.1 game data",
               "source": "entity catalog"
             },
             {

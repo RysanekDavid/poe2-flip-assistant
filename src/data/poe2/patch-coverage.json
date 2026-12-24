@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "game_data_patch": "1.0.0",
+  "game_data_patch": "1.0.1",
   "official_patch_thread_id": 4004106,
   "official_patch_published_at": "2026-09-11T03:39:22Z",
-  "catalog_sha256": "432a0b66c3ce4372d1a2703f4bfd4d02184ef5c3e57ea67579ad2e5e95ed5f4e"
+  "catalog_sha256": "62eb27fc593c68a6d2e09f0b536bb54a0841c243ec90bc030b1d4d841f89d39b"
 }
