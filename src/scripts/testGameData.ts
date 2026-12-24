@@ -159,14 +159,29 @@ async function testIndexRequest(): Promise<void> {
   console.log("PASS  one honest index request, loud without a contact or on an HTTP error");
 }
 
-/** A stat no modifier text reduces to would never produce "Used by"; these are trade2 counters. */
+/**
+ * A searched stat that no modifier of the leg's own item class reduces to never produces "Used by".
+ * Counters and the resistance total are trade2 constructs; the gloves skill level spawns only on a
+ * base-specific tag the slim data does not carry.
+ */
 function testEveryRecipeStatResolves(): void {
   const counters = new Set(["# Prefix Modifiers", "# Suffix Modifiers", "+#% total Elemental Resistance"]);
-  const known = new Set(Object.values(loadCraftCatalog().mods).flatMap((m) => m.text.split("\n").map(statKey)));
-  const unmatched = RECIPES.flatMap((r) => [...r.base.stats, ...r.result.stats])
-    .map((s) => s.text)
-    .filter((text) => !counters.has(text) && !known.has(statKey(text)));
-  assert.deepEqual(unmatched, []);
+  const data = readGameDataBaseline()!;
+  const bases = loadCraftCatalog().bases;
+  const keysOf = (itemClass: string): string[] =>
+    (data.classes[itemClass] ?? []).flatMap((id) => data.mods[id]!.text.split("\n").map(statKey));
+  const unmatched = new Set<string>();
+  for (const recipe of RECIPES) {
+    for (const leg of [recipe.base, recipe.result]) {
+      const itemClass = (leg.category && RECIPE_CATEGORY_CLASSES[leg.category]) || bases[leg.type ?? ""]?.itemClass;
+      if (!itemClass) continue;
+      const known = new Set([...keysOf(itemClass), ...keysOf(CRAFTED_GROUP)]);
+      for (const { text } of leg.stats) {
+        if (!counters.has(text) && !known.has(statKey(text))) unmatched.add(`${itemClass}: ${text}`);
+      }
+    }
+  }
+  assert.deepEqual([...unmatched], ["Gloves: # to Level of all Projectile Skills"]);
 }
 
 function testRecipes(): void {
@@ -185,7 +200,6 @@ function testRecipes(): void {
   const added = update.groups[0]!.changes.find((c) => c.change.kind === "mod_added")!;
   const label = RECIPES.find((r) => r.key === "ring_catalysing_exalt")!.label;
   assert.ok(added.recipes.includes(label), "a flat cold ring change names the ring recipe that slams it");
-  testEveryRecipeStatResolves();
   console.log("PASS  changed modifiers name the recipes that use them");
 }
 
@@ -238,6 +252,7 @@ async function main(): Promise<void> {
     testVersions();
     testDiff();
     testSeed();
+    testEveryRecipeStatResolves(); // reads the committed baseline, before the watcher test replaces it
     await testWatcherJob();
     await testIndexRequest();
     testRecipes();

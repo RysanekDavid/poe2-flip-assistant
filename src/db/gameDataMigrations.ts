@@ -52,7 +52,8 @@ export function migrateGameData(db: Db): void {
     VALUES (?, ?, ?, ?, ?)
   `).run(seed.diff.toVersion, seed.diff.fromVersion, seed.patch, seed.publishedOn, JSON.stringify(seed.diff));
   if (!db.prepare("SELECT 1 FROM game_data_baseline WHERE id = 1").get()) {
-    db.prepare("INSERT INTO game_data_baseline (id, version, slim_gzip) VALUES (1, ?, ?)")
+    // web and poller can open a fresh database at the same moment
+    db.prepare("INSERT OR IGNORE INTO game_data_baseline (id, version, slim_gzip) VALUES (1, ?, ?)")
       .run(seed.diff.toVersion, readFileSync(GAME_DATA_BASELINE_PATH));
   }
 }

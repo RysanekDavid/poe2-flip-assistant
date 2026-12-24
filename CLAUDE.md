@@ -31,6 +31,9 @@ Známé problémy (1.0.1):
   `recommendations_ready = false`.
 - Vložené notes se v seznamu řadí nad všechna fórová vlákna (mezi sebou podle data vydání); kdyby GGG
   zase začalo psát notes na fórum, je potřeba řazení sjednotit podle času.
+- Follow-up: watcher potvrzuje druhým čtením jen prázdný diff; částečně zastaralý export (CDN) by se
+  zapsal. Řešení: porovnat hash diffu ze dvou kontrol s odstupem aspoň 15 min. „Used by“ nevidí
+  rukavice +2 Projectile Skills (mod jen na `marksman` tagu).
 - Neověřeno: jestli Crystallisation omeny fungují s Essence of the Sanguar a Bloodbound Essence
   (nejsou v `CORRUPTED_ESSENCE_IDS`).
 - `official_patch_thread_id` / `_published_at` v `patch-coverage.json` pořád patří 0.5.5b.
