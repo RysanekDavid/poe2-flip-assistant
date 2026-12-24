@@ -95,11 +95,12 @@ export function GuideRunner({ guide, screen, go, matInfo, legality, onReset, sho
           idx={screen.idx}
           total={steps.length}
           failed={screen.failed}
+          misses={screen.misses ?? []}
           matInfo={matInfo}
           go={go}
           legality={legality(screen.idx)}
           retry={retryTargetFor(guide, screen.idx)}
-          items={itemsAt(screen.idx)}
+          items={itemsAt({ idx: screen.idx, failed: screen.failed, misses: screen.misses ?? [] })}
           liveIcon={liveIcon}
         />
       )}

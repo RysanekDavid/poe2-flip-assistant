@@ -1,4 +1,4 @@
-import type { PreviewLine, PreviewOps, RecipePreview } from "./schema";
+import type { PreviewLine, PreviewOps, PreviewStep, RecipePreview } from "./schema";
 
 /** The item between two guide steps, still in catalog references — resolve.ts turns it into text. */
 
@@ -12,7 +12,6 @@ export interface ItemState {
   lines: StateLine[];
   quality: number;
   catalyst: string | null;
-  scaled: string[];
   sockets: number;
   augments: string[];
   corrupted: boolean;
@@ -27,7 +26,6 @@ export function startState(preview: RecipePreview): ItemState {
     lines: preview.start.lines.map(stateLine),
     quality: preview.start.quality ?? 0,
     catalyst: null,
-    scaled: [],
     sockets: preview.start.sockets ?? 0,
     augments: [],
     corrupted: false,
@@ -39,7 +37,7 @@ function editLines(state: ItemState, ops: PreviewOps, where: string): StateLine[
   const gone = new Set(ops.remove ?? []);
   const present = new Set(state.lines.map((l) => l.line.id));
   // a delta naming a line that is not there is a data bug — never silently skip it
-  for (const id of [...gone, ...(ops.scaled ?? [])]) {
+  for (const id of gone) {
     if (!present.has(id)) throw new Error(`${where}: no line "${id}" on the item`);
   }
   const kept = state.lines.filter((l) => !gone.has(l.line.id));
@@ -57,7 +55,6 @@ export function applyOps(state: ItemState, ops: PreviewOps, where: string): Item
     lines: editLines(state, ops, where),
     quality: ops.quality ?? state.quality,
     catalyst: ops.catalyst ?? (ops.quality === 0 ? null : state.catalyst),
-    scaled: [...state.scaled, ...(ops.scaled ?? [])],
     sockets: ops.sockets ?? state.sockets,
     augments: ops.augments ?? state.augments,
     corrupted: state.corrupted || ops.corrupt === true,
@@ -65,20 +62,66 @@ export function applyOps(state: ItemState, ops: PreviewOps, where: string): Item
   };
 }
 
-export interface StateChain {
-  start: ItemState;
-  steps: { step: number; before: ItemState; after: ItemState; miss: ItemState | null }[];
+/** A later step on a missed item: what it would remove or lock may not be there, so only what is. */
+function carryOps(state: ItemState, ops: PreviewOps, where: string): ItemState {
+  const present = new Set(state.lines.map((l) => l.line.id));
+  const remove = (ops.remove ?? []).filter((id) => present.has(id));
+  const add = (ops.add ?? []).filter((l) => !present.has(l.id) || remove.includes(l.id));
+  const fracture = ops.fracture !== undefined && (present.has(ops.fracture) || add.some((l) => l.id === ops.fracture)) ? ops.fracture : undefined;
+  return applyOps(state, { ...ops, remove, add, fracture }, where);
 }
 
-/** Replays every delta in order; a miss branch forks from the item as it was BEFORE that step. */
+export type StepKind = "main" | "afterMiss" | "optional";
+
+export interface ChainStep {
+  step: number;
+  kind: StepKind;
+  before: ItemState;
+  after: ItemState;
+  miss: ItemState | null;
+  /** The missed item carried through every later step ("continue anyway"); empty without a miss. */
+  missPath: { step: number; state: ItemState }[];
+}
+
+export interface StateChain {
+  start: ItemState;
+  finished: ItemState;
+  steps: ChainStep[];
+}
+
+const kindOf = (s: PreviewStep): StepKind => (s.afterMiss ? "afterMiss" : s.optional ? "optional" : "main");
+
+function missPath(preview: RecipePreview, from: number, miss: ItemState, key: string): ChainStep["missPath"] {
+  let carried = miss;
+  return preview.steps.slice(from + 1).flatMap((s, k) => {
+    // the remedy for this very miss applies as written; another miss's remedy or a gamble does not
+    const remedy = s.afterMiss === true && k === 0;
+    if (!remedy && kindOf(s) !== "main") return [];
+    const where = `${key} step ${s.step} after the miss`;
+    carried = remedy ? applyOps(carried, s, where) : carryOps(carried, s, where);
+    return [{ step: s.step, state: carried }];
+  });
+}
+
+/** Where a remedy step starts: the missed item of the guide step right before it. */
+function missBefore(previous: ChainStep | undefined, step: number, where: string): ItemState {
+  if (!previous?.miss || previous.step !== step - 1) throw new Error(`${where}: afterMiss needs a miss on the step right before`);
+  return previous.miss;
+}
+
+/** Replays every delta in order; misses, remedies and optional gambles fork off the main line. */
 export function stateChain(preview: RecipePreview, key: string): StateChain {
   const start = startState(preview);
   let current = start;
-  const steps = preview.steps.map((s) => {
+  const steps: ChainStep[] = [];
+  preview.steps.forEach((s, i) => {
     const where = `${key} step ${s.step}`;
-    const before = current;
-    current = applyOps(before, s, where);
-    return { step: s.step, before, after: current, miss: s.miss ? applyOps(before, s.miss, `${where} miss`) : null };
+    const kind = kindOf(s);
+    const before = kind === "afterMiss" ? missBefore(steps.at(-1), s.step, where) : current;
+    const after = applyOps(before, s, where);
+    const miss = s.miss ? applyOps(before, s.miss, `${where} miss`) : null;
+    steps.push({ step: s.step, kind, before, after, miss, missPath: miss ? missPath(preview, i, miss, key) : [] });
+    if (kind === "main") current = after;
   });
-  return { start, steps };
+  return { start, finished: current, steps };
 }

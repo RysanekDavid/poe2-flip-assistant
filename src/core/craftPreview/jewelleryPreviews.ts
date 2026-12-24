@@ -90,7 +90,7 @@ const amuletBreachQuality: RecipePreview = {
   start: { rarity: "Rare", lines: [mod("GlobalSpellGemsLevel3"), junkP("p1")] },
   steps: [
     { step: 1, add: [essence("EssenceBreach")] },
-    { step: 2, quality: 34, catalyst: "sibilant-catalyst", scaled: ["GlobalSpellGemsLevel3"] },
+    { step: 2, quality: 34, catalyst: "sibilant-catalyst" },
     { step: 3, add: [desecrated("FireResist7"), target("ColdResist7"), target("IncreasedSpirit5")] },
   ],
 };

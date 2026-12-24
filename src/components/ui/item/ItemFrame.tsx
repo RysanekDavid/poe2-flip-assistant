@@ -25,11 +25,9 @@ interface FrameProps {
   /** Drawn when there is no art, so the header never shows a broken or empty box. */
   glyph?: ReactNode;
   children: ReactNode;
-  /** Header-right control (the planner's "change base"). */
-  action?: ReactNode;
 }
 
-export function ItemFrame({ title, subtitle, rarity, art, glyph, children, action }: FrameProps) {
+export function ItemFrame({ title, subtitle, rarity, art, glyph, children }: FrameProps) {
   const tone = RARITY_TONE[rarity];
   const picture = art ? <img src={art} alt="" className="max-h-full max-w-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,.8)]" /> : glyph;
   return (
@@ -41,7 +39,7 @@ export function ItemFrame({ title, subtitle, rarity, art, glyph, children, actio
           <p className={`text-balance break-words text-base font-semibold leading-tight tracking-wide [font-variant:small-caps] sm:text-lg ${tone.name}`}>{title}</p>
           <p className={`text-xs ${tone.sub}`}>{subtitle}</p>
         </div>
-        {action ?? (picture && <span aria-hidden className="hidden w-6 sm:block" />)}
+        {picture && <span aria-hidden className="hidden w-6 sm:block" />}
       </div>
       <div className="px-2 py-2.5 sm:px-3">{children}</div>
     </div>

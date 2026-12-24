@@ -1,5 +1,6 @@
 import type { ItemView, ItemViewLine, ItemViewProperty, ResolvedPreview } from "../itemView";
 import { comboFor, type CatalogCombo, type CraftCatalog } from "../tools/craftmoves/catalog";
+import { catalystById, matchesCatalyst } from "../tools/planner/catalystTags";
 import { HAND_AUGMENT_TEXT } from "./handText";
 import type { PreviewData } from "./previewData";
 import type { PreviewLine, RecipePreview } from "./schema";
@@ -38,9 +39,13 @@ export function tierOn(combo: CatalogCombo, modId: string): { rank: number; of: 
   return null;
 }
 
-/** Catalyst quality raises the numbers of the mods it matches (rounded down, as the tooltip shows). */
-const scaleNumbers = (text: string, quality: number): string =>
-  text.replace(/\d+(\.\d+)?/g, (n) => String(Math.floor((Number(n) * (100 + quality)) / 100)));
+/** A modifier's text as the item shows it: catalyst quality raises the numbers of the mods whose
+ *  catalog tags it matches (rounded down, as the tooltip shows). */
+export function shownText(cat: CraftCatalog, state: ItemState, line: PreviewLine, text: string): string {
+  if (!state.catalyst || !("mod" in line)) return text;
+  if (!matchesCatalyst(catalystById(state.catalyst), cat.mods[line.mod]!.tags)) return text;
+  return text.replace(/\d+(\.\d+)?/g, (n) => String(Math.floor((Number(n) * (100 + state.quality)) / 100)));
+}
 
 function catalogLine(ctx: Ctx, line: PreviewLine, key: string): Omit<ItemViewLine, "key" | "origin"> {
   if ("junk" in line) return { side: line.junk, text: JUNK_TEXT, tier: null, target: false };
@@ -59,8 +64,7 @@ function viewLine(ctx: Ctx, state: ItemState, { line, fractured }: StateLine, ke
   const base = catalogLine(ctx, line, key);
   const origin: ItemViewLine["origin"] =
     "junk" in line ? (fractured ? "fractured" : "junk") : "hidden" in line ? "hidden" : fractured ? "fractured" : "origin" in line ? (line.origin ?? "explicit") : "explicit";
-  const text = state.scaled.includes(line.id) ? scaleNumbers(base.text, state.quality) : base.text;
-  return { key: line.id, origin, ...base, text };
+  return { key: line.id, origin, ...base, text: shownText(ctx.cat, state, line, base.text) };
 }
 
 function augmentText(ctx: Ctx, id: string): string {
@@ -85,11 +89,8 @@ function openSlots(ctx: Ctx, state: ItemState, lines: ItemViewLine[]): ItemView[
 
 function catalystNote(state: ItemState): string | null {
   if (!state.catalyst) return null;
-  const tag = state.catalyst.split("-")[0] ?? "";
-  const names: Readonly<Record<string, string>> = { tuls: "Cold", xophs: "Fire", eshs: "Lightning", uul: "Physical", sibilant: "Caster" };
-  const kind = names[tag];
-  if (!kind) throw new Error(`catalyst ${state.catalyst}: no quality label`);
-  return `${kind} modifiers`;
+  const tag = catalystById(state.catalyst).tags[0] ?? "";
+  return `${tag.charAt(0).toUpperCase()}${tag.slice(1)} modifiers`;
 }
 
 function view(ctx: Ctx, state: ItemState, key: string): ItemView {
@@ -129,6 +130,12 @@ export function resolvePreview(cat: CraftCatalog, data: PreviewData, preview: Re
   const ctx = context(cat, data, preview, key);
   const chain = stateChain(preview, key);
   const base = view(ctx, chain.start, key);
-  const steps = chain.steps.map((s) => ({ step: s.step, after: view(ctx, s.after, key), miss: s.miss ? view(ctx, s.miss, key) : null }));
-  return { base, exampleBase, steps, finished: steps.at(-1)?.after ?? base };
+  const steps = chain.steps.map((s) => ({
+    step: s.step,
+    kind: s.kind,
+    after: view(ctx, s.after, key),
+    miss: s.miss ? view(ctx, s.miss, key) : null,
+    missPath: s.missPath.map((m) => ({ step: m.step, item: view(ctx, m.state, key) })),
+  }));
+  return { base, exampleBase, steps, finished: view(ctx, chain.finished, key) };
 }

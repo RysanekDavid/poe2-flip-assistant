@@ -1,9 +1,5 @@
 import { getCraftMargins, getMarginHistory, getMaterialPrices, type MaterialPrice } from "../db/craftQueries";
 import { ALL_MATERIALS } from "./craftMaterials";
-import { loadPreviewData } from "./craftPreview/previewData";
-import { resolvePreview } from "./craftPreview/resolve";
-import { loadCraftCatalog } from "./tools/craftmoves/catalog";
-import type { ResolvedPreview } from "./itemView";
 import { priceMaterials } from "./craftLegPricing";
 import { RECIPES, recipePurpose, type CraftRecipe } from "./craftRecipes";
 import { parseStoredReport, rowFreshness } from "./craftReports";
@@ -17,18 +13,6 @@ import type { ProvenanceView } from "./craftProvenance/schema";
  * today's exchange prices for its materials, which need no scan and no POESESSID.
  */
 
-const previews = new Map<string, ResolvedPreview>();
-
-/** Resolved once per process: it only reads committed game data, and the route is polled. */
-function previewOf(r: CraftRecipe): ResolvedPreview {
-  let view = previews.get(r.key);
-  if (!view) {
-    view = resolvePreview(loadCraftCatalog(), loadPreviewData(), r.preview, r.key, !r.base.type);
-    previews.set(r.key, view);
-  }
-  return view;
-}
-
 /** Static (non-priced) recipe metadata the breakdown UI needs alongside the live report. */
 function recipeMeta(r: CraftRecipe) {
   return {
@@ -38,7 +22,6 @@ function recipeMeta(r: CraftRecipe) {
     purpose: recipePurpose(r),
     heroIcon: r.heroIcon ?? null,
     guide: r.guide,
-    preview: previewOf(r),
     baseSpec: { label: r.base.label, note: r.base.note },
     resultSpec: { label: r.result.label, note: r.result.note },
     materialSpecs: r.materials.map((m) => ({

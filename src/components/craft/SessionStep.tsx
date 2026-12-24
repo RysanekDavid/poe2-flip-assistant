@@ -10,7 +10,13 @@ import type { StepItems } from "./recipeStates";
 import { StepItemsPanel } from "./StepItemsPanel";
 
 /** Screens of an inline craft session. */
-export type Screen = { kind: "shop" } | { kind: "step"; idx: number; failed: boolean } | { kind: "outcome"; brick: boolean };
+export type Screen = { kind: "shop" } | { kind: "step"; idx: number; failed: boolean; misses?: number[] } | { kind: "outcome"; brick: boolean };
+
+/** A step screen that keeps only the misses still behind it: stepping back before one forgets it. */
+function stepScreen(idx: number, misses: readonly number[], failed = false): Screen {
+  const behind = misses.filter((m) => m <= idx);
+  return behind.length > 0 ? { kind: "step", idx, failed, misses: behind } : { kind: "step", idx, failed };
+}
 
 /** The materials you slam in this step, front and center with live price + art. */
 function StepMats({ step, matInfo }: { step: GuideStep; matInfo: MatInfoFn }) {
@@ -86,13 +92,14 @@ interface FailPanelProps {
   onFail: string;
   idx: number;
   retry: RetryTarget | null;
+  misses: readonly number[];
   next: Screen;
   prev: Screen;
   go: (s: Screen) => void;
 }
 
 /** The failure branch: what the guide says to do, plus a one-click jump to the step it names. */
-function FailPanel({ onFail, idx, retry, next, prev, go }: FailPanelProps) {
+function FailPanel({ onFail, idx, retry, misses, next, prev, go }: FailPanelProps) {
   return (
     <div className="rounded-md border border-amber-900/60 bg-amber-950/30 p-3 text-sm text-amber-300">
       <p className="mb-2 font-medium">it failed — now what:</p>
@@ -100,7 +107,7 @@ function FailPanel({ onFail, idx, retry, next, prev, go }: FailPanelProps) {
       <div className="mt-3 flex flex-wrap gap-2">
         {retry && (
           <button
-            onClick={() => go({ kind: "step", idx: retry.idx, failed: false })}
+            onClick={() => go(stepScreen(retry.idx, misses))}
             className="rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-600"
           >
             <span aria-hidden="true">↺ </span>
@@ -128,6 +135,7 @@ interface StepNavProps {
   failed: boolean;
   retry: RetryTarget | null;
   go: (s: Screen) => void;
+  misses: readonly number[];
   /** The preview draws a miss for this step, even where the guide has no failure note on it. */
   hasMiss: boolean;
 }
@@ -136,11 +144,15 @@ interface StepNavProps {
 const MISS_WITHOUT_NOTE = "Not the roll you wanted? This step's text and the next one say what to do.";
 
 /** Done / back / failed controls, or the failure branch once "it failed" was pressed. */
-function StepNav({ step, idx, last, failed, retry, go, hasMiss }: StepNavProps) {
+function StepNav({ step, idx, last, failed, retry, go, misses, hasMiss }: StepNavProps) {
   const onFail = step.onFail ?? (hasMiss ? MISS_WITHOUT_NOTE : null);
-  const next: Screen = last ? { kind: "outcome", brick: false } : { kind: "step", idx: idx + 1, failed: false };
-  const prev: Screen = idx === 0 ? { kind: "shop" } : { kind: "step", idx: idx - 1, failed: false };
-  if (failed && onFail) return <FailPanel onFail={onFail} idx={idx} retry={retry} next={next} prev={prev} go={go} />;
+  const finish: Screen = { kind: "outcome", brick: false };
+  const next: Screen = last ? finish : stepScreen(idx + 1, misses);
+  const prev: Screen = idx === 0 ? { kind: "shop" } : stepScreen(idx - 1, misses);
+  if (failed && onFail) {
+    const carried: Screen = last ? finish : stepScreen(idx + 1, [...misses, idx + 1]);
+    return <FailPanel onFail={onFail} idx={idx} retry={retry} misses={misses} next={carried} prev={prev} go={go} />;
+  }
   return (
     <div className="flex items-center gap-2 pt-1">
       <button
@@ -156,7 +168,7 @@ function StepNav({ step, idx, last, failed, retry, go, hasMiss }: StepNavProps) 
         <Check className="h-4 w-4" /> {last ? "done — finish" : "done → next"}
       </button>
       {onFail && (
-        <button onClick={() => go({ kind: "step", idx, failed: true })} className="rounded-md border border-amber-800/60 px-3 py-1.5 text-sm text-amber-400 hover:bg-amber-950/30">
+        <button onClick={() => go(stepScreen(idx, misses, true))} className="rounded-md border border-amber-800/60 px-3 py-1.5 text-sm text-amber-400 hover:bg-amber-950/30">
           ✗ it failed
         </button>
       )}
@@ -170,6 +182,7 @@ interface StepScreenProps {
   idx: number;
   total: number;
   failed: boolean;
+  misses: readonly number[];
   matInfo: MatInfoFn;
   go: (s: Screen) => void;
   /** Audit verdict for this step's materials; null for a step that spends none. */
@@ -181,7 +194,7 @@ interface StepScreenProps {
   liveIcon: string | null;
 }
 
-export function StepScreen({ step, idx, total, failed, matInfo, go, legality, retry, items, liveIcon }: StepScreenProps) {
+export function StepScreen({ step, idx, total, failed, misses, matInfo, go, legality, retry, items, liveIcon }: StepScreenProps) {
   return (
     <div className="space-y-4 p-2 sm:p-4">
       <div className="flex items-center justify-center gap-2 text-xs text-neutral-400">
@@ -200,11 +213,11 @@ export function StepScreen({ step, idx, total, failed, matInfo, go, legality, re
         </div>
         {items && (
           <div className="min-w-0 grow-[2] basis-[32rem]">
-            <StepItemsPanel items={items} failed={failed} liveIcon={liveIcon} />
+            <StepItemsPanel items={items} liveIcon={liveIcon} />
           </div>
         )}
       </div>
-      <StepNav step={step} idx={idx} last={idx === total - 1} failed={failed} retry={retry} go={go} hasMiss={items?.miss != null} />
+      <StepNav step={step} idx={idx} last={idx === total - 1} failed={failed} retry={retry} go={go} misses={misses} hasMiss={items?.hasMiss ?? false} />
     </div>
   );
 }

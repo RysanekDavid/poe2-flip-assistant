@@ -157,7 +157,7 @@ export function CraftSessionInline({ r, ex, icons }: { r: RecipeView; ex: number
   return (
     <GuideRunner
       guide={r.guide}
-      itemsAt={recipeStepItems(r.preview)}
+      itemsAt={r.preview ? recipeStepItems(r.preview) : () => null}
       liveIcon={r.report?.base?.icon ?? null}
       screen={s.screen}
       go={s.setScreen}

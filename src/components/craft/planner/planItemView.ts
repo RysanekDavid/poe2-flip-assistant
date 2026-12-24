@@ -54,16 +54,30 @@ export function planItemView(state: ItemStateView, plan: PlanResponse): ItemView
 export function planStepItems(plan: PlanResponse): StepItemsFn {
   // guide phase i is the unrolled plan step i
   const partOf = plan.guide.phases.flatMap((phase, i) => phase.steps.map(() => ({ i, clicks: phase.steps.length })));
-  return (idx) => {
+  const partAt = (idx: number): { i: number; clicks: number } => {
     const part = partOf[idx];
-    const step = part ? plan.steps[part.i] : undefined;
-    if (!part || !step) throw new Error(`planner: guide step ${idx + 1} has no plan step`);
-    const before = plan.steps[part.i - 1];
-    return {
-      now: before ? planItemView(before.after, plan) : null,
-      after: planItemView(step.after, plan),
-      miss: null,
-      afterLabel: part.clicks > 1 ? "after this part" : "after this step",
-    };
+    if (!part || !plan.steps[part.i]) throw new Error(`planner: guide step ${idx + 1} has no plan step`);
+    return part;
+  };
+  const before = (i: number): ItemView | null => {
+    const step = plan.steps[i - 1];
+    return step ? planItemView(step.after, plan) : null;
+  };
+  const unknown = { next: null, missed: false, hasMiss: false } as const;
+  return ({ idx, failed, misses }) => {
+    const part = partAt(idx);
+    const unit = part.clicks > 1 ? "part" : "step";
+    const nextLabel = `after this ${unit}`;
+    const lost = misses.find((m) => m <= idx);
+    if (lost !== undefined) {
+      const note = "You carried on after a miss — the plan does not know what you rolled.";
+      return { ...unknown, now: before(partAt(lost - 1).i), nowLabel: `before the miss at step ${lost}`, nextLabel, note };
+    }
+    const now = before(part.i);
+    // mid-part the item has already moved on from the part's start state, so say which one this is
+    const nowLabel = part.clicks > 1 || failed ? `before this ${unit}` : "your item now";
+    const note = now ? null : "The plan draws nothing before its first step — you start from the bought base.";
+    if (failed) return { ...unknown, now, nowLabel, nextLabel, note };
+    return { ...unknown, now, nowLabel, next: planItemView(plan.steps[part.i]!.after, plan), nextLabel, note: null };
   };
 }

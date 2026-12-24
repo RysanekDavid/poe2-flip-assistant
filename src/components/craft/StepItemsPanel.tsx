@@ -13,28 +13,37 @@ export function LabelledItem({ label, tone = "text-neutral-400", children }: { l
   );
 }
 
-export function StepItemsPanel({ items, failed, liveIcon }: { items: StepItems; failed: boolean; liveIcon: string | null }) {
-  const missed = failed ? items.miss : null;
-  const next = missed ?? items.after;
-  if (items.now && sameItem(items.now, next)) {
+function Note({ text }: { text: string | null }) {
+  return text ? <p className="w-full text-center text-sm text-neutral-400">{text}</p> : null;
+}
+
+export function StepItemsPanel({ items, liveIcon }: { items: StepItems; liveIcon: string | null }) {
+  const { now, next } = items;
+  const unchanged = now !== null && next !== null && sameItem(now, next);
+  // one window when there is only one thing to say: nothing changes, or the outcome is unknown
+  if (unchanged || (now && !next)) {
     return (
-      <div className="mx-auto flex max-w-sm">
-        <LabelledItem label={failed ? "your item now" : "your item — this step doesn't change it"}>
-          <ItemWindow item={next} liveIcon={liveIcon} />
+      <div className="mx-auto flex max-w-sm flex-wrap justify-center gap-2">
+        <LabelledItem label={unchanged && !items.missed ? "your item — this step doesn't change it" : items.nowLabel}>
+          <ItemWindow item={now} liveIcon={liveIcon} />
         </LabelledItem>
+        <Note text={items.note} />
       </div>
     );
   }
   return (
     <div className="flex flex-wrap items-start justify-center gap-3">
-      {items.now && (
-        <LabelledItem label="your item now">
-          <ItemWindow item={items.now} liveIcon={liveIcon} />
+      {now && (
+        <LabelledItem label={items.nowLabel}>
+          <ItemWindow item={now} liveIcon={liveIcon} />
         </LabelledItem>
       )}
-      <LabelledItem label={missed ? "if it missed" : items.afterLabel} tone={missed ? "text-amber-300" : "text-emerald-300"}>
-        <ItemWindow item={next} previous={items.now} liveIcon={liveIcon} />
-      </LabelledItem>
+      {next && (
+        <LabelledItem label={items.nextLabel} tone={items.missed ? "text-amber-300" : "text-emerald-300"}>
+          <ItemWindow item={next} previous={now} liveIcon={liveIcon} />
+        </LabelledItem>
+      )}
+      <Note text={items.note} />
     </div>
   );
 }

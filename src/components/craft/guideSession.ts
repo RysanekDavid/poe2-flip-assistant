@@ -9,7 +9,7 @@ import type { Screen } from "./SessionStep";
 
 const screenSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("shop") }),
-  z.object({ kind: z.literal("step"), idx: z.number().int().nonnegative(), failed: z.boolean() }),
+  z.object({ kind: z.literal("step"), idx: z.number().int().nonnegative(), failed: z.boolean(), misses: z.array(z.number().int().positive()).optional() }),
   z.object({ kind: z.literal("outcome"), brick: z.boolean() }),
 ]);
 const storedSchema = z.object({ key: z.string(), screen: screenSchema });

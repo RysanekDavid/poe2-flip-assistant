@@ -65,11 +65,9 @@ interface Props {
   previous?: ItemView | null;
   /** Live art for a base with no self-hosted icon (a comparable listing's). */
   liveIcon?: string | null;
-  /** The popover form: no property block, chips or free slots. */
-  brief?: boolean;
 }
 
-export function ItemWindow({ item, previous = null, liveIcon = null, brief = false }: Props) {
+export function ItemWindow({ item, previous = null, liveIcon = null }: Props) {
   const diff: ItemDiff = diffItems(previous, item);
   const title = item.name ?? item.baseName;
   const subtitle = `${item.rarity} ${singular(item.itemClass)}${item.name ? ` · ${item.baseName}` : ""}`;
@@ -81,7 +79,7 @@ export function ItemWindow({ item, previous = null, liveIcon = null, brief = fal
       art={itemArtSrc(item.baseName, liveIcon)}
       glyph={<ClassGlyph itemClass={item.itemClass} className="h-9 w-9" />}
     >
-      {!brief && <Stats item={item} />}
+      <Stats item={item} />
       <Sockets item={item} />
       {item.implicits.length > 0 && (
         <>
@@ -94,7 +92,7 @@ export function ItemWindow({ item, previous = null, liveIcon = null, brief = fal
         </>
       )}
       <Separator />
-      <ItemLines lines={item.lines} open={item.open} diff={diff} brief={brief} />
+      <ItemLines lines={item.lines} open={item.open} diff={diff} />
       {(item.corrupted || item.sanctified) && <Separator />}
       {item.sanctified && <p className="text-center text-sm font-semibold text-amber-200">Sanctified</p>}
       {item.corrupted && <p className="text-center text-sm font-semibold text-red-400">Corrupted</p>}

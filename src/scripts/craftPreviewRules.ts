@@ -5,6 +5,7 @@
  */
 import type { CraftRecipe, GuideStep, RecipeLegSpec, RecipeStatSpec } from "../core/craftRecipes";
 import type { PreviewData } from "../core/craftPreview/previewData";
+import { shownText } from "../core/craftPreview/resolve";
 import type { PreviewStep, RecipePreview } from "../core/craftPreview/schema";
 import type { ItemState, StateLine } from "../core/craftPreview/state";
 import { comboFor, type CraftCatalog } from "../core/tools/craftmoves/catalog";
@@ -132,7 +133,7 @@ function textLines(ctx: RuleCtx, base: string, state: ItemState): TextLine[] {
     const text = "mod" in l.line ? ctx.cat.mods[l.line.mod]!.text : "runeMod" in l.line ? ctx.data.runeMods[l.line.runeMod]!.text : null;
     if (text === null) return [];
     const origin = l.fractured ? "fractured" : "origin" in l.line ? (l.line.origin ?? "explicit") : "explicit";
-    const shown = state.scaled.includes(l.line.id) ? text.replace(/\d+/g, (n) => String(Math.floor((Number(n) * (100 + state.quality)) / 100))) : text;
+    const shown = shownText(ctx.cat, state, l.line, text);
     return shown.split("\n").map((t) => ({ text: t, origin }));
   });
   return [...implicits, ...mods];

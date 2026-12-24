@@ -26,8 +26,7 @@ const opsShape = {
   remove: z.array(z.string()).optional(),
   fracture: z.string().optional(),
   quality: z.number().int().min(0).max(70).optional(),
-  catalyst: z.string().optional(), // entity id of the catalyst the quality came from
-  scaled: z.array(z.string()).optional(), // lines whose numbers that catalyst quality raises
+  catalyst: z.string().optional(), // catalyst id the quality came from: its matching mods are raised
   sockets: z.number().int().min(0).max(3).optional(),
   augments: z.array(z.string()).optional(), // replaces what is socketed
   corrupt: z.literal(true).optional(),
@@ -41,6 +40,10 @@ export const previewStepSchema = z
     ...opsShape,
     step: z.number().int().positive(), // 1-based index into the flattened guide
     miss: previewOpsSchema.optional(), // the item when this step goes wrong, if the guide says
+    noMiss: z.string().min(1).optional(), // why a step with a failure note draws no missed item
+    unchanged: z.string().min(1).optional(), // why a step that spends materials leaves the item as it was
+    afterMiss: z.literal(true).optional(), // taken only when the step before missed: starts from that miss
+    optional: z.literal(true).optional(), // a gamble the finished item does not include
   })
   .strict();
 

@@ -15,7 +15,8 @@ export interface RecipeView {
   purpose: CraftPurpose; // "use" = craft-to-use: never scanned, no margin
   heroIcon: string | null;
   guide: CraftGuide;
-  preview: ResolvedPreview; // the item through the craft, resolved on the server
+  // the item through the craft, from /api/craft/previews; null until it arrives (or if it failed)
+  preview: ResolvedPreview | null;
   // sources, verified patch, staleness, step legality and the hit rate the EV uses (calibrated)
   provenance: ProvenanceView;
   baseSpec: { label: string; note: string };
