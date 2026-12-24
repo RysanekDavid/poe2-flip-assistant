@@ -75,6 +75,10 @@ Every trade2 data request (craft, snipe, mod pool) and the official patch watche
 themselves with it and refuse to run without it, so the deployment preflight rejects a blank
 contact before it builds or switches a release, whether or not the patch watcher is enabled.
 
+The poller also checks the RePoE index for a newer game data version every 6 hours, with the same
+contact. Optional settings: `GAME_DATA_WATCH_ENABLED` (default `true`) and `GAME_DATA_INTERVAL_MIN`
+(default `360`, minimum `60`).
+
 On an existing server, preserve `.env.local` and create `.coach.env` from its dedicated example.
 **Never overwrite it from the example:** preserving `AUTH_SECRET` keeps sessions valid and
 preserving `SECRET_KEY` keeps the stored POESESSIDs decryptable. Rotate any API key that has

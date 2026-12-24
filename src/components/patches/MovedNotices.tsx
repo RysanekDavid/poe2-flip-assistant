@@ -1,24 +1,18 @@
 import { ExternalLink, Info } from "lucide-react";
-
-/** The only place GGG publishes PoE2 patch notes since 1.0.0. Linked for the reader, never fetched. */
-export const NEW_PATCH_NOTES_URL = "https://pathofexile2.com/community/patch-notes";
+import { NEW_PATCH_NOTES_URL } from "../../lib/gameDataContract";
 
 const LINK_CLASS = "inline-flex items-center gap-1 text-sky-300 hover:text-sky-200 hover:underline";
 
-/** Persistent board-level context: why the newest official notes are not summarized here. */
-export function PatchesMovedBanner() {
+/** What the list does and does not cover, and where GGG publishes the notes themselves. */
+export function PatchesSourceLine() {
   return (
-    <div role="note" className="flex items-start gap-2 rounded-md border border-line bg-neutral-900/70 p-3 text-sm text-neutral-300">
-      <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
-      <p>
-        Since 1.0.0, GGG publishes PoE2 patch notes only on{" "}
-        <a href={NEW_PATCH_NOTES_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-          pathofexile2.com/community/patch-notes
-          <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-        </a>
-        . Summaries here cover older notes and hotfixes still posted on the forum.
-      </p>
-    </div>
+    <p className="text-sm text-neutral-400">
+      Game data entries cover items only, not skill balance.{" "}
+      <a href={NEW_PATCH_NOTES_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+        Official patch notes
+        <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+      </a>
+    </p>
   );
 }
 

@@ -17,6 +17,7 @@ export const SUBSYSTEM_NAMES = [
   "unique-values",
   "lineage-values",
   "unique-trade-values",
+  "game-data",
   "patch-notes",
   "patch-summary",
   "league-watch",
@@ -39,7 +40,7 @@ export interface SubsystemSpec {
 /** The slice of config the registry reads — injectable so tests can flip loops on and off. */
 export type SubsystemConfig = Pick<
   typeof config,
-  "pollIntervalMin" | "autoSnipe" | "craftMargin" | "balanceIntervalMin" | "patchNotes" | "snipeOutcomes" | "leagueStart" | "uniqueTradeValues"
+  "pollIntervalMin" | "autoSnipe" | "craftMargin" | "balanceIntervalMin" | "patchNotes" | "gameData" | "snipeOutcomes" | "leagueStart" | "uniqueTradeValues"
 >;
 
 /** Mirrors the league watcher's fixed 6h check; kept here so the registry has no poller import. */
@@ -73,6 +74,7 @@ export function subsystemSpecs(cfg: SubsystemConfig = config): Record<SubsystemN
     "unique-values": { label: "Unique prices", hint: "poe2scout unique-price cache (item_values), refreshed at most every 6h per polled league — values showcase gear and Farm boss uniques.", perLeague: true, expectedSec: SCOUT_VALUES_INTERVAL_SEC, enabled: true },
     "lineage-values": { label: "Lineage gem prices", hint: "poe2scout lineage-support-gem prices (item_values), refreshed at most every 6h per polled league on their own age — Farm boss lineage drops.", perLeague: true, expectedSec: SCOUT_VALUES_INTERVAL_SEC, enabled: true },
     "unique-trade-values": { label: "Unique trade prices", hint: `trade2 fallback prices for the curated Farm boss uniques poe2scout has no price for: default league only, under the owner's POESESSID, ≤${cfg.uniqueTradeValues.maxSearchesPerHour} searches/h (one search + one 10-listing fetch per unique), each unique re-searched at most every ${cfg.uniqueTradeValues.refreshHours}h. Stays off ("never") until the owner saves a POESESSID. Red = no DATA_SOURCE_CONTACT, the cookie expired (403), no exchange rates, a curated name trade2 does not know, or every search failed.`, perLeague: false, expectedSec: UNIQUE_TRADE_TICK_MIN * 60, enabled: cfg.uniqueTradeValues.enabled },
+    "game-data": { label: "Game data updates", hint: "Reads the RePoE index for a newer game data version; on one, records what changed in item data (Patch notes tab) and alerts once. Red = RePoE unreachable, no DATA_SOURCE_CONTACT, or its export shape changed.", perLeague: false, expectedSec: cfg.gameData.intervalMin * 60, enabled: cfg.gameData.enabled },
     "patch-notes": { label: "Patch notes", hint: "Official PoE2 patch-notes watcher feeding Coach patch reviews.", perLeague: false, expectedSec: cfg.patchNotes.intervalMin * 60, enabled: cfg.patchNotes.enabled },
     "patch-summary": { label: "Patch summaries", hint: "Queued patch threads summarized by Coach (AI), then announced once as a PATCH alert. Red = Coach unreachable or rejecting; jobs back off and retry.", perLeague: false, expectedSec: cfg.patchNotes.intervalMin * 60, enabled: cfg.patchNotes.enabled },
     "league-watch": { label: "League watcher", hint: "GGG's trade2 league list (cached 1h, last good list kept on failure) + our exchange history: the listed softcore challenge league with the most Divine traded over 24h is the derived current league. Red = the list could not be refreshed (its age is in the error) or is unavailable with nothing cached.", perLeague: false, expectedSec: LEAGUE_WATCH_SEC, enabled: true },

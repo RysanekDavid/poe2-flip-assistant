@@ -150,7 +150,8 @@ async function assertReviewSurvivesPointerResync(db: Database.Database, root: st
   const unchanged = await syncPatchNotes(syncOptions(db, root, [
     notModified(), response(pointerHtml, "ptr-1"), notModified(),
   ]));
-  assert.equal(patchSyncProblem(unchanged), null);
+  assert.equal(patchSyncProblem(unchanged), null, "nothing new on the forum is not a failure");
+  assertSourceHealthy(db);
   assert.equal(officialPatch(POINTER_THREAD, db)?.disposition, "no_gameplay_impact");
   const edited = pointerHtml.replace("going forward.", "going forward. Thank you!");
   const resync = await syncPatchNotes(syncOptions(db, root, [

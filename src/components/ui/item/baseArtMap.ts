@@ -26,47 +26,51 @@ import art22 from "../../../assets/items/bases/breachlord-ring-xoph.webp";
 import art23 from "../../../assets/items/bases/corona-amulet.webp";
 import art24 from "../../../assets/items/bases/crimson-amulet.webp";
 import art25 from "../../../assets/items/bases/diamond-jewel.webp";
-import art26 from "../../../assets/items/bases/emerald-jewel.webp";
-import art27 from "../../../assets/items/bases/emerald-ring.webp";
-import art28 from "../../../assets/items/bases/forking-belt.webp";
-import art29 from "../../../assets/items/bases/gold-amulet.webp";
-import art30 from "../../../assets/items/bases/gold-ring.webp";
-import art31 from "../../../assets/items/bases/heist-amulet1.webp";
-import art32 from "../../../assets/items/bases/heist-amulet2.webp";
-import art33 from "../../../assets/items/bases/invoking-belt.webp";
-import art34 from "../../../assets/items/bases/iron-ring.webp";
-import art35 from "../../../assets/items/bases/jade-amulet.webp";
-import art36 from "../../../assets/items/bases/lake-ring1.webp";
-import art37 from "../../../assets/items/bases/lake-ring2.webp";
-import art38 from "../../../assets/items/bases/lake-ring3.webp";
-import art39 from "../../../assets/items/bases/lake-ring4.webp";
-import art40 from "../../../assets/items/bases/lament-amulet.webp";
-import art41 from "../../../assets/items/bases/lapis-amulet.webp";
-import art42 from "../../../assets/items/bases/lazuli-ring.webp";
-import art43 from "../../../assets/items/bases/lunar-amulet.webp";
-import art44 from "../../../assets/items/bases/mirror-ring.webp";
-import art45 from "../../../assets/items/bases/pearl-ring.webp";
-import art46 from "../../../assets/items/bases/pearlescent-amulet.webp";
-import art47 from "../../../assets/items/bases/portent-amulet.webp";
-import art48 from "../../../assets/items/bases/prismatic-ring.webp";
-import art49 from "../../../assets/items/bases/ruby-jewel.webp";
-import art50 from "../../../assets/items/bases/ruby-ring.webp";
-import art51 from "../../../assets/items/bases/sapphire-jewel.webp";
-import art52 from "../../../assets/items/bases/sapphire-ring.webp";
-import art53 from "../../../assets/items/bases/sinew-belt.webp";
-import art54 from "../../../assets/items/bases/solar-amulet.webp";
-import art55 from "../../../assets/items/bases/special-emerald-jewel.webp";
-import art56 from "../../../assets/items/bases/special-ruby-jewel.webp";
-import art57 from "../../../assets/items/bases/special-sapphire-jewel.webp";
-import art58 from "../../../assets/items/bases/stalking-belt.webp";
-import art59 from "../../../assets/items/bases/stellar-amulet.webp";
-import art60 from "../../../assets/items/bases/timelost-diamond-jewel.webp";
-import art61 from "../../../assets/items/bases/topaz-ring.webp";
-import art62 from "../../../assets/items/bases/unset-ring.webp";
+import art26 from "../../../assets/items/bases/distorted-amulet.webp";
+import art27 from "../../../assets/items/bases/emerald-jewel.webp";
+import art28 from "../../../assets/items/bases/emerald-ring.webp";
+import art29 from "../../../assets/items/bases/forking-belt.webp";
+import art30 from "../../../assets/items/bases/gold-amulet.webp";
+import art31 from "../../../assets/items/bases/gold-ring.webp";
+import art32 from "../../../assets/items/bases/heist-amulet1.webp";
+import art33 from "../../../assets/items/bases/heist-amulet2.webp";
+import art34 from "../../../assets/items/bases/invoking-belt.webp";
+import art35 from "../../../assets/items/bases/iron-ring.webp";
+import art36 from "../../../assets/items/bases/jade-amulet.webp";
+import art37 from "../../../assets/items/bases/lake-ring1.webp";
+import art38 from "../../../assets/items/bases/lake-ring2.webp";
+import art39 from "../../../assets/items/bases/lake-ring3.webp";
+import art40 from "../../../assets/items/bases/lake-ring4.webp";
+import art41 from "../../../assets/items/bases/lament-amulet.webp";
+import art42 from "../../../assets/items/bases/lapis-amulet.webp";
+import art43 from "../../../assets/items/bases/lazuli-ring.webp";
+import art44 from "../../../assets/items/bases/lunar-amulet.webp";
+import art45 from "../../../assets/items/bases/mirror-ring.webp";
+import art46 from "../../../assets/items/bases/pearl-ring.webp";
+import art47 from "../../../assets/items/bases/pearlescent-amulet.webp";
+import art48 from "../../../assets/items/bases/portent-amulet.webp";
+import art49 from "../../../assets/items/bases/prismatic-ring.webp";
+import art50 from "../../../assets/items/bases/rogue-exile-amulet1.webp";
+import art51 from "../../../assets/items/bases/rogue-exile-amulet2.webp";
+import art52 from "../../../assets/items/bases/ruby-jewel.webp";
+import art53 from "../../../assets/items/bases/ruby-ring.webp";
+import art54 from "../../../assets/items/bases/sapphire-jewel.webp";
+import art55 from "../../../assets/items/bases/sapphire-ring.webp";
+import art56 from "../../../assets/items/bases/sinew-belt.webp";
+import art57 from "../../../assets/items/bases/solar-amulet.webp";
+import art58 from "../../../assets/items/bases/special-emerald-jewel.webp";
+import art59 from "../../../assets/items/bases/special-ruby-jewel.webp";
+import art60 from "../../../assets/items/bases/special-sapphire-jewel.webp";
+import art61 from "../../../assets/items/bases/stalking-belt.webp";
+import art62 from "../../../assets/items/bases/stellar-amulet.webp";
+import art63 from "../../../assets/items/bases/timelost-diamond-jewel.webp";
+import art64 from "../../../assets/items/bases/topaz-ring.webp";
+import art65 from "../../../assets/items/bases/twisted-amulet.webp";
+import art66 from "../../../assets/items/bases/unset-ring.webp";
 
 export const BASE_ART: Readonly<Record<string, string>> = {
   "Absent Amulet": art0.src,
-  "Abyssal Signet": art34.src,
+  "Abyssal Signet": art35.src,
   "Amber Amulet": art1.src,
   "Amethyst Ring": art2.src,
   "Azure Amulet": art3.src,
@@ -76,62 +80,68 @@ export const BASE_ART: Readonly<Record<string, string>> = {
   "Corona Amulet": art23.src,
   "Crimson Amulet": art24.src,
   "Diamond": art25.src,
+  "Distorted Amulet": art26.src,
   "Double Belt": art11.src,
-  "Dusk Amulet": art31.src,
-  "Dusk Ring": art36.src,
-  "Emerald": art26.src,
-  "Emerald Ring": art27.src,
+  "Dusk Amulet": art32.src,
+  "Dusk Ring": art37.src,
+  "Emerald": art27.src,
+  "Emerald Ring": art28.src,
+  "Enriched Bloodstone Amulet": art51.src,
+  "Enriched Crimson Amulet": art50.src,
   "Fine Belt": art14.src,
-  "Forking Belt": art28.src,
-  "Gloam Amulet": art31.src,
-  "Gloam Ring": art37.src,
-  "Gold Amulet": art29.src,
-  "Gold Ring": art30.src,
+  "Forking Belt": art29.src,
+  "Gloam Amulet": art32.src,
+  "Gloam Ring": art38.src,
+  "Gold Amulet": art30.src,
+  "Gold Ring": art31.src,
   "Grasping Ring": art19.src,
   "Heavy Belt": art12.src,
-  "Invoking Belt": art33.src,
-  "Iron Ring": art34.src,
-  "Jade Amulet": art35.src,
+  "Invoking Belt": art34.src,
+  "Iron Ring": art35.src,
+  "Jade Amulet": art36.src,
   "Kinetic Ring": art21.src,
-  "Lament Amulet": art40.src,
-  "Lapis Amulet": art41.src,
-  "Lazuli Ring": art42.src,
+  "Lament Amulet": art41.src,
+  "Lapis Amulet": art42.src,
+  "Lazuli Ring": art43.src,
   "Linen Belt": art5.src,
+  "Loaded Belt": art14.src,
   "Long Belt": art7.src,
-  "Lunar Amulet": art43.src,
+  "Lunar Amulet": art44.src,
   "Mail Belt": art10.src,
   "Mnemonic Ring": art18.src,
   "Oneiric Ring": art17.src,
   "Ornate Belt": art9.src,
-  "Pearl Ring": art45.src,
-  "Pearlescent Amulet": art46.src,
-  "Penumbra Amulet": art32.src,
-  "Penumbra Ring": art38.src,
+  "Pearl Ring": art46.src,
+  "Pearlescent Amulet": art47.src,
+  "Penumbra Amulet": art33.src,
+  "Penumbra Ring": art39.src,
   "Plate Belt": art8.src,
-  "Portent Amulet": art47.src,
-  "Prismatic Ring": art48.src,
+  "Portent Amulet": art48.src,
+  "Prismatic Ring": art49.src,
   "Rawhide Belt": art4.src,
   "Refined Breach Ring": art16.src,
-  "Ring": art44.src,
-  "Ruby": art49.src,
-  "Ruby Ring": art50.src,
+  "Ring": art45.src,
+  "Ruby": art52.src,
+  "Ruby Ring": art53.src,
   "Runemastered Heavy Belt": art12.src,
   "Runemastered Veridical Chain": art15.src,
-  "Sapphire": art51.src,
-  "Sapphire Ring": art52.src,
-  "Sinew Belt": art53.src,
-  "Solar Amulet": art54.src,
-  "Stalking Belt": art58.src,
-  "Stellar Amulet": art59.src,
-  "Tenebrous Amulet": art32.src,
-  "Tenebrous Ring": art39.src,
-  "Time-Lost Diamond": art60.src,
-  "Time-Lost Emerald": art55.src,
-  "Time-Lost Ruby": art56.src,
-  "Time-Lost Sapphire": art57.src,
-  "Topaz Ring": art61.src,
-  "Two-Stone Ring": art34.src,
-  "Unset Ring": art62.src,
+  "Sapphire": art54.src,
+  "Sapphire Ring": art55.src,
+  "Scarlet Pendant": art15.src,
+  "Sinew Belt": art56.src,
+  "Solar Amulet": art57.src,
+  "Stalking Belt": art61.src,
+  "Stellar Amulet": art62.src,
+  "Tenebrous Amulet": art33.src,
+  "Tenebrous Ring": art40.src,
+  "Time-Lost Diamond": art63.src,
+  "Time-Lost Emerald": art58.src,
+  "Time-Lost Ruby": art59.src,
+  "Time-Lost Sapphire": art60.src,
+  "Topaz Ring": art64.src,
+  "Twisted Amulet": art65.src,
+  "Two-Stone Ring": art35.src,
+  "Unset Ring": art66.src,
   "Utility Belt": art13.src,
   "Veridical Chain": art15.src,
   "Vitalic Ring": art22.src,

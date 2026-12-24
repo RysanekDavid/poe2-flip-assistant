@@ -78,8 +78,11 @@ function fixtures(cat: CraftCatalog): Record<TargetRarity, ItemState> {
   };
 }
 
-/** KB §4 names these as the regular-tier essences that target a Rare like a Perfect one. */
-const RARE_TIER_ESSENCE = /^Essence of (Delirium|Horror|Hysteria|Insanity|the Abyss|the Breach)$/;
+/**
+ * KB §4 names these as the regular-tier essences that target a Rare like a Perfect one. 1.0.1 added
+ * Essence of the Sanguar and Bloodbound Essence, whose own item text says "left click a Rare item".
+ */
+const RARE_TIER_ESSENCE = /^(Essence of (Delirium|Horror|Hysteria|Insanity|the Abyss|the Breach|the Sanguar)|Bloodbound Essence)$/;
 
 function essenceRuleFor(name: string): string {
   if (name.startsWith("Perfect ") || RARE_TIER_ESSENCE.test(name)) return "essence-perfect";

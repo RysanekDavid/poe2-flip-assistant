@@ -32,7 +32,8 @@ This is the working contract for coding agents and contributors. `README.md` cov
 | Recipe audit | `npm run craft:audit-recipes`, then commit `src/data/poe2/craft/recipe-audit.json` |
 | CX price shadow vs ninja | `npm run cx:shadow-report -- [--league "…"] [--hours 168] [--json]` (same data: owner-only `GET /api/system/cx-shadow`) |
 | Patch notes | `npm run patch:sync` · `patch:review` · `patch:summarize` |
-| Patch notes source | Forum 2212 only; since 1.0.0 (2026-12-08) it holds a pointer to `pathofexile2.com/community/patch-notes`, which must never be fetched or scraped (ToU, `robots.txt`). Pointers are stored as `official_patch.moved_url`. |
+| Patch notes source | Forum 2212 only; since 1.0.0 (2026-12-08) it holds a pointer to `pathofexile2.com/community/patch-notes`, which must never be fetched or scraped (ToU, `robots.txt`). Pointers are stored as `official_patch.moved_url`. Official notes reach the app only as owner-pasted text (Patch notes tab › Add patch notes; `POST /api/patches/paste`, thread ids from `PASTED_THREAD_BASE`, never fetched). |
+| Game data updates | Poller job `game-data` (`GAME_DATA_WATCH_ENABLED`, `GAME_DATA_INTERVAL_MIN` default 360) reads the RePoE index; a newer version is diffed in a child process, stored in `game_data_update`, shown in the Patch notes tab and alerted once. `npm run build:game-data-seed` built the committed 1.0.0 → 1.0.1 seed. |
 | Craft route mining | `npm run research:validate` (schemas + cross-checks for `docs/research/craft-mining/**`, `src/data/poe2/craft/{routes,priors}`) |
 
 CI (`.github/workflows/deploy.yml`) runs the following. Run every one of them before you call a
