@@ -49,7 +49,7 @@ async function testGate(): Promise<void> {
   assert.equal((await paste({ ...VALID, text: "a".repeat(200_001) })).status, 400, "character cap");
   assert.equal((await paste("x".repeat(1_000_001))).status, 413);
   assert.equal((await paste("{not json")).status, 400);
-  assert.equal(listPatches(10, null).length, 0, "nothing rejected was stored");
+  assert.equal(listPatches().length, 0, "nothing rejected was stored");
 
   const cross = await middleware(new NextRequest("http://localhost/api/patches/paste", {
     method: "POST",
@@ -104,10 +104,10 @@ async function testPipeline(): Promise<void> {
   assert.equal(alerts().length, 1);
 
   assert.equal((await paste({ ...VALID, version: "1.0.2" })).body.threadId, threadId + 1);
-  assert.deepEqual(listPatches(10, null).map((p) => p.versionText), ["1.0.2", "1.0.1"]);
+  assert.deepEqual(listPatches().map((p) => p.versionText), ["1.0.2", "1.0.1"]);
 
   assert.equal((await paste({ ...VALID, version: "1.0.0", publishedOn: "2026-12-08" })).status, 200);
-  assert.deepEqual(listPatches(10, null).map((p) => p.versionText), ["1.0.2", "1.0.1", "1.0.0"], "a backfill sorts by its date");
+  assert.deepEqual(listPatches().map((p) => p.versionText), ["1.0.2", "1.0.1", "1.0.0"], "a backfill sorts by its date");
   assert.equal(patchDetail(threadId + 2)?.publishedAt, "2026-12-08T12:00:00.000Z");
   await drainPatchSummaries({ fetchImpl: coach });
   assert.deepEqual(alerts().map((a) => a.itemId), [`patch:${threadId}`, `patch:${threadId + 1}`], "a backfill is not news");

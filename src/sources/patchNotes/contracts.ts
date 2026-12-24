@@ -5,8 +5,8 @@ export const PATCH_SOURCE_ID = "ggg_poe2_patch_notes" as const;
 // 2233 French, 2243 Spanish. 2212 "Early Access Patch Notes" is the English PoE2 source.
 export const PATCH_FORUM_ID = "2212" as const;
 /**
- * Notes the owner pastes from the official site have no forum thread. They take ids from this range:
- * far above forum thread ids (~4 million today), and never fetched by the watcher.
+ * Notes without a forum thread (pasted by the owner, or mirrored from poe2db) take ids from this
+ * range: far above forum thread ids (~4 million today), and never fetched by the forum watcher.
  */
 export const PASTED_THREAD_BASE = 1_000_000_000;
 export const PATCH_INDEX_URL = `https://www.pathofexile.com/forum/view-forum/${PATCH_FORUM_ID}` as const;

@@ -100,6 +100,7 @@ const CFG: SubsystemConfig = {
   balanceIntervalMin: 0,
   patchNotes: { ...config.patchNotes, enabled: true, intervalMin: 30 },
   gameData: { ...config.gameData, enabled: true },
+  patchMirror: { ...config.patchMirror, enabled: true },
   snipeOutcomes: { ...config.snipeOutcomes, enabled: true },
   leagueStart: { ...config.leagueStart, backfillEnabled: true },
   uniqueTradeValues: { ...config.uniqueTradeValues, enabled: true },

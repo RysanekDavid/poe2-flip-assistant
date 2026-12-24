@@ -5,6 +5,7 @@ import { config } from "../config/env";
 import { hashPasswordSync, genApiKey } from "../auth/credentials";
 import { migratePatchProvenance } from "./sourceMigrations";
 import { migratePatchSummaries } from "./patchSummaryMigrations";
+import { migratePatchMirror } from "./patchMirrorMigrations";
 import { migrateGameData } from "./gameDataMigrations";
 import { migrateLeagueScope, seedLeagueRegistry } from "./leagueMigrations";
 import { ensureCxTables } from "./cxMigrations";
@@ -48,6 +49,7 @@ export function runMigrations(conn: Database.Database): void {
   ensureColumns(conn, "cx_edge_outcomes", CX_EDGE_DETAIL_COLUMNS);
   migratePatchProvenance(conn);
   migratePatchSummaries(conn); // after provenance: it may retire official_patch rows first
+  migratePatchMirror(conn); // after provenance: it registers a source in source_registry
   migrateGameData(conn);
 
   ensureAdditiveColumns(conn);

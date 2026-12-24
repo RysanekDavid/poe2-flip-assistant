@@ -149,8 +149,8 @@ def _review_is_ready(row: tuple[object, ...], active_sha: str) -> bool:
         return True
     if disposition != "data_refreshed":
         return False
-    # Pasted notes have no forum thread id the coverage baseline could ever move past, so their
-    # recorded review must outlive later snapshot refreshes.
+    # Pasted and mirrored notes have no forum thread id the coverage baseline could ever move past,
+    # so their recorded review must outlive later snapshot refreshes.
     pasted = isinstance(thread_id, int) and thread_id >= PASTED_THREAD_BASE
     return pasted or catalog_sha == active_sha
 

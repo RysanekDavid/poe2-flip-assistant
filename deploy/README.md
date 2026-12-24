@@ -79,6 +79,10 @@ The poller also checks the RePoE index for a newer game data version every 6 hou
 contact. Optional settings: `GAME_DATA_WATCH_ENABLED` (default `true`) and `GAME_DATA_INTERVAL_MIN`
 (default `360`, minimum `60`).
 
+The poller reads the patch notes text, hotfixes included, from poe2db.tw version pages every hour,
+with the same contact. Optional settings: `PATCH_MIRROR_ENABLED` (default `true`) and
+`PATCH_MIRROR_INTERVAL_MIN` (default `60`, minimum `30`).
+
 On an existing server, preserve `.env.local` and create `.coach.env` from its dedicated example.
 **Never overwrite it from the example:** preserving `AUTH_SECRET` keeps sessions valid and
 preserving `SECRET_KEY` keeps the stored POESESSIDs decryptable. Rotate any API key that has

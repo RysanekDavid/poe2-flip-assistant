@@ -234,6 +234,11 @@ export function updateOfficialPatchBody(
     const next = db.prepare("SELECT content_sha256 AS contentHash FROM source_snapshot WHERE id = ?")
       .get(snapshotId) as { contentHash: string } | undefined;
     if (!next) throw new Error(`source snapshot ${snapshotId} does not exist`);
+    // the owner's paste is a deliberate override; forum text we have not seen is still a reason to look again
+    if (externalTextParser(document.threadId, db) === "owner-paste") {
+      if (linkPatchEvidence(document, snapshotId, db)) ensurePendingReview(document.threadId, db);
+      return;
+    }
     db.prepare(`
       UPDATE official_patch SET body_snapshot_id = ?, body_valid = 1, moved_url = NULL,
         headings_json = ?, list_items_json = ?, body_text = ?, updated_at = CURRENT_TIMESTAMP
@@ -252,17 +257,31 @@ export function updateOfficialPatchBody(
       patchSummaryInputSha256(current.title, document.headings, document.listItems),
       db,
     );
-    db.prepare(`
-      INSERT INTO evidence_link (snapshot_id, entity_kind, entity_id, location_json)
-      VALUES (?, 'official_patch', ?, ?)
-      ON CONFLICT(snapshot_id, entity_kind, entity_id, relation) DO NOTHING
-    `).run(
-      snapshotId,
-      String(document.threadId),
-      JSON.stringify({ headings: document.headings.length, listItems: document.listItems.length }),
-    );
+    linkPatchEvidence(document, snapshotId, db);
   });
   apply();
+}
+
+/** Returns true when this snapshot had not been linked to the thread before. */
+function linkPatchEvidence(document: PatchDocument, snapshotId: number, db: Db): boolean {
+  return db.prepare(`
+    INSERT INTO evidence_link (snapshot_id, entity_kind, entity_id, location_json)
+    VALUES (?, 'official_patch', ?, ?)
+    ON CONFLICT(snapshot_id, entity_kind, entity_id, relation) DO NOTHING
+  `).run(
+    snapshotId,
+    String(document.threadId),
+    JSON.stringify({ headings: document.headings.length, listItems: document.listItems.length }),
+  ).changes === 1;
+}
+
+/** Set when the row's text came from the owner or the poe2db mirror, not from the forum post. */
+function externalTextParser(threadId: number, db: Db): "owner-paste" | "poe2db" | undefined {
+  const row = db.prepare(`
+    SELECT s.parser_name AS parser FROM official_patch p JOIN source_snapshot s ON s.id = p.body_snapshot_id
+    WHERE p.thread_id = ? AND p.body_valid = 1 AND s.parser_name IN ('owner-paste', 'poe2db')
+  `).get(threadId) as { parser: "owner-paste" | "poe2db" } | undefined;
+  return row?.parser;
 }
 
 /**
@@ -270,7 +289,8 @@ export function updateOfficialPatchBody(
  * is expected: no review is reset, no summary job is queued (a pointer has nothing to summarize),
  * and the sync does not fail. body_valid stays 0 so nothing treats the pointer as patch text.
  * A pointer that moves to a different link reopens the review: the notes the owner read may not
- * be the ones linked now. Returns whether the stored pointer changed.
+ * be the ones linked now. Returns whether the stored pointer changed. Text stored from elsewhere
+ * (owner paste, poe2db) stays: the forum holds nothing that could replace it.
  */
 export function markOfficialPatchMoved(
   threadId: number,
@@ -282,11 +302,16 @@ export function markOfficialPatchMoved(
     const current = db.prepare("SELECT moved_url AS movedUrl FROM official_patch WHERE thread_id = ?")
       .get(threadId) as { movedUrl: string | null } | undefined;
     if (!current) throw new Error(`official patch ${threadId} does not exist`);
-    db.prepare(`
-      UPDATE official_patch SET body_snapshot_id = ?, body_valid = 0, moved_url = ?,
-        headings_json = NULL, list_items_json = NULL, body_text = NULL, updated_at = CURRENT_TIMESTAMP
-      WHERE thread_id = ?
-    `).run(snapshotId, movedUrl, threadId);
+    if (externalTextParser(threadId, db)) {
+      db.prepare("UPDATE official_patch SET moved_url = ?, updated_at = CURRENT_TIMESTAMP WHERE thread_id = ?")
+        .run(movedUrl, threadId);
+    } else {
+      db.prepare(`
+        UPDATE official_patch SET body_snapshot_id = ?, body_valid = 0, moved_url = ?,
+          headings_json = NULL, list_items_json = NULL, body_text = NULL, updated_at = CURRENT_TIMESTAMP
+        WHERE thread_id = ?
+      `).run(snapshotId, movedUrl, threadId);
+    }
     const changed = current.movedUrl !== movedUrl;
     if (changed && current.movedUrl != null) ensurePendingReview(threadId, db);
     return changed;
@@ -296,6 +321,8 @@ export function markOfficialPatchMoved(
 
 export function markOfficialPatchBodyInvalid(threadId: number, db: Db = getDb()): void {
   const apply = db.transaction(() => {
+    // the drifted thread still turns the sync red; it must not take down text it never supplied
+    if (externalTextParser(threadId, db)) return;
     const result = db.prepare(`
       UPDATE official_patch SET body_valid = 0, moved_url = NULL, updated_at = CURRENT_TIMESTAMP
       WHERE thread_id = ?

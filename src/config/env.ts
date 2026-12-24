@@ -99,6 +99,11 @@ export const config = {
     minIndexEntries: num("PATCH_NOTES_MIN_ENTRIES", 3),
     maxResponseBytes: num("PATCH_NOTES_MAX_BYTES", 2_000_000),
   },
+  // poe2db version pages: the patch notes text, hotfixes included (sources/patchNotes/poe2db)
+  patchMirror: {
+    enabled: flag("PATCH_MIRROR_ENABLED", true),
+    intervalMin: atLeast("PATCH_MIRROR_INTERVAL_MIN", 60, 30),
+  },
   // RePoE index check for a newer game data version (sources/gameData)
   gameData: {
     enabled: flag("GAME_DATA_WATCH_ENABLED", true),

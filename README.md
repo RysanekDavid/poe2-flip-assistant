@@ -42,7 +42,7 @@ bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links st
 - **Stash** (Wealth until 2026-10-01): opt-in read-only valuation of a user's public stash tabs, and what to sell, list or hold.
 - **Learn (new players):** "What is this?" item lookup (catalog text, live price, sell route,
   pick-up rule of thumb), a claim-graded currency primer, an atlas progression checklist with
-  per-account progress and the patch notes (with item data changes per game version). New accounts start in **Beginner** nav (Home · Farm · Trade ·
+  per-account progress and the patch notes (one card per version with hotfixes and item data changes). New accounts start in **Beginner** nav (Home · Farm · Trade ·
   Learn, the rest under More tools); pre-existing accounts keep **Advanced**; Settings › Mode switches.
 - **Coach:** authenticated LangGraph sidecar with market, knowledge, game-data, and optional
   recent-web tools. Every answer exposes tool/source evidence and a human-verification boundary.

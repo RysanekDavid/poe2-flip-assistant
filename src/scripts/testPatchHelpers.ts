@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import { migratePatchProvenance } from "../db/sourceMigrations";
 import { migratePatchSummaries } from "../db/patchSummaryMigrations";
+import { migratePatchMirror } from "../db/patchMirrorMigrations";
 import type { HttpFetcher } from "../sources/patchNotes/client";
 import { catalogManifestSchema } from "../sources/patchNotes/contracts";
 
@@ -18,6 +19,7 @@ export function openPatchDb(): Database.Database {
   db.exec(readFileSync(join(process.cwd(), "src/db/schema.sql"), "utf8"));
   migratePatchProvenance(db);
   migratePatchSummaries(db);
+  migratePatchMirror(db);
   return db;
 }
 
