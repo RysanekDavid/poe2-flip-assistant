@@ -36,7 +36,7 @@ Rozpracované:
   Vložený text ownera má přednost. Proti živému poe2db klient v repu zatím neběžel (bez kontaktu);
   po deployi zkontrolovat System › „Patch notes (poe2db)“.
 
-- **Kvalita planneru + zbraně a armour** (PR `fix/planner-quality`, obsahuje i PR #140): oprava řetězů
+- **Kvalita planneru + zbraně a armour** (PR #154 `fix/planner-quality`, obsahuje i PR #140): oprava řetězů
   Annulmentů (poslední mod smí dodat desecration), jeden pokus o desecration na bázi, rolování bílých bází
   místo oprav, planner umí 23 tříd zbraní, off-handů a armour (třídy v `src/lib/tools/plannerClasses.ts`,
   eseje v `essenceOutcomesGear.ts`). `craft:eval`: 2 z 2 počítaných; 13 položek je `outdated` (postup v 1.0.0
