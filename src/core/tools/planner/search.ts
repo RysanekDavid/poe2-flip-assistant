@@ -158,7 +158,8 @@ function unwind(link: PathLink): Move[] {
 }
 
 function child(parent: Exact | null, move: Move, order: number, rank: Omit<Rank, "g">, ctx: PlanCtx): Exact {
-  const g = parent ? nextG(parent.g, move, ctx) : rankCost(move, ctx);
+  // a restart buys the base again, so its price is part of what a restart throws away
+  const g = parent ? nextG(parent.g, move, ctx) : rankCost(move, ctx) + (move.bought && ctx.start.kind === "bought" ? ctx.start.askDiv ?? 0 : 0);
   return { kind: "exact", state: move.next, key: stateKey(move.next), g, sig: rank.sig, born: rank.born, slot: rank.slot, path: { move, order, prev: parent?.path ?? null } };
 }
 

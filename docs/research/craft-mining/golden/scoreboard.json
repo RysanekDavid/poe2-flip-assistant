@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generatedAt": "2026-12-24T19:45:37.986Z",
+  "generatedAt": "2026-12-24T19:51:54.327Z",
   "prices": {
     "league": "Forbidden Rites",
     "fetchedAt": "2026-10-06T23:45:50.337Z",
@@ -236,21 +236,19 @@
         "high": 2
       },
       "plannerDiv": {
-        "point": 2.0025580639999996,
+        "point": 1.398187264,
         "low": 0.81080056,
-        "high": 13.070678128
+        "high": 2.796374528
       },
       "compared": null,
-      "ratio": 1.4591591016288215,
+      "ratio": 1.0187857764143713,
       "pass": true,
       "tags": {
         "planner": [
-          "annul",
           "bought-base",
           "desecrate",
           "essence",
-          "omen-echoes",
-          "omen-light"
+          "omen-echoes"
         ],
         "creator": [
           "bought-base",
@@ -258,13 +256,13 @@
           "essence",
           "omen-echoes"
         ],
-        "jaccard": 0.6666666666666666
+        "jaccard": 1
       },
       "topDriver": {
-        "id": "omen-of-light",
-        "label": "Omen of Light",
-        "div": 0.6366666666666666,
-        "share": 0.6350421881067895
+        "id": "preserved-collarbone",
+        "label": "Preserved Collarbone",
+        "div": 0.3006933333333333,
+        "share": 0.9070125227573593
       },
       "impractical": false,
       "marketDiv": 4,
@@ -683,21 +681,19 @@
         "high": 9
       },
       "plannerDiv": {
-        "point": 19.155448289273508,
-        "low": 3.8185464836628316,
-        "high": 43.86765060319593
+        "point": 1.558715756794872,
+        "low": 0.646215506008371,
+        "high": 3.6494790853422785
       },
       "compared": null,
-      "ratio": 7.712930397726444,
-      "pass": false,
+      "ratio": 0.6276160161039126,
+      "pass": true,
       "tags": {
         "planner": [
-          "annul",
           "bought-base",
           "desecrate",
           "essence",
-          "omen-echoes",
-          "omen-light"
+          "omen-echoes"
         ],
         "creator": [
           "bought-base",
@@ -707,13 +703,13 @@
           "greater-exalt",
           "omen-echoes"
         ],
-        "jaccard": 0.5
+        "jaccard": 0.6666666666666666
       },
       "topDriver": {
-        "id": "omen-of-light",
-        "label": "Omen of Light",
-        "div": 17.043280982905987,
-        "share": 0.8967576414666867
+        "id": "preserved-collarbone",
+        "label": "Preserved Collarbone",
+        "div": 0.7849891004273505,
+        "share": 0.6879712297593474
       },
       "impractical": false,
       "marketDiv": null,

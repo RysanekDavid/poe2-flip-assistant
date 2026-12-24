@@ -132,7 +132,7 @@ function guideHeader(moves: readonly Move[], ctx: PlanCtx): Pick<CraftGuide, "go
     shopping: moves[0]!.steps[0]!.do,
     marketCheck: "Price the finished item before you start: the bill is the expected spend without the base, and every add-a-mod figure is an estimate.",
     brick: restarts.length > 0
-      ? `${restarts.map((r) => `${r.title} (1 in ${Math.round(1 / r.restartP!)} succeeds)`).join(", ")}: a miss can't be repaired — start over on a new base; the bill already counts the extra bases' work.`
+      ? `${restarts.map((r) => `${r.title} (1 in ${Math.round(1 / r.restartP!)} succeeds)`).join(", ")}: on a miss start over on a new base; the bill already counts the extra bases' work.`
       : "No step bricks the item: every miss has its retry inside the step.",
   };
 }

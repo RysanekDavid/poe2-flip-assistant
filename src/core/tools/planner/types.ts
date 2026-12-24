@@ -198,7 +198,7 @@ export interface Move {
   /** The macro's headline odds (1 / exact for deterministic writes). */
   odds: Estimate;
   costBasis: Basis;
-  /** Set when a miss can't be repaired: the plan restarts on a new base with success chance p. */
+  /** Set when a miss isn't repaired: the plan restarts on a new base with success chance p. */
   restartP: number | null;
   ruleIds: readonly string[];
   grade: ClaimVerdict;

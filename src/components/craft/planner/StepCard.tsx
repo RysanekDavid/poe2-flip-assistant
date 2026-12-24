@@ -145,7 +145,7 @@ function Chips({ step, plan }: { step: PlanStepView; plan: PlanResponse }) {
         </span>
       )}
       {step.restartP != null && (
-        <span title="a miss can't be repaired: start over on a new base — the bill counts the extra bases' work" className="inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-950/30 px-1.5 py-0.5 text-xs text-red-200">
+        <span title="on a miss, start over on a new base — the bill counts the extra bases' work" className="inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-950/30 px-1.5 py-0.5 text-xs text-red-200">
           <Skull aria-hidden className="h-3 w-3" /> miss = new base
         </span>
       )}
