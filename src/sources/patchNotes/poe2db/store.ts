@@ -31,11 +31,23 @@ export interface StoreContext {
   now: Date;
 }
 
+/** "1.0.1 Hotfix", "1.0.1 HOTFIX" and "1.0.1 Hotfix 1" name the same hotfix. */
+const hotfixKey = (label: string): string => label.toLowerCase().replace(/hotfix$/, "hotfix 1");
+
+/** Lines of the named hotfixes, including the sub-sections under each heading. */
+function hotfixLines(notes: Poe2dbNotes, labels: readonly string[]): string[] {
+  const lines: string[] = [];
+  let inside = false;
+  for (const section of sectionsOf(notes.bodyText)) {
+    if (section.heading !== null && notes.hotfixes.includes(section.heading)) inside = labels.includes(section.heading);
+    if (inside) lines.push(...section.lines.map((line) => line.text));
+  }
+  return lines;
+}
+
 /** Message of a hotfix alert: the first changes of the new sections, whole lines only. */
 export function hotfixAlertMessage(notes: Poe2dbNotes, labels: readonly string[]): string {
-  const changes = sectionsOf(notes.bodyText)
-    .filter((section) => section.heading !== null && labels.includes(section.heading))
-    .flatMap((section) => section.lines.map((line) => line.text));
+  const changes = hotfixLines(notes, labels);
   let message = `New in ${labels.join(", ")}:`;
   for (const change of changes) {
     const next = `${message}\n• ${change}`;
@@ -102,7 +114,7 @@ export function storeMirrorPage(
     if (written?.firstText) {
       setAnnounce(threadId, context.baselined && !POE2DB_KNOWN_VERSIONS.has(notes.version), db);
     }
-    const added = previous ? notes.hotfixes.filter((label) => !previous.hotfixes.includes(label)) : [];
+    const added = previous ? notes.hotfixes.filter((label) => !previous.seenHotfixes.includes(hotfixKey(label))) : [];
     if (added.length > 0) {
       firePatchAlert({
         itemId: `patch:${threadId}`,
@@ -120,6 +132,7 @@ export function storeMirrorPage(
       contentSha256: createHash("sha256").update(notes.bodyText).digest("hex"),
       parserVersion: POE2DB_PARSER_VERSION,
       hotfixes: notes.hotfixes,
+      seenHotfixes: [...new Set([...(previous?.seenHotfixes ?? []), ...notes.hotfixes.map(hotfixKey)])],
       dateApproximate: previous?.dateApproximate ?? date.approximate,
     }, now.toISOString(), db);
     return written?.textChanged ?? false;

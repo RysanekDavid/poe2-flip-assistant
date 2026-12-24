@@ -4,8 +4,10 @@ import { POE2DB_LICENSE_URL, POE2DB_PARSER_NAME, POE2DB_PARSER_VERSION, POE2DB_S
 /*
  * patch_mirror: what the poe2db page of each version looked like last time (change detection,
  * conditional requests, hotfix list). thread_id names the official_patch row of that version; no
- * foreign key, because the forum migration may retire forum rows. The state row remembers the
- * silent first backfill and any 403/429 back-off across restarts.
+ * foreign key, because the forum migration may retire forum rows. seen_hotfixes only grows, so a
+ * heading that disappears and returns is not announced twice. patch_mirror_retry holds pages that
+ * exist but could not be stored. The state row remembers the silent first backfill and any 403/429
+ * back-off across restarts.
  */
 const TABLE_SQL = `
   CREATE TABLE IF NOT EXISTS patch_mirror (
@@ -17,9 +19,14 @@ const TABLE_SQL = `
     content_sha256 TEXT NOT NULL,
     parser_version TEXT NOT NULL,
     hotfixes_json TEXT NOT NULL CHECK (json_valid(hotfixes_json)),
+    seen_hotfixes_json TEXT NOT NULL CHECK (json_valid(seen_hotfixes_json)),
     date_approximate INTEGER NOT NULL CHECK (date_approximate IN (0, 1)),
     first_seen_at TEXT NOT NULL,
     checked_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS patch_mirror_retry (
+    version TEXT PRIMARY KEY,
+    first_failed_at TEXT NOT NULL
   );
   CREATE TABLE IF NOT EXISTS patch_mirror_state (
     id INTEGER PRIMARY KEY CHECK (id = 1),

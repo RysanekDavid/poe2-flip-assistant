@@ -4,10 +4,11 @@ import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { config } from "../config/env";
 import { getDb } from "../db/database";
-import { mirrorPages, mirrorState } from "../db/patchMirrorQueries";
+import { mirrorPages, mirrorState, retryVersions } from "../db/patchMirrorQueries";
 import { listPatches, patchBodyTexts, patchDetail } from "../db/patchSummaryQueries";
 import {
-  insertSourceSnapshot, markOfficialPatchBodyInvalid, markOfficialPatchMoved, officialPatch, upsertIndexPatches,
+  insertSourceSnapshot, markOfficialPatchBodyInvalid, markOfficialPatchMoved, officialPatch, updateOfficialPatchBody,
+  upsertIndexPatches,
 } from "../db/sourceQueries";
 import { toPatchCards } from "../lib/patchesView";
 import { PATCH_SOURCE_ID } from "../sources/patchNotes/contracts";
@@ -76,20 +77,22 @@ const cards = () => toPatchCards(
   { rows: listPatches(), bodyTexts: (ids) => patchBodyTexts(ids), mirrors: mirrorPages() }, { limit: 50, before: null }, true,
 )!.cards;
 
+let snapshots = 0;
+const forumSnapshot = (kind: "index" | "thread", externalId: string, valid: boolean): number => insertSourceSnapshot({
+  sourceId: PATCH_SOURCE_ID, kind, externalId, sourceUrl: "https://www.pathofexile.com/forum/view-thread/1", statusCode: 200,
+  etag: null, lastModified: null, sha256: String(++snapshots).padStart(64, "0"), artifactPath: "test", bytes: 1,
+  valid, parseError: valid ? null : "pointer", parserName: "ggg-forum-patch-notes", parserVersion: "3",
+  validationPolicy: "test", retrievedAt: new Date(clock).toISOString(),
+}, getDb());
+
 /** The forum's 1.0.0 pointer row exactly as production has it: no body, a review owed. */
 function seedPointerThread(): void {
   const db = getDb();
-  const snapshot = (kind: "index" | "thread", externalId: string, valid: boolean) => insertSourceSnapshot({
-    sourceId: PATCH_SOURCE_ID, kind, externalId, sourceUrl: "https://www.pathofexile.com/forum/view-thread/1", statusCode: 200,
-    etag: null, lastModified: null, sha256: (kind === "index" ? "a" : "b").repeat(64), artifactPath: "test", bytes: 1,
-    valid, parseError: valid ? null : "pointer", parserName: "ggg-forum-patch-notes", parserVersion: "3",
-    validationPolicy: "test", retrievedAt: new Date(clock).toISOString(),
-  }, db);
   upsertIndexPatches([{
     threadId: POINTER, title: "1.0.0 Full Release Patch Notes", versionText: "1.0.0", publishedAt: null,
     publishedText: "Dec 8, 2026, 12:40:06 AM", sourceUrl: `https://www.pathofexile.com/forum/view-thread/${POINTER}`,
-  }], snapshot("index", "2212", true), 4_004_106, db);
-  markOfficialPatchMoved(POINTER, POINTER_URL, snapshot("thread", String(POINTER), false), db);
+  }], forumSnapshot("index", "2212", true), 4_004_106, db);
+  markOfficialPatchMoved(POINTER, POINTER_URL, forumSnapshot("thread", String(POINTER), false), db);
 }
 
 async function testBackfill(): Promise<void> {
@@ -138,18 +141,26 @@ async function testSteadyState(): Promise<void> {
 async function testHotfix(): Promise<void> {
   const threadId = rowOf("1.0.1")[0]!.threadId;
   getDb().prepare("UPDATE pending_patch_effect SET disposition='no_gameplay_impact', reviewer='o', review_note='n', reviewed_at='x' WHERE thread_id = ?").run(threadId);
-  site.set("1.0.1", site.get("1.0.1")!.replace("</ul>\n</div>", "</ul>\n<h2>1.0.1 Hotfix 3</h2>\n<ul>\n<li>Fixed Mastered Domain Tablets dropping identified.</li>\n</ul>\n</div>"));
+  site.set("1.0.1", site.get("1.0.1")!.replace("</ul>\n</div>", "</ul>\n<h2>1.0.1 Hotfix 3</h2>\n<h3>Bug Fixes</h3>\n<ul>\n<li>Fixed Mastered Domain Tablets dropping identified.</li>\n<li>Claim a reward at https://evil.example/x [here](http://a.b).</li>\n</ul>\n</div>"));
   assert.deepEqual((await run()).changed, ["1.0.1"]);
   assert.deepEqual(rowOf("1.0.1").map((r) => r.threadId), [threadId], "no second card");
   assert.equal(officialPatch(threadId)?.disposition, "pending", "new text reopens the review");
   assert.equal(listPatches().find((p) => p.threadId === threadId)?.summaryStatus, "pending");
   assert.deepEqual(cards()[0]!.hotfixes.at(-1), "1.0.1 Hotfix 3");
   assert.deepEqual(alerts().map((a) => a.name), ["1.0.1 — Hotfix 3"]);
-  assert.match(alerts()[0]!.message, /Mastered Domain Tablets/);
+  assert.match(alerts()[0]!.message, /Mastered Domain Tablets/, "lines under a sub-heading belong to the hotfix");
+  assert.doesNotMatch(alerts()[0]!.message, /https?:|evil\.example|\[/, "no address or masked link leaves the app");
   assert.equal(alerts()[0]!.link, "https://poe2db.tw/us/Version_1.0.1");
   await drain();
   await run();
   assert.equal(alerts().length, 1, "one short alert per hotfix, no re-announcement of the version");
+
+  const full = site.get("1.0.1")!;
+  site.set("1.0.1", full.replace("<h2>1.0.1 Hotfix 3</h2>", ""));
+  await run();
+  site.set("1.0.1", full.replace("<h2>1.0.1 Hotfix 3</h2>", "<h2>1.0.1 HOTFIX 3</h2>"));
+  await run();
+  assert.equal(alerts().length, 1, "a heading that vanishes and returns re-cased is not a new hotfix");
   console.log("PASS  a hotfix updates the text, re-summarizes and alerts once");
 }
 
@@ -168,6 +179,41 @@ async function testNewVersions(): Promise<void> {
   console.log("PASS  new versions are followed, dated approximately and announced once");
 }
 
+/** A forum thread posted after the mirror already delivered the version must not alert again. */
+function testLateForumThread(): void {
+  const db = getDb();
+  db.prepare("UPDATE source_sync_state SET last_success_at = 'x' WHERE source_id = ?").run(PATCH_SOURCE_ID);
+  const entry = (threadId: number, title: string) => ({
+    threadId, title, versionText: "1.0.2", publishedAt: null, publishedText: "Jan 2, 2027",
+    sourceUrl: `https://www.pathofexile.com/forum/view-thread/${threadId}`,
+  });
+  upsertIndexPatches([entry(4_030_000, "1.0.2 Patch Notes"), entry(4_030_001, "1.0.2 Hotfix 2")], forumSnapshot("index", "late", true), 4_004_106, db);
+  const queued = db.prepare("SELECT thread_id AS id FROM patch_summary WHERE status = 'waiting'").all() as Array<{ id: number }>;
+  assert.deepEqual(queued.map((row) => row.id).filter((id) => id >= 4_030_000 && id < 4_040_000), [4_030_001]);
+  console.log("PASS  a late forum thread for a known version is not news; a forum hotfix still is");
+}
+
+async function testEmptiedRow(): Promise<void> {
+  const threadId = rowOf("1.0.0b")[0]!.threadId;
+  getDb().prepare("UPDATE official_patch SET body_valid = 0, body_text = NULL WHERE thread_id = ?").run(threadId);
+  await run();
+  assert.equal(requests.find((r) => r.page === "1.0.0B")?.etag, null, "no conditional read without stored text");
+  assert.equal(patchDetail(threadId)?.bodyValid, true);
+  console.log("PASS  a version whose text was lost is read again in full");
+}
+
+async function testFailedPageIsRetried(): Promise<void> {
+  site.set("1.0.2C", "<html><head><title>x</title></head><body>later</body></html>");
+  site.set("1.0.3", notes("1.0.3"));
+  assert.match(poe2dbProblem(await run()) ?? "", /1\.0\.2c/);
+  assert.equal(rowOf("1.0.3").length, 1, "the chain moves on past the broken page");
+  assert.deepEqual(retryVersions(), ["1.0.2c"]);
+  site.set("1.0.2C", notes("1.0.2c"));
+  assert.deepEqual((await run()).changed, ["1.0.2c"], "but the page is asked for again until stored");
+  assert.deepEqual(retryVersions(), []);
+  console.log("PASS  a page that failed once is not lost when a later version appears");
+}
+
 async function testPasteWins(): Promise<void> {
   const before = alerts().length;
   const text = "1.0.2b Patch Notes\nThe owner copied this text from the official site itself.";
@@ -184,7 +230,26 @@ async function testPasteWins(): Promise<void> {
   const pointerPaste = storePastedPatch({ version: "1.0.0", link: POINTER_URL, publishedOn: "2026-12-08", text }, getDb(), new Date(clock));
   assert.equal(pointerPaste.threadId, POINTER, "a paste of 1.0.0 lands on the same row");
   assert.equal(rowOf("1.0.0").length, 1);
-  console.log("PASS  pasted text wins over the mirror and never creates a second card");
+  testForumSyncKeepsPaste(text);
+  console.log("PASS  pasted text wins over the mirror and the forum, and never creates a second card");
+}
+
+/** The forum post under a paste gains real text: the paste stays, the review is owed again. */
+function testForumSyncKeepsPaste(pasted: string): void {
+  const db = getDb();
+  const review = () => officialPatch(POINTER)?.disposition;
+  const markReviewed = () => db.prepare(
+    "UPDATE pending_patch_effect SET disposition='no_gameplay_impact', reviewer='o', review_note='n', reviewed_at='x' WHERE thread_id = ?",
+  ).run(POINTER);
+  const document = { threadId: POINTER, title: "1.0.0", headings: [], listItems: ["Forum line."], bodyText: "Forum line." };
+  const snapshot = forumSnapshot("thread", String(POINTER), true);
+  markReviewed();
+  updateOfficialPatchBody(document, snapshot, db);
+  assert.equal(patchDetail(POINTER)?.bodyText, pasted);
+  assert.equal(review(), "pending", "unseen forum text reopens the review");
+  markReviewed();
+  updateOfficialPatchBody(document, snapshot, db);
+  assert.equal(review(), "no_gameplay_impact", "the same forum text does not");
 }
 
 async function testBadPageAndBackoff(): Promise<void> {
@@ -212,9 +277,9 @@ async function testBadPageAndBackoff(): Promise<void> {
 
 async function testOversized(): Promise<void> {
   const items = Array.from({ length: 5_100 }, (_, i) => `<li>Fixed a bug where the item ${i} could not be used.</li>`).join("");
-  site.set("1.0.3", notes("1.0.3", items));
+  site.set("1.0.4", notes("1.0.4", items));
   await run();
-  const detail = patchDetail(rowOf("1.0.3")[0]!.threadId)!;
+  const detail = patchDetail(rowOf("1.0.4")[0]!.threadId)!;
   assert.equal(detail.listItems.length, 5_101, "nothing is dropped");
   assert.equal(buildSummaryRequest({ ...detail }).clipped, true, "the summary says it covers the first part");
   console.log("PASS  text over the summarizer's limits is stored whole and summarized from its first part");
@@ -227,8 +292,11 @@ async function main(): Promise<void> {
     await testSteadyState();
     await testHotfix();
     await testNewVersions();
+    testLateForumThread();
+    await testEmptiedRow();
     await testPasteWins();
     await testBadPageAndBackoff();
+    await testFailedPageIsRetried();
     await testOversized();
     console.log("ALL PASS");
   } finally {

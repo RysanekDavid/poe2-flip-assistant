@@ -5,6 +5,7 @@ import { ChevronDown, ExternalLink } from "lucide-react";
 import type { PatchListItem } from "../../lib/patchesContract";
 import { PatchNotesBlock } from "./PatchNotesBlock";
 import { publishedLabel } from "./patchDates";
+import { ReviewNote } from "./ReviewNote";
 
 function RelatedThread({ patch }: { patch: PatchListItem }) {
   const [open, setOpen] = useState(false);
@@ -23,6 +24,10 @@ function RelatedThread({ patch }: { patch: PatchListItem }) {
       {open && (
         <div className="mt-2 space-y-3 pl-4">
           <PatchNotesBlock patch={patch} />
+          {/* the Coach gate counts every thread, so the owner must see each one's state */}
+          <p className="text-right text-xs">
+            <ReviewNote patch={patch} />
+          </p>
         </div>
       )}
     </li>

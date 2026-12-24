@@ -39,6 +39,17 @@ export interface PatchAlertInput {
 }
 
 /**
+ * The text behind an alert comes from pages others can edit, and Discord renders links in it.
+ * Addresses are removed and masked-link syntax broken; the alert's own link is set separately.
+ */
+export function plainAlertText(text: string): string {
+  return text
+    .replace(/\b(?:[a-z][a-z0-9+.-]*:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\/)\S*/gi, "(link)")
+    .replace(/\[/g, "(")
+    .replace(/\]/g, ")");
+}
+
+/**
  * A patch is game-wide news, so it lands in EVERY user's feed, with no league (it applies to all
  * of them). The link is always the stored official thread URL — never anything the model wrote.
  * Discord delivery is queued per user by the trg_alerts_notify trigger on each row.
@@ -50,6 +61,7 @@ export function firePatchAlert(input: PatchAlertInput, db: Database.Database = g
     VALUES (?, NULL, 'PATCH', ?, ?, ?, NULL, NULL, ?)
   `);
   const name = `${input.versionText} — ${input.title}`;
-  for (const user of users) insert.run(user.id, input.itemId, name, input.message, input.sourceUrl);
+  const message = plainAlertText(input.message);
+  for (const user of users) insert.run(user.id, input.itemId, name, message, input.sourceUrl);
   return users.length;
 }

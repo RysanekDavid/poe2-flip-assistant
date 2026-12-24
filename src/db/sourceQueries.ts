@@ -234,6 +234,11 @@ export function updateOfficialPatchBody(
     const next = db.prepare("SELECT content_sha256 AS contentHash FROM source_snapshot WHERE id = ?")
       .get(snapshotId) as { contentHash: string } | undefined;
     if (!next) throw new Error(`source snapshot ${snapshotId} does not exist`);
+    // the owner's paste is a deliberate override; forum text we have not seen is still a reason to look again
+    if (externalTextParser(document.threadId, db) === "owner-paste") {
+      if (linkPatchEvidence(document, snapshotId, db)) ensurePendingReview(document.threadId, db);
+      return;
+    }
     db.prepare(`
       UPDATE official_patch SET body_snapshot_id = ?, body_valid = 1, moved_url = NULL,
         headings_json = ?, list_items_json = ?, body_text = ?, updated_at = CURRENT_TIMESTAMP
@@ -252,25 +257,31 @@ export function updateOfficialPatchBody(
       patchSummaryInputSha256(current.title, document.headings, document.listItems),
       db,
     );
-    db.prepare(`
-      INSERT INTO evidence_link (snapshot_id, entity_kind, entity_id, location_json)
-      VALUES (?, 'official_patch', ?, ?)
-      ON CONFLICT(snapshot_id, entity_kind, entity_id, relation) DO NOTHING
-    `).run(
-      snapshotId,
-      String(document.threadId),
-      JSON.stringify({ headings: document.headings.length, listItems: document.listItems.length }),
-    );
+    linkPatchEvidence(document, snapshotId, db);
   });
   apply();
 }
 
-/** True when the row's text came from the owner or the poe2db mirror, not from the forum post. */
-function hasExternalBody(threadId: number, db: Db): boolean {
+/** Returns true when this snapshot had not been linked to the thread before. */
+function linkPatchEvidence(document: PatchDocument, snapshotId: number, db: Db): boolean {
   return db.prepare(`
-    SELECT 1 FROM official_patch p JOIN source_snapshot s ON s.id = p.body_snapshot_id
+    INSERT INTO evidence_link (snapshot_id, entity_kind, entity_id, location_json)
+    VALUES (?, 'official_patch', ?, ?)
+    ON CONFLICT(snapshot_id, entity_kind, entity_id, relation) DO NOTHING
+  `).run(
+    snapshotId,
+    String(document.threadId),
+    JSON.stringify({ headings: document.headings.length, listItems: document.listItems.length }),
+  ).changes === 1;
+}
+
+/** Set when the row's text came from the owner or the poe2db mirror, not from the forum post. */
+function externalTextParser(threadId: number, db: Db): "owner-paste" | "poe2db" | undefined {
+  const row = db.prepare(`
+    SELECT s.parser_name AS parser FROM official_patch p JOIN source_snapshot s ON s.id = p.body_snapshot_id
     WHERE p.thread_id = ? AND p.body_valid = 1 AND s.parser_name IN ('owner-paste', 'poe2db')
-  `).get(threadId) !== undefined;
+  `).get(threadId) as { parser: "owner-paste" | "poe2db" } | undefined;
+  return row?.parser;
 }
 
 /**
@@ -291,7 +302,7 @@ export function markOfficialPatchMoved(
     const current = db.prepare("SELECT moved_url AS movedUrl FROM official_patch WHERE thread_id = ?")
       .get(threadId) as { movedUrl: string | null } | undefined;
     if (!current) throw new Error(`official patch ${threadId} does not exist`);
-    if (hasExternalBody(threadId, db)) {
+    if (externalTextParser(threadId, db)) {
       db.prepare("UPDATE official_patch SET moved_url = ?, updated_at = CURRENT_TIMESTAMP WHERE thread_id = ?")
         .run(movedUrl, threadId);
     } else {
@@ -311,7 +322,7 @@ export function markOfficialPatchMoved(
 export function markOfficialPatchBodyInvalid(threadId: number, db: Db = getDb()): void {
   const apply = db.transaction(() => {
     // the drifted thread still turns the sync red; it must not take down text it never supplied
-    if (hasExternalBody(threadId, db)) return;
+    if (externalTextParser(threadId, db)) return;
     const result = db.prepare(`
       UPDATE official_patch SET body_valid = 0, moved_url = NULL, updated_at = CURRENT_TIMESTAMP
       WHERE thread_id = ?

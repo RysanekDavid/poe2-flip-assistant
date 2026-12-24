@@ -20,7 +20,15 @@ export function markDiscoveredAsNews(threadIds: readonly number[], db: Db = getD
     "SELECT last_success_at AS lastSuccessAt FROM source_sync_state WHERE source_id = ?",
   ).get(PATCH_SOURCE_ID) as { lastSuccessAt: string | null } | undefined;
   if (prior?.lastSuccessAt == null) return 0;
-  return queueNewsJobs(threadIds, db);
+  // A version whose notes arrived from elsewhere first is not news again; a hotfix thread still is.
+  const held = db.prepare(`
+    SELECT 1 FROM official_patch p
+    JOIN official_patch q ON lower(q.version_text) = lower(p.version_text) AND q.thread_id <> p.thread_id
+    JOIN source_snapshot s ON s.id = q.body_snapshot_id
+    WHERE p.thread_id = ? AND lower(p.title) NOT LIKE '%hotfix%'
+      AND q.body_valid = 1 AND s.parser_name IN ('owner-paste', 'poe2db')
+  `);
+  return queueNewsJobs(threadIds.filter((id) => held.get(id) === undefined), db);
 }
 
 /** A 'waiting' job that announces once its body has been summarized. Existing jobs are left alone. */

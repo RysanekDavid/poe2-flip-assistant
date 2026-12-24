@@ -1,9 +1,19 @@
 import type Database from "better-sqlite3";
 import { config } from "../../../config/env";
 import { getDb } from "../../../db/database";
-import { mirrorPages, mirrorState, touchMirrorPage, writeMirrorState, type MirrorPage, type MirrorState } from "../../../db/patchMirrorQueries";
+import {
+  mirrorPages,
+  mirrorState,
+  retryVersions,
+  setRetry,
+  touchMirrorPage,
+  writeMirrorState,
+  type MirrorPage,
+  type MirrorState,
+} from "../../../db/patchMirrorQueries";
 import { compareVersions, nextCandidates } from "../../../lib/patchVersions";
 import type { HttpFetcher } from "../client";
+import { versionRows } from "../notesStore";
 import { fetchPoe2dbPage, Poe2dbBlockedError } from "./client";
 import { POE2DB_KNOWN_VERSIONS, POE2DB_PARSER_VERSION } from "./contracts";
 import { parsePoe2dbPage } from "./parser";
@@ -11,8 +21,8 @@ import { storeMirrorPage } from "./store";
 
 /*
  * One run: fetch the known versions not stored yet, re-read the newest one (hotfixes are appended
- * to its page), then probe what could follow it and keep going while a next version exists. Always
- * a handful of requests, one at a time.
+ * to its page), retry pages that could not be stored, then probe what could follow the newest and
+ * keep going while a next version exists. Always a handful of requests, one at a time.
  */
 
 export const MAX_REQUESTS_PER_RUN = 8;
@@ -99,12 +109,18 @@ function block(run: Run, error: Poe2dbBlockedError): Poe2dbSyncResult {
 const newestOf = (pages: readonly MirrorPage[]): MirrorPage | undefined =>
   [...pages].sort((a, b) => compareVersions(b.version, a.version))[0];
 
-/** Backfill in release order, then the newest page already known. */
+const hasText = (version: string, db: Database.Database): boolean =>
+  versionRows(version, db).some((row) => row.source !== null);
+
+/** Backfill in release order, then the newest page, then pages that still owe their text. */
 async function refreshKnown(run: Run): Promise<void> {
   const pages = mirrorPages(run.db);
   const missing = [...POE2DB_KNOWN_VERSIONS.keys()].filter((v) => !pages.some((page) => page.version === v));
   const newest = newestOf(pages)?.version;
   for (const version of newest === undefined ? missing : [...missing, newest]) await visit(run, version, false);
+  // a forum thread that stops carrying its text leaves the version empty: read the wiki page again
+  const emptied = pages.map((page) => page.version).filter((version) => !hasText(version, run.db));
+  for (const version of [...emptied, ...retryVersions(run.db)]) await visit(run, version, true);
 }
 
 /** While the newest version has a successor, store it and look past it. */
@@ -132,8 +148,8 @@ async function visit(run: Run, version: string, candidate: boolean): Promise<boo
   if (run.result.requests > 0) await run.sleep(REQUEST_GAP_MS);
   run.result.requests += 1;
   const previous = mirrorPages(run.db).find((page) => page.version === version);
-  // after a parser change the page must be read again, so no conditional headers then
-  const reusable = previous?.parserVersion === POE2DB_PARSER_VERSION;
+  // after a parser change, or when the text is gone, the page must be read again in full
+  const reusable = previous?.parserVersion === POE2DB_PARSER_VERSION && hasText(version, run.db);
   try {
     const response = await fetchPoe2dbPage(version, run.contact, {
       etag: reusable ? previous.etag : null,
@@ -141,11 +157,13 @@ async function visit(run: Run, version: string, candidate: boolean): Promise<boo
     }, run.fetcher);
     if (response.status === 404) {
       if (!candidate) run.result.errors.push(`poe2db ${version}: page not found`);
+      setRetry(version, false, run.now().toISOString(), run.db);
       return false;
     }
     if (response.status === 304) {
       if (!previous) throw new Error(`poe2db ${version}: HTTP 304 for a page never fetched`);
       touchMirrorPage(version, run.now().toISOString(), run.db);
+      setRetry(version, false, run.now().toISOString(), run.db);
       return true;
     }
     const notes = parsePoe2dbPage(response.html, version);
@@ -155,10 +173,13 @@ async function visit(run: Run, version: string, candidate: boolean): Promise<boo
       now: run.now(),
     }, run.db);
     if (changed) run.result.changed.push(version);
+    setRetry(version, false, run.now().toISOString(), run.db);
     return true;
   } catch (error: unknown) {
     if (error instanceof Poe2dbBlockedError) throw error;
     run.result.errors.push(error instanceof Error ? error.message : String(error));
+    // without this a later version moves the chain past the page and it is never asked for again
+    setRetry(version, true, run.now().toISOString(), run.db);
     return false;
   }
 }
