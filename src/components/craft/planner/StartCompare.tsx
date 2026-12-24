@@ -75,6 +75,8 @@ function BoughtLines({ plan, askDiv, onAsk }: { plan: PlanResponse; askDiv: numb
   );
 }
 
+const cleanBases = (plan: PlanResponse): number => (plan.start.kind === "clean" ? (plan.start.bases?.point ?? 1) : 1);
+
 function CompareCard({ title, state, active, cheaper, askDiv, onAsk, onPick }: CardProps) {
   const plan = state.kind === "plan" ? state.data : null;
   const total = plan ? startTotal(plan, askDiv) : null;
@@ -92,7 +94,7 @@ function CompareCard({ title, state, active, cheaper, askDiv, onAsk, onPick }: C
           {total ? (
             <p className="tabular-nums">
               <span className="text-xl font-semibold text-amber-300">≈ {fmtDivOrEx(total.point, ex)}</span> <span className="text-xs text-neutral-400">{fmtDivOrExRange(total.low, total.high, ex)}</span>
-              {plan.start.kind === "clean" && <span className="text-xs text-neutral-400"> · excl. base</span>}
+              {plan.start.kind === "clean" && <span className="text-xs text-neutral-400"> · excl. {cleanBases(plan) > 1.5 ? `about ${Math.round(cleanBases(plan))} white bases` : "base"}</span>}
             </p>
           ) : (
             <p className="text-sm text-amber-200">{missingAsk ? "enter the base price — the total is incomplete without it" : `not priced yet: ${plan.unpriced.join(", ")}`}</p>

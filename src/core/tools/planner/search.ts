@@ -1,6 +1,6 @@
 import { edgesFrom } from "./methods";
 import { startMoves } from "./methodsStart";
-import { excessBaseCost, rankCost, startRankCost } from "./rank";
+import { blend, excessBaseCost, moveSpend, startSpend, type RankSpend } from "./rank";
 import { allMet, stateKey } from "./state";
 import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
 
@@ -9,10 +9,10 @@ import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
  * space is small (slot occupancy × met targets × three flags), so the search is exact for its cost
  * model, deterministic and explainable: equal-cost plans are broken by the method order list.
  * Cost = expected Divine (point) + λ·(dear end − point); a fracture (or any can't-repair step)
- * restarts the plan on a new base, so its edge turns g into (g + c) / p — still monotone in g, so
- * keeping the cheapest g per state stays optimal. One soft limit sits on top: white bases past
- * WHITE_BASE_LIMIT add a penalty that also only grows along a path. The count is not part of the
- * state, so a plan near that limit may miss a slightly cheaper one; below it nothing changes.
+ * restarts the plan on a new base, so its edge divides the point by p and the dear end by p's low
+ * end. White bases past WHITE_BASE_LIMIT add a penalty on top. Both only grow along a path, so the
+ * search ends; but only the cheapest path per state is kept, by the blended cost, and a later restart
+ * weighs the dear end and the base count more — so before a restart it can miss a slightly cheaper plan.
  */
 
 /** A bound for callers without a deadline; the server stops at its time budget first (six T3 mods on boots need just over 5,000). */
@@ -77,6 +77,8 @@ interface Exact extends Rank {
   state: PlanState;
   key: string;
   path: PathLink;
+  /** What the path costs so far, without the excess-base penalty that `g` adds. */
+  spend: RankSpend;
   /** White bases the path uses on average (0 for a bought start: its bases are priced). */
   bases: number;
 }
@@ -100,12 +102,17 @@ type Node = Exact | Deferred;
  */
 export type EdgeMode = "lazy" | "eager";
 
-/** Cost and white-base count after a move; `g` carries the penalty for the bases past the limit. */
-function advance(from: Exact, move: Move, ctx: PlanCtx): { g: number; bases: number } {
+type Progress = Pick<Exact, "g" | "spend" | "bases">;
+
+const progress = (spend: RankSpend, bases: number): Progress => ({ g: blend(spend) + excessBaseCost(bases), spend, bases });
+
+/** Cost and white-base count after a move. A restart scales each end by its own end of the odds, exactly as the shown totals do (unroll.ts). */
+function advance(from: Exact, move: Move, ctx: PlanCtx): Progress {
   const bases = from.bases + (from.bases > 0 ? (move.bases?.point ?? 0) : 0);
-  const cost = from.g - excessBaseCost(from.bases) + rankCost(move, ctx);
+  const cost = moveSpend(move, ctx);
   const p = move.restartP ?? 1;
-  return { g: cost / p + excessBaseCost(bases / p), bases: bases / p };
+  const pLow = move.restartP == null ? 1 : (move.odds.low ?? p);
+  return progress({ point: (from.spend.point + cost.point) / p, high: (from.spend.high + cost.high) / pLow }, bases / p);
 }
 
 const sigOf = (sig: string, order: number, methodId: string): string => `${sig}${String(order).padStart(3, "0")}:${methodId}|`;
@@ -166,8 +173,8 @@ function unwind(link: PathLink): Move[] {
 }
 
 function child(parent: Exact | null, move: Move, order: number, rank: Omit<Rank, "g">, ctx: PlanCtx): Exact {
-  const { g, bases } = parent ? advance(parent, move, ctx) : { g: startRankCost(move, ctx), bases: ctx.start.kind === "clean" ? 1 : 0 };
-  return { kind: "exact", state: move.next, key: stateKey(move.next), g, bases, sig: rank.sig, born: rank.born, slot: rank.slot, path: { move, order, prev: parent?.path ?? null } };
+  const at = parent ? advance(parent, move, ctx) : progress(startSpend(move, ctx), ctx.start.kind === "clean" ? 1 : 0);
+  return { kind: "exact", state: move.next, key: stateKey(move.next), ...at, sig: rank.sig, born: rank.born, slot: rank.slot, path: { move, order, prev: parent?.path ?? null } };
 }
 
 /** The open list: the cheapest exact node per item, plus every unbuilt edge still worth building. */

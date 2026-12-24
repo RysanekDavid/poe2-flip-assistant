@@ -28,8 +28,15 @@ export const excessBaseCost = (bases: number): number => Math.max(0, bases - WHI
 /** One unit of a material as rankCost prices it. */
 export const rankPrice = (ctx: PlanCtx, id: string): number => ctx.priceOf(id) ?? UNPRICED_RANK_DIV;
 
-/** Expected Divine (point) + λ·(dear end − point) of a macro's material uses. */
-export function rankCost(move: { uses: readonly MaterialUse[]; bases?: Band }, ctx: PlanCtx): number {
+/** Expected Divine and its dear end, kept apart: a restart divides each by its own end of the odds. */
+export interface RankSpend {
+  point: number;
+  high: number;
+}
+
+export const blend = (s: RankSpend): number => s.point + RISK_LAMBDA * (s.high - s.point);
+
+export function moveSpend(move: { uses: readonly MaterialUse[]; bases?: Band }, ctx: PlanCtx): RankSpend {
   let point = (move.bases?.point ?? 0) * WHITE_BASE_RANK_DIV;
   let high = (move.bases?.high ?? 0) * WHITE_BASE_RANK_DIV;
   for (const u of move.uses) {
@@ -37,11 +44,15 @@ export function rankCost(move: { uses: readonly MaterialUse[]; bases?: Band }, c
     point += u.qty.point * price;
     high += u.qty.high * price;
   }
-  return point + RISK_LAMBDA * (high - point);
+  return { point, high };
 }
 
-/** A start's rank cost counts its base too, at the player's price when known: every later restart buys it again. */
-export function startRankCost(move: Move, ctx: PlanCtx): number {
+/** Expected Divine (point) + λ·(dear end − point) of a macro's material uses. */
+export const rankCost = (move: { uses: readonly MaterialUse[]; bases?: Band }, ctx: PlanCtx): number => blend(moveSpend(move, ctx));
+
+/** A start's spend counts its base too, at the player's price when known: every later restart buys it again. */
+export function startSpend(move: Move, ctx: PlanCtx): RankSpend {
   const base = ctx.start.kind === "bought" ? (ctx.start.askDiv ?? 0) : WHITE_BASE_RANK_DIV;
-  return rankCost(move, ctx) + base;
+  const s = moveSpend(move, ctx);
+  return { point: s.point + base, high: s.high + base };
 }

@@ -76,15 +76,42 @@ function testSlamOnceGate(cat: CraftCatalog): void {
   assert.ok(near(move.restartP!, move.odds.point!) && qty(move, "exalted") === 1, "one Exalt, a miss restarts");
 }
 
+/** A restart divides the dear end by the low end of the odds: a one-try step only wins when the shown totals agree. */
+function testRestartRisk(cat: CraftCatalog): void {
+  const boots = request("Boots", "Studded Sandals", [target("StunThreshold", "suffix", "StunThreshold4"), target("ItemFoundRarityIncrease", "suffix", "ItemFoundRarityIncrease3"), target("Intelligence", "suffix", "Intelligence5")], { kind: "bought", carried: null, askDiv: 1 });
+  const p = planOf(cat, { ...boots, ilvl: 82 });
+  assert.ok(!p.steps.some((s) => s.method.startsWith("slam-once")), `the repaired slam is cheaper with bases and risk counted: ${p.steps.map((s) => s.method).join(", ")}`);
+}
+
+/** A clean start may buy a rare for its fractured mod: nobody gave its price, so no step may throw it away. */
+function testAnchoredNotDiscarded(cat: CraftCatalog): void {
+  const ctx = ctxOf(cat, request("Rings", "Ruby Ring", [LIFE, FIRE]));
+  const anchored: PlanState = { rarity: "Rare", affixes: [{ ...junk("suffix"), kind: "fractured" }, junk("suffix")], quality: 0, catalyst: null };
+  assert.equal(offered(ctx, anchored, /-once/).length, 0, "no one-try step on a bought fractured rare");
+  assert.ok(offered(ctx, anchored, /^desecrate-/).length > 0, "the desecration is still offered, with repairs");
+}
+
+/** Life and Mana both wanted: landing the other one is not an item to throw away. */
+function testOtherWantedKept(cat: CraftCatalog): void {
+  const ctx = ctxOf(cat, request("Rings", "Ruby Ring", [LIFE, target("IncreasedMana", "prefix", "IncreasedMana8"), FIRE]));
+  const rare: PlanState = { rarity: "Rare", affixes: [junk("suffix")], quality: 0, catalyst: null };
+  const text = (m: Move): string => m.steps.at(-1)!.do;
+  assert.match(text(offered(ctx, rare, /^slam-once-prefix-exalt$/)[0]!), /other wanted mod instead → keep the item/);
+  assert.match(text(offered(ctx, NORMAL, /^base-roll-aug$/)[0]!), /other wanted mod instead → keep the item/);
+  assert.ok(!/keep the item/.test(text(offered(ctxOf(cat, request("Rings", "Ruby Ring", [LIFE, FIRE])), rare, /^slam-once-prefix-exalt$/)[0]!)), "nothing else to keep");
+}
+
 /** A player's cheap ring: no Annulment for a throwaway white base, no Omen of Light for a tier-3 roll. */
 function testCheapRing(cat: CraftCatalog): void {
   const p = planOf(cat, request("Rings", "Sapphire Ring", [LIFE, FIRE, LIGHTNING]));
   const ids = p.bill.map((l) => l.id);
   assert.ok(!ids.includes(mat("annul").id) && !ids.includes(mat("omenLight").id), `cheap goal, cheap materials: ${ids.join(", ")}`);
   assert.ok(p.start.kind === "clean" && p.start.bases!.point > 1 && p.start.bases!.point <= WHITE_BASE_LIMIT, "it says how many white bases that takes");
-  const miss = p.steps.at(-1)!.instructions.at(-1)!;
+  // easier resistances make the item cheaper still: now one slam per base beats a repaired one, risk counted
+  const easy = planOf(cat, request("Rings", "Sapphire Ring", [LIFE, target("FireResistance", "suffix", "FireResist2"), target("LightningResistance", "suffix", "LightningResist2")]));
+  const miss = easy.steps.at(-1)!.instructions.at(-1)!;
   assert.match(miss.do, /stop here and start over on a new base \(about \d+ bases per hit\)\.$/);
-  assert.deepEqual(miss.retryTo, { phase: p.steps[0]!.phase, step: 1 });
+  assert.deepEqual(miss.retryTo, { phase: easy.steps[0]!.phase, step: 1 });
 }
 
 /** Past the limit each further base ranks like an Annulment, so a repairable plan never asks for thousands of bases. */
@@ -100,6 +127,9 @@ export function runRollCases(cat: CraftCatalog): void {
   testBaseRoll(cat);
   testAlchemyRoll(cat);
   testSlamOnceGate(cat);
+  testRestartRisk(cat);
+  testAnchoredNotDiscarded(cat);
+  testOtherWantedKept(cat);
   testCheapRing(cat);
   testBaseLimit(cat);
 }

@@ -110,11 +110,12 @@ function assertBoundsAdmissible(ctx: PlanCtx, states: readonly PlanState[], name
  * Slam chains that stop one short (methodsFill.ts slamScopes) reach more items: 1184 → 1403,
  * 2045 → 2246 and 1485 → 1650, for plans of 642 instead of 772 div and 416 instead of 595.
  * The start-over methods (methodsRoll.ts) add a few more: 1403 → 1427, 2246 → 2341 and 1650 → 1709.
+ * Restarts that divide the dear end by the low odds (search.ts advance): 2341 → 2374, 1709 → 1698.
  */
 const PINS: ReadonlyArray<Case & { expanded: number }> = [
   { name: "owner flat ring", req: OWNER_FLAT_RING, prices: pricesWithoutCatalysts, expanded: 1427 },
-  { name: "six singles T9 flats + cast/rarity/fire", req: SIX_T9_MIX, prices: fixturePrices, expanded: 2341 },
-  { name: "six singles T8 flats + cast + fire/cold", req: SIX_T8_MIX, prices: fixturePrices, expanded: 1709 },
+  { name: "six singles T9 flats + cast/rarity/fire", req: SIX_T9_MIX, prices: fixturePrices, expanded: 2374 },
+  { name: "six singles T8 flats + cast + fire/cold", req: SIX_T8_MIX, prices: fixturePrices, expanded: 1698 },
 ];
 
 function testBudgetPins(cat: CraftCatalog): void {

@@ -7,7 +7,7 @@ import { attemptsOf, band, failuresOf, scaleBand, useOf } from "./expectation";
 import { makeMove, mat, once, sideOmen, step, targetText, type MoveSpec } from "./methodKit";
 import { rankCost } from "./rank";
 import { JEWEL_REVEAL_ASSUMPTION, JEWEL_REVEAL_TEST, revealOdds, type BoneKind, type RevealOdds } from "./reveal";
-import { basePriced, startOver } from "./methodsRoll";
+import { mayStartOver, startOver } from "./methodsRoll";
 import { sources, type SourceId } from "./sources";
 import { acceptedMods, aimable, hasKind, junk, landAffix, openOf, present, withAffixes, withLanded, without } from "./state";
 import type { Estimate, Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
@@ -69,14 +69,14 @@ function factionOmenFor(ctx: PlanCtx, t: ResolvedTarget): FactionOmen | null {
 }
 
 /** A desecrated-pool target keeps its one route (Preserved + Echoes, its faction omen); an ordinary one may use either bone, with or without Echoes. */
-function variantsFor(ctx: PlanCtx, t: ResolvedTarget): Variant[] {
-  if (t.source === "desecrated") return loopAndOnce(ctx, [{ bone: "preserved", echoes: true, factionOmen: factionOmenFor(ctx, t) }]);
-  return loopAndOnce(ctx, (["preserved", "ancient"] as const).flatMap((bone) => [false, true].map((echoes) => ({ bone, echoes, factionOmen: null }))));
+function variantsFor(ctx: PlanCtx, state: PlanState, t: ResolvedTarget): Variant[] {
+  if (t.source === "desecrated") return loopAndOnce(ctx, state, [{ bone: "preserved", echoes: true, factionOmen: factionOmenFor(ctx, t) }]);
+  return loopAndOnce(ctx, state, (["preserved", "ancient"] as const).flatMap((bone) => [false, true].map((echoes) => ({ bone, echoes, factionOmen: null }))));
 }
 
-/** One try needs to know what a miss throws away: not offered while a bought base's price is missing. */
-function loopAndOnce(ctx: PlanCtx, variants: ReadonlyArray<Omit<Variant, "once">>): Variant[] {
-  return (basePriced(ctx) ? [false, true] : [false]).flatMap((once) => variants.map((v) => ({ ...v, once })));
+/** One try throws the item away on a miss: only where that is allowed. */
+function loopAndOnce(ctx: PlanCtx, state: PlanState, variants: ReadonlyArray<Omit<Variant, "once">>): Variant[] {
+  return (mayStartOver(ctx, state) ? [false, true] : [false]).flatMap((once) => variants.map((v) => ({ ...v, once })));
 }
 
 /**
@@ -103,7 +103,7 @@ function desecrateLoop(state: PlanState, ctx: PlanCtx): Move[] {
     const specs: MoveSpec[] = [];
     for (const bone of ["preserved", "ancient"] as const) {
       const d = desecration(ctx, state, t.side, bone);
-      const vs = variantsFor(ctx, t).filter((v) => v.bone === bone);
+      const vs = variantsFor(ctx, state, t).filter((v) => v.bone === bone);
       const odds = d && vs.length > 0 ? revealOdds(ctx, state, t, { factionOmen: vs[0]!.factionOmen != null, bone }) : null;
       // a sure reveal has no miss: "one try" would only be the loop under another name
       if (d && odds) specs.push(...vs.map((v) => desecrateSpec(state, ctx, t, d, v, odds)).filter((s) => s.restartP == null || s.restartP < 1 - 1e-9));

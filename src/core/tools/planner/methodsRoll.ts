@@ -13,8 +13,20 @@ import type { Band, Estimate, Method, Move, PlanAffix, PlanCtx, PlanState, Resol
  * lives with its loop (methodsDesecrate.ts).
  */
 
-/** What a restart throws away must be known: a bought base needs its price (a white one has a ranking stand-in, rank.ts). */
-export const basePriced = (ctx: PlanCtx): boolean => ctx.start.kind === "clean" || ctx.start.askDiv != null;
+/**
+ * May a miss throw this item away? Only when what it throws away is known: a bought base needs its
+ * price (a white one has a ranking stand-in, rank.ts). A fractured mod on a clean start was either paid
+ * for on the way or came with a rare bought for it, whose price nobody gave: that one is repaired.
+ */
+export const mayStartOver = (ctx: PlanCtx, state: PlanState): boolean =>
+  ctx.start.kind === "clean" ? !hasKind(state, "fractured") : ctx.start.askDiv != null;
+
+/**
+ * Another wanted mod landing instead counts as a miss in the odds (this step's plan goes on with `label`),
+ * but the item is as good: the player must not be told to throw it away.
+ */
+const keepText = (label: string, others: number): string =>
+  others === 0 ? "" : ` ${others === 1 ? "Your other wanted mod" : "One of your other wanted mods"} instead → keep the item: it now lacks ${label} rather than that one. The odds count it as a miss, so the cost shown is on the safe side.`;
 
 const about = (tries: Band, noun: string): string => {
   const n = Math.max(1, Math.round(tries.point));
@@ -22,9 +34,9 @@ const about = (tries: Band, noun: string): string => {
 };
 
 /** The miss of a white-base loop: the next base. */
-const nextBase = (label: string, noun: string, tries: Band, check: string): StepText =>
+const nextBase = (label: string, noun: string, tries: Band, check: string, others = 0): StepText =>
   step({
-    do: `No ${label} → next ${noun} (${about(tries, noun)} on average).`,
+    do: `No ${label} → next ${noun} (${about(tries, noun)} on average).${keepText(label, others)}`,
     why: `A miss is cheaper to throw away than to repair: an Orb of Annulment costs far more than another try. The ${noun}s are not in the bill.`,
     onFail: `Next ${noun}.`,
     retry: "self",
@@ -32,8 +44,8 @@ const nextBase = (label: string, noun: string, tries: Band, check: string): Step
   });
 
 /** The miss of a one-try step: no repair, the whole plan again on a new base. */
-export const startOver = (label: string, tries: Band, check: string, why = "An Orb of Annulment would cost more than a new base with the same work, and could take a good mod. The bill counts the extra bases' work."): StepText =>
-  step({ do: `No ${label} → stop here and start over on a new base (${about(tries, "base")} per hit).`, why, onFail: "Start over on a new base.", retry: "start", check });
+export const startOver = (label: string, tries: Band, check: string, why = "An Orb of Annulment would cost more than a new base with the same work, and could take a good mod. The bill counts the extra bases' work.", keep = ""): StepText =>
+  step({ do: `No ${label} → stop here and start over on a new base (${about(tries, "base")} per hit).${keep}`, why, onFail: "Start over on a new base.", retry: "start", check });
 
 /**
  * White base after white base: Transmute, Augment, and on a miss take the next base. An Annulment
@@ -57,9 +69,13 @@ function baseRoll(state: PlanState, ctx: PlanCtx): Move[] {
   return out;
 }
 
+/** How many other wanted mods the same draw can land. */
+const alsoWanted = (ctx: PlanCtx, odds: ReturnType<typeof addOdds>, idx: number): number => ctx.targets.filter((x) => x.idx !== idx && (odds.p.get(x.idx) ?? 0) > 0).length;
+
 function baseRollMove(state: PlanState, ctx: PlanCtx, t: ResolvedTarget, aug: CurrencyTier, both: boolean): Move | null {
   const trans = TRANSMUTE_FOR_AUG[aug.rule]!;
-  const odds = addOdds(ctx, state, { sides: both ? [t.side] : SIDES, floor: aug.floor, catalyst: null, quality: 0, junkAfter: 0 }, [t.idx]);
+  const drawn = ctx.targets.filter((x) => x.source === "natural" && (!both || x.side === t.side) && aimable(ctx, state, x)).map((x) => x.idx);
+  const odds = addOdds(ctx, state, { sides: both ? [t.side] : SIDES, floor: aug.floor, catalyst: null, quality: 0, junkAfter: 0 }, drawn);
   if ((odds.p.get(t.idx) ?? 0) <= 0) return null;
   const e = odds.estimate(t.idx);
   const tries = attemptsOf(e);
@@ -73,7 +89,7 @@ function baseRollMove(state: PlanState, ctx: PlanCtx, t: ResolvedTarget, aug: Cu
     next: both ? withAffixes(one, [...one.affixes, junk(other)]) : one,
     steps: [
       step({ do: `${trans.label} on the base${both ? `; if it adds a ${other}, ${aug.label}` : ""}.`, why: `Normal → magic with one random mod${both ? `; a magic item holds one prefix and one suffix, so the Augmentation then adds a ${t.side}` : ""}${aug.floor ? `. The ${aug.floor} floor keeps lower tiers out` : ""}.`, sources: sources("kb-currency"), mats: both ? [mat(trans.key), mat(aug.key)] : [mat(trans.key)] }),
-      nextBase(label, "white base", attemptsOf(e), `Magic, with ${label} (or a better tier)${both ? `; if the ${other} slot is still open, fill it with an ${aug.label}` : " and nothing else"}.`),
+      nextBase(label, "white base", attemptsOf(e), `Magic, with ${label} (or a better tier)${both ? `; if the ${other} slot is still open, fill it with an ${aug.label}` : " and nothing else"}.`, alsoWanted(ctx, odds, t.idx)),
     ],
     uses: [useOf(mat(trans.key), tries), ...(both ? [useOf(mat(aug.key), tries)] : [])],
     bases: failuresOf(e),
@@ -138,12 +154,10 @@ function alchemyRollMove(state: PlanState, ctx: PlanCtx, ts: readonly ResolvedTa
 
 /**
  * One Exalted Orb per base: a miss starts the plan over instead of paying an Annulment that may take
- * a good mod too. Only while a restart can be cheap: with a known base price, and never once the
- * craft has paid for a fracture itself (that work is always worth a repair).
+ * a good mod too. Only while a restart can be cheap (mayStartOver).
  */
 function slamOnce(state: PlanState, ctx: PlanCtx): Move[] {
-  if (state.rarity !== "Rare" || !basePriced(ctx)) return [];
-  if (ctx.start.kind === "clean" && hasKind(state, "fractured")) return [];
+  if (state.rarity !== "Rare" || !mayStartOver(ctx, state)) return [];
   const out: Move[] = [];
   for (const side of SIDES) {
     if (openOf(ctx, state, side) < 1) continue;
@@ -171,7 +185,7 @@ function slamOnceMoves(state: PlanState, ctx: PlanCtx, side: AffixSide, idx: rea
       next: withLanded(ctx, state, i, "explicit"),
       steps: [
         step({ do: `${mats.map((m) => m.label).join(" + ")} → a ${side}, once.`, why: `${steer ? `The omen forces a ${side}` : `Only a ${side} slot is open`}${tier.floor ? `; the ${tier.floor} floor keeps lower tiers out` : ""}.`, sources: steer ? sources("kb-omens") : [], mats }),
-        startOver(label, attemptsOf(e), `${label} (or a better tier) is on the item.`),
+        startOver(label, attemptsOf(e), `${label} (or a better tier) is on the item.`, undefined, keepText(label, alsoWanted(ctx, odds, i))),
       ],
       uses: mats.map(once),
       restartP: p,
