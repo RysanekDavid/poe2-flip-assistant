@@ -156,7 +156,6 @@ function plantJunk(state: PlanState, ctx: PlanCtx): Move[] {
       uses: mats.map(once),
       odds: exact(1, `the added mod is a throwaway ${side}`),
       grade: "vp",
-      adds: true,
       checks: [{ state, rules: [steer ? omen.rule : "exalt"] }],
     });
     if (move) out.push(move);
@@ -174,7 +173,6 @@ function exaltAnyJunk(state: PlanState, ctx: PlanCtx): Move[] {
     uses: [once(mat("exalted"))],
     odds: exact(1, "any added mod will do"),
     grade: "vp",
-    adds: true,
     checks: [{ state, rules: ["exalt"] }],
   });
   return move ? [move] : [];

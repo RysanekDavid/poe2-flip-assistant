@@ -39,8 +39,14 @@
     "includeUnverified": false,
     "quality": {
       "catalyst": "reaver-catalyst",
-      "pct": 40
+      "pct": 20
     }
+  },
+  "outdated": {
+    "patch": "1.0.0",
+    "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture.",
+    "source": "https://poe2db.tw/us/Version_1.0.0",
+    "requestChange": "Quality goal lowered to the base's own 20% cap; the mods are unchanged."
   },
   "creator": {
     "tags": [

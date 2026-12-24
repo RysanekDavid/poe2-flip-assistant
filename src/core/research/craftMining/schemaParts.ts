@@ -14,6 +14,9 @@ export const CRAFT_MINING_SCHEMA_VERSION = 1;
  * this list to ALL_METHODS, so a renamed or new method fails CI until the vocabulary follows.
  */
 export const PLANNER_METHOD_IDS = [
+  "base-roll",
+  "alchemy-roll",
+  "slam-once",
   "magic-loop",
   "magic-aug-filler",
   "regal",
@@ -38,8 +41,8 @@ export const PLANNER_METHOD_IDS = [
   "strip-desecrated",
   "blocker",
 ] as const;
-/** 0.5.x moves the planner dropped with 1.0.0 (desecrated mods no longer count for a fracture); creator routes still name them. */
-export const RETIRED_METHOD_IDS = ["strip-desecrated", "blocker"] as const;
+/** 0.5.x moves the planner dropped with 1.0.0 (desecrated mods no longer count for a fracture, the Contempt mod is fractured); creator routes still name them. */
+export const RETIRED_METHOD_IDS = ["strip-desecrated", "blocker", "strip-contempt"] as const;
 export const plannerMethodIdSchema = z.enum(PLANNER_METHOD_IDS);
 export type PlannerMethodId = z.infer<typeof plannerMethodIdSchema>;
 

@@ -1,6 +1,7 @@
 /*
- * Self-host base art: every base the Craft › Planner offers (rings, amulets, belts, jewels) and
- * every base a recipe preview draws. The CSP allows
+ * Self-host base art: the planner's rings, amulets, belts and jewels, and every base a
+ * recipe preview draws. The planner's ~1,700 weapon and armour bases are left out: the map is a static
+ * import, so all of that art would ship with the page. The CSP allows
  * images from *.poecdn.com only, and poecdn's signed URLs can't be built from a RePoE dds path, so
  * each base's `visual_identity.dds_file` is fetched ONCE from poe2db's CDN as webp into
  * src/assets/items/bases/ and a static-import map is written for the UI. Offline, never at deploy
@@ -13,6 +14,7 @@ import { config } from "../config/env";
 import { ALL_PREVIEWS } from "../core/craftPreview/allPreviews";
 import { loadCraftCatalog } from "../core/tools/craftmoves/catalog";
 import { plannerCatalog } from "../core/tools/planner/load";
+import { JEWELLERY_CLASSES, type PlannerClass } from "../lib/tools/plannerClasses";
 import { loadSnapshot } from "./repoe/snapshot";
 
 const ART_DIR = join(process.cwd(), "src", "assets", "items", "bases");
@@ -24,6 +26,7 @@ function userAgent(): string {
   if (!contact) throw new Error("DATA_SOURCE_CONTACT (or POE_CONTACT) is required to download base art — set it in .env.local");
   return `poe2-coach-asset-sync/1.0 one-time base art download (+${contact})`;
 }
+const ART_CLASSES: ReadonlySet<PlannerClass> = new Set([...JEWELLERY_CLASSES, "Jewels"]);
 const DELAY_MS = 400;
 // a base icon is a few KB; anything far larger is not the icon we asked for
 const MAX_BYTES = 64 * 1024;
@@ -53,7 +56,7 @@ function jobs(): ArtJob[] {
   const { repoe } = loadSnapshot();
   const byFile = new Map<string, string>();
   const out: ArtJob[] = [];
-  const planner = plannerCatalog(cat).classes.flatMap((cls) => cls.bases.map((b) => b.name));
+  const planner = plannerCatalog(cat).classes.filter((cls) => ART_CLASSES.has(cls.itemClass)).flatMap((cls) => cls.bases.map((b) => b.name));
   const previews = Object.values(ALL_PREVIEWS).map((p) => p.base);
   for (const name of new Set([...planner, ...previews])) {
     const id = cat.bases[name]?.id;

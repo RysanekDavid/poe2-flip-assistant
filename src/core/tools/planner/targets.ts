@@ -1,11 +1,12 @@
 import type { ClaimVerdict } from "../../../lib/claim";
-import { PLANNER_CLASSES } from "../../../lib/tools/craftPlannerContract";
+import { isArmourClass, PLANNER_CLASSES } from "../../../lib/tools/plannerClasses";
 import { comboFor, type AffixSide, type CatalogCombo, type CraftCatalog } from "../craftmoves/catalog";
 import { baseAllowance, catalystQualityCap } from "../craftmoves/classify";
 import { CATALYSTS } from "./catalystTags";
 import { essenceWritesFor } from "./craftedWrites";
 import { ESSENCE_OUTCOMES, BREACH_ESSENCE_ID } from "./essenceOutcomes";
 import { sourceLine, sources } from "./sources";
+import { QUALITY_HARD_CAP, qualityCapWith } from "./state";
 import type { TargetGroupInput } from "../../../lib/tools/craftPlannerContractStart";
 import { resolveGroups } from "./groupTargets";
 import type { BaseInfo, Faction, QualityGoal, ResolvedTarget, TargetGroup } from "./types";
@@ -50,7 +51,8 @@ const SRC = {
   timeLostCap: sourceLine(sources("owner-test-2026-10-02", "creators")),
   jewelCap: sourceLine(sources("kb-liquids")),
   baseCap: sourceLine(sources("game-data", "kb-ilvl")),
-  overCap: sourceLine(sources("kb-liquids", "poe2db", "creators")),
+  contempt: sourceLine(sources("kb-liquids", "poe2db")),
+  breach: sourceLine(sources("kb-catalysts", "poe2db")),
   crafted: sourceLine(sources("kb-essences")),
   desecration: sourceLine(sources("kb-desecration")),
   library: sourceLine(sources("planner-prior")),
@@ -94,7 +96,7 @@ function sourceOf(cat: CraftCatalog, combo: CatalogCombo, spec: TargetSpec): Res
 
 export function resolveOne(cat: CraftCatalog, combo: CatalogCombo, base: BaseInfo, spec: TargetSpec, idx: number): Resolution {
   const mod = cat.mods[spec.minModId];
-  if (!mod) return impossible(idx, "catalog", `unknown modifier id "${spec.minModId}"`, "vp", SRC.gameData);
+  if (!mod) return impossible(idx, "catalog", `the modifier you picked (${spec.minModId}) isn't in the game data any more — a patch removed or renamed it. Pick it again from the list`, "vp", SRC.gameData);
   if (mod.family !== spec.family || mod.side !== spec.side) {
     return impossible(idx, "catalog", `"${mod.text}" is a ${mod.side}, not the ${spec.side} you picked`, "vp", SRC.gameData);
   }
@@ -136,6 +138,8 @@ function finishedCaps(base: BaseInfo): { p: number; s: number; grade: ClaimVerdi
   return { p: 3 + base.allowance.p, s: 3 + base.allowance.s, grade: "vp", source: SRC.baseCap };
 }
 
+const plural = (side: AffixSide): string => (side === "prefix" ? "prefixes" : "suffixes");
+
 function capIssues(base: BaseInfo, targets: readonly ResolvedTarget[]): FeasibilityIssue[] {
   const caps = finishedCaps(base);
   const count = (side: "prefix" | "suffix") => targets.filter((t) => t.side === side).length;
@@ -144,13 +148,14 @@ function capIssues(base: BaseInfo, targets: readonly ResolvedTarget[]): Feasibil
     const n = count(side);
     const cap = side === "prefix" ? caps.p : caps.s;
     if (n <= cap) continue;
-    const other = count(side === "prefix" ? "suffix" : "prefix");
-    // a basic jewel can end one over on ONE side: the over-cap Liquid Contempt route
-    if (base.jewel && !base.timeLost && n === cap + 1 && other <= cap) {
-      out.push({ severity: "warn", rule: "over-cap-jewel", message: `${n} ${side}es on a basic jewel: the over-cap Liquid Contempt route — adding to the other side afterwards is untested`, grade: "ss", source: SRC.overCap, target: null });
+    const host = side === "prefix" ? "suffix" : "prefix";
+    // Contempt's "+1 allowed" mod grows one side of a basic jewel by one and keeps a slot of the other
+    if (base.jewel && !base.timeLost && n === cap + 1) {
+      if (count(host) < cap) out.push({ severity: "warn", rule: "contempt-jewel", message: `${n} ${plural(side)} on a basic jewel need Liquid Contempt, whose "+1 allowed" mod keeps one ${host} slot for good`, grade: "vp", source: SRC.contempt, target: null });
+      else out.push({ severity: "impossible", rule: "contempt-slot", message: `${n} ${plural(side)} + ${count(host)} ${plural(host)} on one jewel: Liquid Contempt's "+1 allowed" mod is fractured since 1.0.0, so it keeps a ${host} slot for good — a new jewel holds ${cap + 1} + ${cap - 1} at most (five-mod jewels were made before 1.0.0). Drop one ${host}`, grade: "vp", source: SRC.contempt, target: null });
       continue;
     }
-    out.push({ severity: "impossible", rule: "affix-cap", message: `${n} ${side}es wanted, a rare ${base.name} holds ${cap}`, grade: caps.grade, source: caps.source, target: null });
+    out.push({ severity: "impossible", rule: "affix-cap", message: `${n} ${plural(side)} wanted, a rare ${base.name} holds ${cap}`, grade: caps.grade, source: caps.source, target: null });
   }
   return out;
 }
@@ -180,21 +185,35 @@ export function slotIssues(base: BaseInfo, targets: readonly ResolvedTarget[]): 
     const rolled = targets.filter((x) => x.source === "natural" && x.side === t.side).length;
     if (rolled >= 2) out.push({ severity: "warn", rule: "desecrated-side", message: `"${t.text}" shares its side with ${rolled} rolled mods — no planned method fills such a side yet (a later Annulment could take the desecrated mod)`, grade: "syn", source: SRC.library, target: t.idx });
     if (base.jewel) out.push({ severity: "warn", rule: "reveal-pool", message: `jewels have no faction mods or faction omens — the reveal odds for "${t.text}" are an estimate over three draws from the whole ${t.side} pool, ordinary and jewel-exclusive mods alike (whether one option is always a jewel-exclusive mod is unconfirmed)`, grade: "ss", source: SRC.desecration, target: t.idx });
-    else if (t.faction == null) out.push({ severity: "warn", rule: "reveal-pool", message: `no faction omen steers "${t.text}" here — the reveal odds are an estimate over the whole ${t.side} pool (how the Well draws its offers isn't documented)`, grade: "ss", source: SRC.desecration, target: t.idx });
+    else if (t.faction == null || isArmourClass(base.itemClass)) out.push({ severity: "warn", rule: "reveal-pool", message: `no faction omen steers "${t.text}" here — the reveal odds are an estimate over the whole ${t.side} pool (how the Well draws its offers isn't documented)`, grade: "ss", source: SRC.desecration, target: t.idx });
   }
   return out;
 }
 
-function qualityIssues(cat: CraftCatalog, base: BaseInfo, quality: QualityGoal | null): FeasibilityIssue[] {
+function qualityIssues(cat: CraftCatalog, base: BaseInfo, quality: QualityGoal | null, targets: readonly ResolvedTarget[]): FeasibilityIssue[] {
   if (!quality) return [];
   if (!CATALYSTS.some((c) => c.mat.id === quality.catalyst)) {
     return [{ severity: "impossible", rule: "catalyst", message: `unknown catalyst "${quality.catalyst}"`, grade: "vp", source: SRC.gameData, target: null }];
   }
-  if (base.qualityCap == null) return [{ severity: "impossible", rule: "catalyst-class", message: "catalysts only apply to rings and amulets", grade: "vp", source: SRC.catalysts, target: null }];
+  if (base.qualityCap == null) return [{ severity: "impossible", rule: "catalyst-class", message: base.jewel ? "jewel quality (Refined Catalysts) isn't planned yet" : "catalysts only apply to rings, amulets and jewels", grade: "vp", source: SRC.catalysts, target: null }];
   const breach = ESSENCE_OUTCOMES.some((r) => r.essenceId === BREACH_ESSENCE_ID && r.itemClass === base.itemClass) && cat.mods.EssenceBreach != null;
-  const max = base.qualityCap + (breach ? 20 : 0);
-  if (quality.pct <= max) return [];
-  return [{ severity: "impossible", rule: "quality-cap", message: `${quality.pct}% quality is above this base's ${max}% (cap ${base.qualityCap}%${breach ? " + 20% via Essence of the Breach" : ""})`, grade: "ss", source: SRC.qualityCap, target: null }];
+  const max = qualityCapWith(base.qualityCap, breach)!;
+  if (quality.pct > max) return [{ severity: "impossible", rule: "quality-cap", message: `${quality.pct}% quality is above this base's ${max}% (cap ${base.qualityCap}%${breach ? `, +20% via Essence of the Breach, ${QUALITY_HARD_CAP}% at most on any item` : ""})`, grade: "vp", source: SRC.qualityCap, target: null }];
+  return quality.pct > base.qualityCap ? breachIssues(base, quality, targets) : [];
+}
+
+/** Quality above the base's cap needs the Breach essence's mod, which is permanent since 1.0.0: what else can't be on the item. */
+function breachIssues(base: BaseInfo, quality: QualityGoal, targets: readonly ResolvedTarget[]): FeasibilityIssue[] {
+  const why = `${quality.pct}% quality needs Essence of the Breach, whose "+20% to Maximum Quality" is a permanent fractured crafted prefix since 1.0.0`;
+  const without = `or ask for ${base.qualityCap}% quality or less`;
+  const issue = (rule: string, text: string, grade: ClaimVerdict = "vp"): FeasibilityIssue => ({ severity: "impossible", rule, message: `${why} — ${text}`, grade, source: SRC.breach, target: null });
+  const out: FeasibilityIssue[] = [];
+  const prefixes = targets.filter((t) => t.side === "prefix").length;
+  const room = 2 + base.allowance.p;
+  if (prefixes > room) out.push(issue("breach-prefix", `it leaves room for ${room} wanted prefixes, not ${prefixes}. Drop a prefix, ${without}`));
+  if (targets.some((t) => t.source === "essence")) out.push(issue("breach-crafted", `it takes the one crafted slot your essence or alloy mod needs. Drop that mod, ${without}`));
+  if (targets.some((t) => t.fractured)) out.push(issue("breach-fracture", `it is the item's fractured mod, so no other mod is planned as fractured. Untick "fractured", ${without}`, "syn"));
+  return out;
 }
 
 export interface TargetResolution {
@@ -223,7 +242,7 @@ export function resolveTargets(
   const pooled = resolveGroups({ cat, combo, base, resolve: resolveOne }, pools, targets);
   if (pooled.issues.some((i) => i.severity === "impossible")) return { targets, groups: [], issues: pooled.issues };
   const all = [...targets, ...pooled.targets];
-  issues.push(...pooled.issues, ...capIssues(base, all), ...pairIssues(targets), ...slotIssues(base, all), ...qualityIssues(cat, base, quality));
+  issues.push(...pooled.issues, ...capIssues(base, all), ...pairIssues(targets), ...slotIssues(base, all), ...qualityIssues(cat, base, quality, all));
   return { targets: all, groups: pooled.groups, issues };
 }
 

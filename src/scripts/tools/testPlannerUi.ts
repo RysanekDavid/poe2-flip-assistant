@@ -22,6 +22,7 @@ import {
   NO_POOLS,
 } from "../../components/craft/planner/plannerModel";
 import { DEFAULT_START } from "../../components/craft/planner/plannerStartModel";
+import { GRID_LIMIT, visibleBases } from "../../components/craft/planner/plannerModel";
 import { runStartUiCases } from "./plannerStartUiCases";
 
 const p = (family: string, side: SlotPick["side"], minModId: string, source: SlotPick["source"] = "natural", fractured = false): SlotPick => ({ family, side, source, minModId, fractured });
@@ -30,6 +31,17 @@ const MANA = p("IncreasedMana", "prefix", "IncreasedMana12");
 const ESS = p("MaximumManaIncreasePercent", "prefix", "EssenceIncreasedManaPercent1", "essence");
 const FIRE = p("FireResistance", "suffix", "FireResist7");
 const COLD = p("ColdResistance", "suffix", "ColdResist8");
+
+/** Hundreds of armour bases: the grid shows a page of them, always with the picked one, and searches name + implicit. */
+function testBaseGrid(): void {
+  const base = (name: string, implicit = "") => ({ name, implicits: implicit ? [implicit] : [], caps: { p: 3, s: 3 }, qualityCap: null });
+  const few = [base("Ruby Ring"), base("Gold Ring")];
+  assert.deepEqual(visibleBases(few, "gold", "Ruby Ring"), few, "a small class is never filtered");
+  const many = Array.from({ length: 200 }, (_, i) => base(`Plate ${i}`, i === 150 ? "10% increased Movement Speed" : ""));
+  const page = visibleBases(many, "", "Plate 180");
+  assert.ok(page.length === GRID_LIMIT && page[0]!.name === "Plate 180", "one page, the picked base first");
+  assert.deepEqual(visibleBases(many, "movement", "Plate 3").map((b) => b.name), ["Plate 3", "Plate 150"]);
+}
 
 function testSlots(): void {
   const slots: Slots = { prefix: [MANA, null, ESS], suffix: [null, FIRE, COLD] };
@@ -169,6 +181,7 @@ async function testReadStored(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  testBaseGrid();
   testSlots();
   testLiveCheck();
   testText();

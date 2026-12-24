@@ -33,8 +33,21 @@ export function estimateWithin(point: number, low: number, high: number, formula
   return { point, low, high, basis: "estimate", formula, inputs };
 }
 
+// asked for the same few families and floors at every state of a search
+const TIER_LEVELS = new WeakMap<PlanCtx, Map<string, number[]>>();
+
+/** The modifier levels a family can roll on this base under a currency floor, ascending. */
+export function eligibleTierLevels(ctx: PlanCtx, side: AffixSide, family: string, floor: number | null): readonly number[] {
+  let byKey = TIER_LEVELS.get(ctx);
+  if (!byKey) TIER_LEVELS.set(ctx, (byKey = new Map()));
+  const key = `${side}|${floor ?? "-"}|${family}`;
+  let levels = byKey.get(key);
+  if (!levels) byKey.set(key, (levels = computeTierLevels(ctx, side, family, floor)));
+  return levels;
+}
+
 /** Floors are SOFT (KB §1): when every reachable tier sits below the floor, the top reachable tier rolls. */
-export function eligibleTierLevels(ctx: PlanCtx, side: AffixSide, family: string, floor: number | null): number[] {
+function computeTierLevels(ctx: PlanCtx, side: AffixSide, family: string, floor: number | null): number[] {
   const levels = Object.values(ctx.combo[side][family] ?? {}).sort((a, b) => a - b);
   const reachable = levels.filter((l) => l <= ctx.base.ilvl);
   if (floor == null) return reachable;
@@ -223,7 +236,8 @@ export function addOdds(ctx: PlanCtx, state: PlanState, pool: AddPool, targetIdx
   const p = new Map<number, number>();
   const pLow = new Map<number, number>();
   const pHigh = new Map<number, number>();
-  const formulas = new Map<number, Estimate>();
+  // the formula text is only read for the few odds a plan shows: built on request
+  const estimates = new Map<number, () => Estimate>();
   const aimedPools = new Set<number>();
   for (const idx of targetIdx) {
     const t = ctx.targets[idx]!;
@@ -237,16 +251,16 @@ export function addOdds(ctx: PlanCtx, state: PlanState, pool: AddPool, targetIdx
     p.set(idx, o.p);
     pLow.set(idx, o.low);
     pHigh.set(idx, o.high);
-    if (o.p > 0) formulas.set(idx, o.est());
+    if (o.p > 0) estimates.set(idx, o.est);
   }
   return {
     p,
     pLow,
     pHigh,
     estimate: (idx) => {
-      const e = formulas.get(idx);
+      const e = estimates.get(idx);
       if (!e) throw new Error(`planner bug: target ${idx} can't roll from this pool`);
-      return e;
+      return e();
     },
   };
 }
@@ -267,7 +281,7 @@ export interface LevelOutcome {
  */
 export function addLevelOutcomes(ctx: PlanCtx, state: PlanState, sides: readonly AffixSide[]): LevelOutcome[] {
   const blocked = presentGroups(ctx, state);
-  const families: Array<{ side: AffixSide; family: string; levels: number[] }> = [];
+  const families: Array<{ side: AffixSide; family: string; levels: readonly number[] }> = [];
   for (const side of sides) {
     for (const family of Object.keys(ctx.combo[side])) {
       if (familyGroups(ctx, side, family).some((g) => blocked.has(g))) continue;

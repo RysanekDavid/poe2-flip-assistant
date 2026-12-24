@@ -21,7 +21,8 @@ import {
 /**
  * Pure model of the two P1 inputs: mod pools ("any k of these n") per side, and where the plan
  * starts (let the planner compare / a clean base / a base the player buys carrying wanted mods).
- * The base price never goes to the server: it only adds to a total, so typing it never re-plans.
+ * The base price goes to the server: a cheap base makes "one try, then a new base" worth it, a dear one
+ * doesn't. Typing a price never re-plans by itself; it marks the plan as out of date.
  */
 
 export const DEFAULT_START: StartInput = { mode: "compare", carried: [], fractured: true, askDiv: null, note: null };
@@ -80,7 +81,7 @@ export function requestsFor(input: PlannerInput): { primary: PlanRequest; bought
   const s = input.start;
   if (s.mode === "clean") return { primary: base, bought: null };
   if (s.mode === "bought") return { primary: { ...base, start: boughtStart(input.slots, input.pools, s) }, bought: null };
-  return { primary: base, bought: { ...base, start: { kind: "bought", carried: null, askDiv: null } } };
+  return { primary: base, bought: { ...base, start: { kind: "bought", carried: null, askDiv: s.askDiv } } };
 }
 
 /** The request index of a pool's first slot: single targets come first, then the prefix pool's slots, then the suffix pool's. */
@@ -98,7 +99,7 @@ export function carriedRef(slots: Slots, pools: Pools, c: CarriedPick): number |
 /** The bought start as the server takes it: the player's chips, or the planner's own pick when none are set. */
 export function boughtStart(slots: Slots, pools: Pools, s: StartInput): NonNullable<PlanRequest["start"]> {
   const refs = s.carried.map((c) => carriedRef(slots, pools, c)).filter((r): r is number => r != null);
-  return { kind: "bought", carried: refs.length === 0 ? null : refs.map((ref) => ({ ref, fractured: s.fractured })), askDiv: null };
+  return { kind: "bought", carried: refs.length === 0 ? null : refs.map((ref) => ({ ref, fractured: s.fractured })), askDiv: s.askDiv };
 }
 
 /** Materials + the bases bought at the player's price; null until both are known. */

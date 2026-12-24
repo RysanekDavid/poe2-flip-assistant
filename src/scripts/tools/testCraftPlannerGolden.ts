@@ -54,7 +54,7 @@ const CATALYSED_SLAM_MATS = ["xophs-catalyst", "omen-of-catalysing-exaltation", 
 
 /**
  * ring_breach_mana_stacker. The curated recipe buys a junk-fractured anchor; since PR-A the planner
- * fractures a wanted resistance itself (magic loop, Regal, one more mod, 1-in-4 — no blocker: the
+ * fractures a wanted resistance itself (white bases, Regal, one more mod, 1-in-4 — no blocker: the
  * Amanamu prefix needs the item's one desecrated slot), which the model prices at about half the
  * anchored route. PR-C: at the creators' ×3 (not the community ×7.5) the curated catalysed slam for
  * the last resistance is dearer than an Erasure-steered Chaos loop (craftPlannerCatalysingCases pins
@@ -63,7 +63,7 @@ const CATALYSED_SLAM_MATS = ["xophs-catalyst", "omen-of-catalysing-exaltation", 
 function testBreachRing(cat: CraftCatalog): void {
   const p = plan(cat, BREACH_RING);
   const seq = methods(p);
-  assertInOrder(seq, ["acquire-normal", /^magic-loop/, "fracture", "strip-junk", "chaos-loop", "essence-perfect:perfect-essence-of-the-mind:suffix", "desecrate-liege", "erasure-loop-suffix"], "ring_breach_mana_stacker");
+  assertInOrder(seq, ["acquire-normal", /^base-roll/, "fracture", "strip-junk", "chaos-loop", "essence-perfect:perfect-essence-of-the-mind:suffix", "desecrate-liege", "erasure-loop-suffix"], "ring_breach_mana_stacker");
   assert.ok(!seq.some((m) => m.endsWith("-catalysing")), `no catalysed slam at the creators' ×3: ${seq.join(", ")}`);
   const fracture = stepOf(p, /^fracture$/);
   assert.equal(fracture.odds.point, 1 / 4, "4 mods, no blocker → 1-in-4");
@@ -101,7 +101,7 @@ function testBreachRing(cat: CraftCatalog): void {
  */
 function testFracturedResRing(cat: CraftCatalog): void {
   const p = plan(cat, FRACTURED_T1RES_RING);
-  assertInOrder(methods(p), ["acquire-normal", /^magic-loop/, "fracture", "strip-junk", "chaos-loop", "erasure-loop-suffix", /^desecrate-/], "ring_fractured_t1res");
+  assertInOrder(methods(p), ["acquire-normal", /^base-roll/, "fracture", "strip-junk", "chaos-loop", "erasure-loop-suffix", /^desecrate-/], "ring_fractured_t1res");
   assert.ok(!methods(p).some((m) => m.endsWith("-catalysing")), `no catalysed slam at the creators' ×2: ${methods(p).join(", ")}`);
   const fracture = stepOf(p, /^fracture$/);
   assert.equal(fracture.odds.basis, "exact");
@@ -113,16 +113,17 @@ function testFracturedResRing(cat: CraftCatalog): void {
     assert.ok(mats.has(id), `fractured-res plan uses ${id}`);
   }
   for (const id of ["perfect-exalted-orb", "omen-of-catalysing-exaltation", "eshs-catalyst", "xophs-catalyst"]) assert.ok(!mats.has(id), `fractured-res plan skips the catalysed slam's ${id}`);
-  // the magic loop's quantities are paid once per fracture attempt: ×4 before the 1-in-4
-  const loop = stepOf(p, /^magic-loop/);
+  // the base roll is paid once per fracture attempt: (1 / its odds) × 4 before the 1-in-4
+  const loop = stepOf(p, /^base-roll/);
   const transmute = loop.materials.find((m) => /transmutation/.test(m.id));
-  assert.equal(transmute?.qty.point, 4, "pre-fracture work is bought 4 times on average");
+  assert.ok(Math.abs(transmute!.qty.point - 4 / loop.odds.point!) < 1e-9, "pre-fracture work is bought 4 times on average");
+  assert.ok(p.start.kind === "clean" && Math.abs(p.start.bases!.point - 4 / loop.odds.point!) < 1e-9, "the plan reports the white bases it uses up");
   assertRetries(p);
 }
 
 function testFracturePlus3(cat: CraftCatalog): void {
   const p = plan(cat, FRACTURE_PLUS3_AMULET);
-  assertInOrder(methods(p), ["acquire-normal", /^magic-loop/, "essence-greater:greater-essence-of-opulence", "fracture"], "amulet_fracture_plus3");
+  assertInOrder(methods(p), ["acquire-normal", /^base-roll/, "essence-greater:greater-essence-of-opulence", "fracture"], "amulet_fracture_plus3");
   assert.equal(methods(p).at(-1), "fracture", "the fracture is the last step: the +3 and the rarity are then both done");
   const fracture = stepOf(p, /^fracture$/);
   assert.equal(fracture.odds.point, 1 / 4, "+3, rarity and two throwaways → 1-in-4 (KB §2)");

@@ -46,6 +46,12 @@
     "quality": null
   },
   "startMode": "compare",
+  "outdated": {
+    "patch": "1.0.0",
+    "reason": "Targets removed from the game: spell critical chance, spell critical damage and critical chance on jewels. \"Critical Hit Chance Modifiers can no longer roll on Jewels\" and \"Weapon- and skill-type-specific critical damage bonus modifiers are no longer obtainable on jewels\". The route's strip of the Contempt mod is gone too: its \"+1 allowed\" mods \"are now considered Fractured Modifiers\".",
+    "source": "https://poe2db.tw/us/Version_1.0.0",
+    "requestChange": null
+  },
   "creator": {
     "tags": [
       "bought-base",

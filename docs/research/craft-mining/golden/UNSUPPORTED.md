@@ -2,12 +2,16 @@
 
 Real creator crafts that did not get a golden file, or got one with part of the target left out. Each line says what blocks it.
 
+## Outdated by 1.0.0 (2026-12-24): scored, not counted
+
+13 golden entries carry an `outdated` block: the rule that ended their route, quoted from the 1.0.0 patch notes (https://poe2db.tw/us/Version_1.0.0). Three rules cover them all: a Breach Essence mod is Fractured, so it can no longer be stripped after the over-cap quality; a Contempt mod is Fractured, so the "5-mod jewel" strip is gone; a Fracturing Orb needs four fracturable mods, so a desecrated blocker no longer gives 1 in 3. The creators' numbers and the bands are unchanged and the ratio is still computed, but it compares a 1.0.x plan with a 0.5.x craft. Only two entries still count: the benchmark needs new creator crafts recorded on 1.0.x.
+
 ## No golden file: the planner cannot express the target
 
 | Craft | Source | Blocker |
 |---|---|---|
-| Bow / spear / quarterstaff Amanamu craft (owner's guide series) | ZEXG6K_7Nyg (XTheFarmerX) | Planner classes are Rings, Amulets, Belts, Jewels only |
-| Putrefaction slot machine, boots / body armour (owner's guide series) | Gdc5I2BmBGY (XTheFarmerX) | Class not planned; Omen of Putrefaction + rib has no planner method |
+| Bow / spear / quarterstaff Amanamu craft (owner's guide series) | ZEXG6K_7Nyg (XTheFarmerX) | Weapons are planned since 2026-12-24; the golden entry still has to be recorded |
+| Putrefaction slot machine, boots / body armour (owner's guide series) | Gdc5I2BmBGY (XTheFarmerX) | Omen of Putrefaction + rib has no planner method |
 | Belton's 70% quality caster Breach Ring ("one mirror ring") | x_Wt8jOXVtY | Base carries drop-only "+1 to Level of all Spell Skills" (Genesis tree) and ring "mana cost efficiency", neither in the planner ring pool; quality 70% needs Vaal infusers (no method). Counted: 76 Omens of Light, 15-17 Hinekora's Locks |
 | Fre drik's rarity-fracture attack ring | nyLcWFR3gHg | No natural ring attack speed in the catalog (0.5.5b); he shows Swift Alloy + Dextral Crystallisation, the source is unresolved (essence or alloy, archetype.json) and the planner has no method for it; the video also states no count or cost |
 | LilBotQ budget Emeralds (niche + Twister) | Hcb_HcWDUOA 3:35-9:16 | Concentrated Liquid Fear crafted suffix has no planner method; the bought base carries 3 wanted mods (a bought start carries at most 2) |

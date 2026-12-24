@@ -23,6 +23,7 @@ export function entry(id: string, ratio: number | null, error: ScoreEntry["error
     archetype: "ring-attack-flat",
     start: ratio == null ? null : "clean",
     benchmark,
+    outdated: null,
     creatorDiv: b(100),
     statedDiv: null,
     plannerDiv: ratio == null ? null : b(100 * ratio),
@@ -83,14 +84,14 @@ function testCheck(): void {
 function testScoreboardShape(): void {
   const entries = [entry("a", 1), entry("b", null, { kind: "rejected", message: "no" })];
   const board = {
-    schema_version: 2,
+    schema_version: 3,
     generatedAt: "2026-10-07T00:00:00.000Z",
     prices: { league: "L", fetchedAt: "2026-10-07T00:00:00.000Z", source: "test" },
     budget: { clock: "cpu", searchMs: 10000, alternativesMs: 3000 },
     summary: summarize(entries),
     entries,
   };
-  assert.deepEqual(board.summary, { entries: 2, counted: 2, excluded: 0, passed: 1, errored: 1 });
+  assert.deepEqual(board.summary, { entries: 2, counted: 2, excluded: 0, outdated: 0, passed: 1, errored: 1 });
   assert.ok(scoreboardSchema.safeParse(board).success);
 }
 

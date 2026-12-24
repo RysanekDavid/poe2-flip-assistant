@@ -1,11 +1,10 @@
 /* Craft planner cost sanity: the owner's refused prod plan (three top-tier flat attack prefixes on a
- * Breach Ring) self-fractures a flat instead of slamming or whittling; a long step is flagged with cheaper target sets costed by the same model; the
- * slam chain keeps partial hits (checked by hand); golden plans stay unflagged. Imported by
+ * Breach Ring) self-fractures a flat instead of slamming or whittling; a long step is flagged with cheaper target sets costed by the same model;
+ * golden plans stay unflagged (the slam chain's partial hits by hand: craftPlannerRepairCases.ts). Imported by
  * testCraftPlanner.ts. */
 import assert from "node:assert/strict";
 import type { CraftCatalog } from "../../core/tools/craftmoves/catalog";
 import { MAX_ALTERNATIVES } from "../../core/tools/planner/alternatives";
-import { solveChain } from "../../core/tools/planner/expectation";
 import { EXALT_TIERS, mat } from "../../core/tools/planner/methodKit";
 import { buildCtx, planCraft, PlanTimeoutError, type PlanBudget } from "../../core/tools/planner/plan";
 import { IMPRACTICAL_CLICKS } from "../../core/tools/planner/sanity";
@@ -48,14 +47,15 @@ const OWNER_WHITTLE_DIV = 3321.38;
 
 /**
  * P1 desecrated the third flat (~22 Lights) but still whittled the second (1,128.54 div). Since PR-A
- * the planner fractures a landed flat itself (magic loop, Regal, a fourth mod, 1-in-4 — KB §2), Chaos-loops the next one and desecrates the last: ~295 div, nothing whittled, no step past
+ * the planner fractures a landed flat itself (rolled on white bases, Regal, a fourth mod, 1-in-4 — KB §2), Chaos-loops the next one and desecrates the last: ~280 div, nothing whittled, no step past
  * the limit. The same flats as a pool ("any 3 of the 4 attack flats") are cheaper again; a bought
  * base carrying one of them fractured now only saves the self-fracture's work (its 65 div ask is
  * more than that). Four top flats on a Dusk Ring (no magic route on an allowance base) used to start
  * from a bought anchored base and whittle twice past Whittling's own limit of 50 (~103, ~645). G1:
  * Alchemy + Annulments give the Normal base a one-throwaway rare, so a flat is Chaos-rolled and
- * self-fractured (SaVeQ's route). One whittle step stays past the limit (~98 Whittles, the third T9
- * flat on a ring with two flats already landed) — the documented bound; cheaper target sets are now realistic.
+ * self-fractured (SaVeQ's route). The third flat used to be whittled (~98 Whittles, past the limit,
+ * 734.46 div); since the slam chain may stop one short, it is slammed next to an open slot and the
+ * fourth is desecrated, as SaVeQ does.
  */
 function testOwnerCase(cat: CraftCatalog): void {
   const prices = pricesWithoutCatalysts();
@@ -65,7 +65,7 @@ function testOwnerCase(cat: CraftCatalog): void {
   assert.ok(route.includes("fracture") && !route.includes("whittle-loop"), `a landed flat is self-fractured, nothing whittled: ${route.join(", ")}`);
   const desecrate = p.steps.find((s) => s.method.startsWith("desecrate-"));
   assert.ok(desecrate && desecrate.instructions[0]!.pick.some((x) => /Physical|Lightning|Cold/.test(x)), `a flat prefix is desecrated: ${route.join(", ")}`);
-  assert.ok(near(p.totals.div!.point, 301.3, 0.05), `≈301 div (P1 whittled to 1,128.54), got ${p.totals.div!.point}`);
+  assert.ok(near(p.totals.div!.point, 279.7185, 5e-4), `≈280 div (P1 whittled to 1,128.54), got ${p.totals.div!.point}`);
   assert.ok(p.totals.div!.point * 2.9 < OWNER_WHITTLE_DIV && p.totals.div!.point * 5 < OWNER_BEFORE_DIV, "well under the whittle-only and the slam plans");
   // P1's two whittle loops (~103 and ~72 Whittles, past Whittling's own limit of 50 — KB §4) are gone
   assert.deepEqual(p.steps.filter((s) => s.impractical).map((s) => s.method), [], "no step is past the limit any more");
@@ -78,57 +78,21 @@ function testOwnerCase(cat: CraftCatalog): void {
   testDuskFourFlat(cat, prices);
 }
 
-/** G1 on the four top flats: Alchemy start, a self-fractured flat, one whittle step left past the limit (see above). */
+/** G1 on the four top flats: Alchemy start, a self-fractured flat, a slammed one, a desecrated one (see above). */
 function testDuskFourFlat(cat: CraftCatalog, prices: Map<string, number>): void {
   const dusk = planWith(cat, FOUR_FLAT_DUSK, prices);
   const route = dusk.steps.map((s) => s.method);
   assert.deepEqual(route.slice(0, 2), ["acquire-normal", "alchemy-strip"], `a Normal base, then Alchemy: ${route.join(", ")}`);
   assert.ok(route.includes("fracture") && !route.some((m) => m.startsWith("acquire-anchored")), `a flat is self-fractured, no anchored base: ${route.join(", ")}`);
-  const flagged = dusk.steps.filter((s) => s.impractical);
-  const whittle = flagged.find((s) => s.method === "whittle-loop");
-  const whittles = whittle?.impractical?.clicks.point ?? 0;
   // 1-in-4 (no desecrated blocker since 1.0.0): the flat rolled before the fracture is bought 4 times
-  // over, which puts that Chaos loop (~1,080) past its limit too — and the planner says so
-  assert.deepEqual(flagged.map((s) => s.method), ["chaos-loop", "whittle-loop"], "the pre-fracture Chaos loop and one whittle step are past the limit");
-  assert.equal(whittle!.impractical!.materialId, mat("omenWhittling").id);
-  assert.ok(whittles > 50 && whittles < 110, `the documented bound: ~98 Whittles (was ~103 and ~645), got ${whittles}`);
-  assert.ok(dusk.totals.div!.point < 800, `four top flats: ${dusk.totals.div!.point} div`);
+  // over, which puts that Chaos loop (~1,080) past its limit — and the planner says so
+  assert.deepEqual(dusk.steps.filter((s) => s.impractical).map((s) => s.method), ["chaos-loop"], "only the pre-fracture Chaos loop is past the limit");
+  assert.match(route.join(" "), /slam-prefix-exalt-greater desecrate-ancient-echoes$/, "the third flat is slammed with a slot left open, the fourth desecrated");
+  const slam = dusk.steps.find((s) => s.method.startsWith("slam-prefix"))!;
+  assert.match(slam.instructions[0]!.why ?? "", /One prefix slot stays open for .*, which a later step adds; if it lands here already, keep it and plan again from that item/);
+  assert.ok(near(dusk.totals.div!.point, 566.3532, 5e-4), `four top flats pinned: ${dusk.totals.div!.point} div`);
   // every cheaper target set still self-fractures behind the same ~1,080-Chaos loop: no chip is realistic
   assertAlternatives(cat, dusk, prices, FOUR_FLAT_DUSK, false);
-}
-
-/**
- * Two prefixes from slams, no steer: the chain must keep a partial hit (one lands, the other is
- * slammed for) — by hand, E[S0] = (1 + pa/(1−ca) + pb/(1−cb)) / (pa + pb − pa·ca/(1−ca) − pb·cb/(1−cb)),
- * with ca = (1 − qb)/2 the chance a miss's Annulment takes the landed A, cb likewise.
- */
-function testPartialHitsByHand(cat: CraftCatalog): void {
-  const req: PlanRequest = { itemClass: "Rings", base: "Ruby Ring", ilvl: 82, targets: [target("PhysicalDamage", "prefix", "AddedPhysicalDamage9"), target("ColdDamage", "prefix", "AddedColdDamage9")], includeUnverified: false, quality: null };
-  const { ctx } = buildCtx(req, { cat, prices: fixturePrices(), exaltPerDivine: null, league: "Test", now: NOW });
-  // a fractured throwaway prefix leaves exactly two open prefixes and is immune to the Annulment
-  const state: PlanState = { rarity: "Rare", affixes: [junk("prefix", "fractured"), junk("suffix"), junk("suffix"), junk("suffix")], quality: 0, catalyst: null };
-  const scope = slamScope(state, ctx, "prefix");
-  assert.ok(scope && scope.missing0 === 3 && scope.j0 === 0 && !scope.steerExalt, "both prefixes missing, suffixes full");
-  const chain = buildChain(state, ctx, scope, { tier: EXALT_TIERS[0]!, catalysing: false }, 1);
-  const edge = (from: string, to: string) => chain.nodes.find((n) => n.id === from)!.edges.find((e) => e.to === to)?.p ?? 0;
-  const [pa, pb, qa, qb] = [edge("3:0", "2:0"), edge("3:0", "1:0"), edge("1:0", "0:0"), edge("2:0", "0:0")];
-  assert.ok(pa > 0 && pb > 0 && qa > pa && qb > pb, "a landed prefix blocks its family: the second slam has better odds");
-  const ca = (1 - qb) / 2;
-  const cb = (1 - qa) / 2;
-  const slams = (1 + pa / (1 - ca) + pb / (1 - cb)) / (pa + pb - (pa * ca) / (1 - ca) - (pb * cb) / (1 - cb));
-  const exalt = mat("exalted").id;
-  const annul = mat("annul").id;
-  const solved = solveChain(chain.nodes, "3:0", [exalt, annul]);
-  assert.ok(near(solved[exalt]!, slams, 1e-6), `chain = hand formula: ${solved[exalt]} vs ${slams}`);
-  assert.ok(near(solved[annul]!, slams - 2, 1e-6), "an Annulment only after a miss: annuls = slams − 2 hits");
-  assert.ok(solved[exalt]! < 1 / (pa * qb), "partial hits are kept: far below needing both on one go");
-  assert.equal(chain.undoes, true, "the second prefix's misses can take the first");
-  // one target, one open prefix next to a loose throwaway: a miss's Annulment can only take junk
-  const one = buildCtx({ ...req, targets: [req.targets[0]!] }, { cat, prices: fixturePrices(), exaltPerDivine: null, league: "Test", now: NOW }).ctx;
-  const lone: PlanState = { ...state, affixes: [...state.affixes, junk("prefix")] };
-  const loneScope = slamScope(lone, one, "prefix");
-  assert.ok(loneScope && loneScope.j0 === 1);
-  assert.equal(buildChain(lone, one, loneScope, { tier: EXALT_TIERS[0]!, catalysing: false }, 1).undoes, false, "nothing landed to lose");
 }
 
 function testGoldensUnflagged(cat: CraftCatalog): void {
@@ -205,6 +169,5 @@ export function runSanityCases(cat: CraftCatalog): void {
   testMarketReality(cat);
   testTimeBudgets(cat);
   testOwnerCase(cat);
-  testPartialHitsByHand(cat);
   testGoldensUnflagged(cat);
 }

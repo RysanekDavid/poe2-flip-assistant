@@ -1,5 +1,6 @@
 import type { ImpracticalView, PlanMaterialView } from "../../../lib/tools/craftPlannerContract";
 import { MATS } from "../../craftMaterials";
+import { WHITE_BASE_LIMIT } from "./rank";
 import type { Move } from "./types";
 
 /**
@@ -21,8 +22,15 @@ export const IMPRACTICAL_CLICKS = 1000;
  * Per-material limits below the global one, for materials nobody spends by the thousand. Omen of
  * Whittling: creators spend 1–26 per ring as a suffix engine (Keyson TWgmQuiLeHA 7:17, KB §4), at
  * several Divine each — a plan past 50 is not advice even though its Chaos count looks ordinary.
+ * Transmutation and Alchemy: each one takes a white base (rank.ts WHITE_BASE_LIMIT).
  */
-export const IMPRACTICAL_BY_MATERIAL: Readonly<Record<string, number>> = { [MATS.omenWhittling.id]: 50 };
+export const IMPRACTICAL_BY_MATERIAL: Readonly<Record<string, number>> = {
+  [MATS.omenWhittling.id]: 50,
+  [MATS.transmute.id]: WHITE_BASE_LIMIT,
+  [MATS.greaterTransmute.id]: WHITE_BASE_LIMIT,
+  [MATS.perfectTransmute.id]: WHITE_BASE_LIMIT,
+  [MATS.alch.id]: WHITE_BASE_LIMIT,
+};
 
 const limitOf = (id: string): number => IMPRACTICAL_BY_MATERIAL[id] ?? IMPRACTICAL_CLICKS;
 

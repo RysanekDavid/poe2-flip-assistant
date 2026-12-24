@@ -3,7 +3,7 @@ import { MATS, type CraftMaterial, type MaterialKey } from "../../craftMaterials
 import type { AffixSide } from "../craftmoves/catalog";
 import { KB } from "../craftmoves/ruleTypes";
 import { band } from "./expectation";
-import { isOverCap, legality } from "./state";
+import { legality } from "./state";
 import type { Basis, BoughtStart, Estimate, MaterialUse, Move, PlanCtx, PlanState, StepText } from "./types";
 
 /** Helpers every method module shares: materials, currency tiers, grades and the legality-checked Move builder. */
@@ -71,20 +71,16 @@ export interface MoveSpec {
   facts?: string[];
   /** Every click the macro makes, on the state it is made on: all must be legal (craftmoves rules). */
   checks: readonly Check[];
-  /** The macro adds a mod: on an over-cap jewel that is unverified (KB §6 b), so its core is unknown. */
-  adds?: boolean;
   undoRisk?: boolean;
   bought?: BoughtStart;
+  bases?: Move["bases"];
 }
-
-const OVER_CAP_FACT = "Adding a mod to an over-cap jewel: whether the other side can still take one is untested.";
 
 /** The Move, or null when a click is illegal or the macro's core is unknown and not admitted. */
 export function makeMove(ctx: PlanCtx, spec: MoveSpec): Move | null {
-  const overCap = spec.adds === true && spec.checks.length > 0 && isOverCap(ctx, spec.checks[0]!.state);
-  const coreUnknown = (spec.coreUnknown ?? false) || overCap;
+  const coreUnknown = spec.coreUnknown ?? false;
   if (coreUnknown && !ctx.includeUnverified) return null;
-  const facts = [...(spec.facts ?? []), ...(overCap ? [OVER_CAP_FACT] : [])];
+  const facts = [...(spec.facts ?? [])];
   let grade = spec.grade;
   const ruleIds = new Set<string>();
   for (const check of spec.checks) {
@@ -111,6 +107,7 @@ export function makeMove(ctx: PlanCtx, spec: MoveSpec): Move | null {
     unverified: facts.length > 0 ? [...new Set(facts)].join(" · ") : null,
     undoRisk: spec.undoRisk ?? false,
     ...(spec.bought ? { bought: spec.bought } : {}),
+    ...(spec.bases ? { bases: spec.bases } : {}),
   };
 }
 

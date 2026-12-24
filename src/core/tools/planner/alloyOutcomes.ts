@@ -1,4 +1,4 @@
-import { rows, type EssenceOutcomeRow } from "./essenceOutcomes";
+import { rows, type EssenceOutcomeRow } from "./essenceRows";
 
 /**
  * Curated alloy → item class → the crafted mod it writes, for the planner's classes (Rings, Amulets,
@@ -40,13 +40,3 @@ export const ALLOY_OUTCOMES: readonly EssenceOutcomeRow[] = [
 export function alloysFor(itemClass: string): EssenceOutcomeRow[] {
   return ALLOY_OUTCOMES.filter((r) => r.itemClass === itemClass);
 }
-
-/**
- * Omen of Crystallisation steering an alloy. Its item text names only "your next Perfect or
- * Corrupted Essence", yet creators steer alloys with it on camera (docs/kb/sources/transcripts/25
- * 0:51–1:20, 27 17:12–17:21) and players report the same (forum 3949532). `text` is player-facing.
- */
-export const CRYSTALLISATION_ALLOY_FACT = {
-  basis: "creator_stated",
-  text: "A Crystallisation omen steering an alloy is shown in creator videos and player reports (forum thread 3949532), but the omen's own text names only Perfect or Corrupted Essences — it may change.",
-} as const;

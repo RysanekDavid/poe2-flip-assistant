@@ -97,7 +97,7 @@ function testOwnerMarketCase(cat: CraftCatalog): void {
  */
 function testLightAnchor(cat: CraftCatalog): void {
   const anchor = reveal().lightAnchor!;
-  const p = planOf(cat, OWNER_POOL_RING({ kind: "bought", carried: null, askDiv: 65 }, { catalyst: "reaver-catalyst", pct: 60 }, 9));
+  const p = planOf(cat, OWNER_POOL_RING({ kind: "bought", carried: null, askDiv: 65 }, { catalyst: "reaver-catalyst", pct: 40 }, 9));
   const step = p.steps.find((s) => /^desecrate-/.test(s.method) && p.targets[s.after.affixes.find((a) => a.kind === "desecrated")!.target!]!.side === "prefix");
   assert.ok(step, `the T1 pool desecrates its last flat prefix: ${methods(p)}`);
   const lights = step.materials.find((m) => m.id === mat("omenLight").id)!.qty.point;
@@ -105,7 +105,7 @@ function testLightAnchor(cat: CraftCatalog): void {
   assert.ok(step.instructions.some((i) => i.why.includes(`under ${anchor.point} Omens of Light`)), "the step shows the creators' count");
   assert.ok(step.unverified && /poe2db/.test(step.unverified), "ordinary mods at the Well carry their evidence");
   const total = p.totalsWithBase!.div!.point;
-  assert.ok(total >= 100 && total <= 700, `T1 flats, 60% Reaver, bought base at 65 div: ${total} div (creators 300–400 incl. base, 200–700 range)`);
+  assert.ok(total >= 100 && total <= 700, `T1 flats, 40% Reaver, bought base at 65 div: ${total} div (creators 300–400 incl. base, 200–700 range)`);
 }
 
 function testPoolSlotsInResponse(p: PlanResponse): void {
@@ -142,19 +142,19 @@ function testBoughtGolden(cat: CraftCatalog): void {
   assert.deepEqual(magic.totalsWithBase!.div, { point: 2, low: 2, high: 2 }, "the magic base's 2 div is the total");
 }
 
-/** Quality ordering: the catalyst goes on while the Breach essence mod raises the cap, the strip comes last, and no Catalysing slam follows. */
+/** Quality above the cap: refused while the pool wants all three prefixes; with two, the Breach mod stays and the last catalyst comes after every Catalysing slam. */
 function testQualityOrder(cat: CraftCatalog): void {
-  const p = planOf(cat, OWNER_POOL_RING({ kind: "clean" }, { catalyst: "reaver-catalyst", pct: 60 }));
-  const i = p.steps.findIndex((s) => s.method.startsWith("breach-quality"));
-  assert.ok(i >= 0, `60% needs the Breach essence: ${methods(p)}`);
-  const ins = p.steps[i]!.instructions.map((x) => x.do);
-  const cat60 = ins.findIndex((d) => /Reaver Catalyst → quality to 60%/.test(d));
-  const strip = ins.findIndex((d) => /removes the "\+20% to Maximum Quality" mod/.test(d));
-  assert.ok(cat60 >= 0 && strip > cat60, "the final catalyst before the Essence of the Breach mod is stripped");
-  assert.ok(!p.steps.slice(i + 1).some((s) => /-catalysing$/.test(s.method)), "no Catalysing slam after the final quality");
-  assert.equal(p.steps.at(-1)!.after.quality, 60);
+  const quality = { catalyst: "reaver-catalyst", pct: 50 };
+  assert.deepEqual(rejectedRules(cat, OWNER_POOL_RING({ kind: "clean" }, quality)), ["breach-prefix"]);
+  const three = OWNER_POOL_RING({ kind: "clean" }, quality);
+  const p = planOf(cat, { ...three, groups: [{ ...three.groups![0]!, need: 2 }, three.groups![1]!] });
+  const ids = p.steps.map((s) => s.method);
+  const last = ids.lastIndexOf("catalyse-finish");
+  assert.ok(ids.some((m) => m.startsWith("breach-quality")) && last > ids.findIndex((m) => m.startsWith("breach-quality")), `the Breach mod, then the catalysts: ${methods(p)}`);
+  assert.ok(!ids.slice(last + 1).some((m) => /-catalysing$/.test(m)), "no Catalysing slam after the final quality");
+  assert.equal(p.steps.at(-1)!.after.quality, 50);
   assert.equal(p.steps.at(-1)!.after.catalyst, "reaver-catalyst");
-  const ctx = ctxOf(cat, OWNER_POOL_RING({ kind: "clean" }, { catalyst: "reaver-catalyst", pct: 60 }));
+  const ctx = ctxOf(cat, OWNER_POOL_RING({ kind: "clean" }, { catalyst: "reaver-catalyst", pct: 40 }));
   assert.ok(ctx.targets[0]!.alts.length === 4 && targetAffix("prefix", 0, "explicit", 0).alt === 0);
 }
 

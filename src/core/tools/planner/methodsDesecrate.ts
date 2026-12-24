@@ -1,13 +1,16 @@
 import type { CraftMaterial, MaterialKey } from "../../craftMaterials";
+import { isArmourClass } from "../../../lib/tools/plannerClasses";
 import type { AffixSide } from "../craftmoves/catalog";
 import { FACTION_OMENS, type FactionOmen } from "../craftmoves/ruleTableAbyss";
-import { attemptsOf, failuresOf, scaleBand, useOf } from "./expectation";
+import { ANCIENT_BONE, BONE } from "./bones";
+import { attemptsOf, band, failuresOf, scaleBand, useOf } from "./expectation";
 import { makeMove, mat, once, sideOmen, step, targetText, type MoveSpec } from "./methodKit";
 import { rankCost } from "./rank";
 import { JEWEL_REVEAL_ASSUMPTION, JEWEL_REVEAL_TEST, revealOdds, type BoneKind, type RevealOdds } from "./reveal";
+import { mayStartOver, startOver } from "./methodsRoll";
 import { sources, type SourceId } from "./sources";
 import { acceptedMods, aimable, hasKind, junk, landAffix, openOf, present, withAffixes, withLanded, without } from "./state";
-import type { Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
+import type { Estimate, Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
 
 /**
  * Desecration as a way to land a wanted mod: bone + side Necromancy (+ the faction omen for a Lich
@@ -16,18 +19,20 @@ import type { Method, Move, PlanCtx, PlanState, ResolvedTarget } from "./types";
  * the desecrated mod → the next bone. Works for desecrated-pool targets and, since the Well's
  * options include the base's ordinary mods, for ordinary ones too (attack flats on rings, every
  * creator's last prefix). One desecrated mod per item (KB §5), so this lands one target at most.
+ *
+ * Each variant also exists as ONE TRY per base: no Omen of Light, a miss starts over on a new base.
+ * That is how budget creators craft on cheap bases (golden ring-attack-flat-budget-magic-greater:
+ * four 0.15-div rings, two hits, no Light), and with Light the dearest omen in the game the loop
+ * would be ~90% of such a plan. The search weighs it as (all work so far + one try) / p.
  */
 
-/** The bone that desecrates each planner class (the UI shows its art on desecrated-pool mods). */
-export const BONE: Readonly<Record<string, MaterialKey>> = { Rings: "preservedCollarbone", Amulets: "preservedCollarbone", Belts: "preservedCollarbone", Jewels: "preservedCranium" };
-/** Ancient bones (modifier level 40+); jewels have none (no Ancient Cranium). */
-const ANCIENT_BONE: Readonly<Record<string, MaterialKey>> = { Rings: "ancientCollarbone", Amulets: "ancientCollarbone", Belts: "ancientCollarbone" };
 const TIME_LOST_DESECRATION = "Desecrating a Time-Lost jewel: no source names Time-Lost jewels.";
 const ORDINARY_AT_WELL =
   "Ordinary mods at the Well: poe2db says reveals \"may include base modifiers\" and creators reveal them on screen; how the Well picks its three options (one always a faction mod at item level 65+) is not documented.";
 // jewels have no faction mods, so the jewellery parenthetical above would mislead there
 const ORDINARY_AT_JEWEL_WELL = "Ordinary mods at the Well: poe2db says reveals \"may include base modifiers\" and creators reveal them on screen; how the Well picks its three options is not documented.";
 const JEWEL_REVEAL = `Jewel reveals: the planner ${JEWEL_REVEAL_ASSUMPTION}. ${JEWEL_REVEAL_TEST}`;
+const LIGHT_TOO_DEAR = "Omen of Light + Orb of Annulment would free the slot for another bone, but they cost more than a new base with the same work. The bill counts the extra bases' work.";
 
 interface Desecration {
   bone: CraftMaterial;
@@ -51,20 +56,27 @@ interface Variant {
   echoes: boolean;
   /** The Lich omen forcing the target's faction; null = unsteered. */
   factionOmen: FactionOmen | null;
+  /** One try per base: a miss restarts the plan instead of paying Light + Annulment. */
+  once: boolean;
 }
 
 /**
  * The faction omen for a Lich target: the item text reads "Weapon or Jewellery Desecration", and
- * poe2wiki says it does nothing on jewels — so never on a jewel.
+ * poe2wiki says it does nothing on armour or jewels (it goes by the bone: Jawbone or Collarbone).
  */
 function factionOmenFor(ctx: PlanCtx, t: ResolvedTarget): FactionOmen | null {
-  return t.faction != null && ctx.base.itemClass !== "Jewels" ? FACTION_OMENS[t.faction] : null;
+  return t.faction != null && !ctx.base.jewel && !isArmourClass(ctx.base.itemClass) ? FACTION_OMENS[t.faction] : null;
 }
 
 /** A desecrated-pool target keeps its one route (Preserved + Echoes, its faction omen); an ordinary one may use either bone, with or without Echoes. */
-function variantsFor(ctx: PlanCtx, t: ResolvedTarget): Variant[] {
-  if (t.source === "desecrated") return [{ bone: "preserved", echoes: true, factionOmen: factionOmenFor(ctx, t) }];
-  return (["preserved", "ancient"] as const).flatMap((bone) => [false, true].map((echoes) => ({ bone, echoes, factionOmen: null })));
+function variantsFor(ctx: PlanCtx, state: PlanState, t: ResolvedTarget): Variant[] {
+  if (t.source === "desecrated") return loopAndOnce(ctx, state, [{ bone: "preserved", echoes: true, factionOmen: factionOmenFor(ctx, t) }]);
+  return loopAndOnce(ctx, state, (["preserved", "ancient"] as const).flatMap((bone) => [false, true].map((echoes) => ({ bone, echoes, factionOmen: null }))));
+}
+
+/** One try throws the item away on a miss: only where that is allowed. */
+function loopAndOnce(ctx: PlanCtx, state: PlanState, variants: ReadonlyArray<Omit<Variant, "once">>): Variant[] {
+  return (mayStartOver(ctx, state) ? [false, true] : [false]).flatMap((once) => variants.map((v) => ({ ...v, once })));
 }
 
 /**
@@ -79,9 +91,10 @@ function lastOnSide(ctx: PlanCtx, state: PlanState, t: ResolvedTarget): boolean 
 }
 
 /**
- * Every variant lands the same mod on the same item, so only the cheapest (by the search's own edge
- * cost) is offered — "Echoes when it is cheaper", the bone likewise; the next one is tried only when
- * the cheapest is not a legal click.
+ * Every variant lands the same mod on the same item, so only the cheapest loop (by the search's own
+ * edge cost) is offered — "Echoes when it is cheaper", the bone likewise; the next one is tried only
+ * when the cheapest is not a legal click. Which one-try variant is cheapest depends on what the item
+ * has cost so far, which only the search knows, so all of them are offered.
  */
 function desecrateLoop(state: PlanState, ctx: PlanCtx): Move[] {
   const out: Move[] = [];
@@ -90,12 +103,14 @@ function desecrateLoop(state: PlanState, ctx: PlanCtx): Move[] {
     const specs: MoveSpec[] = [];
     for (const bone of ["preserved", "ancient"] as const) {
       const d = desecration(ctx, state, t.side, bone);
-      const vs = variantsFor(ctx, t).filter((v) => v.bone === bone);
+      const vs = variantsFor(ctx, state, t).filter((v) => v.bone === bone);
       const odds = d && vs.length > 0 ? revealOdds(ctx, state, t, { factionOmen: vs[0]!.factionOmen != null, bone }) : null;
-      if (d && odds) specs.push(...vs.map((v) => desecrateSpec(state, ctx, t, d, v, odds)));
+      // a sure reveal has no miss: "one try" would only be the loop under another name
+      if (d && odds) specs.push(...vs.map((v) => desecrateSpec(state, ctx, t, d, v, odds)).filter((s) => s.restartP == null || s.restartP < 1 - 1e-9));
     }
-    specs.sort((a, b) => rankCost(a, ctx) - rankCost(b, ctx));
-    for (const spec of specs) {
+    out.push(...specs.filter((s) => s.restartP != null).flatMap((s) => makeMove(ctx, s) ?? []));
+    const loops = specs.filter((s) => s.restartP == null).sort((a, b) => rankCost(a, ctx) - rankCost(b, ctx));
+    for (const spec of loops) {
       const move = makeMove(ctx, spec);
       if (move) {
         out.push(move);
@@ -108,7 +123,7 @@ function desecrateLoop(state: PlanState, ctx: PlanCtx): Move[] {
 
 /** desecrate-liege | -sovereign | -blackblooded: the omen rule's suffix ("omen-liege" → "liege"), so "desecrate-liege" stays stable. */
 const methodIdOf = (t: ResolvedTarget, v: Variant): string =>
-  t.source === "desecrated" ? `desecrate${v.factionOmen ? `-${v.factionOmen.rule.replace(/^omen-/, "")}` : ""}` : `desecrate-${v.bone}${v.echoes ? "-echoes" : ""}`;
+  (t.source === "desecrated" ? `desecrate${v.factionOmen ? `-${v.factionOmen.rule.replace(/^omen-/, "")}` : ""}` : `desecrate-${v.bone}${v.echoes ? "-echoes" : ""}`) + (v.once ? "-once" : "");
 
 /** Creators' Omen of Light count for a ring prefix aimed at attack flats (the curated anchor), as player prose. */
 function anchorNote(ctx: PlanCtx, state: PlanState, t: ResolvedTarget): string {
@@ -118,7 +133,7 @@ function anchorNote(ctx: PlanCtx, state: PlanState, t: ResolvedTarget): string {
   return ` Creators land a top attack flat or rarity on a ring prefix in usually under ${a.point} Omens of Light, ${a.high} at most (${a.basis}).`;
 }
 
-function desecrateSteps(ctx: PlanCtx, state: PlanState, t: ResolvedTarget, d: Desecration, v: Variant, slam: CraftMaterial[]) {
+function desecrateSteps(ctx: PlanCtx, state: PlanState, t: ResolvedTarget, d: Desecration, v: Variant, slam: CraftMaterial[], e: Estimate) {
   const ordinary = t.source !== "desecrated";
   const label = targetText(t.text);
   const steps = [
@@ -139,6 +154,7 @@ function desecrateSteps(ctx: PlanCtx, state: PlanState, t: ResolvedTarget, d: De
       pick: [label],
     }));
   }
+  if (v.once) return [...steps, startOver(label, attemptsOf(e), `${label} revealed on the item.`, LIGHT_TOO_DEAR)];
   steps.push(step({
     do: `${v.echoes ? "Still not" : "Not"} offered → pick any, then Omen of Light + Orb of Annulment strips only the desecrated mod.`,
     why: `Light makes the Annulment remove only desecrated mods — the slot is free for a new bone.${ordinary ? anchorNote(ctx, state, t) : ""}`,
@@ -163,6 +179,7 @@ function desecrateSpec(state: PlanState, ctx: PlanCtx, t: ResolvedTarget, d: Des
   const ordinary = t.source !== "desecrated";
   const facts = [
     ...(ctx.base.itemClass === "Belts" && v.factionOmen ? [beltFact(v.factionOmen)] : []),
+    ...(ctx.base.itemClass === "Quivers" && v.factionOmen ? [`${v.factionOmen.name} on quivers: its text says "Weapon or Jewellery"; assumed to follow the Jawbone, which takes weapons and quivers.`] : []),
     ...(d.coreUnknown ? [TIME_LOST_DESECRATION] : []),
     ...(ordinary ? [ctx.base.jewel ? ORDINARY_AT_JEWEL_WELL : ORDINARY_AT_WELL] : []),
     ...(ctx.base.jewel ? [JEWEL_REVEAL] : []),
@@ -171,22 +188,24 @@ function desecrateSpec(state: PlanState, ctx: PlanCtx, t: ResolvedTarget, d: Des
     methodId: methodIdOf(t, v),
     title: `Desecrated ${targetText(t.text)}`,
     next: withLanded(ctx, state, t.idx, "desecrated"),
-    steps: desecrateSteps(ctx, state, t, d, v, slam),
-    uses: [
-      ...slam.map((m) => useOf(m, attemptsOf(e))),
-      ...(v.echoes ? [useOf(mat("omenAbyssalEchoes"), scaleBand(attemptsOf(e), 1 - odds.first))] : []),
-      useOf(mat("omenLight"), failuresOf(e)),
-      useOf(mat("annul"), failuresOf(e)),
-    ],
+    steps: desecrateSteps(ctx, state, t, d, v, slam, e),
+    uses: v.once
+      ? [...slam.map(once), ...(v.echoes ? [useOf(mat("omenAbyssalEchoes"), band(1 - odds.first))] : [])]
+      : [
+          ...slam.map((m) => useOf(m, attemptsOf(e))),
+          ...(v.echoes ? [useOf(mat("omenAbyssalEchoes"), scaleBand(attemptsOf(e), 1 - odds.first))] : []),
+          useOf(mat("omenLight"), failuresOf(e)),
+          useOf(mat("annul"), failuresOf(e)),
+        ],
+    restartP: v.once ? 1 / attemptsOf(e).point : null,
     odds: e,
     grade: ordinary ? "ss" : "vp",
-    adds: true,
     coreUnknown: d.coreUnknown,
     facts,
     checks: [
       { state, rules: [d.boneRule, d.omen.rule, ...(v.factionOmen ? [v.factionOmen.rule] : [])] },
       ...(v.echoes ? [{ state: unrevealed, rules: ["omen-abyssal-echoes"] }] : []),
-      { state: revealedJunk, rules: ["omen-light"] },
+      ...(v.once ? [] : [{ state: revealedJunk, rules: ["omen-light"] }]),
     ],
   };
 }

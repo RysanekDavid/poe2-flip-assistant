@@ -58,11 +58,11 @@ function testRequests(): void {
   assert.deepEqual(cmp.primary.targets.map((t) => t.minModId), ["ItemFoundRarityIncrease3"], "the single rarity stays a target");
   assert.deepEqual(cmp.primary.groups, [{ side: "prefix", need: 2, candidates: [COLD, FIRE, LIGHT].map((x) => ({ family: x.family, minModId: x.minModId })) }]);
   assert.equal(cmp.primary.start, undefined, "comparing: the primary plan starts clean");
-  assert.deepEqual(cmp.bought?.start, { kind: "bought", carried: null, askDiv: null }, "…and the bought one lets the planner pick (no price sent)");
+  assert.deepEqual(cmp.bought?.start, { kind: "bought", carried: null, askDiv: null }, "…and the bought one lets the planner pick (no price typed yet)");
   assert.equal(requestsFor({ ...input, start: { ...DEFAULT_START, mode: "clean" } }).bought, null);
   assert.equal(poolSlot0(input.slots, input.pools, "prefix"), 1, "pool slots come after the single targets");
   const bought = { ...input, start: { mode: "bought" as const, carried: [{ kind: "pool" as const, side: "prefix" as const }], fractured: true, askDiv: 70, note: null } };
-  assert.deepEqual(requestsFor(bought).primary.start, { kind: "bought", carried: [{ ref: 1, fractured: true }], askDiv: null }, "a carried pool = its first slot");
+  assert.deepEqual(requestsFor(bought).primary.start, { kind: "bought", carried: [{ ref: 1, fractured: true }], askDiv: 70 }, "a carried pool = its first slot; the price goes along, it decides whether a miss is worth repairing");
   assert.equal(carriedRef(input.slots, input.pools, { kind: "slot", side: "suffix", slot: 1 }), null, "an empty slot carries nothing");
 }
 

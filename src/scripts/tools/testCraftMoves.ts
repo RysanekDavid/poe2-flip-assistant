@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseTabRoute } from "../../components/shell/tabRegistry";
 import { parseItem } from "../../core/itemParser";
+import { loadEntityCatalog } from "../../core/entities/load";
 import { buildStatIndex, resolveLine } from "../../core/statResolver";
 import { loadCraftCatalog, type CraftCatalog } from "../../core/tools/craftmoves/catalog";
 import { classifyText, type ItemState } from "../../core/tools/craftmoves/classify";
@@ -112,7 +113,11 @@ function testMagic(cat: CraftCatalog): void {
   assert.deepEqual(floors, { aug: null, "aug-greater": 44, "aug-perfect": 70 });
   const perfect = moves.find((m) => m.id === "aug-perfect")!;
   assert.ok(perfect.verified && perfect.warnings.some((w) => /below this floor \(70\)/.test(w)), "ilvl 60 < 70 warns (KB §9)");
-  assert.ok(moves.some((m) => m.id === "regal" && !m.verified), "Regal ships unverified");
+  // the claim stands on the item text, so the committed text must keep saying it
+  assert.ok(moves.some((m) => m.id === "regal" && m.verified), "Regal is confirmed by its item text");
+  const texts = new Map(loadEntityCatalog().entities.map((e) => [e.name, e.summary]));
+  assert.equal(texts.get("Regal Orb"), "Upgrades a Magic item to a Rare item, adding 1 modifier");
+  assert.equal(texts.get("Orb of Transmutation"), "Upgrades a Normal item to a Magic item with 1 modifier");
   assert.ok(!moves.some((m) => m.id === "exalt"), "no exalts on magic");
 }
 

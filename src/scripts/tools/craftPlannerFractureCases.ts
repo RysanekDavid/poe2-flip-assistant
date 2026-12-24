@@ -107,7 +107,15 @@ function testDuskAlchemyStrip(cat: CraftCatalog): void {
   const strip = p.steps[1]!;
   assert.deepEqual(strip.materials.map((m) => m.id), ["alch", "annul"], "Alchemy and Annulments only");
   assert.ok(strip.after.rarity === "Rare" && strip.after.affixes.length === 1, "a rare with one throwaway left");
-  assert.equal(p.expanded, 125, "expanded pinned (deterministic)");
+  assert.equal(p.expanded, 155, "expanded pinned (deterministic)");
+  // G5b: the last prefixes are slammed with both suffixes planted as throwaways — no Sinistral
+  // Exaltation per slam (0.3 at fixture prices), and a miss repaired by a plain Annulment that
+  // re-plants a suffix it takes
+  const slam = p.steps[p.steps.length - 1]!;
+  assert.equal(slam.method, "slam-prefix-exalt-greater");
+  assert.deepEqual(seq.slice(-4, -1), ["plant-junk-suffix", "plant-junk-suffix", "plant-junk-prefix"], `suffixes filled before the slams: ${seq.join(", ")}`);
+  assert.ok(!slam.materials.some((m) => /sinistral/.test(m.id)), "no Sinistral omen on the slams or the repair");
+  assert.ok(Math.abs(p.totals.div!.point - 25.2183) < 5e-4, `Dusk pool total pinned: ${p.totals.div!.point}`);
 }
 
 /** The Alchemy strip is offered where the Transmutation routes are gated off (allowance bases) and on jewels only. */
@@ -119,7 +127,7 @@ function testAlchemyStripGate(cat: CraftCatalog): void {
   assert.equal(offered(ring("Ruby Ring")), 0, "a non-allowance ring keeps Transmute + Regal");
   assert.equal(offered(ring("Breach Ring")), 0, "the Breach Ring too");
   assert.equal(offered(ring("Dusk Ring")), 1, "an allowance base gets the Alchemy strip");
-  const jewel: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 80, targets: [target("SpellCritMultiplierForJewel", "suffix", "JewelSpellCriticalDamage")], includeUnverified: false, quality: null };
+  const jewel: PlanRequest = { itemClass: "Jewels", base: "Sapphire", ilvl: 80, targets: [target("CriticalStrikeMultiplier", "suffix", "JewelCriticalDamage")], includeUnverified: false, quality: null };
   assert.equal(offered(jewel), 1, "a jewel gets the Alchemy strip");
 }
 

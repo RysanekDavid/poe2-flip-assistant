@@ -7,6 +7,13 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
+**Corrections 2026-12-24 (partial, game 1.0.0/1.0.1):** §1 — what Transmutation and Regal do, from their item
+texts; §4 — the Crystallisation omens name Alloys in their own
+text; §6 — the "strip Contempt, keep the third mod" 5-mod jewel can't be made any more; §7, §8 — the
+Breach quality mod can't be stripped, the 60% Breach Ring path is dead, item quality has a 50% hard cap,
+Refined Catalysts put quality on jewels. Source:
+[poe2db Version_1.0.0](https://poe2db.tw/us/Version_1.0.0) and the entity catalog (game data 1.0.0).
+
 **Corrections 2026-12-20 (partial, game 1.0.0):** §2 and top rule 7 — the blocker no longer works, and
 the bullets say what 1.0.0 does.
 
@@ -92,6 +99,11 @@ explicitly refuted (0-3 and 1-2 adversarial votes).
 | Greater Regal Orb | **35** | CONFIRMED (poe2db, 2026-10-07): item text "Minimum Modifier Level: 35" |
 | Greater Chaos Orb | **35** | CONFIRMED (poe2db, 2026-10-07): item text "Minimum Modifier Level: 35" |
 | Perfect Chaos Orb | **50** | CONFIRMED (poe2db, 2026-10-07): item text "Minimum Modifier Level: 50" |
+
+What the base orbs do [verified-primary — item texts, entity catalog `src/data/poe2/entities.json.gz`, game
+data 1.0.1]: Transmutation (all tiers) "Upgrades a Normal item to a Magic item with 1 modifier"; Regal (all
+tiers) "Upgrades a Magic item to a Rare item, adding 1 modifier", "Current modifiers are retained and a new
+one is added".
 
 Sources: poe2db.tw (data-mined), poe2wiki item pages, GGG 0.5.0 patch notes verbatim,
 GGG moderator forum thread 3863869.
@@ -260,12 +272,14 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   creator footage, ASaVeQ, docs/kb/sources/transcripts/23 at 12:58–13:34: Dextral Necromancy +
   Liege + Preserved Collarbone on a belt revealed fire + chaos resistance; consistent with RePoE's
   Amanamu belt suffix "+(13—17)% to Fire and Chaos Resistances", not stated in any item text].
-- **Omen of Sinistral/Dextral Crystallisation on ALLOYS** [unverified — creator/player-demonstrated,
-  not documented]: the omen text names only "your next Perfect or Corrupted Essence", yet players
+- **Omen of Sinistral/Dextral Crystallisation on ALLOYS works** [verified-primary since 1.0.0 — item text
+  "your next Alloy, Perfect or Corrupted Essence will remove only Suffix [Prefix] modifiers", entity
+  catalog 1.0.0; notes: they "now state that they also work with Alloys", poe2db Version_1.0.0]. Before
+  1.0.0 [creator/player-demonstrated]: the omen text named only "your next Perfect or Corrupted Essence", yet players
   and creators steer Verisium alloys with it (forum
   [3949532](https://www.pathofexile.com/forum/view-thread/3949532); Belton's +4 wand at 0:51–1:20,
-  ASaVeQ's Dusk Ring at 17:12–17:21 — docs/kb/sources/transcripts/25, 27). GGG may treat it as a
-  bug; every recipe that relies on it lists that in its breaks_when.
+  ASaVeQ's Dusk Ring at 17:12–17:21 — docs/kb/sources/transcripts/25, 27). That GGG might
+  treat it as a bug is settled by the 1.0.0 text.
 - **A Crystallisation omen is consumed by ANY essence**, Greater included [single-source — forum
   [3851940](https://www.pathofexile.com/forum/view-thread/3851940)]: activate it only after the
   Greater essence step.
@@ -393,7 +407,13 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   creator-demonstrated — [qATcKacI83o](https://www.youtube.com/watch?v=qATcKacI83o) 2:25–2:34,
   8:13–9:00; LilBotQ S29 18:13]; no primary text. A 3rd suffix only via the over-cap Ancient Contempt
   route (one 3S + 2P listing, a prefix being crafted Ancient Melancholy). The gold-seller 3 + 3 is dropped.
-- **5-mod basic jewel is possible**: basic jewels cap at 2 prefixes + 2 suffixes, but Contempt's
+- **1.0.0: the Contempt mod is Fractured** ("The +1 Prefix Modifiers Allowed and +1 Suffix Modifier Allowed
+  Jewel Modifiers granted by the Ancient Potent Liquid Contempt and Ancient Liquid Contempt are now
+  considered Fractured Modifiers" [verified-primary — poe2db Version_1.0.0; the catalog's Potent AND Ancient
+  Potent item texts both read "a new guaranteed Crafted Fractured modifier"]). It can't be removed, so it
+  keeps its slot: a basic jewel now ends at 3 + 1 wanted mods plus the "+1" mod. The next entry and the
+  over-cap entry below are 0.5.x history.
+- **5-mod basic jewel is possible** (before 1.0.0): basic jewels cap at 2 prefixes + 2 suffixes, but Contempt's
   crafted mod raises one side's cap by 1 while sitting on the other. Creator crafts [S4, S20 in
   docs/kb/creator-videos.md] then strip the crafted mod with Omen of Sinistral Annulment and
   keep 3 suffixes + 2 prefixes (chaos then shows "item has no space for more mods" on the suffix side, §1).
@@ -413,7 +433,7 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   given] hint that some item states force an outcome [unverified inference].
 - **UNKNOWN — Contempt at 3 mods, no removable suffix** (fractured suffix + 2 prefixes): untested
   (owner test T7). Not a recipe step.
-- **Over-cap 3rd suffix survives removing "+1 Suffix"**: creator-demonstrated [S4, S20]; same stop
+- **Over-cap 3rd suffix survives removing "+1 Suffix"** (before 1.0.0; since then the mod can't be removed): creator-demonstrated [S4, S20]; same stop
   condition as docs/kb/desecration-abyss.md "Time-Lost limitation".
 - **Liquids obey the one-crafted-mod rule**: refused with "This item already has a crafted mod.",
   even by a FRACTURED liquid-crafted mod [community — forum 3967316, n=1, §2]. Strip Contempt before
@@ -472,12 +492,12 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   [community — [forum 3967316](https://www.pathofexile.com/forum/view-thread/3967316)] and Essence of the
   Abyss [community — [forum 3960848](https://www.pathofexile.com/forum/view-thread/3960848)], no GGG
   staff reply in either; for alloys and Perfect essences it is inferred from the shared slot (0.5.0 notes,
-  forum 3932540), not observed [inferred, medium confidence]. Strip the old crafted mod first. On
-  a ring that also wants over-cap quality, a Breach-quality route runs **Essence of the Breach first**:
-  write "+20% to Maximum Quality", catalyse, strip that mod, then apply the alloy [creator-demonstrated —
-  ASaVeQ's Dusk Ring, S27: Dextral Crystallisation + Essence of the Breach 11:40–11:49, Dextral
-  Crystallisation + Swift Alloy 17:12–17:21]. Crystallisation steering an alloy is creator/player-shown
-  only (§4, unverified).
+  forum 3932540), not observed [inferred, medium confidence]. Strip the old crafted mod first. The
+  Breach essence's "+20% to Maximum Quality" is a crafted mod too, and Fractured since 1.0.0 (§8), so
+  **since 1.0.0 a ring with over-cap quality can't also hold an alloy mod** or another essence mod
+  [follows from the one-crafted rule]. Before 1.0.0 creators stripped it first [ASaVeQ's Dusk Ring, S27:
+  Dextral Crystallisation + Essence of the Breach 11:40–11:49, Dextral Crystallisation + Swift Alloy
+  17:12–17:21].
 - Essence of **Insulation = FIRE resistance** (not generic/cold). Check each essence's actual
   mod before buying.
 - Greater Essence of Seeking: guaranteed crit, magnitude scales by base (martial weapon
@@ -507,7 +527,15 @@ the community Catalysing models exist (§4: ×7.4–7.5 at 40, ×8.0 at 45) [unv
   [verified-primary — forum 3932540]. Risk model: each 1% over max ≈ +5% fail (corrupt) chance (first use at max never fails), ~1 use in 5 gives +2%
   [creator, observed on armour infusers; assumed to carry over to Catalysing — Belton [c86fCKMMShI](https://www.youtube.com/watch?v=c86fCKMMShI)
   12:30–13:00, 14:41–15:01, his estimate]; ASaVeQ's "it will never corrupt" at exactly max (S27 12:39–12:46) fits it.
-- **Breach Ring 60% path**: 20% + the +20% implicit + Essence of the Breach's +20% mod = **60%**; the essence mod can then be removed and the quality
+- **1.0.0: over-cap quality is permanent and capped.** "Essence of the Breach now applies +20% to Maximum
+  Quality as a Fractured Modifier" and "The hard cap on item quality is now 50% (previously 40%) … this cap
+  only applies to quality on the item itself" [verified-primary — poe2db Version_1.0.0; item text "a new
+  guaranteed Fractured Crafted modifier", entity catalog 1.0.0]. The mod takes a prefix, the crafted slot
+  and the item's one Fracturing Orb. 0.5.x rings were seen at 60–70% despite the then 40% cap, so how the
+  cap treats a Breach Ring is not tested [unverified]; plans stop at 50%.
+- **Refined Catalysts** add quality to JEWELS ("enhances <type> modifiers on a jewel") [verified-primary —
+  entity catalog 1.0.0]; their cap and whether Catalysing Exaltation reads them are not checked.
+- **Breach Ring 60% path** (before 1.0.0; the strip no longer works): 20% + the +20% implicit + Essence of the Breach's +20% mod = **60%**; the essence mod can then be removed and the quality
   stays [owner trade observation 2026-10-02: 60% Breach Rings common (1–2 div), no essence mod shown; ASaVeQ
   [CZepweLtKwA](https://www.youtube.com/watch?v=CZepweLtKwA) 11:33–13:05 shows the pattern on a Dusk Ring (Essence of the Breach, catalyse to 40,
   infuser to 41, Whittling strips the essence mod). 60% on a Breach Ring = 20+20 implicit+20 essence: inferred, seen in the owner's T12 trade

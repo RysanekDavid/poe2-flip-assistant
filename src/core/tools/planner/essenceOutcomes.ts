@@ -1,8 +1,11 @@
-import type { EssenceWrite } from "./types";
+import { GEAR_ESSENCE_OUTCOMES } from "./essenceOutcomesGear";
+import { rows, type ClassRow, type EssenceOutcomeRow } from "./essenceRows";
+
+export type { EssenceOutcomeRow } from "./essenceRows";
 
 /**
- * Curated essence → item class → the catalog mod it writes, for the planner's MVP classes (Rings,
- * Amulets, Belts, Jewels). RePoE ships no essence table (the Coach mirrors the Perfect/corrupted part
+ * Curated essence → item class → the catalog mod it writes, for Rings, Amulets and Belts
+ * (weapons and armour: essenceOutcomesGear.ts). RePoE ships no essence table (the Coach mirrors the Perfect/corrupted part
  * in services/coach/src/items/essence.py), so every row cites the poe2db page its text was read from
  * (accessed 2026-10-02; Essence of the Body re-read 2026-12-19 after 1.0.0 raised its life ranges) and the catalog mod whose text matches it exactly.
  *
@@ -20,27 +23,6 @@ import type { EssenceWrite } from "./types";
  * essence needs item level >= mod level is unverified. Essence of the Breach is a "special" essence on
  * poe2db (not corrupted) but writes like a Perfect one. Independently fact-checked 2026-10-02 (24 rows ok).
  */
-
-export interface EssenceOutcomeRow {
-  essenceId: string;
-  label: string;
-  itemClass: "Rings" | "Amulets" | "Belts";
-  modId: string;
-  /** The modifier text as poe2db words it (em-dash ranges normalised to "-"). */
-  poe2dbText: string;
-  tier: EssenceWrite["tier"];
-  source: string;
-}
-
-const DB = "https://poe2db.tw/us/";
-
-/** [item class, catalog mod id, poe2db text] — one class row of a curated writer. */
-export type ClassRow = [EssenceOutcomeRow["itemClass"], string, string];
-
-/** A writer's per-class rows, citing its poe2db page (shared with alloyOutcomes.ts). */
-export function rows(essenceId: string, label: string, tier: EssenceWrite["tier"], page: string, perClass: ClassRow[]): EssenceOutcomeRow[] {
-  return perClass.map(([itemClass, modId, poe2dbText]) => ({ essenceId, label, itemClass, modId, poe2dbText, tier, source: `${DB}${page}` }));
-}
 
 const RES = (modId: string, text: string): ClassRow[] => [
   ["Rings", modId, text],
@@ -79,6 +61,7 @@ export const ESSENCE_OUTCOMES: readonly EssenceOutcomeRow[] = [
     ["Rings", "EssenceBreach", "+20% to Maximum Quality"],
     ["Amulets", "EssenceBreach", "+20% to Maximum Quality"],
   ]),
+  ...GEAR_ESSENCE_OUTCOMES,
 ];
 
 /** The Breach essence is the quality path, never a target write. */

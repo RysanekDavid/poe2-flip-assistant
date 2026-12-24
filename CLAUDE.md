@@ -36,6 +36,21 @@ Rozpracované:
   Vložený text ownera má přednost. Proti živému poe2db klient v repu zatím neběžel (bez kontaktu);
   po deployi zkontrolovat System › „Patch notes (poe2db)“.
 
+- **Kvalita planneru + zbraně a armour** (PR #154 `fix/planner-quality`, obsahuje i PR #140): oprava řetězů
+  Annulmentů (poslední mod smí dodat desecration), jeden pokus o desecration na bázi, rolování bílých bází
+  místo oprav, planner umí 23 tříd zbraní, off-handů a armour (třídy v `src/lib/tools/plannerClasses.ts`,
+  eseje v `essenceOutcomesGear.ts`). `craft:eval`: 2 z 2 počítaných; 13 položek je `outdated` (postup v 1.0.0
+  nejde), 5 jewelů má zrušené mody. Není to zlepšení z 2/14 na 2/2 — benchmark se zmenšil.
+
+Na později (planner):
+
+- Benchmark potřebuje nové creator crafty z 1.0.x (hlavně jewely a zbraně); teď počítá jen 2 položky.
+- Zákaz Omen of Greater Exaltation, Greater Chaos a Perfect Chaos platí dál; pokus ukázal, že zrušení skoro
+  nic nepřinese (rozhodnutí vlastníka).
+- Zbraně a armour: žádné alloy, runy ani sockety; art bází se nestahuje (~1 700 ikon by šlo do bundlu).
+- Neověřeno: cena bílé báze pro řazení (0,02 div) a limit 400 bází jsou náš odhad; váhy modů bereme jako
+  stejné; Lich omeny na quiverech; rozdělení Greater Enhancement podle typu obrany.
+
 Známé problémy (1.0.1):
 
 - Vložené notes i pointer vlákno čekají na `patch:review`; dokud neproběhne, Coach hlásí

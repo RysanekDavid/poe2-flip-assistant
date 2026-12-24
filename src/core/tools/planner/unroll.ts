@@ -1,7 +1,7 @@
 import type { BandView, PlanMaterialView, PlanStepView } from "../../../lib/tools/craftPlannerContract";
 import { assertGuideRetryRefs } from "../../craftRetry";
 import type { CraftGuide, GuideStep, RetryRef } from "../../craftRecipes";
-import { combineBasis, mergeUses, scaleBand } from "./expectation";
+import { addBand, combineBasis, mergeUses, scaleBand } from "./expectation";
 import { aimsText } from "./methodKit";
 import { impracticalOf } from "./sanity";
 import type { Band, Basis, MaterialUse, Move, PlanCtx, StepText } from "./types";
@@ -18,13 +18,13 @@ export interface Unrolled {
   bill: PlanMaterialView[];
   totals: { div: BandView | null; exalt: BandView | null; basis: Basis };
   unpriced: string[];
-  /** Bases bought on average: a step that restarts on a new base multiplies the first purchase. */
+  /** Bases used on average: a step that restarts on a new base multiplies them, a base-rolling loop takes one per miss. */
   buys: Band;
 }
 
 /** Catalysing Exaltation consumes ALL catalyst quality (KB §4), so no catalysing slam may follow the step that sets the finished quality. */
 const isCatalysing = (m: Move): boolean => /-catalysing$/.test(m.methodId);
-const setsQuality = (m: Move): boolean => m.methodId === "catalyse-finish" || m.methodId.startsWith("breach-quality");
+const setsQuality = (m: Move): boolean => m.methodId === "catalyse-finish";
 
 /**
  * Quality ordering (a planner-bug check, never a player message): with a quality goal, the last
@@ -132,7 +132,7 @@ function guideHeader(moves: readonly Move[], ctx: PlanCtx): Pick<CraftGuide, "go
     shopping: moves[0]!.steps[0]!.do,
     marketCheck: "Price the finished item before you start: the bill is the expected spend without the base, and every add-a-mod figure is an estimate.",
     brick: restarts.length > 0
-      ? `${restarts.map((r) => `${r.title} (1 in ${Math.round(1 / r.restartP!)} succeeds)`).join(", ")}: a miss can't be repaired — start over on a new base; the bill already counts the extra bases' work.`
+      ? `${restarts.map((r) => `${r.title} (1 in ${Math.round(1 / r.restartP!)} succeeds)`).join(", ")}: on a miss start over on a new base; the bill already counts the extra bases' work.`
       : "No step bricks the item: every miss has its retry inside the step.",
   };
 }
@@ -163,6 +163,6 @@ export function unrollPlan(moves: readonly Move[], ctx: PlanCtx, exaltPerDivine:
     bill,
     totals: { div, exalt, basis: combineBasis(...moves.map((m) => m.costBasis)) },
     unpriced: bill.filter((l) => l.unitDiv == null).map((l) => l.label),
-    buys: scales[0]!,
+    buys: moves.reduce<Band>((sum, m, i) => (m.bases ? addBand(sum, mulBand(m.bases, scales[i]!)) : sum), scales[0]!),
   };
 }

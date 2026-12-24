@@ -18,6 +18,11 @@ export const MACRO_METHOD_IDS: readonly MacroMethodId[] = [...PLANNER_METHOD_IDS
 
 /** Every macro method → the route tags it always means. The Record type makes a missing method a compile error. */
 export const METHOD_TAGS: Readonly<Record<MacroMethodId, readonly GoldenTag[]>> = {
+  "base-roll": ["magic-loop"],
+  // no golden tag names Alchemy
+  "alchemy-roll": [],
+  // the Exalt tier and side omen come from its materials
+  "slam-once": [],
   "magic-loop": ["magic-loop"],
   "magic-aug-filler": ["magic-loop"],
   regal: ["regal"],
@@ -57,6 +62,9 @@ export const METHOD_TAGS: Readonly<Record<MacroMethodId, readonly GoldenTag[]>> 
  * `essence-perfect:${id}:${steer}`, `alloy:${id}:${steer}`, …). Each pattern is anchored; exactly one must match.
  */
 export const STEP_PATTERNS: ReadonlyArray<readonly [RegExp, MacroMethodId]> = [
+  [/^base-roll-(?:aug|transmute)(?:-greater|-perfect)?$/, "base-roll"],
+  [/^alchemy-roll$/, "alchemy-roll"],
+  [/^slam-once-(?:prefix|suffix)-exalt(?:-greater|-perfect)?$/, "slam-once"],
   [/^magic-loop-aug(?:-greater|-perfect)?$/, "magic-loop"],
   [/^magic-aug-filler$/, "magic-aug-filler"],
   [/^regal$/, "regal"],
@@ -77,7 +85,7 @@ export const STEP_PATTERNS: ReadonlyArray<readonly [RegExp, MacroMethodId]> = [
   [/^essence-greater:[a-z0-9-]+$/, "essence-greater"],
   [/^essence-perfect:[a-z0-9-]+(?::(?:prefix|suffix))?$/, "essence-perfect"],
   [/^alloy:[a-z0-9-]+(?::(?:prefix|suffix))?$/, "alloy"],
-  [/^desecrate(?:-(?:liege|sovereign|blackblooded)|-(?:preserved|ancient)(?:-echoes)?)?$/, "desecrate"],
+  [/^desecrate(?:-(?:liege|sovereign|blackblooded)|-(?:preserved|ancient)(?:-echoes)?)?(?:-once)?$/, "desecrate"],
   [/^strip-desecrated$/, "strip-desecrated"],
   [/^blocker-(?:prefix|suffix)$/, "blocker"],
   [/^acquire-normal$/, "acquire-normal"],

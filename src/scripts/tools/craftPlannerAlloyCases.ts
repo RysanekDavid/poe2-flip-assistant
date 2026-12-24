@@ -9,7 +9,7 @@ import { isRmtUrl } from "../../lib/claim";
 import { ALL_MATERIALS } from "../../core/craftMaterials";
 import type { CraftCatalog } from "../../core/tools/craftmoves/catalog";
 import { ALL_RULES, KB } from "../../core/tools/craftmoves/rules";
-import { ALLOY_OUTCOMES, CRYSTALLISATION_ALLOY_FACT } from "../../core/tools/planner/alloyOutcomes";
+import { ALLOY_OUTCOMES } from "../../core/tools/planner/alloyOutcomes";
 import { plannerPool } from "../../core/tools/planner/load";
 import { buildCtx, planCraft, PlanRejectedError } from "../../core/tools/planner/plan";
 import { canonical, junk, legality } from "../../core/tools/planner/state";
@@ -62,9 +62,8 @@ function testSwiftPlan(cat: CraftCatalog): void {
   const at = seq.indexOf("alloy:swift-alloy:suffix");
   assert.ok(at > 0 && seq.slice(0, at).includes("plant-junk-suffix"), `the alloy replaces a planted suffix: ${methods(p)}`);
   const step = p.steps[at]!;
-  assert.equal(step.grade, "ss", "steering an alloy is creator-shown, not item text");
-  assert.ok(step.unverified?.includes(CRYSTALLISATION_ALLOY_FACT.text), "the step names the creator-only fact");
-  assert.equal(CRYSTALLISATION_ALLOY_FACT.basis, "creator_stated");
+  // 1.0.0: "your next Alloy, Perfect or Corrupted Essence will remove only Suffix modifiers" (omen item text)
+  assert.ok(step.grade === "vp" && step.unverified == null, "steering an alloy is item text since 1.0.0");
   assert.match(step.instructions[0]!.do, /^Omen of Dextral Crystallisation \+ Swift Alloy → \(7-9\)% increased Attack Speed\.$/);
   assert.match(step.instructions[0]!.why, /already has a crafted mod/);
   assert.equal(step.odds.basis, "exact");
@@ -77,14 +76,15 @@ function testSwiftPlan(cat: CraftCatalog): void {
   assert.ok(alone && alone.grade === "vp" && alone.rules.includes("alloy"), `unsteered: the alloy rule, verified: ${methods(bare)}`);
 }
 
-/** 60% quality: the Breach essence holds the crafted slot until it is stripped, so it goes first. */
-function testBreachFirst(cat: CraftCatalog): void {
-  const pool = OWNER_POOL_RING({ kind: "clean" }, { catalyst: "reaver-catalyst", pct: 60 }, 7);
-  const p = planOf(cat, { ...pool, groups: [pool.groups![0]!], targets: [SWIFT_RING] });
-  const breach = p.steps.findIndex((s) => s.method.startsWith("breach-quality"));
-  const alloy = p.steps.findIndex((s) => s.method.startsWith("alloy:swift-alloy"));
-  assert.ok(breach >= 0 && alloy > breach, `the Breach strip precedes the alloy: ${methods(p)}`);
-  assert.equal(p.steps.at(-1)!.after.quality, 60);
+/** Quality above the cap keeps the Breach mod, a crafted one, so an alloy mod can't share the ring (1.0.0). */
+function testBreachExcludesAlloy(cat: CraftCatalog): void {
+  const req: PlanRequest = { itemClass: "Rings", base: "Breach Ring", ilvl: 82, targets: [SWIFT_RING], includeUnverified: false, quality: { catalyst: "reaver-catalyst", pct: 50 } };
+  assert.throws(() => planCraft(req, deps(cat)), (e: unknown) => {
+    assert.ok(e instanceof PlanRejectedError);
+    assert.deepEqual(e.issues.filter((i) => i.severity === "impossible").map((i) => i.rule), ["breach-crafted"]);
+    return true;
+  });
+  assert.equal(planOf(cat, { ...req, quality: { catalyst: "reaver-catalyst", pct: 40 } }).steps.at(-1)!.after.quality, 40, "at the base cap both fit");
 }
 
 function testOneCrafted(cat: CraftCatalog): void {
@@ -119,7 +119,7 @@ export const KB7_ALLOY_FACTS: ReadonlyArray<{ rule: string; text: string }> = [
   { rule: "alloy crafted slot", text: "its mod is crafted-only and is the item's ONE crafted mod" },
   { rule: "alloy refused", text: "**an alloy on an item that already has a crafted mod is refused: \"This item already has a crafted mod\"**" },
   { rule: "perfect essence refused too", text: "a crafted mod\"** — and so is a Perfect essence" },
-  { rule: "breach first", text: "a Breach-quality route runs **Essence of the Breach first**" },
+  { rule: "breach excludes alloy", text: "**since 1.0.0 a ring with over-cap quality can't also hold an alloy mod**" },
 ];
 
 function testKb7(): void {
@@ -135,5 +135,5 @@ export function runAlloyCases(cat: CraftCatalog): void {
   testAlloyRule(cat);
   testOneCrafted(cat);
   testSwiftPlan(cat);
-  testBreachFirst(cat);
+  testBreachExcludesAlloy(cat);
 }

@@ -53,11 +53,17 @@
     "includeUnverified": false,
     "quality": {
       "catalyst": "carapace-catalyst",
-      "pct": 40
+      "pct": 20
     }
   },
   "benchmark": "statedTotal",
   "benchmarkReason": "Explicit minimum counts: the Spirit reroll (7:22-7:37), the Dextral Erasure + Chaos loop 'until you're happy' (10:00-10:37) and the final bone + Omen of Light loop (10:38-10:58) have no stated count, and the catalysed T1 flat ES slam hit first try ('I got fairly lucky', 9:01-9:06). Anchor: 'I think it cost me like 100 divine orbs' (11:18-11:22); whether that includes the bought base is not said (its price never is).",
+  "outdated": {
+    "patch": "1.0.0",
+    "reason": "The creator raises the quality cap with Essence of the Breach, slams at that quality and strips the mod. Impossible since: \"Essence of the Breach now applies +20% to Maximum Quality as a Fractured Modifier\", so it keeps a prefix, the crafted slot and the item's fracture.",
+    "source": "https://poe2db.tw/us/Version_1.0.0",
+    "requestChange": "Quality goal lowered to the base's own 20% cap; the mods are unchanged."
+  },
   "creator": {
     "tags": [
       "bought-base",
