@@ -31,7 +31,8 @@ const bootsPutrefaction = (base: string, prefixes: [string, string], augment: st
         desecrated("ChaosResist5"),
       ],
     },
-    { step: 4, miss: { remove: ["MovementVelocity6"], add: [junkP()] } },
+    { step: 4, unchanged: "choosing what to keep while revealing", miss: { remove: ["MovementVelocity6"], add: [junkP()] } },
+    { step: 5, unchanged: "an omen held in reserve for a junk option set" },
     { step: 6, augments: [augment] },
   ],
 });
@@ -56,6 +57,7 @@ const armourPutrefaction: RecipePreview = {
       ],
       miss: { remove: HIDDEN_IDS, add: SIX_HIDDEN.map((l, i) => (i < 3 ? junkP(`j${i}`) : junkS(`j${i}`))) },
     },
+    { step: 4, unchanged: "an omen held in reserve for a junk option set", noMiss: "a junk reveal ends the craft" },
     { step: 5, augments: ["iron-rune", "iron-rune"] },
   ],
 };
@@ -82,12 +84,13 @@ const helmetTiara: RecipePreview = {
   ilvl: 80,
   start: { rarity: "Normal", lines: [] },
   steps: [
-    { step: 1, rarity: "Magic", add: [target("LocalIncreasedEnergyShield8")], miss: { rarity: "Magic", add: [junkS()] } },
-    { step: 2, add: [mod("LightningResist6")] },
+    { step: 1, rarity: "Magic", add: [target("LocalIncreasedEnergyShield8")], miss: { rarity: "Magic", add: [mod("LightningResist7")] } },
+    { step: 2, afterMiss: true, add: [target("LocalIncreasedEnergyShield8")], miss: { add: [junkP("p-aug")] } },
     { step: 3, rarity: "Rare", add: [essence("LocalIncreasedEnergyShieldPercent5")] },
     { step: 4, add: [desecrated("LocalIncreasedEnergyShieldAndLife6")], miss: { add: [junkP()] } },
+    { step: 5, afterMiss: true, remove: ["junk-p"], add: [desecrated("LocalIncreasedEnergyShieldAndLife6")], miss: {} },
     { step: 6, add: [target("FireResist7"), target("ColdResist7")] },
-    { step: 7, sockets: 1, quality: 23 },
+    { step: 7, optional: true, sockets: 1, quality: 23 },
   ],
 };
 
@@ -99,13 +102,14 @@ const vileRobe = (startMod: string, reveal: string): RecipePreview => ({
     { step: 1, rarity: "Rare", add: [essence("LocalIncreasedEnergyShieldPercent5")] },
     { step: 2, add: [target("FireResist7"), target("ColdResist7")] },
     { step: 3, add: [desecrated(reveal)], miss: { add: [junkP()] } },
+    { step: 4, afterMiss: true, remove: ["junk-p"], add: [desecrated(reveal)], miss: {} },
     { step: 5, quality: 20, sockets: 2, augments: ["greater-iron-rune", "greater-iron-rune"] },
   ],
 });
 
 const glovesDecay: RecipePreview = {
   base: "Secured Wraps",
-  ilvl: 75,
+  ilvl: 80,
   start: { rarity: "Rare", quality: 20, lines: [junkP("p1"), junkP("p2"), junkP("p3"), junkS("s1"), junkS("s2"), junkS("s3")] },
   steps: [
     { step: 1, sockets: 1 },
@@ -136,19 +140,19 @@ const bootsEvasionRuin: RecipePreview = {
     { step: 2, add: [hiddenP()] },
     { step: 3, add: [target("LocalIncreasedEvasionRatingPercent7"), target("Dexterity8")] },
     { step: 4, remove: ["hidden-p"], add: [desecrated("LocalIncreasedEvasionRating7_")] },
-    { step: 5, miss: { remove: ["LocalIncreasedEvasionRating7_"], add: [junkP()] } },
-    { step: 6, quality: 20, sockets: 1, augments: ["resistance-rune"] },
+    { step: 5, unchanged: "rerolls the reveal options only when the reveal missed", miss: { remove: ["LocalIncreasedEvasionRating7_"], add: [junkP()] } },
+    { step: 6, quality: 20, sockets: 1, augments: ["greater-desert-rune"] },
   ],
 };
 
 const bodyEvasionEs: RecipePreview = {
   base: "Austere Garb",
-  ilvl: 70,
-  start: { rarity: "Magic", lines: [mod("LocalIncreasedEvasionAndEnergyShield7")] },
+  ilvl: 80,
+  start: { rarity: "Magic", lines: [mod("LocalIncreasedEvasionAndEnergyShield7"), junkS()] },
   steps: [
     { step: 1, rarity: "Rare", add: [essence("IncreasedLife8")] },
     { step: 2, add: [desecrated("LocalIncreasedEvasionAndEnergyShieldAndLife5")] },
-    { step: 3, add: [target("FireResist6"), target("ColdResist6"), target("LightningResist6")] },
+    { step: 3, add: [target("FireResist6"), target("ColdResist6")] },
     { step: 4, quality: 20, sockets: 2, augments: ["iron-rune", "iron-rune"] },
   ],
 };
@@ -174,35 +178,36 @@ const shieldFracture: RecipePreview = {
     { step: 8, add: [desecrated("LocalArmourAndStunThreshold6")], miss: { add: [junkP()] } },
     { step: 9, augments: ["greater-iron-rune", "greater-iron-rune"] },
     { step: 10, add: [target("FireResist7"), target("ColdResist7"), target("LightningResist7")] },
-    { step: 11, sanctify: true },
+    { step: 11, optional: true, sanctify: true },
   ],
 };
 
 const bootsEsSpirit: RecipePreview = {
   base: "Luxurious Slippers",
   ilvl: 82,
-  start: { rarity: "Normal", lines: [] },
+  start: { rarity: "Normal", lines: [], sockets: 2 },
   steps: [
     { step: 1, rarity: "Magic", add: [target("MovementVelocity6")] },
     { step: 2, add: [target("Intelligence8")] },
+    { step: 3, unchanged: "a Divine Orb only rerolls values" },
     { step: 4, rarity: "Rare", add: [junkP()] },
     { step: 5, add: [junkS("s1")], fracture: "MovementVelocity6", miss: { add: [junkS("s1")], fracture: "s1" } },
     { step: 6, remove: ["junk-p"], add: [target("IncreasedMana9")] },
     { step: 7, add: [desecrated("LocalIncreasedEnergyShield7")], miss: { add: [desecrated("IncreasedLife9", { target: false })] } },
-    { step: 8, sockets: 2, augments: ["astrids-creativity"], add: [target("FireResist7")] },
+    { step: 8, augments: ["astrids-creativity"], add: [target("FireResist7")] },
     {
       step: 9,
       remove: ["s1", "FireResist7"],
       add: [essence("EssenceLocalRuneAndSoulCoreEffect1"), essence("AlloySpiritOnBoots1")],
     },
     { step: 10, quality: 20, augments: ["astrids-creativity", "perfect-iron-rune"] },
-    { step: 11, sanctify: true },
+    { step: 11, optional: true, sanctify: true },
   ],
 };
 
 export const ARMOUR_PREVIEWS = {
   boots_putrefaction: bootsPutrefaction("Sekhema Sandals", ["LocalIncreasedEnergyShield7", "LocalIncreasedEnergyShieldPercent7_"], "iron-rune"),
-  boots_putrefaction_ev: bootsPutrefaction("Drakeskin Boots", ["LocalIncreasedEvasionRating7_", "LocalIncreasedEvasionRatingPercent7"], "resistance-rune"),
+  boots_putrefaction_ev: bootsPutrefaction("Drakeskin Boots", ["LocalIncreasedEvasionRating7_", "LocalIncreasedEvasionRatingPercent7"], "greater-desert-rune"),
   armour_putrefaction: armourPutrefaction,
   gloves_projectile_plus2: glovesProjectile,
   helmet_tiara_es: helmetTiara,

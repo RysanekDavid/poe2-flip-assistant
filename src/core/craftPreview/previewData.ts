@@ -16,10 +16,10 @@ const property = z.object({ label: z.string(), value: z.string() });
 export const PreviewDataSchema = z.object({
   sourceSha256: z.string(),
   gameDataPatch: z.string(),
-  bases: z.record(z.string(), z.object({ properties: z.array(property) })),
+  bases: z.record(z.string(), z.object({ dropLevel: z.number(), properties: z.array(property) })),
   runeMods: z.record(z.string(), z.object({ side: z.enum(["prefix", "suffix"]), level: z.number(), text: z.string() })),
-  // entity id → effect per augmentable item family, as the entity catalog words it
-  augments: z.record(z.string(), z.object({ armour: z.string(), martial: z.string(), caster: z.string() })),
+  // entity id → effect per item category, as RePoE words it
+  augments: z.record(z.string(), z.record(z.string(), z.string())),
 });
 export type PreviewData = z.infer<typeof PreviewDataSchema>;
 

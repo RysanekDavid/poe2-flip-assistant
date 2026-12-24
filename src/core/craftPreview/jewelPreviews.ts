@@ -10,6 +10,7 @@ const timeLostRadius: RecipePreview = {
   steps: [
     { step: 1, fracture: "JewelRadiusLargeSize", miss: { fracture: "s1" } },
     { step: 2, remove: ["p1", "s1", "s2"], add: [target("JewelRadiusNotableEffectNew")] },
+    { step: 3, unchanged: "a Divine Orb only rerolls values" },
   ],
 };
 
@@ -27,6 +28,7 @@ const liquidFear: RecipePreview = {
       add: [essence("JewelCriticalDamage")],
       miss: { remove: ["JewelAttackSpeed"], add: [essence("JewelCriticalDamage")] },
     },
+    { step: 2, unchanged: "a Divine Orb only rerolls values" },
   ],
 };
 

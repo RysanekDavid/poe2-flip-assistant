@@ -70,7 +70,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   gloves_projectile_plus2: {
     goal: "+2 to Level of all Projectile Skills gloves (Ice Shot/Twisters) + flat damage. Comparables 250-500 div.",
     shopping:
-      "Rare glove base, HIGH ilvl (82+ for the T1 flat-damage finish). Method 1 (this playbook) chaos/annul-spams the +2 onto a rare; the magic-base alt-spam route is cheaper but slower to hit.",
+      "Rare glove base, ilvl 75+ for the T1 flat-damage finish (the search asks 82+). Method 1 (this playbook) chaos/annul-spams the +2 onto a rare; the magic-base Transmute/Augment/Annul route is cheaper but slower to hit.",
     marketCheck: "Price finished +2 Projectile gloves NOW. A lower T3 flat-damage pair sold 250 div, full BiS ~500 — but ~30 currency items go into one, so confirm the ask covers it.",
     phases: [
       {
@@ -106,9 +106,9 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             pick: ["T1 flat Cold/Lightning/Physical (32+ phys breakpoint)"],
           },
           {
-            do: "Exalted Orb for a prefix, Essence of Hysteria for a suffix.",
-            why: "On gloves Hysteria has one outcome, (25–29)% increased Critical Damage Bonus (poe2db); it removes a random modifier first, so check what you can afford to lose.",
-            mats: [MATS.exalted, MATS.essenceOfHysteria],
+            do: "Exalted Orb for a prefix, then Omen of Dextral Crystallisation + Essence of Hysteria.",
+            why: "On gloves Hysteria has one outcome, (25–29)% increased Critical Damage Bonus (poe2db); it removes a modifier first, and the Dextral omen limits that to a suffix.",
+            mats: [MATS.exalted, MATS.omenDextralCrystallisation, MATS.essenceOfHysteria],
           },
           {
             do: "List it.",
@@ -122,24 +122,16 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   wand_alloy_crystallisation: {
     goal: "Budget caster wand: T3+ crit suffix + guaranteed cast-speed (alloy) suffix + T1-ish spell damage. ~10-30 div in, ~80-100 div sale.",
     shopping:
-      "Cheap any-rarity wand (~5 div) with 2 open suffixes OR an existing T3+ crit mod, ilvl 80+. Prefix content is irrelevant — the alloy overwrites it.",
+      "Cheap RARE wand (~5 div) with a natural T3+ crit mod, an open suffix and 2 junk prefixes, ilvl 80+. The alloy and the Essence of the Abyss each remove one of those prefixes.",
     marketCheck: "Self-crafting a ~50 div wand for ~10 div is the whole point. Price finished cast-speed/spell-damage wands; one lucky triple hit turned a 30 div craft into a 400 div sale, but price the floor.",
     phases: [
       {
-        title: "Crit + crafted slot",
+        title: "Crafted slot",
         steps: [
           {
-            do: "Greater Essence of Seeking for a guaranteed T3 crit chance suffix.",
-            mats: [MATS.greaterEssenceSeeking],
-            check: "Wand has a crit-chance suffix.",
-          },
-          {
-            do: "Astrid's Creativity to add a crafted-mod slot.",
-            why: "The 'additional crafted modifier' orb (~4-5 div) — holds the slot until you overwrite it with a real bench craft (e.g. +X Spell Skills) at the end.",
-            mats: [MATS.astridsCreativity],
-            // RePoE catalog: Astrid's Creativity is a SoulCore ("Place into an empty Augment Socket…")
-            unverified:
-              "RePoE lists Astrid's Creativity as a Soul Core for an empty Augment socket, not a crafted-slot orb — test on a cheap wand first.",
+            do: "Artificer's Orb if the wand has no socket, then Astrid's Creativity in it.",
+            why: "Astrid's Creativity is a Rune: 'Can have 1 additional Crafted Modifier' (limit 1).",
+            mats: [MATS.artificers, MATS.astridsCreativity],
           },
         ],
       },
@@ -153,9 +145,9 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             mats: [MATS.omenSinistralCrystallisation, MATS.transcendentAlloy],
           },
           {
-            do: "Block mana on the remaining prefix: Essence of the Abyss → Preserved Jawbone at the Well of Souls.",
+            do: "Block mana on the other junk prefix: Omen of Sinistral Crystallisation + Essence of the Abyss → Preserved Jawbone at the Well of Souls, then reveal.",
             why: "Essence of the Abyss marks the mod; the Jawbone converts it to a Desecrated slot. The conversion has a known bug — budget spare Jawbones.",
-            mats: [MATS.essenceOfTheAbyss, MATS.preservedJawbone],
+            mats: [MATS.omenSinistralCrystallisation, MATS.essenceOfTheAbyss, MATS.preservedJawbone],
             warning: "The Mark → Jawbone step can silently fail; don't assume one attempt suffices.",
           },
         ],
@@ -172,10 +164,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             retryFrom: { phase: "Perfect-exalt the finish", step: 1 },
           },
           {
-            do: "Overwrite the crafted placeholder with a real bench craft, then list.",
-            mats: [MATS.annul],
-            // PoE2 0.5 has no crafting bench (KB §7: the crafted slot is written by essences/alloys)
-            unverified: "PoE2 0.5 has no crafting bench — 'bench craft' is PoE1 vocabulary; the overwrite route is unconfirmed.",
+            do: "List it.",
           },
         ],
       },
@@ -220,7 +209,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             mats: [MATS.xophsCatalyst, MATS.eshsCatalyst, MATS.omenCatalysingExaltation, MATS.omenDextralExaltation, MATS.omenGreaterExaltation, MATS.perfectExalted],
           },
           {
-            do: "Fill the last slot via more desecration (High Life/ES/Evasion/Rarity), then catalyse cosmetically before listing.",
+            do: "Fill the last slot with one desecration (only a suffix is open, e.g. Rarity), then catalyse cosmetically before listing.",
             why: "One Preserved Collarbone with an Omen of Abyssal Echoes ('100% worth it here', S11). Amulets don't display a quality tag — cosmetic Catalysts only inflate the numbers buyers filter on.",
             mats: [MATS.preservedCollarbone, MATS.omenAbyssalEchoes],
             warning: "Only with NO desecrated mod already on the amulet — max one per item (KB §5). The video's base still carried the intermediate craft's desecrated prefix: strip it first (Omen of Light + Orb of Annulment) or skip this step.",
@@ -234,7 +223,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   quarterstaff_desecrate_crit: {
     goal: "~490 pdps quarterstaff with flat Physical, Critical Hit Chance and Critical Damage Bonus. ~4 div base + ~1 div mats → 6-9+ div sale.",
     shopping:
-      "Rare quarterstaff bought near the TOP of its observed flat-roll range (e.g. 145-150+ of a ~130-150+ span), ilvl 80+, ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
+      "Magic quarterstaff bought near the TOP of its observed flat-roll range (e.g. 145-150+ of a ~130-150+ span), ilvl 80+, ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
     marketCheck: "A staff's Amanamu mods carry no crit or physical damage, so this is a separate recipe from the bow craft. Price finished 400+ pdps crit staves first.",
     phases: [
       {
@@ -294,7 +283,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         title: "Desecrated jackpot",
         steps: [
           {
-            do: "Omen of Sinistral Necromancy + a desecration bone (Collarbone) — forces the desecrated roll to a prefix.",
+            do: "Omen of Sinistral Necromancy + a desecration bone (Collarbone) — forces the desecrated roll to a prefix, then reveal it at the Well of Souls.",
             why: "Jackpot potential: Spirit or a second Rarity line.",
             mats: [MATS.omenSinistralNecromancy, MATS.preservedCollarbone],
             onFail: "Filler prefix → fine, the T1 Rarity already makes it sellable.",

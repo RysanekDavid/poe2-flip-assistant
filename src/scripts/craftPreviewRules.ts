@@ -94,6 +94,10 @@ export function limitProblems(ctx: RuleCtx, state: ItemState): string[] {
 
 const QUALITY_MATS = /scrap|whetstone|etcher|catalyst|infuser|catalysing/;
 
+/** Essence of the Breach is the one essence whose modifier arrives Fractured (item text since 1.0.0). */
+const essenceFractures = (delta: PreviewStep, mats: readonly string[]): boolean =>
+  delta.fracture === "EssenceBreach" && mats.includes("essence-of-the-breach");
+
 /** Each change must be something the guide step it is pinned to can actually do. */
 export function stepProblems(step: GuideStep, delta: PreviewStep, before: ItemState, after: ItemState): string[] {
   const mats = matIds(step);
@@ -106,8 +110,9 @@ export function stepProblems(step: GuideStep, delta: PreviewStep, before: ItemSt
   const changes = delta.add || delta.remove || delta.fracture || delta.quality !== undefined || delta.augments || delta.sockets !== undefined;
   if (changes && mats.length === 0 && !reveals && !sockets && !named) out.push("changes the item but the step uses no material");
   if (RANK[after.rarity] < RANK[before.rarity]) out.push(`rarity goes down: ${before.rarity} → ${after.rarity}`);
-  if (delta.fracture && !has(/fracturing-orb/)) out.push("fractures without a Fracturing Orb");
-  if (delta.fracture && before.lines.length + (delta.add?.length ?? 0) < 4) out.push("fractures an item with fewer than 4 modifiers");
+  const byEssence = essenceFractures(delta, mats);
+  if (delta.fracture && !byEssence && !has(/fracturing-orb/)) out.push("fractures without a Fracturing Orb");
+  if (delta.fracture && !byEssence && before.lines.length + (delta.add?.length ?? 0) < 4) out.push("fractures an item with fewer than 4 modifiers");
   if (delta.corrupt && !has(/putrefaction|vaal/)) out.push("corrupts without a corrupting material");
   if (delta.catalyst && !mats.includes(delta.catalyst) && !named) out.push(`quality from ${delta.catalyst}, which the step does not use`);
   if (delta.quality !== undefined && !has(QUALITY_MATS) && !named) out.push("changes quality without a quality material");
@@ -184,6 +189,8 @@ const CATEGORY_CLASS: Readonly<Record<string, string>> = {
 export function baseProblems(ctx: RuleCtx, preview: RecipePreview, start: ItemState): string[] {
   const leg = ctx.recipe.base;
   const out: string[] = [];
+  const dropLevel = ctx.data.bases[preview.base]!.dropLevel;
+  if (preview.ilvl < dropLevel) out.push(`ilvl ${preview.ilvl} below the base's drop level ${dropLevel}`);
   if (leg.type && leg.type !== preview.base) out.push(`base ${preview.base}, recipe buys ${leg.type}`);
   if (leg.category && CATEGORY_CLASS[leg.category] !== ctx.itemClass) out.push(`base class ${ctx.itemClass}, recipe searches ${leg.category}`);
   if (leg.ilvlMin && preview.ilvl < leg.ilvlMin) out.push(`ilvl ${preview.ilvl} below the recipe's ${leg.ilvlMin}`);

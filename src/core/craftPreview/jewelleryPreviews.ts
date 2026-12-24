@@ -39,8 +39,8 @@ const amuletGigaSpirit: RecipePreview = {
   steps: [
     { step: 1, remove: ["p1"], add: [target("IncreasedSpirit5")] },
     { step: 2, add: [essence("EssenceGlobalDefences1")] },
-    { step: 3, quality: 20, catalyst: "xophs-catalyst", add: [target("FireResist7"), target("ColdResist7")] },
-    { step: 4, add: [desecrated("ItemFoundRarityIncrease3")] },
+    { step: 3, add: [target("FireResist7"), target("ColdResist7")] },
+    { step: 4, quality: 20, catalyst: "xophs-catalyst", add: [desecrated("ItemFoundRarityIncrease3")] },
   ],
 };
 
@@ -50,7 +50,7 @@ const amuletBeginner: RecipePreview = {
   start: { rarity: "Magic", lines: [junkS("s1")] },
   steps: [
     { step: 1, rarity: "Rare", add: [junkP("p1"), essence("ItemFoundRarityIncrease3")] },
-    { step: 2, add: [desecrated("AbyssModAmuletAmanamuPrefixGlobalDefences")] },
+    { step: 2, add: [desecrated("AbyssModAmuletAmanamuPrefixGlobalDefences")], noMiss: "a filler prefix is kept — the guide names no other outcome" },
     { step: 3, add: [junkP("p2"), junkS("s2")] },
   ],
 };
@@ -63,8 +63,9 @@ const ringBreachMana: RecipePreview = {
     { step: 1, remove: ["p1", "p2", "s1"], add: [target("IncreasedMana12")] },
     { step: 2, add: [essence("EssenceIncreasedManaPercent1")] },
     { step: 3, add: [desecrated("AbyssModRingAmuletAmanamuPrefixMinionDamageIfYou'veHitRecently")] },
-    { step: 4, miss: { remove: ["AbyssModRingAmuletAmanamuPrefixMinionDamageIfYou'veHitRecently"], add: [junkP()] } },
+    { step: 4, unchanged: "rerolls the reveal options only when the reveal missed", miss: { remove: ["AbyssModRingAmuletAmanamuPrefixMinionDamageIfYou'veHitRecently"], add: [junkP()] } },
     { step: 5, quality: 0, add: [target("ColdResist7"), target("LightningResist7")] },
+    { step: 6, unchanged: "only removes a bad suffix before the same slam is repeated" },
   ],
 };
 
@@ -89,7 +90,7 @@ const amuletBreachQuality: RecipePreview = {
   ilvl: 75,
   start: { rarity: "Rare", lines: [mod("GlobalSpellGemsLevel3"), junkP("p1")] },
   steps: [
-    { step: 1, add: [essence("EssenceBreach")] },
+    { step: 1, add: [essence("EssenceBreach")], fracture: "EssenceBreach" },
     { step: 2, quality: 34, catalyst: "sibilant-catalyst" },
     { step: 3, add: [desecrated("FireResist7"), target("ColdResist7"), target("IncreasedSpirit5")] },
   ],
@@ -132,9 +133,9 @@ const ringGoldRarity: RecipePreview = {
   start: { rarity: "Magic", lines: [mod("ItemFoundRarityIncreasePrefix3"), mod("FireResist6")] },
   steps: [
     { step: 1, rarity: "Rare", add: [essence("ItemFoundRarityIncrease3")] },
-    { step: 2, add: [desecrated("AllResistances4")] },
-    { step: 3, quality: 0, add: [target("IncreasedLife8"), junkP()] },
-    { step: 4, remove: ["FireResist6"], add: [target("ColdResist6")] },
+    { step: 2, add: [desecrated("AllResistances4")], noMiss: "the guide keeps the best offered resistance" },
+    { step: 3, quality: 0, add: [target("AddedColdDamage9"), junkP()] },
+    { step: 4, optional: true, remove: ["FireResist6"], add: [target("ColdResist6")] },
   ],
 };
 

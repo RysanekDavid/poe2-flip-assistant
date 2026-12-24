@@ -169,7 +169,7 @@ export const RECIPES_5: CraftRecipe[] = [
       { material: MATS.omenSinistralCrystallisation, qtyPerAttempt: 1, note: "The Corrupted Breach essence then removes only a prefix — the +3 suffix is safe (compilation AMULET_004)." },
       { material: MATS.essenceOfTheBreach, qtyPerAttempt: 1, note: "Adds '+20% to Maximum Quality' (RePoE EssenceBreach, a prefix). Forge's 'Perfect Essence of the Breach' doesn't exist." },
       { material: MATS.sibilantCatalyst, qtyPerAttempt: 34, note: "Caster quality to ~34% (cap 40% with the Breach mod); RePoE tags the +Spell Skills mod caster + gem." },
-      { material: MATS.preservedCollarbone, qtyPerAttempt: 2, note: "The compilation's 'Collarbone twice' — conflicts with one desecrated mod per item (KB §5)." },
+      { material: MATS.preservedCollarbone, qtyPerAttempt: 1, note: "One desecration: an item that already has a Desecrated modifier refuses a second bone (KB §5)." },
       { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1 },
       { material: MATS.omenGreaterExaltation, qtyPerAttempt: 1 },
       { material: MATS.perfectExalted, qtyPerAttempt: 1 },

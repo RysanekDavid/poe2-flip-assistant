@@ -52,7 +52,7 @@ function Sockets({ item }: { item: ItemView }) {
         </p>
       )}
       {item.augments.map((text, i) => (
-        <p key={i} className={`text-center text-xs ${MOD_TONE.rune}`}>
+        <p key={i} className={`whitespace-pre-line text-center text-xs ${MOD_TONE.rune}`}>
           {text}
         </p>
       ))}

@@ -9,15 +9,15 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
 import { z } from "zod/v3";
-import { HAND_AUGMENT_TEXT } from "../core/craftPreview/handText";
 import { PREVIEW_DATA_PATH, type PreviewData } from "../core/craftPreview/previewData";
 import { ALL_PREVIEWS } from "../core/craftPreview/allPreviews";
 import type { PreviewOps, RecipePreview } from "../core/craftPreview/schema";
-import { cleanTemplate, DATA_DIR, loadSnapshot, type Repoe } from "./repoe/snapshot";
+import { cleanTemplate, DATA_DIR, loadSnapshot, parseSnapshotShape, readSnapshot, type Repoe } from "./repoe/snapshot";
 
 const RangeSchema = z.object({ min: z.number(), max: z.number() });
 const PropertiesSchema = z
   .object({
+    drop_level: z.number(),
     properties: z
       .object({
         physical_damage_min: z.number().nullish(),
@@ -56,16 +56,14 @@ function propertiesOf(raw: unknown): { label: string; value: string }[] {
   return out;
 }
 
-const EntitySchema = z.object({ entities: z.array(z.object({ id: z.string(), summary: z.string().nullish() })) });
-
-/** "Armour: 16% … · Martial Weapon: 16% … · Wand or Staff: 40% …" → one effect per family. */
-function augmentOf(summary: string): { armour: string; martial: string; caster: string } | null {
-  const parts = new Map(summary.split(" · ").map((s) => [s.slice(0, s.indexOf(":")), s.slice(s.indexOf(":") + 2)]));
-  const armour = parts.get("Armour");
-  const martial = parts.get("Martial Weapon");
-  const caster = parts.get("Wand or Staff");
-  return armour && martial && caster ? { armour, martial, caster } : null;
-}
+const EntitySchema = z.object({ entities: z.array(z.object({ id: z.string(), repoe_id: z.string().nullish() })) });
+/** Socket effects per category ("All", "Armour", "Gloves", "Martial Weapon", …), as RePoE words them. */
+const AugmentsSchema = z.object({
+  sources: z.object({
+    // some runes (plain attribute ones) carry no text at all — they are rejected below if a preview uses one
+    augments: z.record(z.string(), z.object({ categories: z.record(z.string(), z.object({ stat_text: z.array(z.string()).optional() })) })),
+  }),
+});
 
 const opsOf = (p: RecipePreview): PreviewOps[] => p.steps.flatMap((s) => (s.miss ? [s, s.miss] : [s]));
 
@@ -87,7 +85,7 @@ function baseRecords(repoe: Repoe, names: readonly string[]): PreviewData["bases
     names.map((name) => {
       const base = released.get(name);
       if (!base) throw new Error(`preview base "${name}" is not a released base in the RePoE snapshot`);
-      return [name, { properties: propertiesOf(base) }];
+      return [name, { dropLevel: PropertiesSchema.parse(base).drop_level, properties: propertiesOf(base) }];
     }),
   );
 }
@@ -103,15 +101,18 @@ function runeRecords(repoe: Repoe, ids: readonly string[]): PreviewData["runeMod
 }
 
 function augmentRecords(ids: readonly string[]): PreviewData["augments"] {
+  const { augments } = parseSnapshotShape(AugmentsSchema, readSnapshot().decoded, "RePoE augments").sources;
   const file = readFileSync(join(DATA_DIR, "entities.json.gz"));
-  const byId = new Map(EntitySchema.parse(JSON.parse(gunzipSync(file).toString("utf8"))).entities.map((e) => [e.id, e.summary ?? ""]));
-  const out: PreviewData["augments"] = {};
-  for (const id of ids) {
-    const effect = augmentOf(byId.get(id) ?? "");
-    if (effect) out[id] = effect;
-    else if (!HAND_AUGMENT_TEXT[id]) throw new Error(`augment ${id}: no effect text in the entity catalog and none in handText.ts`);
-  }
-  return out;
+  const repoeIds = new Map(EntitySchema.parse(JSON.parse(gunzipSync(file).toString("utf8"))).entities.map((e) => [e.id, e.repoe_id]));
+  return Object.fromEntries(
+    ids.map((id) => {
+      const record = augments[repoeIds.get(id) ?? ""];
+      if (!record) throw new Error(`augment ${id}: not an entity with a RePoE augment record`);
+      const texts = Object.entries(record.categories).flatMap(([k, v]) => (v.stat_text ? [[k, v.stat_text.map(cleanTemplate).join("\n")]] : []));
+      if (texts.length === 0) throw new Error(`augment ${id}: the RePoE record has no effect text`);
+      return [id, Object.fromEntries(texts)];
+    }),
+  );
 }
 
 export function buildPreviewData(): PreviewData {

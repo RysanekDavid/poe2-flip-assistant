@@ -91,9 +91,8 @@ const recipe = (key: string): CraftRecipe => {
 {
   const wandSteps = allSteps(recipe("wand_alloy_crystallisation"));
   const astrid = wandSteps.find((s) => uses(s, MATS.astridsCreativity.id));
-  ok("wand Astrid's step is flagged unverified", !!astrid?.unverified);
-  const bench = wandSteps.find((s) => /bench craft/i.test(s.do));
-  ok("wand bench-craft step is flagged unverified", !!bench?.unverified);
+  ok("wand Astrid's step states the rune's game text", /additional Crafted Modifier/.test(astrid?.why ?? ""));
+  ok("no wand step sends the player to a crafting bench (PoE2 has none)", !wandSteps.some((s) => /bench/i.test(stepText(s))));
   // S11 transcript + RePoE (IncreasedSpirit1-5 are ordinary amulet prefixes): Spirit is chaos-spammed on a RARE
   const giga = recipe("amulet_giga_spirit");
   ok("giga Spirit is hunted with Chaos Orbs on a rare base", giga.base.rarity === "rare" && allSteps(giga).some((s) => uses(s, MATS.chaos.id) && /Spirit/.test(s.do)));

@@ -59,7 +59,7 @@ function hitPath(preview: ResolvedPreview, step: number, failed: boolean): StepI
   if (entry?.kind === "afterMiss") {
     return view({ now, nowLabel: "your item now", note: "This step is only for a miss on the step before." });
   }
-  const nextLabel = entry?.kind === "optional" ? "if you take the gamble" : "after this step";
+  const nextLabel = entry?.kind === "optional" ? "if you take the optional step" : "after this step";
   return view({ now, nowLabel: "your item now", next: entry?.after ?? now, nextLabel, hasMiss });
 }
 
@@ -131,6 +131,6 @@ export function showcaseStage(preview: ResolvedPreview, stage: Stage): ShowcaseS
   }
   const previous = itemAfter(preview, stage - 1);
   const shown = entry?.after ?? previous;
-  if (entry?.kind === "optional") return { shown, previous, label: `after step ${stage} — if you take the gamble` };
+  if (entry?.kind === "optional") return { shown, previous, label: `after step ${stage} — optional, not in the finished item` };
   return { shown, previous, label: entry ? `after step ${stage}` : `after step ${stage} — item unchanged` };
 }

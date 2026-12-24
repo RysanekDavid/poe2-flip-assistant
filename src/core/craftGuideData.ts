@@ -184,11 +184,12 @@ export const GUIDES: Record<string, CraftGuide> = {
           {
             do: "Fire/Lightning catalysts + Catalysing & Greater Exaltation omens + Perfect Exalted Orb.",
             why: "Perfect Exalted Orb has a modifier-level floor of 50 (Greater Exalt = 35; floors are soft — a family's top tier below the floor stays eligible). The guide runs fire/lightning catalysts.",
-            mats: [MATS.omenCatalysingExaltation, MATS.omenGreaterExaltation, MATS.perfectExalted],
+            mats: [MATS.xophsCatalyst, MATS.omenCatalysingExaltation, MATS.omenGreaterExaltation, MATS.perfectExalted],
             unverified: "The creator's reason for avoiding Cold catalysts (an extra low res tier under Perfect Exalt) is not confirmed — check poe2db before deviating from fire/lightning.",
           },
           {
             do: "Catalyse before listing (amulets don't display quality otherwise).",
+            mats: [MATS.xophsCatalyst],
           },
         ],
       },
@@ -207,10 +208,10 @@ export const GUIDES: Record<string, CraftGuide> = {
         title: "Prep (BEFORE the omen!)",
         steps: [
           {
-            do: "Armourer's Scraps to 20% + Artificer sockets — on EVERY base first.",
-            why: "Putrefaction corrupts. Quality and sockets can't be added after.",
+            do: "Armourer's Scraps to 20% + an Artificer socket — on EVERY base first.",
+            why: "Putrefaction corrupts. Quality and the socket can't be added after.",
             mats: [MATS.scrap, MATS.artificers],
-            warning: "Quality + sockets FIRST. The omen corrupts. No exceptions.",
+            warning: "Quality + socket FIRST. The omen corrupts. No exceptions.",
           },
         ],
       },
@@ -272,10 +273,10 @@ export const GUIDES: Record<string, CraftGuide> = {
         title: "Prep (BEFORE the omen!)",
         steps: [
           {
-            do: "Armourer's Scraps to 20% + Artificer sockets — on EVERY base first.",
-            why: "Putrefaction corrupts. Quality and sockets can't be added after.",
+            do: "Armourer's Scraps to 20% + an Artificer socket — on EVERY base first.",
+            why: "Putrefaction corrupts. Quality and the socket can't be added after.",
             mats: [MATS.scrap, MATS.artificers],
-            warning: "Quality + sockets FIRST. The omen corrupts. No exceptions.",
+            warning: "Quality + socket FIRST. The omen corrupts. No exceptions.",
           },
         ],
       },

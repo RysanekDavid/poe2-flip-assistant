@@ -1,7 +1,6 @@
 import type { ItemView, ItemViewLine, ItemViewProperty, ResolvedPreview } from "../itemView";
 import { comboFor, type CatalogCombo, type CraftCatalog } from "../tools/craftmoves/catalog";
 import { catalystById, matchesCatalyst } from "../tools/planner/catalystTags";
-import { HAND_AUGMENT_TEXT } from "./handText";
 import type { PreviewData } from "./previewData";
 import type { PreviewLine, RecipePreview } from "./schema";
 import { stateChain, type ItemState, type StateLine } from "./state";
@@ -69,14 +68,9 @@ function viewLine(ctx: Ctx, state: ItemState, { line, fractured }: StateLine, ke
 
 function augmentText(ctx: Ctx, id: string): string {
   const effect = ctx.data.augments[id];
-  const text = effect
-    ? ARMOUR_CLASSES.includes(ctx.itemClass)
-      ? effect.armour
-      : CASTER_CLASSES.includes(ctx.itemClass)
-        ? effect.caster
-        : effect.martial
-    : HAND_AUGMENT_TEXT[id];
-  if (!text) throw new Error(`augment ${id}: no effect text — npm run build:preview-data`);
+  const family = ARMOUR_CLASSES.includes(ctx.itemClass) ? "Armour" : CASTER_CLASSES.includes(ctx.itemClass) ? "Wand or Staff" : "Martial Weapon";
+  const text = effect?.[ctx.itemClass] ?? effect?.[family] ?? effect?.All;
+  if (!text) throw new Error(`augment ${id}: no effect on ${ctx.itemClass} — npm run build:preview-data`);
   return text;
 }
 

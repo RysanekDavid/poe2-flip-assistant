@@ -22,9 +22,10 @@ Rozpracované:
   - M2 (herní okno itemu + `preview` všech 35 receptů): PR #152 `feat/item-window-m2`. Sdílené okno
     `src/components/ui/item/`, data `src/core/craftPreview/` (modId z craft katalogu, hlídá
     `testCraftPreview.ts`; po změně RePoE/entit spustit `npm run build:preview-data`).
+    Review a fact-check previews zapracované (2026-12-24).
   - Na později (M2): art zbraňových a armour bází (15) stáhne vlastník `npm run sync:base-art`
-    (potřebuje `DATA_SOURCE_CONTACT`); nezávislý fact-check previews; rozpory v receptech sepsané v
-    `docs/plans/craft-item-window.md`.
+    (potřebuje `DATA_SOURCE_CONTACT`); otevřené body (Astrid's Creativity u boots ES, helmet „Six mods“)
+    v `docs/plans/craft-item-window.md`.
 
 - **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny
   odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,

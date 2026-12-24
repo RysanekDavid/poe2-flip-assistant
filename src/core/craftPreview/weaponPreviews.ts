@@ -8,11 +8,11 @@ import type { RecipePreview } from "./schema";
 
 const bowAmanamu: RecipePreview = {
   base: "Warmonger Bow",
-  ilvl: 75,
+  ilvl: 77,
   start: { rarity: "Magic", lines: [mod("LocalIncreasedPhysicalDamagePercent6")] },
   steps: [
     { step: 1, rarity: "Rare", add: [essence("LocalIncreasedCriticalStrikeChance4")] },
-    { step: 2, add: [hiddenS()] },
+    { step: 2, add: [hiddenS()], noMiss: "the bone only adds an unrevealed line — a miss shows at the reveal" },
     {
       step: 3,
       remove: ["hidden-s"],
@@ -27,23 +27,25 @@ const bowAmanamu: RecipePreview = {
 const wandAlloy: RecipePreview = {
   base: "Dueling Wand",
   ilvl: 80,
-  // rare with spell crit, as the recipe's base leg buys it — so its step 1 essence has nothing to add
-  start: { rarity: "Rare", lines: [mod("SpellCriticalStrikeChance4"), junkP()] },
+  start: { rarity: "Rare", lines: [mod("SpellCriticalStrikeChance4"), junkP("p1"), junkP("p2")] },
   steps: [
-    { step: 2, sockets: 1, augments: ["astrids-creativity"] },
-    { step: 3, remove: ["junk-p"], add: [essence("AlloyCastSpeedDamageAsExtraColdHybridOneHand1")] },
-    { step: 4, add: [hiddenP()] },
-    { step: 5, add: [target("MoreSpellDamageOnWeapon8"), target("IncreasedMana11")] },
+    { step: 1, sockets: 1, augments: ["astrids-creativity"] },
+    { step: 2, remove: ["p1"], add: [essence("AlloyCastSpeedDamageAsExtraColdHybridOneHand1")] },
+    { step: 3, remove: ["p2"], add: [desecrated("IncreasedMana11")] },
+    {
+      step: 4,
+      add: [target("MoreSpellDamageOnWeapon8"), junkP("p3")],
+      noMiss: "the guide recovers with an Annulment and slams again — what a miss rolls is random",
+    },
   ],
 };
 
 const quarterstaffCrit: RecipePreview = {
   base: "Razor Quarterstaff",
   ilvl: 80,
-  // rare as the recipe buys it, although the step 1 essence needs a magic item in game
-  start: { rarity: "Rare", lines: [mod("LocalIncreasedPhysicalDamagePercent6"), junkS()] },
+  start: { rarity: "Magic", lines: [mod("LocalIncreasedPhysicalDamagePercent6"), junkS()] },
   steps: [
-    { step: 1, add: [essence("LocalAddedPhysicalDamageTwoHand7")] },
+    { step: 1, rarity: "Rare", add: [essence("LocalAddedPhysicalDamageTwoHand7")] },
     {
       step: 2,
       add: [desecrated("LocalCriticalMultiplier5")],
@@ -76,7 +78,7 @@ const quiverPutrefaction: RecipePreview = {
         desecrated("IncreasedAttackSpeed4"),
       ],
     },
-    { step: 3, miss: { remove: ["DamageWithBows6"], add: [junkP()] } },
+    { step: 3, unchanged: "rerolls the reveal options only when the reveal missed", miss: { remove: ["DamageWithBows6"], add: [junkP()] } },
   ],
 };
 
@@ -100,31 +102,31 @@ const crossbowBallista: RecipePreview = {
 
 const bowAbrasion: RecipePreview = {
   base: "Warmonger Bow",
-  ilvl: 75,
+  ilvl: 77,
   start: { rarity: "Magic", lines: [mod("LocalIncreasedPhysicalDamagePercent5"), junkS()] },
   steps: [
     { step: 1, rarity: "Rare", add: [essence("LocalAddedPhysicalDamage7")] },
     { step: 2, add: [desecrated("LocalAddedColdDamage9")] },
-    { step: 3, miss: { remove: ["LocalAddedColdDamage9"], add: [junkP()] } },
+    { step: 3, unchanged: "rerolls the reveal options only when the reveal missed", miss: { remove: ["LocalAddedColdDamage9"], add: [junkP()] } },
     { step: 4, add: [target("LocalIncreasedAttackSpeed5"), target("LocalIncreasedCriticalStrikeChance6")] },
   ],
 };
 
 const bowSeeking: RecipePreview = {
   base: "Warmonger Bow",
-  ilvl: 75,
+  ilvl: 77,
   start: { rarity: "Magic", lines: [mod("LocalIncreasedPhysicalDamagePercent5"), junkS()] },
   steps: [
     { step: 1, rarity: "Rare", add: [essence("LocalIncreasedCriticalStrikeChance4")] },
     { step: 2, add: [desecrated("LocalAddedPhysicalDamage9")] },
-    { step: 3, miss: { remove: ["LocalAddedPhysicalDamage9"], add: [junkP()] } },
+    { step: 3, unchanged: "rerolls the reveal options only when the reveal missed", miss: { remove: ["LocalAddedPhysicalDamage9"], add: [junkP()] } },
     { step: 4, add: [target("LocalAddedColdDamage9"), target("LocalIncreasedAttackSpeed5")] },
   ],
 };
 
 const quarterstaffFlames: RecipePreview = {
   base: "Razor Quarterstaff",
-  ilvl: 75,
+  ilvl: 77,
   start: { rarity: "Magic", lines: [mod("LocalIncreasedPhysicalDamagePercent5"), junkS()] },
   steps: [
     { step: 1, rarity: "Rare", add: [essence("LocalAddedFireDamageTwoHand7")] },
@@ -155,7 +157,7 @@ const spearBleed: RecipePreview = {
       add: [target("LocalIncreasedAttackSpeed8"), target("LocalIncreasedCriticalStrikeChance6")],
       miss: { add: [junkS("s1"), junkS("s2")] },
     },
-    { step: 5, quality: 20, sockets: 2, augments: ["farruls-rune-of-the-hunt"] },
+    { step: 5, quality: 20, sockets: 1, augments: ["farruls-rune-of-the-hunt"] },
     { step: 6, quality: 25 },
   ],
 };
@@ -187,7 +189,7 @@ const wandLottery: RecipePreview = {
       add: [target("MoreSpellDamageOnWeapon8"), target("SpellCriticalStrikeChance6_")],
       miss: { rarity: "Magic", add: [junkP(), junkS()] },
     },
-    { step: 3, miss: { remove: ["MoreSpellDamageOnWeapon8", "SpellCriticalStrikeChance6_"], add: [junkP(), junkS()], quality: 30 } },
+    { step: 3, afterMiss: true, quality: 30 },
   ],
 };
 

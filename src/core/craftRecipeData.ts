@@ -32,6 +32,11 @@ export const PUTREFACTION_MATS: CraftRecipe["materials"] = [
   },
 ];
 
+/** Boots take one augment socket from Artificer's Orbs, body armour two. */
+const BOOT_PUTREFACTION_MATS: CraftRecipe["materials"] = PUTREFACTION_MATS.map((m) =>
+  m.material.id === MATS.artificers.id ? { ...m, qtyPerAttempt: 1, note: "The socket BEFORE the omen." } : m,
+);
+
 export const RECIPES: CraftRecipe[] = [
 
   // 2) Guaranteed-attack-speed phys bow: essence crit + Liege-forced Amanamu suffix.
@@ -42,9 +47,10 @@ export const RECIPES: CraftRecipe[] = [
     base: {
       label: "%phys bow base (Warmonger/Obliterator)",
       category: "weapon.bow",
+      rarity: "magic",
       ilvlMin: 75,
       stats: [{ text: "#% increased Physical Damage", min: 60 }],
-      note: "Magic/rare %phys base, ilvl 75+ (82 for T1 %phys, pricier). Warmonger base physical DPS is 84 to the Obliterator's 80.5 (1.0.0); the Obliterator keeps its Bow Rain implicit. AUG a one-mod magic base first for double essence effect.",
+      note: "Magic %phys base, ilvl 75+ (82 for T1 %phys, pricier). Warmonger base physical DPS is 84 to the Obliterator's 80.5 (1.0.0); the Obliterator keeps its Bow Rain implicit. AUG a one-mod magic base first.",
     },
     result: {
       label: "Rare bow · 360+ pdps",
@@ -191,7 +197,7 @@ export const RECIPES: CraftRecipe[] = [
       ],
       note: "Valued from instant-buyout CORRUPTED comparables: 30%+ MS on an ES base (40+ ES), with 60%+ total elemental res when enough are listed (else MS + ES alone).",
     },
-    materials: PUTREFACTION_MATS,
+    materials: BOOT_PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES.boots_putrefaction!,
     preview: PREVIEWS.boots_putrefaction,
@@ -224,7 +230,7 @@ export const RECIPES: CraftRecipe[] = [
       ],
       note: "Valued from instant-buyout CORRUPTED comparables: 30%+ MS on a 300+ evasion base, with 60%+ total elemental res when enough are listed — attack builds (Deadeye/Amazon) are the buyers.",
     },
-    materials: PUTREFACTION_MATS,
+    materials: BOOT_PUTREFACTION_MATS,
     hitRate: 0.3,
     guide: GUIDES.boots_putrefaction_ev!,
     preview: PREVIEWS.boots_putrefaction_ev,

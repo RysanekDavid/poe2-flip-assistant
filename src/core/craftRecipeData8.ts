@@ -50,6 +50,7 @@ export const RECIPES_8: CraftRecipe[] = [
       { material: MATS.omenGreaterExaltation, qtyPerAttempt: 1, note: "Two suffixes from one exalt." },
       { material: MATS.greaterExalted, qtyPerAttempt: 1, note: "Modifier-level 35 floor (KB §1); a Perfect Exalted Orb is the pricier option." },
       { material: MATS.whetstone, qtyPerAttempt: 20, note: "Quality to 20% — worst-case count." },
+      { material: MATS.artificers, qtyPerAttempt: 1, note: "The one socket a one-handed spear takes." },
     ],
     hitRate: 0.75,
     guide: GUIDES_8.spear_bleed_abrasion_necro!,

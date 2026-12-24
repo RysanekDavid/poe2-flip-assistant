@@ -3,6 +3,7 @@
   "gameDataPatch": "1.0.1",
   "bases": {
     "Ancestral Tiara": {
+      "dropLevel": 80,
       "properties": [
         {
           "label": "Energy Shield",
@@ -15,6 +16,7 @@
       ]
     },
     "Austere Garb": {
+      "dropLevel": 80,
       "properties": [
         {
           "label": "Evasion Rating",
@@ -31,9 +33,11 @@
       ]
     },
     "Breach Ring": {
+      "dropLevel": 40,
       "properties": []
     },
     "Drakeskin Boots": {
+      "dropLevel": 80,
       "properties": [
         {
           "label": "Evasion Rating",
@@ -46,6 +50,7 @@
       ]
     },
     "Dueling Wand": {
+      "dropLevel": 61,
       "properties": [
         {
           "label": "Requires",
@@ -54,15 +59,19 @@
       ]
     },
     "Emerald": {
+      "dropLevel": 20,
       "properties": []
     },
     "Gold Amulet": {
+      "dropLevel": 35,
       "properties": []
     },
     "Gold Ring": {
+      "dropLevel": 40,
       "properties": []
     },
     "Grand Spear": {
+      "dropLevel": 79,
       "properties": [
         {
           "label": "Physical Damage",
@@ -83,9 +92,11 @@
       ]
     },
     "Heavy Belt": {
+      "dropLevel": 50,
       "properties": []
     },
     "Luxurious Slippers": {
+      "dropLevel": 70,
       "properties": [
         {
           "label": "Energy Shield",
@@ -98,6 +109,7 @@
       ]
     },
     "Polished Bracers": {
+      "dropLevel": 80,
       "properties": [
         {
           "label": "Evasion Rating",
@@ -110,12 +122,15 @@
       ]
     },
     "Primed Quiver": {
+      "dropLevel": 51,
       "properties": []
     },
     "Prismatic Ring": {
+      "dropLevel": 35,
       "properties": []
     },
     "Razor Quarterstaff": {
+      "dropLevel": 77,
       "properties": [
         {
           "label": "Physical Damage",
@@ -136,9 +151,11 @@
       ]
     },
     "Ruby Ring": {
+      "dropLevel": 8,
       "properties": []
     },
     "Secured Wraps": {
+      "dropLevel": 80,
       "properties": [
         {
           "label": "Evasion Rating",
@@ -155,6 +172,7 @@
       ]
     },
     "Sekhema Sandals": {
+      "dropLevel": 80,
       "properties": [
         {
           "label": "Energy Shield",
@@ -167,6 +185,7 @@
       ]
     },
     "Siege Crossbow": {
+      "dropLevel": 79,
       "properties": [
         {
           "label": "Physical Damage",
@@ -187,12 +206,15 @@
       ]
     },
     "Solar Amulet": {
+      "dropLevel": 30,
       "properties": []
     },
     "Stellar Amulet": {
+      "dropLevel": 25,
       "properties": []
     },
     "Tawhoan Tower Shield": {
+      "dropLevel": 80,
       "properties": [
         {
           "label": "Block chance",
@@ -209,9 +231,11 @@
       ]
     },
     "Time-Lost Sapphire": {
+      "dropLevel": 20,
       "properties": []
     },
     "Vile Robe": {
+      "dropLevel": 65,
       "properties": [
         {
           "label": "Energy Shield",
@@ -224,6 +248,7 @@
       ]
     },
     "Warmonger Bow": {
+      "dropLevel": 77,
       "properties": [
         {
           "label": "Physical Damage",
@@ -272,20 +297,37 @@
     }
   },
   "augments": {
+    "astrids-creativity": {
+      "All": "Can have 1 additional Crafted Modifier"
+    },
+    "farruls-rune-of-the-hunt": {
+      "Martial Weapon": "50% increased Attack Damage against Rare or Unique Enemies"
+    },
+    "greater-desert-rune": {
+      "Armour": "+18% to Fire Resistance",
+      "Martial Weapon": "Adds 13 to 16 Fire Damage",
+      "Wand or Staff": "Gain 16% of Damage as Extra Fire Damage"
+    },
     "greater-iron-rune": {
-      "armour": "18% increased Armour, Evasion and Energy Shield",
-      "martial": "18% increased Physical Damage",
-      "caster": "50% increased Spell Damage"
+      "Armour": "18% increased Armour, Evasion and Energy Shield",
+      "Martial Weapon": "18% increased Physical Damage",
+      "Wand or Staff": "50% increased Spell Damage"
     },
     "iron-rune": {
-      "armour": "16% increased Armour, Evasion and Energy Shield",
-      "martial": "16% increased Physical Damage",
-      "caster": "40% increased Spell Damage"
+      "Armour": "16% increased Armour, Evasion and Energy Shield",
+      "Martial Weapon": "16% increased Physical Damage",
+      "Wand or Staff": "40% increased Spell Damage"
+    },
+    "katlas-gloom": {
+      "Gloves": "Can roll Decay modifiers"
+    },
+    "kolrs-hunt": {
+      "Gloves": "Can roll Marksman modifiers"
     },
     "perfect-iron-rune": {
-      "armour": "20% increased Armour, Evasion and Energy Shield",
-      "martial": "20% increased Physical Damage",
-      "caster": "60% increased Spell Damage"
+      "Armour": "20% increased Armour, Evasion and Energy Shield",
+      "Martial Weapon": "20% increased Physical Damage",
+      "Wand or Staff": "60% increased Spell Damage"
     }
   }
 }

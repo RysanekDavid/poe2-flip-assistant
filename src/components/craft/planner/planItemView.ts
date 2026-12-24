@@ -9,6 +9,8 @@ import type { StepItemsFn } from "../recipeStates";
 
 type Affix = ItemStateView["affixes"][number];
 type Target = PlanResponse["targets"][number];
+/** The parts of a plan the item windows read. */
+export type PlanItemSource = Pick<PlanResponse, "base" | "targets" | "bill" | "guide"> & { steps: ReadonlyArray<Pick<PlanResponse["steps"][number], "after">> };
 
 const sigOf = (a: Affix): string => `${a.side}|${a.kind}|${a.target ?? "-"}|${a.alt ?? "-"}|${a.unrevealed ? 1 : 0}`;
 
@@ -23,7 +25,7 @@ function line(a: Affix, targets: readonly Target[]): Pick<ItemViewLine, "text" |
   return { text: `${role}${a.side === "any" ? " (either side)" : ""}`, origin: a.kind === "explicit" ? "junk" : a.kind };
 }
 
-export function planItemView(state: ItemStateView, plan: PlanResponse): ItemView {
+export function planItemView(state: ItemStateView, plan: PlanItemSource): ItemView {
   // keys count repeats, so two identical junk mods stay two lines and the step diff sees one leave
   const seen = new Map<string, number>();
   const lines = state.affixes.map((a): ItemViewLine => {
@@ -51,7 +53,7 @@ export function planItemView(state: ItemStateView, plan: PlanResponse): ItemView
 }
 
 /** Guide step → the item around it. A plan knows the item per part (phase), not per click. */
-export function planStepItems(plan: PlanResponse): StepItemsFn {
+export function planStepItems(plan: PlanItemSource): StepItemsFn {
   // guide phase i is the unrolled plan step i
   const partOf = plan.guide.phases.flatMap((phase, i) => phase.steps.map(() => ({ i, clicks: phase.steps.length })));
   const partAt = (idx: number): { i: number; clicks: number } => {
