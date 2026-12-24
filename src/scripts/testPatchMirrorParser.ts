@@ -28,6 +28,7 @@ function testParser(): void {
   const patch = parsePoe2dbPage(fixture("1.0.1"), "1.0.1");
   assert.deepEqual(patch.hotfixes, ["1.0.1 Hotfix", "1.0.1 Hotfix 2"]);
   assert.ok(patch.lines.includes("New Essence: Bloodbound Essence."), "icons dropped, names kept");
+  assert.ok(patch.lines.includes("Fixed a client crash."), "a line break stays a space");
   console.log("PASS  the notes block is read as plain text with sections, nesting and hotfixes");
 }
 

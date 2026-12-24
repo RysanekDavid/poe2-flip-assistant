@@ -41,6 +41,7 @@ export function parsePoe2dbPage(html: string, version: string): Poe2dbNotes {
   const content = $("#markContent");
   if (content.length !== 1) throw new Error(`poe2db ${version}: the page has no notes block`);
   content.find("style, script").remove();
+  content.find("br").replaceWith(" "); // a line break must not glue two words together
   const title = clean(content.children("h1").first().text());
   const expected = [`${version} Patch Notes`, `Content Update ${version}`].map((t) => t.toLowerCase());
   if (!expected.includes(title.toLowerCase())) {
