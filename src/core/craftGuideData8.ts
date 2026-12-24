@@ -77,9 +77,9 @@ export const GUIDES_8: Record<string, CraftGuide> = {
         title: "Finish (optional)",
         steps: [
           {
-            do: "Blacksmith's Whetstones to 20% quality, then fill the sockets (the creator names Farrul's Rune of the Hunt or a bleed soul core, not a Greater Iron Rune).",
+            do: "Blacksmith's Whetstones to 20% quality, then an Artificer's Orb and fill the socket (the creator names Farrul's Rune of the Hunt or a bleed soul core, not a Greater Iron Rune).",
             why: "Quality raises the weapon's physical damage; a Whetstone improves 'a martial weapon' (item text).",
-            mats: [MATS.whetstone],
+            mats: [MATS.whetstone, MATS.artificers],
           },
           {
             do: "Only on a finished spear: Vaal Blacksmith's Infusers above 20% quality.",

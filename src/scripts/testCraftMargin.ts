@@ -48,6 +48,7 @@ const ok = (name: string, cond: boolean, extra = "") => {
     ],
     hitRate: 0.5,
     guide: { goal: "", shopping: "", marketCheck: "", phases: [], brick: "" },
+    preview: { base: "Emerald", ilvl: 1, start: { rarity: "Normal", lines: [] }, steps: [] },
   };
   const prices = new Map<string, MaterialPrice>([
     ["exalted", { itemId: "exalted", itemName: "Exalted Orb", priceDiv: 0.005, icon: null, change7d: null, spark7d: null, ageMin: 1 }],

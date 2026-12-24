@@ -18,7 +18,7 @@ const QUALITY_PLUS4 =
   "KB conflict K4: that catalyst quality scales a '+N to Level of all Spell Skills' mod, and that ~34% turns +3 into +4, is claimed by the compilation; Forge's title claims +4 but shows no tooltip. K4 stays open — test on one cheap amulet before spending.";
 const BREACH_CRYSTAL =
   "Essence of the Breach is a CORRUPTED essence (RePoE CurrencyCorruptedEssenceBreach) and Crystallisation omens act on a 'Perfect or Corrupted Essence' (item text), so the pairing should hold; the compilation's AMULET_004 does it, but no second source confirms it on this craft.";
-const TWO_COLLARBONES = "The compilation desecrates twice; KB §5 allows ONE desecrated mod per item, so the second bone's outcome is unknown.";
+const TWO_COLLARBONES = "The compilation desecrates twice; an item that already has a Desecrated modifier refuses a second bone (one per item, KB §5).";
 
 export const GUIDES_5: Record<string, CraftGuide> = {
   ring_breach_mana_stacker: {
@@ -207,7 +207,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
         title: "Fill",
         steps: [
           {
-            do: "Preserved Collarbone (the compilation uses two) with Omen of Abyssal Echoes, then Omen of Greater Exaltation + a Perfect Exalted Orb, reveal at the Well of Souls.",
+            do: "Preserved Collarbone with Omen of Abyssal Echoes, then Omen of Greater Exaltation + a Perfect Exalted Orb, reveal at the Well of Souls.",
             mats: [MATS.preservedCollarbone, MATS.omenAbyssalEchoes, MATS.omenGreaterExaltation, MATS.perfectExalted],
             unverified: TWO_COLLARBONES,
           },

@@ -1,5 +1,6 @@
 /*
- * Self-host the base art the Craft › Planner shows (rings, amulets, belts, jewels). The CSP allows
+ * Self-host base art: every base the Craft › Planner offers (rings, amulets, belts, jewels) and
+ * every base a recipe preview draws. The CSP allows
  * images from *.poecdn.com only, and poecdn's signed URLs can't be built from a RePoE dds path, so
  * each base's `visual_identity.dds_file` is fetched ONCE from poe2db's CDN as webp into
  * src/assets/items/bases/ and a static-import map is written for the UI. Offline, never at deploy
@@ -9,12 +10,13 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { config } from "../config/env";
+import { ALL_PREVIEWS } from "../core/craftPreview/allPreviews";
 import { loadCraftCatalog } from "../core/tools/craftmoves/catalog";
 import { plannerCatalog } from "../core/tools/planner/load";
 import { loadSnapshot } from "./repoe/snapshot";
 
 const ART_DIR = join(process.cwd(), "src", "assets", "items", "bases");
-const MAP_PATH = join(process.cwd(), "src", "components", "craft", "planner", "baseArtMap.ts");
+const MAP_PATH = join(process.cwd(), "src", "components", "ui", "item", "baseArtMap.ts");
 const CDN = "https://cdn.poe2db.tw/image/";
 /** The tool plus the operator contact (AGENTS.md: identify honestly); no contact, no request. */
 function userAgent(): string {
@@ -51,17 +53,17 @@ function jobs(): ArtJob[] {
   const { repoe } = loadSnapshot();
   const byFile = new Map<string, string>();
   const out: ArtJob[] = [];
-  for (const cls of plannerCatalog(cat).classes) {
-    for (const b of cls.bases) {
-      const id = cat.bases[b.name]?.id;
-      if (!id) throw new Error(`${b.name}: not in the craft catalog`);
-      const dds = ddsOf(repoe.base_items[id], b.name);
-      const file = fileOf(dds);
-      const seen = byFile.get(file);
-      if (seen && seen !== dds) throw new Error(`art file name collision: ${seen} and ${dds} both map to ${file}`);
-      byFile.set(file, dds);
-      out.push({ base: b.name, dds, file });
-    }
+  const planner = plannerCatalog(cat).classes.flatMap((cls) => cls.bases.map((b) => b.name));
+  const previews = Object.values(ALL_PREVIEWS).map((p) => p.base);
+  for (const name of new Set([...planner, ...previews])) {
+    const id = cat.bases[name]?.id;
+    if (!id) throw new Error(`${name}: not in the craft catalog`);
+    const dds = ddsOf(repoe.base_items[id], name);
+    const file = fileOf(dds);
+    const seen = byFile.get(file);
+    if (seen && seen !== dds) throw new Error(`art file name collision: ${seen} and ${dds} both map to ${file}`);
+    byFile.set(file, dds);
+    out.push({ base: name, dds, file });
   }
   return out;
 }

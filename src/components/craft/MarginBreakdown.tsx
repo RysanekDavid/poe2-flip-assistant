@@ -6,6 +6,7 @@ import { PNL_CHANGED_EVENT } from "../CraftPnlPanel";
 import type { LegReport } from "../../core/craftRecipes";
 import { CraftSessionInline } from "./CraftSessionWizard";
 import { MaterialsTable } from "./MaterialsTable";
+import { RecipeShowcase } from "./RecipeShowcase";
 import { NearMissLine } from "./NearMissLine";
 import { evLabel, priceLabel, type RecipeView } from "./craftView";
 import { GateNote } from "./GateNote";
@@ -152,7 +153,7 @@ function UseSpecs({ r }: { r: RecipeView }) {
 export function MarginBreakdown({ r, ex, icons, intervalMin }: { r: RecipeView; ex: number | null; icons: Record<string, string>; intervalMin: number }) {
   const rep = r.report;
   return (
-    <div className="space-y-3 border-t border-neutral-800 bg-neutral-950/30 p-4">
+    <div className="space-y-3 border-t border-neutral-800 bg-neutral-950/30 p-2 sm:p-4">
       {rep?.error && <p className="text-sm text-bad">⚠ {rep.error}</p>}
       {r.lastError && (
         <p className="text-xs text-amber-500" title={r.lastError}>
@@ -165,7 +166,9 @@ export function MarginBreakdown({ r, ex, icons, intervalMin }: { r: RecipeView; 
         </p>
       )}
 
-      {/* the interactive guide IS the card content — everything else is supporting detail below */}
+      <RecipeShowcase r={r} ex={ex} icons={icons} />
+
+      {/* the interactive guide is the card's working area — the rest is supporting detail below */}
       <CraftSessionInline r={r} ex={ex} icons={icons} />
       {r.purpose === "sell" && <CardActions recipeKey={r.key} />}
       <MaterialsTable r={r} ex={ex} icons={icons} />

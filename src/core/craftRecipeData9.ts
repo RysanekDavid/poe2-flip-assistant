@@ -2,6 +2,7 @@ import { MATS } from "./craftMaterials";
 import { GUIDES_10 } from "./craftGuideData10";
 import type { CraftRecipe } from "./craftRecipes";
 import { CHEAP_BASE_FLOOR_EX } from "./craftValuation";
+import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Ninth batch (2026-10-01 creator-video wave, armour/jewellery/jewel): the Gold Ring rarity ring
@@ -39,6 +40,7 @@ export const RECIPES_9: CraftRecipe[] = [
     ],
     hitRate: 0.8,
     guide: GUIDES_10.ring_gold_rarity_opulence!,
+    preview: PREVIEWS.ring_gold_rarity_opulence,
   },
 
   // 2) Fractured-armour Tower Shield (LilBotQ). hitRate 0.22: 1-in-4 fracture (1.0.0: no desecrated blocker), shaded for corrupting infusers.
@@ -85,6 +87,7 @@ export const RECIPES_9: CraftRecipe[] = [
     ],
     hitRate: 0.22,
     guide: GUIDES_10.shield_armour_fracture!,
+    preview: PREVIEWS.shield_armour_fracture,
   },
 
   // 3) Liquid Fear Emerald (LilBotQ budget section). hitRate 0.5: the creator's 50/50, KB §6 (a) model.
@@ -116,6 +119,7 @@ export const RECIPES_9: CraftRecipe[] = [
     materials: [{ material: MATS.concentratedLiquidFear, qtyPerAttempt: 1, note: "The crafted (12–18)% increased Critical Damage Bonus suffix (poe2db)." }],
     hitRate: 0.5,
     guide: GUIDES_10.jewel_liquid_fear_4mod_budget!,
+    preview: PREVIEWS.jewel_liquid_fear_4mod_budget,
   },
 
   // 5) 35% MS ES boots (ASaVeQ). hitRate 0.26: the creator keeps most fractures (1.0.0: 4 natural mods); the prefix loops add cost.
@@ -129,7 +133,7 @@ export const RECIPES_9: CraftRecipe[] = [
       rarity: "normal",
       ilvlMin: 82, // T1 35% Movement Speed is modifier level 82 (KB §3)
       stats: [],
-      note: "NORMAL Luxurious Slippers at ilvl 82+. The creator buys exceptional ones; sockets are not filtered.",
+      note: "NORMAL Luxurious Slippers at ilvl 82+. 2-socket exceptional base required; the search cannot filter sockets.",
     },
     result: {
       label: "Rare Luxurious Slippers · 35% MS + mana",
@@ -152,20 +156,21 @@ export const RECIPES_9: CraftRecipe[] = [
       { material: MATS.omenSinistralNecromancy, qtyPerAttempt: 2, note: "One per desecration." },
             { material: MATS.fracturing, qtyPerAttempt: 1, note: "The fracture." },
       { material: MATS.omenSinistralExaltation, qtyPerAttempt: 2, note: "Prefix slams." },
-      { material: MATS.omenGreaterExaltation, qtyPerAttempt: 3, note: "Prefix slams, then the suffix fill." },
+      { material: MATS.omenGreaterExaltation, qtyPerAttempt: 3, note: "Prefix slams, and the suffix fill when two suffixes are open." },
       { material: MATS.perfectExalted, qtyPerAttempt: 2, note: "Modifier-level 50 floor (KB §1)." },
       { material: MATS.ancientRib, qtyPerAttempt: 2, note: "The missing prefix." },
       { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 2, note: "One per reveal." },
       { material: MATS.omenLight, qtyPerAttempt: 1, note: "With an Annulment per missed reveal." },
       { material: MATS.astridsCreativity, qtyPerAttempt: 1, note: "Room for the second crafted suffix." },
       { material: MATS.exalted, qtyPerAttempt: 2, note: "The 4th mod before the fracture, then the suffix fill." },
-      { material: MATS.omenDextralCrystallisation, qtyPerAttempt: 1, note: "Steers the Essence of Horror to a suffix." },
+      { material: MATS.omenDextralCrystallisation, qtyPerAttempt: 2, note: "One before the Essence of Horror, one before the Mystic Alloy: each removes a suffix only." },
       { material: MATS.essenceOfHorror, qtyPerAttempt: 1, note: "Socketed-augment effect (suffix)." },
       { material: MATS.mysticAlloy, qtyPerAttempt: 1, note: "+(10—15) to Spirit (suffix)." },
-      { material: MATS.perfectIronRune, qtyPerAttempt: 2, note: "Two augment sockets." },
+      { material: MATS.perfectIronRune, qtyPerAttempt: 1, note: "The second socket; Astrid's Creativity keeps the first." },
       { material: MATS.scrap, qtyPerAttempt: 20, note: "Quality to 20% — worst-case count." },
     ],
     hitRate: 0.26,
     guide: GUIDES_10.boots_es_ms_spirit_fracture!,
+    preview: PREVIEWS.boots_es_ms_spirit_fracture,
   },
 ];
