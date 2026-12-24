@@ -81,6 +81,10 @@ ESSENCE_ITEM_CLASSES: dict[str, frozenset[str]] = {
     "EssenceReducedCriticalDamageAgainstYou1": frozenset({"body armour"}),
     "EssenceGoldDropped1": frozenset({"gloves"}),
     "EssenceAuraEffect1": frozenset({"sceptre"}),
+    # 1.0.1: Essence of the Sanguar (poe2db table lists staves and wands, not sceptres) and
+    # Bloodbound Essence (martial weapons), read 2026-12-24.
+    "EssenceVampireCorruptedBloodWithEmpoweredSpells1": frozenset({"staff", "wand"}),
+    "EssenceVampireCorruptedBloodWithCriticalHits1": _MARTIAL_WEAPONS,
     # Betrayal of Aldur converts the live Perfect Essence extra-elemental outcome to chaos.
     "ConvertedEssenceDamageasExtraChaos1": _LOWER_MARTIAL,
     "ConvertedEssenceDamageasExtraChaos2H": _HIGHER_MARTIAL,

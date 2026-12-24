@@ -20,6 +20,26 @@ Rozpracované:
     odstraněno (zbývá 35; čísla v receptech hlídá `testCraftNumbers.ts`), všechny zbývající se ukazují jako „neověřené od 1.0.0“
     (`patchVerified` se nezvedal).
 
+- **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny
+  odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,
+  ukáže to v Patch notes a pošle jeden alert; owner může vložit text oficiálních notes (Add patch notes).
+  Seed 1.0.0 → 1.0.1 je v `src/data/poe2/updates/seed.json`.
+
+Známé problémy (1.0.1):
+
+- Vložené notes i pointer vlákno čekají na `patch:review`; dokud neproběhne, Coach hlásí
+  `recommendations_ready = false`.
+- Vložené notes se v seznamu řadí nad všechna fórová vlákna (mezi sebou podle data vydání); kdyby GGG
+  zase začalo psát notes na fórum, je potřeba řazení sjednotit podle času.
+- Follow-up: watcher potvrzuje druhým čtením jen prázdný diff; částečně zastaralý export (CDN) by se
+  zapsal. Řešení: porovnat hash diffu ze dvou kontrol s odstupem aspoň 15 min. „Used by“ nevidí
+  rukavice +2 Projectile Skills (mod jen na `marksman` tagu).
+- Neověřeno: jestli Crystallisation omeny fungují s Essence of the Sanguar a Bloodbound Essence
+  (nejsou v `CORRUPTED_ESSENCE_IDS`).
+- `official_patch_thread_id` / `_published_at` v `patch-coverage.json` pořád patří 0.5.5b.
+- `.env.example` / `deploy/.env.production.example` neobsahují `GAME_DATA_*` (deny rule pro agenty;
+  výchozí hodnoty fungují bez nich).
+
 Známé problémy (1.0.0):
 
 - Planner a craft moves mají fracture pravidla 1.0.0 (PR `fix/craft-planner-fracture`, po M1b).
@@ -475,5 +495,6 @@ Rozpracované / otevřená rozhodnutí (patch notes):
   zůstane 0, sync nehlásí selhání a UI odkazuje na nový web.
 - Pointer vlákno dál čeká na ruční review (`npm run patch:review`), dokud owner nepřečte 1.0.0 na novém
   webu; do té doby Coach hlásí `recommendations_ready = false` (poctivé: 1.0.0 mohlo změnit data).
-- **Čeká na rozhodnutí ownera:** (1) napsat GGG o feed/písemné povolení; (2) volitelný ingest
-  ručně vloženého textu patch notes (owner-paste), aby šlo dál generovat AI souhrny.
+- Owner-paste notes je hotový (tlačítko Add patch notes, jen owner). Změny item dat hlídá aplikace sama
+  přes RePoE (`src/sources/gameData`).
+- **Čeká na rozhodnutí ownera:** napsat GGG o feed/písemné povolení.

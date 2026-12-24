@@ -25,6 +25,8 @@ const targets = {
   "alert-center": "src/scripts/testAlertCenter.ts",
   "alert-noise": "src/scripts/testAlertNoise.ts",
   "patch-summary": "src/scripts/testPatchSummary.ts",
+  "game-data": "src/scripts/testGameData.ts",
+  "patch-paste": "src/scripts/testPatchPaste.ts",
   rates: "src/scripts/testRates.ts",
   research: "src/scripts/testCraftMining.ts",
   "research-eval": "src/scripts/research/testCraftEval.ts",

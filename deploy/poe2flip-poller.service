@@ -13,6 +13,8 @@ Environment=PATH=/usr/bin:/usr/local/bin
 # tsx runs the TypeScript entrypoint directly; argv must contain "poller" for it to self-start.
 ExecStart=/opt/poe2flip/current/node_modules/.bin/tsx src/scheduler/poller.ts
 Restart=on-failure
+# the game data check runs in a child process; an out-of-memory kill of it must not stop the poller
+OOMPolicy=continue
 RestartSec=10
 
 [Install]

@@ -217,7 +217,8 @@ export function announcePatchSummaries(db: Database.Database = getDb(), now: () 
   for (const candidate of unannouncedTerminal(db)) {
     const sent = db.transaction(() => {
       if (!markAnnounced(candidate.threadId, new Date(now()).toISOString(), db)) return false;
-      firePatchAlert({ ...candidate, message: patchAlertMessage(storedSummary(candidate)) }, db);
+      const message = patchAlertMessage(storedSummary(candidate));
+      firePatchAlert({ ...candidate, itemId: `patch:${candidate.threadId}`, message }, db);
       return true;
     })();
     if (sent) announced += 1;

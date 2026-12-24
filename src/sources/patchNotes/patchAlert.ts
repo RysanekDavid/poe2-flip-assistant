@@ -30,7 +30,8 @@ export function patchAlertMessage(summary: PatchSummary | null): string {
 }
 
 export interface PatchAlertInput {
-  threadId: number;
+  /** The alert's item id: "patch:<thread>" or "gamedata:<version>". */
+  itemId: string;
   versionText: string;
   title: string;
   message: string;
@@ -49,6 +50,6 @@ export function firePatchAlert(input: PatchAlertInput, db: Database.Database = g
     VALUES (?, NULL, 'PATCH', ?, ?, ?, NULL, NULL, ?)
   `);
   const name = `${input.versionText} — ${input.title}`;
-  for (const user of users) insert.run(user.id, `patch:${input.threadId}`, name, input.message, input.sourceUrl);
+  for (const user of users) insert.run(user.id, input.itemId, name, input.message, input.sourceUrl);
   return users.length;
 }
