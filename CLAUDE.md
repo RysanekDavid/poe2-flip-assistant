@@ -42,6 +42,10 @@ Rozpracované:
   eseje v `essenceOutcomesGear.ts`). `craft:eval`: 2 z 2 počítaných; 13 položek je `outdated` (postup v 1.0.0
   nejde), 5 jewelů má zrušené mody. Není to zlepšení z 2/14 na 2/2 — benchmark se zmenšil.
 
+- **Statistiky buildů pro prezentaci** (větev `feat/build-stats-tool`): offline nástroj `tools/build_stats`
+  (lokální JSON → anonymizované CSV + grafy CZ/EN), mimo web i deploy. **Čeká na rozhodnutí ownera:** odkud
+  brát data; live scraper poe.ninja builds v něm není (interní API, dřívější scraper odstraněn kvůli ToS).
+
 Na později (planner):
 
 - Benchmark potřebuje nové creator crafty z 1.0.x (hlavně jewely a zbraně); teď počítá jen 2 položky.
