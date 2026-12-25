@@ -2,8 +2,12 @@
 
 import type { KeyboardEvent } from "react";
 import { ChevronDown, ChevronRight, Hammer, type LucideIcon } from "lucide-react";
+import type { BudgetFit, EntryCost } from "../../core/craftCostTier";
 import { Button } from "../ui/Button";
 import { Sparkline } from "../ui/Sparkline";
+import { CostSummary, FitTag, RowCost } from "./cost/CostViews";
+import { TIER_META } from "./cost/tierMeta";
+import type { CraftBudget } from "./cost/useCraftBudget";
 import { evLabel, type RecipeView } from "./craftView";
 import { GateNote } from "./GateNote";
 import { MarginBreakdown } from "./MarginBreakdown";
@@ -72,10 +76,36 @@ interface Props {
   icons: Record<string, string>;
   meta: DomainMeta;
   intervalMin: number;
+  cost: EntryCost;
+  fit: BudgetFit;
+  budget: CraftBudget;
 }
 
-/** One recipe: art, name, hit rate, gate note, EV trend + EV, and Craft (or Review). Expands inline. */
-export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, intervalMin }: Props) {
+/* Above the budget the art and EV fade; the name and "needs X more" keep readable contrast. */
+const DIM = "opacity-50 saturate-50";
+
+/** Domain, hit rate, check status and the cost of one try under the recipe's name. */
+function RowMeta({ r, ex, meta, intervalMin, cost, fit, budget }: Pick<Props, "r" | "ex" | "meta" | "intervalMin" | "cost" | "fit" | "budget">) {
+  const rep = r.report;
+  return (
+    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-neutral-400">
+      <span className="inline-flex items-center gap-1">
+        <meta.icon aria-hidden className="h-3.5 w-3.5" />
+        {meta.title}
+      </span>
+      <RowCost cost={cost} ex={ex} />
+      <FitTag fit={fit} budget={budget} />
+      <HitRateChip h={recipeHitRate(r)} live={r.provenance.hitRate} />
+      <StatusChip p={r.provenance} />
+      {r.provenance.durability && <DurabilityTip durability={r.provenance.durability} />}
+      {scanLabel(r) && <span className="text-amber-300">· {scanLabel(r)}</span>}
+      {rep?.status === "ok" && <GateNote r={r} intervalMin={intervalMin} />}
+    </div>
+  );
+}
+
+/** One recipe: art, name, cost, hit rate, gate note, EV trend + EV, and Craft (or Review). Expands inline. */
+export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, intervalMin, cost, fit, budget }: Props) {
   const rep = r.report;
   const heroIcon = r.heroIcon ?? rep?.result?.icon ?? rep?.base?.icon ?? null;
   const craftable = isCraftable(r);
@@ -84,33 +114,28 @@ export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, interval
     e.preventDefault();
     onToggle();
   };
+  const dim = fit.kind === "over" && !open ? DIM : "";
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-neutral-950/40">
+    <div className={`overflow-hidden rounded-lg border border-l-4 border-line bg-neutral-950/40 ${TIER_META[cost.tier].edge}`}>
       <div className="flex items-start gap-3 py-2.5 pl-3 sm:items-center">
         {/* beside the row's button, not inside it: the art opens its own preview */}
-        <RecipeArt r={r} liveIcon={heroIcon} />
+        <span className={`shrink-0 ${dim}`}>
+          <RecipeArt r={r} liveIcon={heroIcon} />
+        </span>
         <div role="button" tabIndex={0} aria-expanded={open} onClick={onToggle} onKeyDown={onKey} className="-my-2.5 flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-3 py-2.5 pr-3 hover:bg-neutral-800/30 sm:flex-nowrap">
           {/* phones: the name takes the first line, EV + button wrap under it */}
           <div className="min-w-0 flex-1 basis-full sm:basis-0">
-            <div className="truncate font-medium text-neutral-100">{r.label}</div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-neutral-400">
-              <span className="inline-flex items-center gap-1">
-                <meta.icon aria-hidden className="h-3.5 w-3.5" />
-                {meta.title}
-              </span>
-              <HitRateChip h={recipeHitRate(r)} live={r.provenance.hitRate} />
-              <StatusChip p={r.provenance} />
-              {r.provenance.durability && <DurabilityTip durability={r.provenance.durability} />}
-              {scanLabel(r) && <span className="text-amber-300">· {scanLabel(r)}</span>}
-              {rep?.status === "ok" && <GateNote r={r} intervalMin={intervalMin} />}
-            </div>
+            <div className={`truncate font-medium ${dim ? "text-neutral-400" : "text-neutral-100"}`}>{r.label}</div>
+            <RowMeta r={r} ex={ex} meta={meta} intervalMin={intervalMin} cost={cost} fit={fit} budget={budget} />
           </div>
           {r.evHistory.length >= 2 && (
-            <span title="EV trend across the last scans">
+            <span title="EV trend across the last scans" className={dim}>
               <Sparkline data={r.evHistory} />
             </span>
           )}
-          <EvCell r={r} ex={ex} />
+          <div className={`ml-auto sm:ml-0 ${dim}`}>
+            <EvCell r={r} ex={ex} />
+          </div>
           <Button
             variant={craftable ? "primary" : "secondary"}
             onClick={(e) => {
@@ -125,7 +150,9 @@ export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, interval
           {open ? <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-neutral-400" /> : <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-neutral-400" />}
         </div>
       </div>
-      {open && <MarginBreakdown r={r} ex={ex} icons={icons} intervalMin={intervalMin} />}
+      {open && (
+        <MarginBreakdown r={r} ex={ex} icons={icons} intervalMin={intervalMin} cost={<CostSummary cost={cost} fit={fit} budget={budget} ex={ex} />} />
+      )}
     </div>
   );
 }
