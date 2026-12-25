@@ -31,6 +31,9 @@ Rozpracované:
   `docs/plans/craft-demand.md`.
   - D1 (= M3 + M4 craft reworku, výběr podle rozpočtu + vlastní ceny): PR `feat/craft-budget-tiers`, spojené
     s cenovými úrovněmi a „Mám tenhle item“ (nahrazuje PR #156 a #157). Jeden rozpočet pro celý Craft tab.
+    EV, pořadí i brána se počítají s dnešními cenami materiálů (`src/core/craftReprice.ts`).
+  - Na později (D1): Coach (`services/coach/src/tools/craft.py`) pořád řadí podle cen z doby scanu, takže se
+    může lišit od Craft tabu; přepočítat i tam.
   - Další: D2 rychlost prodeje (rozšířit `src/core/snipeOutcomes` na hotové itemy; mění i ranking v Coachi).
   - **Rozhodnuto 2026-12-25:** data o buildech sbírá a dodá owner sám. Čekají na ně D3, D4 i recepty pro
     Lightning Deadeye (PR #158, nemergovat před tím).
