@@ -1,4 +1,5 @@
 import { z } from "zod/v3";
+import { moneyToDiv } from "../core/craftBudgetPick";
 import { budgetFromNetWorth } from "../core/opportunities/budget";
 
 /**
@@ -39,8 +40,7 @@ export interface ResolvedBudget {
 const usableRate = (chaosPerDivine: number | null): chaosPerDivine is number => chaosPerDivine != null && chaosPerDivine > 0;
 
 export function toDiv(amount: number, unit: BudgetUnit, chaosPerDivine: number | null): number | null {
-  if (unit === "div") return amount;
-  return usableRate(chaosPerDivine) ? amount / chaosPerDivine : null;
+  return moneyToDiv({ amount, unit }, { chaosPerDivine, exaltPerDivine: null });
 }
 
 export function fromDiv(div: number, unit: BudgetUnit, chaosPerDivine: number | null): number | null {

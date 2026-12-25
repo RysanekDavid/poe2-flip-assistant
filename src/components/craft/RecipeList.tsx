@@ -36,8 +36,8 @@ function HiddenNote({ hidden }: { hidden: TierListing<RecipeView>["hidden"] }) {
  */
 export function RecipeList({ recipes, budget, ex, icons, intervalMin, domains, open, onToggle, onOpen }: Props) {
   const { quotes } = useCraftQuotes();
-  const ownBase = new Map(quotes.filter((q) => q.own.base).map((q) => [q.key, q.baseDiv]));
-  const { groups, hidden } = groupByTier(recipes, (r) => recipeCost(r, ownBase.get(r.key) ?? null), {
+  const costs = new Map(quotes.map((q) => [q.key, q.cost]));
+  const { groups, hidden } = groupByTier(recipes, (r) => costs.get(r.key) ?? recipeCost(r), {
     budgetDiv: budget.budgetDiv,
     onlyAffordable: budget.onlyAffordable && budget.budgetDiv != null,
     keep: (r) => open.has(r.key),

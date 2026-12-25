@@ -130,6 +130,10 @@ function testExpandedAndControl(): void {
   const expanded = list(budgetOf(10), [first.key]);
   assert.match(textOf(expanded), /Endgame one try 50(\.\d+)? div average per success \d+(\.\d+)? div needs 41 div more/, "the open row shows the chip and both figures");
   assert.match(expanded, /class="inline-flex items-center gap-1 rounded border px-1\.5 text-xs border-pink-400\/50 text-pink-300"/, "the tier chip itself");
+  // every material is 0.01 div today, the report claims +1 div: the row and the formula both redo the sum
+  const ev = first.hitRate * 150 - 50 - r.liveMaterials.reduce((sum, l) => sum + (l.totalDiv ?? 0), 0);
+  const shown = `${ev < 0 ? "−" : "+"}${Math.abs(ev).toLocaleString("en", { maximumFractionDigits: 2 })} div`;
+  assert.ok(Math.abs(ev) >= 1 && textOf(expanded).split(shown).length - 1 >= 3, `row, facts and formula show the same ${shown}`);
   const control = markup(createElement(BudgetControl, { budget: budgetOf(80, "chaos") }));
   assert.ok(control.includes('value="80"') && control.includes('aria-label="Chaos Orb"') && control.includes('aria-pressed="true"'));
   assert.match(textOf(control), /^Budget/);

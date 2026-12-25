@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { z } from "zod/v3";
-import type { Money, MoneyRates } from "../../core/craftBudget";
+import type { Money, MoneyRates } from "../../core/craftBudgetPick";
 import { usePersistedChoice } from "../ui/usePersistedChoice";
 import type { CraftBudget } from "./cost/useCraftBudget";
 import { useCraftMargins } from "./CraftMarginsContext";

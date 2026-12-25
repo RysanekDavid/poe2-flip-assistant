@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "../ui/Button";
-import { materialsTotal, MatIcon, priceLabel, pricedMaterials, type RecipeView } from "./craftView";
+import { materialsTotal, MatIcon, priceLabel, type RecipeView } from "./craftView";
 
 /** Costs the server could not prefill and asked the user for (409 `needs`). */
 export type CostField = "baseCostDiv" | "matsCostDiv";
@@ -52,10 +52,10 @@ function BaseCard({ r, ex }: { r: RecipeView; ex: number | null }) {
 }
 
 /** The recipe DEFINITION is the source of truth — the stored report can lag a recipe change by one
- *  scan cycle. Prices join in from the report where the ids still match. */
+ *  scan cycle. Prices join in from today's exchange. */
 function shoppingRows(r: RecipeView) {
   return r.materialSpecs.map((m) => {
-    const line = pricedMaterials(r).find((x) => x.id === m.id);
+    const line = r.liveMaterials.find((x) => x.id === m.id);
     return { id: m.id, label: m.label, qty: m.qty, unitDiv: line?.unitDiv ?? null };
   });
 }

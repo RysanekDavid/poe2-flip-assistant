@@ -2,7 +2,7 @@ import { evLabel, priceLabel, type RecipeView } from "./craftView";
 import { useRecipeQuote } from "./CraftQuotesContext";
 import { basisWord, pct, recipeHitRate } from "./ProvenanceChips";
 
-/** Cost, sale price and hit rate beside the item, from the same report as the breakdown below. */
+/** Cost, sale price and hit rate beside the item, from the same quote as the breakdown below. */
 
 /** Why a price is missing, in the report's own terms; null when nothing is. */
 function missingReason(r: RecipeView): string | null {
@@ -23,13 +23,11 @@ function Fact({ label, value, tone = "text-neutral-100" }: { label: string; valu
 }
 
 export function RecipeFacts({ r, ex }: { r: RecipeView; ex: number | null }) {
-  const rep = r.report;
   const hit = recipeHitRate(r);
   const sells = r.purpose === "sell";
-  const { baseDiv, materialsDiv, saleDiv, evDiv, own } = useRecipeQuote(r);
-  const ownEv = own.base || own.sale ? evDiv : null;
-  const ev = rep?.status === "ok" ? rep.evDiv : ownEv;
-  const reason = ownEv == null ? missingReason(r) : null;
+  const { baseDiv, materialsDiv, saleDiv, evDiv: ev, own, missing } = useRecipeQuote(r);
+  // a scan that worked can still wait for a material with no price today
+  const reason = ev != null || !sells ? null : (missingReason(r) ?? `no price for: ${missing.join(", ")}`);
   return (
     <dl className="space-y-1.5 rounded-md border border-neutral-800 bg-neutral-950/40 p-3">
       <Fact label={own.base ? "base · your price" : "base"} value={priceLabel(baseDiv, ex)} />

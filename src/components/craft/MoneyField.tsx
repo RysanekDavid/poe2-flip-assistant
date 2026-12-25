@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MONEY_UNITS, type Money, type MoneyUnit } from "../../core/craftBudget";
+import { MONEY_UNITS, type Money, type MoneyUnit } from "../../core/craftBudgetPick";
 import { parseAmount } from "./moneyInput";
 
 const UNIT_LABEL: Record<MoneyUnit, string> = { div: "Divine", chaos: "Chaos", ex: "Exalted" };
@@ -11,11 +11,10 @@ interface Props {
   defaultUnit: MoneyUnit;
   onChange: (next: Money | null) => void;
   label: string;
-  placeholder?: string;
 }
 
 /** An amount with its currency. Emptying it clears the value; an unreadable draft is flagged and changes nothing. */
-export function MoneyField({ value, defaultUnit, onChange, label, placeholder }: Props) {
+export function MoneyField({ value, defaultUnit, onChange, label }: Props) {
   const [draft, setDraft] = useState("");
   const [unit, setUnit] = useState<MoneyUnit>(defaultUnit);
   useEffect(() => {
@@ -43,7 +42,6 @@ export function MoneyField({ value, defaultUnit, onChange, label, placeholder }:
         type="text"
         inputMode="decimal"
         value={draft}
-        placeholder={placeholder}
         aria-label={label}
         aria-invalid={invalid}
         title={invalid ? "a number above 0" : label}

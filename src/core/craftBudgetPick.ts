@@ -32,7 +32,7 @@ export interface TryQuote {
   entryDiv: number; // what the first attempt needs in hand: the same bill in whole orbs
   hitRate: number; // 0..1
   saleDiv: number;
-  basesListed: number | null; // bases on sale at the last scan; null = unknown
+  basesListed: number | null; // bases on sale at the last scan; null = unknown (the player typed the price)
 }
 
 export const costOf = (q: Pick<TryQuote, "baseDiv" | "materialsDiv">): number => q.baseDiv + q.materialsDiv;
@@ -41,8 +41,8 @@ const firstOf = (q: TryQuote): number => Math.max(q.entryDiv, costOf(q));
 export const evOf = (q: TryQuote): number => q.hitRate * q.saleDiv - costOf(q);
 
 export interface BudgetOutcome {
-  attempts: number; // whole attempts the budget pays for, at most one per listed base
-  supplyCapped: boolean; // the listed bases run out before the budget does
+  attempts: number; // whole attempts the budget pays for, at most one per base known to be on sale
+  limit: "budget" | "listed" | "unknown-supply"; // what stops them: money, the listed bases, or not knowing how many there are
   chance: number; // of at least one hit within them
   expectedDiv: number; // average profit when you stop at the first hit
   worstDiv: number; // average spend when every attempt misses (materials are expected quantities)
@@ -66,12 +66,14 @@ export function budgetOutcome(q: TryQuote, budgetDiv: number): BudgetOutcome | n
   const affordable = 1 + Math.floor((budgetDiv - firstOf(q)) / cost + ROUNDING);
   if (affordable < 1) return null;
   // hundreds of tries on ten listed bases would turn a long shot into a "sure" pick
-  const attempts = Math.min(affordable, Math.max(1, q.basesListed ?? affordable));
+  // a typed price vouches for the one base the player saw, not for a supply
+  const supply = Math.max(1, q.basesListed ?? 1);
+  const attempts = Math.min(affordable, supply);
   const chance = 1 - (1 - q.hitRate) ** attempts;
   const spent = (chance / q.hitRate) * cost; // expected attempts until the first hit, capped by the budget
   return {
     attempts,
-    supplyCapped: attempts < affordable,
+    limit: attempts === affordable ? "budget" : q.basesListed == null ? "unknown-supply" : "listed",
     chance,
     expectedDiv: chance * q.saleDiv - spent,
     worstDiv: attempts * cost,

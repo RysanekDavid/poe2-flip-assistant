@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent } from "react";
 import { ChevronDown, ChevronRight, Hammer, type LucideIcon } from "lucide-react";
+import { costOf } from "../../core/craftBudgetPick";
 import type { BudgetFit, EntryCost } from "../../core/craftCostTier";
 import { Button } from "../ui/Button";
 import { Sparkline } from "../ui/Sparkline";
@@ -9,6 +10,7 @@ import { CostSummary, FitTag, RowCost } from "./cost/CostViews";
 import { TIER_META } from "./cost/tierMeta";
 import type { CraftBudget } from "./cost/useCraftBudget";
 import { useRecipeQuote } from "./CraftQuotesContext";
+import { isCraftable, type RecipeQuote } from "./craftQuote";
 import { evLabel, type RecipeView } from "./craftView";
 import { GateNote } from "./GateNote";
 import { MarginBreakdown } from "./MarginBreakdown";
@@ -24,12 +26,6 @@ export interface DomainMeta {
 /** Anchor the budget panel scrolls to. */
 export const recipeRowId = (key: string): string => `recipe-${key}`;
 
-/** Only a gate-passing, non-negative EV earns the amber Craft button; everything else is "Review". */
-export function isCraftable(r: RecipeView): boolean {
-  const rep = r.report;
-  return rep?.status === "ok" && rep.evDiv >= 0 && r.gate.ok;
-}
-
 const USE_TIP =
   "Craft to use: gear for your own character. No resale margin is computed and the scanner never prices it; the materials show today's exchange prices.";
 
@@ -43,19 +39,17 @@ function UseCell() {
   );
 }
 
-function EvCell({ r, ex }: { r: RecipeView; ex: number | null }) {
-  const { evDiv, own } = useRecipeQuote(r);
-  if (r.purpose === "use") return <UseCell />;
-  const rep = r.report;
-  const ownEv = own.base || own.sale ? evDiv : null;
-  const ok = rep?.status === "ok";
+function EvCell({ q, ex }: { q: RecipeQuote; ex: number | null }) {
+  if (q.recipe.purpose === "use") return <UseCell />;
+  const { evDiv, quote, own } = q;
   // a losing or unconfirmed EV stays readable but muted: it is a number to review, not an offer
-  const tone = !ok ? "text-neutral-400" : isCraftable(r) ? "text-good" : rep.evDiv < 0 ? "text-red-300/70" : "text-neutral-300";
+  const tone = evDiv == null ? "text-neutral-400" : isCraftable(q) ? "text-good" : evDiv < 0 ? "text-red-300/70" : "text-neutral-300";
+  const margin = quote && evDiv != null ? `${((evDiv / costOf(quote)) * 100).toFixed(0)}% margin` : "";
   return (
-    <div className="ml-auto w-28 shrink-0 text-right sm:ml-0" title="expected profit per attempt at current prices: hit% × result price − base − materials">
+    <div className="ml-auto w-28 shrink-0 text-right sm:ml-0" title="expected profit per attempt: hit% × result price − base (latest scan, or your own prices) − materials (today's exchange)">
       <div className="text-xs text-neutral-400">EV / attempt</div>
-      <div className={`text-lg font-semibold tabular-nums ${tone}`}>{ok ? evLabel(rep.evDiv, ex) : evLabel(ownEv, ex)}</div>
-      <div className="text-xs tabular-nums text-neutral-400">{ok ? `${rep.marginPct.toFixed(0)}% margin` : ownEv != null ? "your price" : ""}</div>
+      <div className={`text-lg font-semibold tabular-nums ${tone}`}>{evLabel(evDiv, ex)}</div>
+      <div className="text-xs tabular-nums text-neutral-400">{own.base || own.sale ? "your price" : margin}</div>
     </div>
   );
 }
@@ -114,7 +108,8 @@ function RowMeta({ r, ex, meta, intervalMin, cost, fit, budget }: Pick<Props, "r
 export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, intervalMin, cost, fit, budget }: Props) {
   const rep = r.report;
   const heroIcon = r.heroIcon ?? rep?.result?.icon ?? rep?.base?.icon ?? null;
-  const craftable = isCraftable(r);
+  const quote = useRecipeQuote(r);
+  const craftable = isCraftable(quote);
   const onKey = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
@@ -140,7 +135,7 @@ export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, interval
             </span>
           )}
           <div className={`ml-auto sm:ml-0 ${dim}`}>
-            <EvCell r={r} ex={ex} />
+            <EvCell q={quote} ex={ex} />
           </div>
           <Button
             variant={craftable ? "primary" : "secondary"}

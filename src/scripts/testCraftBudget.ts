@@ -1,7 +1,7 @@
 /* Craft budget pick: attempts, chance of a hit and stop-at-first-hit profit, the lists every recipe
  * lands in, and how a scan and the player's own price combine into one quote. Pure — no DB, no network. */
-import { budgetOutcome, evOf, moneyToDiv, rankByBudget, type BudgetInput, type TryQuote } from "../core/craftBudget";
-import { OWN_PRICE_MAX_AGE_MS, quoteRecipe } from "../components/craft/craftQuote";
+import { budgetOutcome, evOf, moneyToDiv, rankByBudget, type BudgetInput, type TryQuote } from "../core/craftBudgetPick";
+import { isCraftable, OWN_PRICE_MAX_AGE_MS, quoteRecipe } from "../components/craft/craftQuote";
 import { parseAmount } from "../components/craft/moneyInput";
 import type { RecipeView } from "../components/craft/craftView";
 import type { LegReport, RecipeMarginReport } from "../core/craftRecipes";
@@ -22,7 +22,7 @@ const throws = (fn: () => unknown): boolean => {
 };
 /** Whole orbs cost the same as expected quantities unless a case says otherwise. */
 const q = (over: Partial<TryQuote> = {}): TryQuote => {
-  const quote = { baseDiv: 1, materialsDiv: 1, hitRate: 0.5, saleDiv: 10, basesListed: null, ...over };
+  const quote = { baseDiv: 1, materialsDiv: 1, hitRate: 0.5, saleDiv: 10, basesListed: 1000, ...over };
   return { entryDiv: quote.baseDiv + quote.materialsDiv, ...quote };
 };
 
@@ -38,8 +38,10 @@ const q = (over: Partial<TryQuote> = {}): TryQuote => {
   ok("budget under one attempt → null", budgetOutcome(q(), 1.99) === null);
   ok("a certain hit never spends past the first try", near(budgetOutcome(q({ hitRate: 1 }), 20)?.expectedDiv, 8));
   const scarce = budgetOutcome(q({ hitRate: 0.03, basesListed: 10 }), 400);
-  ok("attempts stop at the listed bases", scarce?.attempts === 10 && scarce.supplyCapped && scarce.chance < 0.5);
-  ok("a budget below the supply is not capped", budgetOutcome(q({ basesListed: 10 }), 4)?.supplyCapped === false);
+  ok("attempts stop at the listed bases", scarce?.attempts === 10 && scarce.limit === "listed" && scarce.chance < 0.5);
+  ok("a budget below the supply is not capped", budgetOutcome(q({ basesListed: 10 }), 4)?.limit === "budget");
+  const typed = budgetOutcome(q({ hitRate: 0.2, saleDiv: 20, basesListed: null }), 20);
+  ok("a base with no known supply buys one attempt, not ten", typed?.attempts === 1 && typed.limit === "unknown-supply" && near(typed.chance, 0.2));
   ok("an exactly affordable attempt survives float division", budgetOutcome(q({ baseDiv: 0.1, materialsDiv: 0 }), 0.1 * 3)?.attempts === 3);
   // 50 div base + 0.35 of a 100 div orb: 85 on average, 150 in hand for the first attempt
   const wholeOrb = q({ baseDiv: 50, materialsDiv: 35, entryDiv: 150, saleDiv: 1000 });
@@ -105,7 +107,16 @@ const q = (over: Partial<TryQuote> = {}): TryQuote => {
 
   const scanned = quoteRecipe(recipe({ report: report({}), gate: { ok: true, reasons: [] } }), own, rates, NOW);
   ok("a scanned price beats the typed one", scanned.quote?.baseDiv === 2 && scanned.quote.saleDiv === 9 && !scanned.own.base && !scanned.own.sale);
-  ok("a scanned recipe uses the scan's materials and gate", scanned.quote?.materialsDiv === 3 && scanned.trusted);
+  ok("a scanned recipe uses today's materials (1), not the scan's (3), and the scan's gate", scanned.quote?.materialsDiv === 1 && scanned.trusted);
+  const gated = { report: report({ base: leg(5), result: leg(100), materialsDiv: 10, hitRate: 0.5, evDiv: 35 }), gate: { ok: true, reasons: [] } };
+  const dearer = quoteRecipe(recipe({ ...gated, liveMaterials: [line(60)] }), undefined, rates, NOW);
+  ok("materials that got dearer since the scan turn the offer into a loss", near(dearer.evDiv, -15) && !isCraftable(dearer) && rankByBudget([dearer], 70).losing.length === 1);
+  const cheaper = quoteRecipe(recipe({ ...gated, liveMaterials: [line(9.9)] }), undefined, rates, NOW);
+  ok("panel and list agree on what one attempt needs", near(cheaper.quote?.entryDiv, 14.9) && near(cheaper.cost.knownDiv, 14.9) && rankByBudget([cheaper], 15).likely.length === 1);
+  const gap = quoteRecipe(recipe({ ...gated, liveMaterials: [line(null)] }), undefined, rates, NOW);
+  ok("a scan does not hide a material with no price today", gap.quote === null && gap.missing.join(",") === "materials" && !gap.cost.complete);
+  const never = quoteRecipe(recipe({ ...gated, report: report({ hitRate: 0 }) }), undefined, rates, NOW);
+  ok("a measured 0% shows the loss and is never offered", never.evDiv === -3 && never.quote === null && !isCraftable(never));
 
   const unscanned = quoteRecipe(recipe({}), own, rates, NOW);
   ok("never scanned: own prices, today's materials, live hit rate", unscanned.trusted && near(unscanned.quote?.saleDiv, 10) && unscanned.quote?.materialsDiv === 1 && unscanned.quote.hitRate === 0.25);
@@ -120,6 +131,7 @@ const q = (over: Partial<TryQuote> = {}): TryQuote => {
   ok("own sale does not excuse a thin scanned base", !quoteRecipe(recipe({ report: thin }), own, rates, NOW).trusted);
   const later = NOW + OWN_PRICE_MAX_AGE_MS + 1;
   ok("a forgotten own price is not ranked", !quoteRecipe(recipe({}), own, rates, later).trusted);
+  ok("nor does it complete the cost of one try", quoteRecipe(recipe({}), own, rates, NOW).cost.complete && !quoteRecipe(recipe({}), own, rates, later).cost.complete);
   ok("old material prices are not ranked", !quoteRecipe(recipe({ liveMaterials: [{ ...line(1), ageMin: 3000 }] }), own, rates, NOW).trusted);
   const whale = report({ status: "leg-failed", base: null, result: leg(400, { total: 9 }) });
   ok("own base + a too-good scanned sale on few listings is held", !quoteRecipe(recipe({ report: whale }), own, rates, NOW).trusted);

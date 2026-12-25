@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { LIKELY_CHANCE, rankByBudget, type BudgetPick, type BudgetRanking } from "../../core/craftBudget";
+import { LIKELY_CHANCE, rankByBudget, type BudgetOutcome, type BudgetPick, type BudgetRanking } from "../../core/craftBudgetPick";
 import { RecipeIcon } from "../CraftTopPicks";
 import { Button } from "../ui/Button";
 import { Panel } from "../ui/Panel";
 import { InfoTip } from "../ui/Tooltip";
+import { needAmount } from "../../lib/craftBudget";
 import { BudgetControl } from "./cost/BudgetControl";
+import type { CraftBudget } from "./cost/useCraftBudget";
 import { useCraftMargins } from "./CraftMarginsContext";
 import { useCraftQuotes } from "./CraftQuotesContext";
 import type { RecipeQuote } from "./craftQuote";
@@ -18,7 +20,7 @@ const SHOWN = 5;
 const LEGEND =
   "Chance = at least one hit within the attempts your budget pays for. Average profit assumes you stop at the first hit. " +
   "Hit rates are estimates, material amounts are averages and prices are asks, not sales, so a bad run can cost more. " +
-  "The first attempt needs whole orbs in hand. Attempts stop at the number of bases listed. A bricked item is counted as worth nothing.";
+  "The first attempt needs whole orbs in hand. Attempts stop at the number of bases listed, or at one when you typed the base price: how many are on sale is not known then. A bricked item is counted as worth nothing.";
 
 /** Rounds down, so it never promises more than the odds give: 49.6% belongs under "risky" as 49%. */
 export function chanceLabel(p: number): string {
@@ -26,6 +28,8 @@ export function chanceLabel(p: number): string {
   if (p > 0 && p < 0.01) return "<1%";
   return `${Math.floor(p * 100 + 1e-9)}%`;
 }
+
+const ATTEMPTS_LABEL: Record<BudgetOutcome["limit"], string> = { budget: "attempts", listed: "every listed base", "unknown-supply": "supply unknown" };
 
 function Stat({ label, value, tone = "text-neutral-100" }: { label: string; value: string; tone?: string }) {
   return (
@@ -52,7 +56,7 @@ function PickRow({ pick, ex, onOpen }: { pick: BudgetPick<RecipeQuote>; ex: numb
           confidence && <ConfidenceBadge confidence={confidence} />
         )}
       </span>
-      <Stat label={outcome.supplyCapped ? "every listed base" : "attempts"} value={`up to ${outcome.attempts}`} />
+      <Stat label={ATTEMPTS_LABEL[outcome.limit]} value={`up to ${outcome.attempts}`} />
       <Stat label="chance of a hit" value={chanceLabel(outcome.chance)} />
       <Stat label="average profit" value={evLabel(outcome.expectedDiv, ex)} tone="text-good" />
       <Stat label="if all miss" value={`about −${priceLabel(outcome.worstDiv, ex)}`} tone="text-neutral-300" />
@@ -84,10 +88,10 @@ const names = (rows: readonly RecipeQuote[], why?: (q: RecipeQuote) => string): 
   rows.map((q) => (why ? `${q.recipe.label}: ${why(q)}` : q.recipe.label)).join(" · ");
 
 /** Accounts for every recipe that is not offered, so a short list never looks like a bug. */
-function LeftOut({ ranking, ex }: { ranking: BudgetRanking<RecipeQuote>; ex: number | null }) {
+function LeftOut({ ranking, budget }: { ranking: BudgetRanking<RecipeQuote>; budget: CraftBudget }) {
   const cheapest = ranking.overBudget[0];
   const groups = [
-    { n: ranking.overBudget.length, text: cheapest ? `over budget (cheapest needs ${priceLabel(cheapest.costDiv, ex)})` : "", tip: names(ranking.overBudget.map((o) => o.row)) },
+    { n: ranking.overBudget.length, text: cheapest ? `over budget (cheapest needs ${needAmount(cheapest.costDiv, budget.unit, budget.chaosPerDivine)})` : "", tip: names(ranking.overBudget.map((o) => o.row)) },
     { n: ranking.losing.length, text: "lose money on average", tip: names(ranking.losing) },
     { n: ranking.untrusted.length, text: "without reliable prices", tip: names(ranking.untrusted, (q) => q.held.join(", ")) },
     { n: ranking.unpriced.length, text: "not priced yet", tip: names(ranking.unpriced, (q) => `no ${q.missing.join(", ")}`) },
@@ -114,7 +118,7 @@ export function emptyText(r: Pick<BudgetRanking<unknown>, "overBudget" | "losing
 }
 
 function BudgetResult({ budgetDiv }: { budgetDiv: number }) {
-  const { quotes, rates, openRecipe } = useCraftQuotes();
+  const { quotes, rates, budget, openRecipe } = useCraftQuotes();
   const ranking = useMemo(() => rankByBudget(quotes, budgetDiv), [quotes, budgetDiv]);
   const ex = rates.exaltPerDivine;
   const none = ranking.likely.length === 0 && ranking.risky.length === 0;
@@ -123,7 +127,7 @@ function BudgetResult({ budgetDiv }: { budgetDiv: number }) {
       {none && <p className="text-sm text-neutral-300">{emptyText(ranking)}</p>}
       <PickList title={`${chanceLabel(LIKELY_CHANCE)} or better chance of a hit`} picks={ranking.likely} ex={ex} onOpen={openRecipe} />
       <PickList title="Risky: most likely no hit at all" picks={ranking.risky} ex={ex} onOpen={openRecipe} />
-      <LeftOut ranking={ranking} ex={ex} />
+      <LeftOut ranking={ranking} budget={budget} />
     </div>
   );
 }

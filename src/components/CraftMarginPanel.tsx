@@ -8,7 +8,8 @@ import { useCraftMargins } from "./craft/CraftMarginsContext";
 import { useCraftQuotes } from "./craft/CraftQuotesContext";
 import type { RecipeView } from "./craft/craftView";
 import { RecipeList } from "./craft/RecipeList";
-import { isCraftable, recipeRowId, type DomainMeta } from "./craft/RecipeRow";
+import { isCraftable, type RecipeQuote } from "./craft/craftQuote";
+import { recipeRowId, type DomainMeta } from "./craft/RecipeRow";
 import { ScannerBanner } from "./craft/ScannerBanner";
 import { scannerBlockedReason } from "../lib/craftScannerContract";
 import { Button } from "./ui/Button";
@@ -36,16 +37,14 @@ const FILTER_LABEL: Record<RecipeFilter, string> = {
   armour: "Armour",
 };
 
-export function matchesFilter(r: RecipeView, filter: RecipeFilter): boolean {
+export function matchesFilter(r: RecipeView, quote: RecipeQuote | undefined, filter: RecipeFilter): boolean {
   if (filter === "all") return true;
-  if (filter === "profitable") return isCraftable(r) && (r.report?.evDiv ?? 0) > 0;
+  if (filter === "profitable") return quote != null && isCraftable(quote) && (quote.evDiv ?? 0) > 0;
   return r.domain === filter;
 }
 
-/** EV rank: priced recipes by EV descending, unscanned ones last. */
-function byEv(a: RecipeView, b: RecipeView): number {
-  return (b.report?.evDiv ?? -Infinity) - (a.report?.evDiv ?? -Infinity);
-}
+/** EV rank: priced recipes by EV descending, unpriced ones last (a finite floor: two of them must compare equal). */
+const evRank = (q: RecipeQuote | undefined): number => q?.evDiv ?? -Number.MAX_VALUE;
 
 /** Owner-only "queue refresh" (re-prices ALL domains on the poller); `blocked` = why nothing would consume it. */
 function RefreshButton({ blocked, onNotice, onError }: { blocked: string | null; onNotice: (s: string) => void; onError: (s: string) => void }) {
@@ -110,18 +109,25 @@ function useOpenCards() {
 }
 
 /** A pick opened from the budget panel: drop the filter that may hide it, expand it and bring it into view. */
-function useOpenRequest(setFilter: (f: RecipeFilter) => void, open: (key: string) => void): void {
+function useOpenRequest(setFilter: (f: RecipeFilter) => void, cards: ReturnType<typeof useOpenCards>): void {
   const { openRequest } = useCraftQuotes();
-  const openRef = useRef(open);
-  openRef.current = open;
+  const pending = useRef<string | null>(null);
+  const add = useRef(cards.add);
+  add.current = cards.add;
   useEffect(() => {
     if (!openRequest) return;
+    pending.current = openRequest.key;
     setFilter("all");
-    openRef.current(openRequest.key);
-    // next frame: the row may only be rendered once the filter is gone
-    const frame = requestAnimationFrame(() => document.getElementById(recipeRowId(openRequest.key))?.scrollIntoView({ block: "start", behavior: "smooth" }));
-    return () => cancelAnimationFrame(frame);
+    add.current(openRequest.key);
   }, [openRequest, setFilter]);
+  // after every render: the row exists only once the new filter and the open card are on screen
+  useEffect(() => {
+    const key = pending.current;
+    const row = key != null && cards.open.has(key) ? document.getElementById(recipeRowId(key)) : null;
+    if (!row) return;
+    pending.current = null;
+    row.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
 }
 
 /** The recipe checks predate the current game data; the operator step lives in the owner's tooltip only. */
@@ -148,11 +154,12 @@ export function CraftMarginPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
   const cards = useOpenCards();
-  const { budget } = useCraftQuotes();
-  useOpenRequest(setFilter, cards.add);
-  const all = [...(data?.recipes ?? [])].sort(byEv);
-  const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, f)).length])) as Record<RecipeFilter, number>;
-  const recipes = all.filter((r) => matchesFilter(r, filter));
+  const { budget, quotes } = useCraftQuotes();
+  useOpenRequest(setFilter, cards);
+  const quoteOf = new Map(quotes.map((q) => [q.key, q]));
+  const all = [...(data?.recipes ?? [])].sort((a, b) => evRank(quoteOf.get(b.key)) - evRank(quoteOf.get(a.key)));
+  const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, quoteOf.get(r.key), f)).length])) as Record<RecipeFilter, number>;
+  const recipes = all.filter((r) => matchesFilter(r, quoteOf.get(r.key), filter));
   const status = data ? (data.enabled ? `auto · stalest every ${data.intervalMin} min` : "off") : null;
   const blocked = data ? scannerBlockedReason(data.scanner) : null;
   const refresh = data?.canRefresh ? <RefreshButton blocked={blocked} onNotice={setNotice} onError={setActionErr} /> : null;
