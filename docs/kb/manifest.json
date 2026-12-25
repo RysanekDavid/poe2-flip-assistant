@@ -75,15 +75,15 @@
       "path": "docs/kb/creator-videos.md",
       "patch": "0.5.x",
       "league": "Runes of Aldur",
-      "stamped_at": "2026-10-02",
-      "sha256": "2b5cb8b283fcf95e5395695214009ab7ef37cf56eeb34f105c712c2f2eff47a8"
+      "stamped_at": "2026-12-25",
+      "sha256": "a8116d942151f452ab137646f2c6ccc81afd982d48f92ceb12359c4ef1445918"
     },
     {
       "path": "docs/research/poe2-crafting-knowledge.md",
       "patch": "0.5.x",
       "league": "Runes of Aldur",
-      "stamped_at": "2026-12-24",
-      "sha256": "bfceaec0de50ace0b931e3a5d09155966c399f7183f2ee257d03bfbcd5040e50"
+      "stamped_at": "2026-12-25",
+      "sha256": "245e241af8421800ea718b06a59a31191417a103f63271ef95864a60b4c8d904"
     },
     {
       "path": "docs/research/poe2-bow-crafting-0.5.md",

@@ -13,5 +13,6 @@ export const runeMod = (id: string, extra: Extra = { target: true }): PreviewLin
 
 export const junkP = (id = "junk-p"): PreviewLine => ({ id, junk: "prefix" });
 export const junkS = (id = "junk-s"): PreviewLine => ({ id, junk: "suffix" });
+export const fracturedJunkP = (id: string): PreviewLine => ({ id, junk: "prefix", origin: "fractured" });
 export const hiddenP = (id = "hidden-p"): PreviewLine => ({ id, hidden: "prefix" });
 export const hiddenS = (id = "hidden-s"): PreviewLine => ({ id, hidden: "suffix" });

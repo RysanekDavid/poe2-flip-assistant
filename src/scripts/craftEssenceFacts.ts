@@ -60,5 +60,10 @@ export const ESSENCE_FACTS: Facts = {
     ...each(MARTIAL, "(15-20)% increased Physical Damage", "+(7-10) to all Attributes"),
   },
   "mystic-alloy": each(["Boots"], "+(10-15) to Spirit"),
+  "runic-alloy": each(["Amulets"], "(6-10)% increased maximum Runic Ward"),
+  "perfect-essence-of-battle": {
+    ...each(MARTIAL_1H, "+2 to Level of all Attack Skills"),
+    ...each(MARTIAL_2H, "+3 to Level of all Attack Skills"),
+  },
   "concentrated-liquid-fear": each(["Jewels"], "(12-18)% increased Critical Damage Bonus"),
 };

@@ -223,14 +223,15 @@ import { RECIPES_6 } from "./craftRecipeData6";
 import { RECIPES_7 } from "./craftRecipeData7";
 import { RECIPES_8 } from "./craftRecipeData8";
 import { RECIPES_9 } from "./craftRecipeData9";
+import { RECIPES_10 } from "./craftRecipeData10";
 import { assertGuideRetryRefs } from "./craftRetry";
 
 /** All curated recipes — the original batch (craftRecipeData), the creator-video batch
  *  (craftRecipeData2), the 2026-09-30 expansion
  *  (craftRecipeData4 armour/weapons, craftRecipeData5 jewellery/jewel) and its second wave
  *  (craftRecipeData6 armour/weapons, craftRecipeData7 jewellery), the 2026-10-01 creator-video wave
- *  (craftRecipeData8 weapons, craftRecipeData9 armour/jewellery/jewel), split across data files to
- *  respect the 500-line cap. */
+ *  (craftRecipeData8 weapons, craftRecipeData9 armour/jewellery/jewel) and the 1.0 Deadeye wave
+ *  (craftRecipeData10), split across data files to respect the 500-line cap. */
 export const RECIPES: CraftRecipe[] = [
   ...CORE_RECIPES,
   ...RECIPES_2,
@@ -240,6 +241,7 @@ export const RECIPES: CraftRecipe[] = [
   ...RECIPES_7,
   ...RECIPES_8,
   ...RECIPES_9,
+  ...RECIPES_10,
 ];
 
 export function recipePurpose(r: Pick<CraftRecipe, "purpose">): CraftPurpose {

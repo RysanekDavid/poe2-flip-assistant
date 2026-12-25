@@ -7,8 +7,9 @@ import { ALL_PREVIEWS as PREVIEWS } from "./craftPreview/allPreviews";
 
 /**
  * Second batch of curated recipes (docs/kb/creator-videos.md, "Recipe candidates for the app"
- * items 1-5,7,8 — #6 gem_corrupt_discount deliberately skipped). Split from craftRecipeData.ts to
- * keep both files under the 500-line cap; concatenated into RECIPES there.
+ * items 1-5,7,8 — #6 gem_corrupt_discount deliberately skipped, and #4, the chaos-spammed Spirit
+ * amulet, replaced by the desecration loop in craftRecipeData10.ts). Split from craftRecipeData.ts
+ * to keep both files under the 500-line cap; concatenated into RECIPES there.
  *
  * Every material id is verified against the live DB (see testCraftMargin's id gate). hitRate =
  * probability an attempt yields the SELLABLE result the `result` leg searches (NOT the jackpot
@@ -46,47 +47,49 @@ export const RECIPES_2: CraftRecipe[] = [
     preview: PREVIEWS.armour_putrefaction,
   },
 
-  // 2) Chaos-spam the +2, fracture-lock it (1-in-4), finish with essence + desecration.
-  //    hitRate 0.15: the fracture is the dominant gate and the finish adds brick risk —
-  //    lower than the putrefaction slot machine because a missed fracture restarts the whole base.
+  // 2) Kolr's Hunt first, roll the +2, fracture-lock it (1-in-4), then Whittle and desecrate
+  //    (anime princess, 2026-12-21). hitRate 0.15: no attempts stated; the 1-in-4 fracture shaded for
+  //    the finishing steps, because a missed fracture restarts the whole base.
   {
     key: "gloves_projectile_plus2",
     domain: "armour",
     label: "Gloves · +2 Projectile Skills",
     base: {
-      label: "Rare glove base (high ilvl)",
+      label: "Normal glove base (ilvl 75+)",
       minAskEx: CHEAP_BASE_FLOOR_EX, // honest price ~1 ex — the default 0.05 floor would reject every real ask
       category: "armour.gloves",
-      rarity: "rare",
-      ilvlMin: 82,
+      rarity: "normal",
+      ilvlMin: 75,
       stats: [],
-      note: "Cheapest rare ilvl82+ gloves — you roll the +2 yourself (Method 1: chaos/annul-spam), so a plain base is the buy. T1 flat damage on gloves is modifier level 75; the search asks 82+.",
+      note: "NORMAL Polished Bracers, Barbed Bracers, Secured Wraps or Vaal Wraps, ilvl 75+ — the search cannot name four base types, so it takes the cheapest normal glove.",
     },
     result: {
-      label: "Rare gloves · +2 Projectile Skills",
+      label: "Rare gloves · Fractured +2 Projectile Skills",
       category: "armour.gloves",
       rarity: "rare",
-      ilvlMin: 82,
+      ilvlMin: 75,
       stats: [
         { text: "# to Level of all Projectile Skills", min: 2, group: "fractured", tier: 1 },
-        // no pseudo for flat elemental attack damage exists; cold = the Ice Shot buyers the note names
-        { text: "Adds # to # Cold Damage to Attacks", tier: 2 },
+        { text: "Adds # to # Lightning Damage to Attacks", tier: 2 },
+        { text: "#% increased Attack Speed", tier: 2 },
       ],
-      note: "Valued from instant-buyout comparables with a FRACTURED +2 Projectile Skills (the recipe's lock), plus a flat cold finish (Ice Shot buyers) when enough are listed (else the fractured +2 alone). A lower T3 flat-damage pair sold 250 div, full BiS ~500.",
+      note: "Valued from instant-buyout comparables with a FRACTURED +2 Projectile Skills, plus flat lightning and attack speed when enough are listed (else the fractured +2 alone).",
     },
     materials: [
-      { material: MATS.chaos, qtyPerAttempt: 15, note: "Method 1: chaos-spam the rare toward +2 Projectile Skills, with Kolr's Hunt socketed." },
-      { material: MATS.annul, qtyPerAttempt: 5, note: "Clear wrong mods between chaos passes — 50/50 gamble each with 2+ mods." },
-      // 1.0.0: desecrated mods can't be fractured and the orb needs 4 fracturable mods (https://poe2db.tw/us/Version_1.0.0).
-      { material: MATS.fracturing, qtyPerAttempt: 1, note: "1-in-4 to lock the +2 at exactly 4 fracturable mods (+2 + 3 junk). Miss = restart on a fresh base — the loss lives in hitRate." },
-      { material: MATS.omenDextralCrystallisation, qtyPerAttempt: 1, note: "Makes the Essence of Hysteria remove a suffix only." },
-      { material: MATS.essenceOfHysteria, qtyPerAttempt: 1, note: "On gloves the one outcome is (25–29)% increased Critical Damage Bonus (poe2db). It removes a random modifier first." },
-      { material: MATS.exalted, qtyPerAttempt: 3, note: "One for the 4th mod before the fracture, two to fill after the lock." },
-      // KB §5: Ancient bone = modifier level 40+ floor; Preserved already works on any item level
-      { material: MATS.ancientRib, qtyPerAttempt: 1, note: "Desecrated finish after the lock (T1 flat Cold/Lightning/Physical). Ancient for its mod-level-40 reveal floor." },
-      { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "Reroll the desecration reveal options once." },
       { material: MATS.artificers, qtyPerAttempt: 1, note: "Socket for Kolr's Hunt, before rolling." },
-      { material: MATS.kolrsHunt, qtyPerAttempt: 1, note: "Gloves can roll +Level of Projectile Skills only with this rune in them (RePoE, 'Can roll Marksman modifiers')." },
+      { material: MATS.kolrsHunt, qtyPerAttempt: 1, note: "Socket-bound: lost with the base." },
+      { material: MATS.perfectTransmute, qtyPerAttempt: 1, note: "Modifier-level 70 floor." },
+      { material: MATS.perfectAug, qtyPerAttempt: 1 },
+      { material: MATS.perfectRegal, qtyPerAttempt: 1 },
+      { material: MATS.exalted, qtyPerAttempt: 1, note: "The 4th modifier before the fracture." },
+      { material: MATS.chaos, qtyPerAttempt: 17, note: "Our estimate: ~15 to hit the +2, ~2 with Whittling after it. The source gives no count." },
+      { material: MATS.fracturing, qtyPerAttempt: 1, note: "1 in 4 at exactly four fracturable modifiers." },
+      { material: MATS.omenWhittling, qtyPerAttempt: 2, note: "Our estimate." },
+      { material: MATS.perfectExalted, qtyPerAttempt: 1 },
+      { material: MATS.ancientRib, qtyPerAttempt: 1 },
+      { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "One reroll of the reveal options." },
+      { material: MATS.omenLight, qtyPerAttempt: 1, note: "With an Annulment, one missed reveal (our estimate)." },
+      { material: MATS.annul, qtyPerAttempt: 1, note: "Paired with Omen of Light." },
     ],
     hitRate: 0.15,
     guide: GUIDES_2.gloves_projectile_plus2!,
@@ -137,57 +140,6 @@ export const RECIPES_2: CraftRecipe[] = [
     hitRate: 0.3,
     guide: GUIDES_2.wand_alloy_crystallisation!,
     preview: PREVIEWS.wand_alloy_crystallisation,
-  },
-
-  // 4) Chaos-spam Spirit on a RARE amulet, convert a suffix to global defence, catalyse res.
-  //    hitRate 0.4: the Spirit hunt is a grind-until-hit (so a completed craft almost always carries
-  //    Spirit), but T1-vs-T2 Spirit and the finishing slams swing whether it clears the comparable.
-  //    Corrected 2026-09-30: the S11 transcript chaos-spams the Spirit (Chaos Orbs work on rares only),
-  //    and RePoE lists IncreasedSpirit1-5 as ordinary amulet prefixes — the old "Magic only, repeated
-  //    desecration" reading was wrong (docs/kb/creator-videos.md adversarial log).
-  {
-    key: "amulet_giga_spirit",
-    domain: "jewellery",
-    label: "Amulet · giga Spirit",
-    base: {
-      label: "Rare Gold amulet",
-      minAskEx: CHEAP_BASE_FLOOR_EX, // honest price ~1 ex — the default 0.05 floor would reject every real ask
-      // S11's giga base is a Gold amulet ("Oh, rarity implicit"); a Solar's +10–15 Spirit implicit would
-      // also blur which listings carry the explicit Spirit this craft sells
-      type: "Gold Amulet",
-      rarity: "rare",
-      ilvlMin: 75,
-      stats: [],
-      note: "RARE Gold Amulet (rarity implicit), ilvl 75+ — Chaos Orbs roll the Spirit on the rare (S11). In the video it is the fractured +3 from the intermediate craft.",
-    },
-    result: {
-      label: "Rare amulet · +30 Spirit",
-      category: "accessory.amulet",
-      rarity: "rare",
-      ilvlMin: 75,
-      stats: [
-        { text: "# to Spirit", min: 30, tier: 1 },
-        { text: "#% increased Global Armour, Evasion and Energy Shield", tier: 2 },
-        { text: "#% to Fire Resistance", min: 30, tier: 2 },
-      ],
-      note: "Valued from instant-buyout comparables: +30 Spirit with the Enhancement global-defence convert and 30%+ fire res when enough are listed (else Spirit alone). ~70 div in → ~180 div sale in the source session.",
-    },
-    materials: [
-      { material: MATS.chaos, qtyPerAttempt: 150, note: "Spirit hunt: S11 puts T1 at ~200–300 chaos and landed T2 in ~30; ~150 is our blended estimate. Dominates the craft cost." },
-      { material: MATS.omenDextralExaltation, qtyPerAttempt: 2, note: "One forces the throwaway suffix the essence converts; one stacks with Catalysing + Greater Exaltation on the res slam (S11)." },
-      { material: MATS.greaterExalted, qtyPerAttempt: 1, note: "The throwaway-suffix slam under Dextral Exaltation (S11)." },
-      { material: MATS.omenDextralCrystallisation, qtyPerAttempt: 1, note: "Pairs with Perfect Essence of Enhancement." },
-      { material: MATS.perfectEssenceEnhancement, qtyPerAttempt: 1, note: "Converts the suffix into a global Armour/Evasion/ES prefix." },
-      { material: MATS.xophsCatalyst, qtyPerAttempt: 20, note: "Fire catalyst (never Cold) — biases the Fire/Elemental Res slam. Esh's (lightning) is the alternative." },
-      { material: MATS.omenCatalysingExaltation, qtyPerAttempt: 1 },
-      { material: MATS.omenGreaterExaltation, qtyPerAttempt: 1 },
-      { material: MATS.perfectExalted, qtyPerAttempt: 1, note: "Fire/Elemental Res slam." },
-      { material: MATS.preservedCollarbone, qtyPerAttempt: 1, note: "Fills the last slot, a suffix (e.g. Rarity)." },
-      { material: MATS.omenAbyssalEchoes, qtyPerAttempt: 1, note: "S11: '100% worth it here' on the final reveal." },
-    ],
-    hitRate: 0.4,
-    guide: GUIDES_2.amulet_giga_spirit!,
-    preview: PREVIEWS.amulet_giga_spirit,
   },
 
   // 6) Quarterstaff desecrate-FIRST crit — a staff's Amanamu mods are fire, combo, penetration and Spirit

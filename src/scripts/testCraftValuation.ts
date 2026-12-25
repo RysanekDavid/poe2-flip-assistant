@@ -89,7 +89,6 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
     "exactly the cheap-base recipes (~1–30 ex bases) carry a cheap base floor",
     legFloors ===
       [
-        "amulet_giga_spirit",
         "armour_evasion_es_body_essence",
         "armour_putrefaction",
         "armour_vile_robe_es",

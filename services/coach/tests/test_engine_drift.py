@@ -58,6 +58,7 @@ def test_recipe_identity_matches_the_typescript_recipe_data() -> None:
         "craftRecipeData7.ts",
         "craftRecipeData8.ts",
         "craftRecipeData9.ts",
+        "craftRecipeData10.ts",
     ):
         source = _ts(f"src/core/{name}")
         matches = pattern.findall(source)

@@ -93,9 +93,10 @@ const recipe = (key: string): CraftRecipe => {
   const astrid = wandSteps.find((s) => uses(s, MATS.astridsCreativity.id));
   ok("wand Astrid's step states the rune's game text", /additional Crafted Modifier/.test(astrid?.why ?? ""));
   ok("no wand step sends the player to a crafting bench (PoE2 has none)", !wandSteps.some((s) => /bench/i.test(stepText(s))));
-  // S11 transcript + RePoE (IncreasedSpirit1-5 are ordinary amulet prefixes): Spirit is chaos-spammed on a RARE
-  const giga = recipe("amulet_giga_spirit");
-  ok("giga Spirit is hunted with Chaos Orbs on a rare base", giga.base.rarity === "rare" && allSteps(giga).some((s) => uses(s, MATS.chaos.id) && /Spirit/.test(s.do)));
+  // one creator's loop: the step that rests on it says so, and it resets with a crafted prefix, not Omen of Light
+  const loop = allSteps(recipe("amulet_plus3_spirit_loop")).find((s) => uses(s, MATS.preservedCollarbone.id));
+  ok("the Spirit loop step is flagged single-source", /Single source/.test(loop?.unverified ?? ""));
+  ok("the Spirit loop resets with Runic Alloy and no Omen of Light", !!loop && uses(loop, MATS.runicAlloy.id) && !uses(loop, MATS.omenLight.id));
 }
 
 // --- ring budgets: reveal rerolls priced as Echoes, Light strips paired with Annulments ---
@@ -189,7 +190,7 @@ const recipe = (key: string): CraftRecipe => {
 
 // --- data integrity survives the edits ---
 {
-  ok("35 curated recipes", RECIPES.length === 35, String(RECIPES.length));
+  ok("36 curated recipes", RECIPES.length === 36, String(RECIPES.length));
   const badRate = RECIPES.filter((r) => !(r.hitRate > 0 && r.hitRate <= 1));
   ok("all hitRates in (0,1]", badRate.length === 0, badRate.map((r) => r.key).join(","));
   const badQty = RECIPES.flatMap((r) => r.materials).filter((m) => !(m.qtyPerAttempt > 0));

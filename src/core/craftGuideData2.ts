@@ -68,55 +68,63 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   },
 
   gloves_projectile_plus2: {
-    goal: "+2 to Level of all Projectile Skills gloves (Ice Shot/Twisters) + flat damage. Comparables 250-500 div.",
+    goal: "+2 to Level of all Projectile Skills gloves, Fractured, with attack speed, flat elemental damage and a desecrated suffix.",
     shopping:
-      "Rare glove base, ilvl 75+ for the T1 flat-damage finish (the search asks 82+). Method 1 (this playbook) chaos/annul-spams the +2 onto a rare; the magic-base Transmute/Augment/Annul route is cheaper but slower to hit.",
-    marketCheck: "Price finished +2 Projectile gloves NOW. A lower T3 flat-damage pair sold 250 div, full BiS ~500 — but ~30 currency items go into one, so confirm the ask covers it.",
+      "NORMAL Polished Bracers, Barbed Bracers, Secured Wraps or Vaal Wraps, ilvl 75+: the Perfect orbs need item level 70, and projectile damage, additional projectile and crit from Kolr's Hunt are level 75. One augment socket is enough; two means an Exceptional base (single source).",
+    marketCheck: "Price finished Fractured +2 Projectile gloves first. The source states no cost and no attempts.",
     phases: [
       {
-        title: "Roll + lock the +2",
+        title: "Socket and build four modifiers",
         steps: [
           {
-            do: "Artificer's Orb if the gloves have no socket, then socket Kolr's Hunt.",
-            why: "'+ to Level of all Projectile Skills' is a Marksman modifier: gloves roll it only with this rune (RePoE RuneWarpingMarksmanInfluence, 'Can roll Marksman modifiers'; +2 is modifier level 65).",
+            do: "Artificer's Orb if the gloves have no socket, then socket Kolr's Hunt FIRST.",
+            why: "Gloves roll '+ to Level of all Projectile Skills' only with this rune (RePoE, 'Can roll Marksman modifiers'; +2 is a suffix, modifier level 65).",
             mats: [MATS.artificers, MATS.kolrsHunt],
-            warning: "Once socketed it cannot be retrieved or replaced.",
+            warning: "Socket-bound: it can never be removed or replaced.",
           },
           {
-            do: "Chaos/Annulment-spam the base toward +2 to Level of all Projectile Skills, stopping at exactly 4 mods: the +2 + 3 junk (an Exalted Orb adds the 4th).",
-            why: "The value driver.",
-            mats: [MATS.chaos, MATS.annul, MATS.exalted],
-            warning: "Annulment with 2+ mods is a real coinflip — it can strip the +2 before you lock it.",
+            do: "Perfect Transmutation, Perfect Augmentation, Perfect Regal, then an Exalted Orb.",
+            why: "Four modifiers on high tiers before the Chaos spam.",
+            mats: [MATS.perfectTransmute, MATS.perfectAug, MATS.perfectRegal, MATS.exalted],
           },
           {
-            do: "Fracturing Orb at exactly 4 mods.",
-            why: "Needs 4 fracturable mods; desecrated mods can't be fractured and don't count (poe2db 1.0.0 patch notes) → 1-in-4 to lock the +2 forever.",
+            do: "Chaos Orbs until +2 to Level of all Projectile Skills lands.",
+            mats: [MATS.chaos],
+            check: "Exactly 4 modifiers, one of them the +2.",
+          },
+          {
+            do: "Fracturing Orb at exactly 4 modifiers, before any desecration.",
+            why: "Needs 4 fracturable modifiers and desecrated ones cannot be fractured (RePoE), so this is 1 in 4 if the pick is even.",
             mats: [MATS.fracturing],
-            onFail: "Wrong mod fractured → sell as a normal rare, restart on a fresh base (loss lives in hitRate).",
+            onFail: "Wrong modifier fractured → sell it as a normal rare and start a new base.",
           },
         ],
       },
       {
-        title: "Finish prefixes + suffixes",
+        title: "Finish",
         steps: [
           {
-            do: "Annul a junk mod, then Ancient Rib desecration; reveal at the Well of Souls and keep an Abyssal Echoes for one reroll.",
-            why: "The desecrated finish — target T1 flat Lightning/Cold/Physical. Ancient bones floor the tier at modifier level 40 (KB §5).",
-            mats: [MATS.annul, MATS.ancientRib, MATS.omenAbyssalEchoes],
-            pick: ["T1 flat Cold/Lightning/Physical (32+ phys breakpoint)"],
+            do: "Omen of Whittling + Chaos Orb for attack speed, flat lightning or cold damage, or projectile damage.",
+            why: "Whittling removes the lowest-level modifier.",
+            mats: [MATS.omenWhittling, MATS.chaos],
+            warning: "Whittling trap: the top attack speed tier (14-16%) is only modifier level 60, so a good attack speed is often the lowest and gets removed.",
           },
           {
-            do: "Exalted Orb for a prefix, then Omen of Dextral Crystallisation + Essence of Hysteria.",
-            why: "On gloves Hysteria has one outcome, (25–29)% increased Critical Damage Bonus (poe2db); it removes a modifier first, and the Dextral omen limits that to a suffix.",
-            mats: [MATS.exalted, MATS.omenDextralCrystallisation, MATS.essenceOfHysteria],
+            do: "A Perfect Exalted Orb (or a Greater one) — keep one slot open, on the suffix side.",
+            why: "Every Abyss-only glove modifier is a suffix; an open prefix only offers base modifiers in the reveal.",
+            mats: [MATS.perfectExalted],
           },
           {
-            do: "List it.",
+            do: "Ancient Rib with Omen of Abyssal Echoes; reveal at the Well of Souls.",
+            why: "An Ancient bone floors the tier at modifier level 40. Marksman modifiers showing up in a reveal is unproven.",
+            mats: [MATS.ancientRib, MATS.omenAbyssalEchoes, MATS.omenLight, MATS.annul],
+            onFail: "Bad reveal: Omen of Light + an Orb of Annulment removes only the desecrated modifier; then repeat this step.",
+            retryFrom: { phase: "Finish", step: 3 },
           },
         ],
       },
     ],
-    brick: "Miss the fracture and it's a normal rare — most of the base cost comes back. One crafted mod per item (Hysteria counts as crafted).",
+    brick: "A missed fracture is the loss: the gloves are a normal rare and the next attempt needs a new base and a new Kolr's Hunt.",
   },
 
   wand_alloy_crystallisation: {
@@ -170,54 +178,6 @@ export const GUIDES_2: Record<string, CraftGuide> = {
       },
     ],
     brick: "A missed 'gain' mod still leaves a sellable cast-speed/crit wand — list it cheap. Distinct from the ~100+ div 2-socket high-end version.",
-  },
-
-  amulet_giga_spirit: {
-    goal: "Rare amulet: Spirit (T1/T2) + global Armour/Evasion/ES + Fire/Elemental Res + a rarity/life filler. ~70 div in → ~180 div sale.",
-    shopping:
-      "RARE Gold Amulet (rarity implicit), ilvl 75+ — in the video, the fractured +3 from the intermediate craft. A Solar's +10–15 Spirit implicit blurs the Spirit comparables. Spirit is an ordinary amulet prefix (RePoE IncreasedSpirit1–5, top +47–50 at level 54), so Chaos Orbs can roll it on the rare.",
-    marketCheck: "The Spirit hunt dominates the cost (T1 ~200-300 chaos of attempts). Price finished Spirit amulets first — the creator: Spirit 'allows you to run an extra aura', so demand is deep.",
-    phases: [
-      {
-        title: "Hunt the Spirit",
-        steps: [
-          {
-            do: "Chaos Orbs on the rare amulet until Spirit lands.",
-            why: "Each Chaos Orb removes one random mod and adds one (KB §1). S11: T1 'will cost you probably like two or 300' chaos; the T2 fallback landed in ~30. Corrected 2026-09-30 — the old 'Magic only, repeated desecration' reading contradicted the video and RePoE.",
-            mats: [MATS.chaos],
-            check: "Amulet carries a Spirit prefix.",
-          },
-        ],
-      },
-      {
-        title: "Convert a suffix to global defence",
-        steps: [
-          {
-            do: "Omen of Dextral Exaltation + Greater Exalted Orb → guaranteed suffix, then Omen of Dextral Crystallisation + Perfect Essence of Enhancement.",
-            why: "Converts a suffix into a 'global Armour/Evasion/ES' prefix — the creator's route once the Spirit is in (his reason, 'we can't add spirit anymore because it's not a magic item', is unverified).",
-            mats: [MATS.omenDextralExaltation, MATS.greaterExalted, MATS.omenDextralCrystallisation, MATS.perfectEssenceEnhancement],
-            warning: "The essence needs an open prefix and NO essence mod already on the amulet — one crafted mod per item (KB §7).",
-          },
-        ],
-      },
-      {
-        title: "Resistance slam + fill",
-        steps: [
-          {
-            do: "Fire (Xoph's) or Lightning (Esh's) Catalyst — never Cold — then Catalysing + Dextral + Greater Exaltation + a Perfect Exalted Orb.",
-            why: "Catalyst biases the slam toward Fire/Elemental Res; Dextral keeps both mods on the suffixes (same-family omens stack, KB §4). Cold Catalyst is the trap (see wallet warnings).",
-            mats: [MATS.xophsCatalyst, MATS.eshsCatalyst, MATS.omenCatalysingExaltation, MATS.omenDextralExaltation, MATS.omenGreaterExaltation, MATS.perfectExalted],
-          },
-          {
-            do: "Fill the last slot with one desecration (only a suffix is open, e.g. Rarity), then catalyse cosmetically before listing.",
-            why: "One Preserved Collarbone with an Omen of Abyssal Echoes ('100% worth it here', S11). Amulets don't display a quality tag — cosmetic Catalysts only inflate the numbers buyers filter on.",
-            mats: [MATS.preservedCollarbone, MATS.omenAbyssalEchoes],
-            warning: "Only with NO desecrated mod already on the amulet — max one per item (KB §5). The video's base still carried the intermediate craft's desecrated prefix: strip it first (Omen of Light + Orb of Annulment) or skip this step.",
-          },
-        ],
-      },
-    ],
-    brick: "T2 Spirit instead of T1 is still a solid sale — the grind almost always ends in a sellable Spirit amulet, that's why hitRate is high. Distinct from the fracture-the-+3 amulet recipe.",
   },
 
   quarterstaff_desecrate_crit: {

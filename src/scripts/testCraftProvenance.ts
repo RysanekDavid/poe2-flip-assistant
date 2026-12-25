@@ -75,8 +75,8 @@ function testProvenanceData(): void {
   const estimateWithN = RECIPES.filter((r) => provenanceFor(r.key).hitRateBasis.basis === "unknown" && provenanceFor(r.key).hitRateBasis.n !== null);
   ok("an estimate never claims a creator sample", estimateWithN.length === 0, estimateWithN.map((r) => r.key).join(","));
   ok("the S9 bow is credited to XTheFarmerX (oEmbed), not Fubgun", provenanceFor("bow_amanamu").sources[0]?.creator === "XTheFarmerX");
-  // only the 28 recipes that predate durability (craftRecipeData 1-7, listed first) may lack it
-  const LEGACY = 28;
+  // only the 27 recipes that predate durability (craftRecipeData 1-7, listed first) may lack it
+  const LEGACY = 27;
   const noDurability = RECIPES.slice(LEGACY).filter((r) => !provenanceFor(r.key).durability).map((r) => r.key);
   ok("every recipe after the 28 legacy ones has why_it_works + breaks_when", noDurability.length === 0, noDurability.join(","));
 }

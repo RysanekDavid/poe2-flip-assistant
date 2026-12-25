@@ -193,7 +193,28 @@ const wandLottery: RecipePreview = {
   ],
 };
 
+const bowDeadeye: RecipePreview = {
+  base: "Warmonger Bow",
+  ilvl: 81,
+  start: { rarity: "Magic", lines: [mod("LocalIncreasedPhysicalDamagePercent7")] },
+  steps: [
+    { step: 1, rarity: "Rare", add: [essence("LocalAddedPhysicalDamage7")] },
+    { step: 2, add: [target("LocalIncreasedCriticalStrikeChance5"), junkS()] },
+    { step: 3, optional: true, add: [junkP("p3")] },
+    { step: 4, sockets: 2, augments: ["astrids-creativity"] },
+    { step: 5, remove: ["junk-s"], add: [essence("EssenceAttackSkillLevel1H1")] },
+    {
+      step: 6,
+      add: [desecrated("AbyssModBowSpearAmanamuSuffixCompanionAndLocalAttackSpeed")],
+      miss: { add: [desecrated("AbyssModBowSpearAmanamuSuffixChancePierceAdditionalTime", { target: false })] },
+    },
+    { step: 7, augments: ["astrids-creativity", "greater-iron-rune"] },
+    { step: 8, optional: true, unchanged: "the Forgemark only changes the item at the reforge, and into a random modifier" },
+  ],
+};
+
 export const WEAPON_PREVIEWS = {
+  bow_phys_abrasion_amanamu: bowDeadeye,
   bow_amanamu: bowAmanamu,
   wand_alloy_crystallisation: wandAlloy,
   quarterstaff_desecrate_crit: quarterstaffCrit,

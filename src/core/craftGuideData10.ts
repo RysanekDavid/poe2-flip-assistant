@@ -285,7 +285,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
           {
             do: "One Perfect Iron Rune in the second socket and Armourer's Scraps to 20% quality.",
             mats: [MATS.perfectIronRune, MATS.scrap],
-            warning: "Leave Astrid's Creativity in its socket: another rune can replace it, and whether the second crafted mod survives that is not documented.",
+            warning: "Astrid's Creativity is Socket-bound: it can never be removed or replaced, so the Iron Rune goes in the other socket.",
           },
         ],
       },
