@@ -1,6 +1,6 @@
 # Build statistics for presentations
 
-Offline tool: takes a local JSON file with builds, removes player identity, and writes CSVs and
+Takes a local JSON file with builds, removes player identity, and writes CSVs and
 charts (Czech and English). It is not part of the web app, the Coach or the deploy.
 
 ```bash
@@ -18,5 +18,21 @@ Input is an object, or a list of objects, in one of two shapes:
 Rarity comes from `rarity` or GGG's `frameType`. Items that are not rare or unique, or whose rarity
 is unknown, are counted in `skipped_items`. All counts are builds, not item copies.
 
-There is no live collector yet. The data source is poe.ninja's public build pages, with the owner's
-written permission (2026-12-25).
+## Collecting builds from poe.ninja
+
+poe.ninja gave the owner written permission (2026-12-25) to collect their public build pages for
+anonymised statistics. They asked that their servers never feel it, so the limits are constants:
+
+- one page at a time, 60 s apart, at most 500 a day, also across restarts,
+- each ascendancy at most once a week,
+- no images, ads or analytics,
+- any refusal, challenge, error or slow page stops the run.
+
+```bash
+uv run --group collect python -m build_stats.ninja_pages --league conquerorsofwraeclast --ascendancy Deadeye Titan
+uv run python -m build_stats --input-json collected/conquerorsofwraeclast/deadeye/builds.jsonl
+```
+
+It uses the installed Google Chrome. 100 builds take about 1 h 45 min; after an interruption the same
+command continues where it stopped. `collected/` stays out of git and holds no player or account names.
+The site lists the 100 highest-level characters of an ascendancy, so call the result "top 100 by level".
