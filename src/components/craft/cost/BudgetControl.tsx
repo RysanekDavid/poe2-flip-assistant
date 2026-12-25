@@ -61,8 +61,19 @@ function UnitSwitch({ budget }: { budget: CraftBudget }) {
   );
 }
 
+/** What is wrong with the number as it stands, if anything. */
+function warningText({ rateMissing, unconverted, amount, unit }: CraftBudget): string | null {
+  if (unconverted && amount != null) {
+    return rateMissing
+      ? `no Chaos rate: ${amount} was not converted and no budget applies — switch back to Divine`
+      : `not converted (no Chaos rate): it now means ${amount} ${unit === "div" ? "Divine" : "Chaos"}`;
+  }
+  return rateMissing ? "no Chaos rate yet — switch to Divine" : null;
+}
+
 function SourceNote({ budget }: { budget: CraftBudget }) {
-  if (budget.rateMissing) return <span role="status" className="text-xs text-amber-300">no Chaos rate yet — switch to Divine</span>;
+  const warning = warningText(budget);
+  if (warning) return <span role="status" className="text-xs text-amber-300">{warning}</span>;
   if (budget.source === "net-worth") {
     return (
       <span className="cursor-help text-xs text-neutral-400" title={`${budget.sharePct}% of your last stash read — type a number to set your own`}>
@@ -83,7 +94,7 @@ export function BudgetControl({ budget, filter = false }: { budget: CraftBudget;
   const id = useId();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <label htmlFor={id} className="inline-flex items-center gap-1.5 text-sm text-neutral-300" title="the most one try may cost you">
+      <label htmlFor={id} className="inline-flex items-center gap-1.5 text-sm text-neutral-300" title="compared with one try: base plus materials in whole orbs">
         <Wallet aria-hidden className="h-4 w-4 text-neutral-400" />
         Budget
       </label>

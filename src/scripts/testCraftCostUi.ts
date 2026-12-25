@@ -11,7 +11,6 @@ import { RECIPES, recipePurpose, type LegReport } from "../core/craftRecipes";
 import { resolveBudget } from "../lib/craftBudget";
 
 const { RecipeList } = require("../components/craft/RecipeList") as typeof import("../components/craft/RecipeList");
-const { MarginBreakdown } = require("../components/craft/MarginBreakdown") as typeof import("../components/craft/MarginBreakdown");
 const { CostSummary } = require("../components/craft/cost/CostViews") as typeof import("../components/craft/cost/CostViews");
 const { BudgetControl } = require("../components/craft/cost/BudgetControl") as typeof import("../components/craft/cost/BudgetControl");
 const { recipeCost } = require("../components/craft/cost/recipeCost") as typeof import("../components/craft/cost/recipeCost");
@@ -69,6 +68,19 @@ const list = (budget: CraftBudget, open: string[] = []): string =>
     }),
   );
 
+function testWholeOrbs(): void {
+  const line = { key: "x", label: "Perfect Orb", qty: 0.35, unitDiv: 100, totalDiv: 35 };
+  const r = recipes[0]!;
+  const c = recipeCost({ ...r, liveMaterials: [{ ...r.liveMaterials[0]!, ...line }] });
+  assert.equal(c.knownDiv, 150, "one try needs the whole orb on top of the 50 div base");
+  assert.ok(Math.abs(c.perSuccessDiv! - 85 / c.hitRate) < 1e-9, "the average counts 0.35 of it");
+}
+
+function testUnconvertedNote(): void {
+  const budget = { ...budgetOf(80), ...resolveBudget({ unit: "div", amount: 80, unconverted: true }, null, null) };
+  assert.match(textOf(markup(createElement(BudgetControl, { budget }))), /not converted \(no Chaos rate\): it now means 80 Divine/);
+}
+
 function testSections(): void {
   const html = list(budgetOf(10));
   const text = textOf(html);
@@ -99,15 +111,19 @@ function testExpandedAndControl(): void {
   const r = recipes[0]!;
   const summary = createElement(CostSummary, { cost: recipeCost(r), fit: { kind: "over" as const, needDiv: 40, atLeast: false }, budget: budgetOf(10), ex: 200 });
   const html = markup(summary);
-  assert.match(textOf(html), /Endgame one try 50(\.\d+)? div per success \d+(\.\d+)? div needs 40 div more/);
+  assert.match(textOf(html), /Endgame one try 50(\.\d+)? div average per success \d+(\.\d+)? div needs 40 div more/);
   const unpriced = createElement(CostSummary, { cost: recipeCost(recipes[3]!), fit: { kind: "unknown" as const }, budget: budgetOf(10), ex: 200 });
-  assert.match(textOf(markup(unpriced)), /Price incomplete one try not priced per success not priced$/, "nothing to add to \"not priced\"");
-  assert.equal(typeof MarginBreakdown, "function");
+  assert.match(textOf(markup(unpriced)), /Price incomplete one try not priced average per success not priced$/, "nothing to add to \"not priced\"");
+  const expanded = list(budgetOf(10), [first.key]);
+  assert.match(textOf(expanded), /Endgame one try 50(\.\d+)? div average per success \d+(\.\d+)? div needs 41 div more/, "the open row shows the chip and both figures");
+  assert.match(expanded, /class="inline-flex items-center gap-1 rounded border px-1\.5 text-xs border-pink-400\/50 text-pink-300"/, "the tier chip itself");
   const control = markup(createElement(BudgetControl, { budget: budgetOf(80, "chaos"), filter: true }));
   assert.ok(control.includes('value="80"') && control.includes('aria-label="Chaos Orb"') && control.includes('aria-pressed="true"'));
   assert.match(textOf(control), /Budget .*only what I can afford/);
 }
 
+testWholeOrbs();
+testUnconvertedNote();
 testSections();
 testAffordableOnly();
 testExpandedAndControl();

@@ -10,6 +10,7 @@ const targets = {
   "craft-guides": "src/scripts/testCraftGuides.ts",
   "craft-cost": "src/scripts/testCraftCost.ts",
   "craft-cost-ui": "src/scripts/testCraftCostUi.ts",
+  "craft-session": "src/scripts/testCraftSession.ts",
   "craft-provenance": "src/scripts/testCraftProvenance.ts",
   balance: "src/scripts/testBalanceLeague.ts",
   db: "src/scripts/testDbCompact.ts",

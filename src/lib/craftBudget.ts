@@ -16,6 +16,8 @@ export const storedBudgetSchema = z.object({
   /** Absent: never set (the net-worth default applies). null: cleared, meaning no budget. */
   amount: z.number().finite().nonnegative().nullable().optional(),
   onlyAffordable: z.boolean().optional(),
+  /** The typed number changed currency without a rate, so it no longer means what was typed. */
+  unconverted: z.boolean().optional(),
 });
 export type StoredBudget = z.infer<typeof storedBudgetSchema>;
 
@@ -30,6 +32,8 @@ export interface ResolvedBudget {
   rateMissing: boolean;
   /** Share of net worth the default takes, in percent. */
   sharePct: number;
+  /** The typed number was kept, not converted, when the currency changed. */
+  unconverted: boolean;
 }
 
 const usableRate = (chaosPerDivine: number | null): chaosPerDivine is number => chaosPerDivine != null && chaosPerDivine > 0;
@@ -45,12 +49,31 @@ export function fromDiv(div: number, unit: BudgetUnit, chaosPerDivine: number | 
 }
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
+/* four decimals so that 1 chaos survives a trip through Divine and back */
+const round4 = (n: number): number => Math.round(n * 10_000) / 10_000;
+
+/** A budget belongs to the account, not to the browser: two people can share one. */
+export const budgetStorageKey = (userId: number): string => `${CRAFT_BUDGET_KEY}:${userId}`;
+
+/**
+ * Switching currency converts the typed amount. Without a Chaos rate the number stays and is flagged
+ * until a new one is typed (switching straight back restores its meaning).
+ */
+export function switchUnit(stored: StoredBudget, unit: BudgetUnit, chaosPerDivine: number | null): StoredBudget {
+  if (unit === stored.unit) return stored;
+  // nothing typed to carry: the net-worth default converts itself, a cleared budget stays cleared
+  if (stored.amount == null) return { ...stored, unit };
+  const div = toDiv(stored.amount, stored.unit, chaosPerDivine);
+  const amount = div == null ? null : fromDiv(div, unit, chaosPerDivine);
+  if (amount == null) return { ...stored, unit, unconverted: !stored.unconverted };
+  return { ...stored, unit, amount: round4(amount) };
+}
 
 export function resolveBudget(stored: StoredBudget, netWorthDiv: number | null, chaosPerDivine: number | null): ResolvedBudget {
   const { unit } = stored;
   const fallback = budgetFromNetWorth(netWorthDiv == null ? null : { netWorthDiv, at: "" });
   const rateMissing = unit === "chaos" && !usableRate(chaosPerDivine);
-  const base = { unit, rateMissing, sharePct: fallback.sharePct };
+  const base = { unit, rateMissing, sharePct: fallback.sharePct, unconverted: stored.unconverted === true };
   if (stored.amount === null) return { ...base, amount: null, budgetDiv: null, source: "none" };
   if (stored.amount !== undefined) {
     return { ...base, amount: stored.amount, budgetDiv: toDiv(stored.amount, unit, chaosPerDivine), source: "manual" };

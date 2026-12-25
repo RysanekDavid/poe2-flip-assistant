@@ -41,12 +41,15 @@ export function FitTag({ fit, budget, showFits = false }: { fit: BudgetFit; budg
   }
 }
 
+const ONE_TRY = "what you need in hand for one try: base (latest scan) + materials (today's exchange), in whole orbs";
+const perSuccessTip = (hitRate: number): string => `an average over many tries: expected quantities ÷ ${pct(hitRate)} hit rate — a real run can cost far more`;
+
 /** The row's one cost figure; the average per success rides in the tooltip. */
 export function RowCost({ cost, ex }: { cost: EntryCost; ex: number | null }) {
   if (cost.knownDiv == null) return null;
   const tip = [
-    "one try: base (latest scan) + materials (today's exchange)",
-    `average per success at ${pct(cost.hitRate)} hit: ${costLabel(cost, cost.perSuccessDiv, ex)}`,
+    ONE_TRY,
+    `average per success: ${costLabel(cost, cost.perSuccessDiv, ex)} (${perSuccessTip(cost.hitRate)})`,
     missingText(cost),
   ]
     .filter(Boolean)
@@ -63,11 +66,11 @@ export function CostSummary({ cost, fit, budget, ex }: { cost: EntryCost; fit: B
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-300">
       <TierChip tier={cost.tier} />
-      <span title={missingText(cost) || "base (latest scan) + materials (today's exchange)"}>
+      <span title={missingText(cost) || ONE_TRY}>
         one try <span className="tabular-nums text-neutral-100">{costLabel(cost, cost.knownDiv, ex)}</span>
       </span>
-      <span title={`one try ÷ ${pct(cost.hitRate)} hit rate, the rate the margin uses — an average, a real run can cost far more`}>
-        per success <span className="tabular-nums text-neutral-100">{costLabel(cost, cost.perSuccessDiv, ex)}</span>
+      <span title={perSuccessTip(cost.hitRate)}>
+        average per success <span className="tabular-nums text-neutral-100">{costLabel(cost, cost.perSuccessDiv, ex)}</span>
       </span>
       <FitTag fit={fit} budget={budget} showFits={cost.knownDiv != null} />
     </p>

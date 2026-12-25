@@ -11,7 +11,7 @@ import {
   type CostPart,
   type EntryCost,
 } from "../core/craftCostTier";
-import { fromDiv, needAmount, resolveBudget, storedBudgetSchema, toDiv } from "../lib/craftBudget";
+import { fromDiv, needAmount, resolveBudget, storedBudgetSchema, switchUnit, toDiv, type StoredBudget } from "../lib/craftBudget";
 
 const part = (label: string, div: number | null): CostPart => ({ label, div });
 const cost = (base: number | null, mats: number | null = 0.1, hitRate = 0.25): EntryCost =>
@@ -46,6 +46,27 @@ function testLowerBoundsAndUnpriced(): void {
   assert.equal(entryCost([], 0.3).tier, "incomplete", "nothing to price is not a free craft");
   assert.equal(entryCost([part("a", 1)], 0).perSuccessDiv, null, "a 0% hit rate has no average per success");
   assert.throws(() => entryCost([part("a", 1)], 1.5), /hit rate/);
+}
+
+/** A 0.35-quantity orb costs a whole one to start a try, and 0.35 of one on average. */
+function testWholeOrbsVsAverage(): void {
+  const c = entryCost([part("the base", 10), { label: "Perfect Orb", div: 40, averageDiv: 14 }], 0.5);
+  assert.deepEqual([c.knownDiv, c.tier, c.perSuccessDiv], [50, "endgame", 48], "level and budget on whole orbs, the average on expected ones");
+  assert.deepEqual(budgetFit(c, 30), { kind: "over", needDiv: 20, atLeast: false });
+}
+
+function testSwitchUnit(): void {
+  const five: StoredBudget = { unit: "div", amount: 5 };
+  assert.deepEqual(switchUnit(five, "chaos", 40), { unit: "chaos", amount: 200 }, "5 div is not 5 chaos");
+  assert.deepEqual(switchUnit({ unit: "chaos", amount: 200 }, "div", 40), { unit: "div", amount: 5 });
+  assert.equal(switchUnit(switchUnit({ unit: "chaos", amount: 1 }, "div", 40), "chaos", 40).amount, 1, "a round trip keeps the number");
+  const kept = switchUnit(five, "chaos", null);
+  assert.deepEqual(kept, { unit: "chaos", amount: 5, unconverted: true }, "no rate: kept and flagged");
+  assert.deepEqual(switchUnit(kept, "div", null), { unit: "div", amount: 5, unconverted: false }, "straight back means what it meant");
+  assert.equal(resolveBudget(switchUnit({ unit: "chaos", amount: 80 }, "div", null), null, null).unconverted, true);
+  assert.deepEqual(switchUnit({ unit: "div" }, "chaos", null), { unit: "chaos" }, "the net-worth default is not a typed number");
+  assert.deepEqual(switchUnit({ unit: "div", amount: null }, "chaos", 40), { unit: "chaos", amount: null });
+  assert.equal(switchUnit(five, "div", null), five);
 }
 
 function testBudgetFit(): void {
@@ -89,7 +110,7 @@ function testBudget(): void {
   assert.equal(toDiv(80, "chaos", null), null, "no rate, no guess");
   assert.equal(toDiv(3, "div", null), 3);
   assert.equal(fromDiv(2, "chaos", 40), 80);
-  assert.deepEqual(resolveBudget({ unit: "chaos", amount: 80 }, 500, 40), { unit: "chaos", amount: 80, budgetDiv: 2, source: "manual", rateMissing: false, sharePct: 10 });
+  assert.deepEqual(resolveBudget({ unit: "chaos", amount: 80 }, 500, 40), { unit: "chaos", amount: 80, budgetDiv: 2, source: "manual", rateMissing: false, sharePct: 10, unconverted: false });
   const noRate = resolveBudget({ unit: "chaos", amount: 80 }, null, null);
   assert.deepEqual([noRate.budgetDiv, noRate.rateMissing], [null, true]);
   const auto = resolveBudget({ unit: "div" }, 250, 40);
@@ -109,6 +130,8 @@ function testBudget(): void {
 
 testTierBoundaries();
 testLowerBoundsAndUnpriced();
+testWholeOrbsVsAverage();
+testSwitchUnit();
 testBudgetFit();
 testGroupingOrder();
 testBudget();

@@ -20,8 +20,10 @@ const EPSILON_DIV = 1e-9;
 
 export interface CostPart {
   label: string;
-  /** Divine for this part; null = no price. */
+  /** Divine you must hold for one try (quantities in whole orbs); null = no price. */
   div: number | null;
+  /** Expected spend over many tries, when it differs (an orb used on only some of them). */
+  averageDiv?: number | null;
 }
 
 export interface KnownCost {
@@ -59,7 +61,7 @@ export function tierOfCost({ knownDiv, complete }: Pick<KnownCost, "knownDiv" | 
 
 export interface EntryCost extends KnownCost {
   tier: TierKey;
-  /** Average spend per success: one try ÷ hit rate. A lower bound too when the entry cost is. */
+  /** Average spend per success: expected spend of a try ÷ hit rate. A lower bound too when the entry cost is. */
   perSuccessDiv: number | null;
   hitRate: number;
 }
@@ -67,7 +69,8 @@ export interface EntryCost extends KnownCost {
 export function entryCost(parts: readonly CostPart[], hitRate: number): EntryCost {
   if (!(hitRate >= 0 && hitRate <= 1)) throw new Error(`craft cost: hit rate must be in [0, 1], got ${hitRate}`);
   const cost = sumCost(parts);
-  const perSuccessDiv = cost.knownDiv != null && hitRate > 0 ? cost.knownDiv / hitRate : null;
+  const average = sumCost(parts.map((p) => ({ label: p.label, div: p.averageDiv === undefined ? p.div : p.averageDiv }))).knownDiv;
+  const perSuccessDiv = average != null && hitRate > 0 ? average / hitRate : null;
   return { ...cost, tier: tierOfCost(cost), perSuccessDiv, hitRate };
 }
 

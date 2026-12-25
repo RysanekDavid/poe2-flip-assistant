@@ -1,13 +1,15 @@
 "use client";
 
 import {
-  CRAFT_BUDGET_KEY,
+  budgetStorageKey,
   resolveBudget,
   storedBudgetSchema,
+  switchUnit,
   type BudgetUnit,
   type ResolvedBudget,
   type StoredBudget,
 } from "../../../lib/craftBudget";
+import { useNavMode } from "../../shell/NavModeProvider";
 import { usePersistedChoice } from "../../ui/usePersistedChoice";
 import { useNetWorthSummary } from "../../wealth/useNetWorthSummary";
 
@@ -25,7 +27,8 @@ export interface CraftBudget extends ResolvedBudget {
 }
 
 export function useCraftBudget(chaosPerDivine: number | null): CraftBudget {
-  const [stored, setStored] = usePersistedChoice<StoredBudget>(CRAFT_BUDGET_KEY, storedBudgetSchema, UNSET);
+  const userId = useNavMode().me.id;
+  const [stored, setStored] = usePersistedChoice<StoredBudget>(budgetStorageKey(userId), storedBudgetSchema, UNSET);
   const netWorthDiv = useNetWorthSummary().data?.netWorthDiv ?? null;
   const resolved = resolveBudget(stored, netWorthDiv, chaosPerDivine);
   const canReset = stored.amount !== undefined && netWorthDiv != null && netWorthDiv > 0;
@@ -33,8 +36,8 @@ export function useCraftBudget(chaosPerDivine: number | null): CraftBudget {
     ...resolved,
     chaosPerDivine,
     onlyAffordable: stored.onlyAffordable ?? false,
-    setAmount: (amount) => setStored({ ...stored, amount }),
-    setUnit: (unit) => setStored({ ...stored, unit }),
+    setAmount: (amount) => setStored({ ...stored, amount, unconverted: false }),
+    setUnit: (unit) => setStored(switchUnit(stored, unit, chaosPerDivine)),
     setOnlyAffordable: (onlyAffordable) => setStored({ ...stored, onlyAffordable }),
     resetToNetWorth: canReset ? () => setStored({ unit: stored.unit, onlyAffordable: stored.onlyAffordable }) : null,
   };

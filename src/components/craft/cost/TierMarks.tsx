@@ -2,7 +2,7 @@ import { CircleHelp } from "lucide-react";
 import type { TierKey } from "../../../core/craftCostTier";
 import { TIER_META } from "./tierMeta";
 
-const WHY = "Cost of one try: the base plus its materials. The thresholds are our own judgement.";
+const WHY = "Cost of one try: the base plus its materials in whole orbs. The thresholds are our own judgement.";
 
 /** The tier's currency art; a stack overlaps like a pile in the stash. Decorative beside a label. */
 export function TierArt({ tier, small = false }: { tier: TierKey; small?: boolean }) {
