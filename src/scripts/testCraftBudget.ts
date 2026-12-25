@@ -1,6 +1,8 @@
 /* Craft budget pick: attempts, chance of a hit and stop-at-first-hit profit, the lists every recipe
  * lands in, and how a scan and the player's own price combine into one quote. Pure — no DB, no network. */
 import { budgetOutcome, evOf, moneyToDiv, rankByBudget, type BudgetInput, type TryQuote } from "../core/craftBudgetPick";
+import { materialsHeld, repriceReport } from "../core/craftReprice";
+import { rankGate } from "../core/craftValuation";
 import { isCraftable, OWN_PRICE_MAX_AGE_MS, quoteRecipe } from "../components/craft/craftQuote";
 import { parseAmount } from "../components/craft/moneyInput";
 import type { RecipeView } from "../components/craft/craftView";
@@ -115,8 +117,19 @@ const q = (over: Partial<TryQuote> = {}): TryQuote => {
   ok("panel and list agree on what one attempt needs", near(cheaper.quote?.entryDiv, 14.9) && near(cheaper.cost.knownDiv, 14.9) && rankByBudget([cheaper], 15).likely.length === 1);
   const gap = quoteRecipe(recipe({ ...gated, liveMaterials: [line(null)] }), undefined, rates, NOW);
   ok("a scan does not hide a material with no price today", gap.quote === null && gap.missing.join(",") === "materials" && !gap.cost.complete);
-  const never = quoteRecipe(recipe({ ...gated, report: report({ hitRate: 0 }) }), undefined, rates, NOW);
-  ok("a measured 0% shows the loss and is never offered", never.evDiv === -3 && never.quote === null && !isCraftable(never));
+  // the server's side of the same sum: what ranks, what Home shows and what the gate checks
+  const scan = report({ base: leg(5), result: leg(29), materialsDiv: 10, hitRate: 0.5, evDiv: -0.5, marginPct: -3 });
+  const today = repriceReport(scan, [line(9)]);
+  ok("a scan that lost money pays at today's materials, on the server too", near(today.evDiv, 0.5) && rankGate(today).ok && today.materialsDiv === 9);
+  const client = quoteRecipe(recipe({ report: today, liveMaterials: [line(9)], gate: rankGate(today) }), undefined, rates, NOW);
+  ok("server and client agree on the EV", near(client.evDiv, today.evDiv) && isCraftable(client));
+  const thinSale = repriceReport(report({ base: leg(1), result: leg(96, { total: 9 }), materialsDiv: 4, hitRate: 0.5 }), [line(3)]);
+  ok("cheaper materials can push a return over 10x: the few-listings gate sees it", thinSale.returnFlagged && !rankGate(thinSale).ok);
+  const lost = repriceReport(scan, [line(null)]);
+  ok("a material with no price today takes the report out of the ranking", lost.status === "missing-materials" && lost.evDiv === 0 && /no price today for: m/.test(lost.error ?? "") && !rankGate(lost).ok);
+  const failed = report({ status: "leg-failed", result: null });
+  ok("a failed scan is left as it was", repriceReport(failed, [line(9)]) === failed);
+  ok("day-old material prices do not rank", materialsHeld([{ ...line(1), ageMin: 3000 }]).length === 1 && materialsHeld([line(1)]).length === 0);
 
   const unscanned = quoteRecipe(recipe({}), own, rates, NOW);
   ok("never scanned: own prices, today's materials, live hit rate", unscanned.trusted && near(unscanned.quote?.saleDiv, 10) && unscanned.quote?.materialsDiv === 1 && unscanned.quote.hitRate === 0.25);

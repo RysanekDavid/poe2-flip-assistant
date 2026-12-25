@@ -1,6 +1,7 @@
 import { z } from "zod/v3";
 import { evOf, MONEY_UNITS, moneyToDiv, type MoneyRates, type TryQuote } from "../../core/craftBudgetPick";
 import { computeMargin, GATE_FLAGGED_MIN_RESULT_TOTAL, legGateReasons, RETURN_FLAG_MULTIPLE } from "../../core/craftValuation";
+import { materialsHeld } from "../../core/craftReprice";
 import type { EntryCost } from "../../core/craftCostTier";
 import { recipeCost } from "./cost/recipeCost";
 import { materialsTotal, type RecipeView } from "./craftView";
@@ -20,8 +21,6 @@ export type ManualLeg = keyof ManualPrices;
 const HOUR_MS = 3_600_000;
 /** A typed price can hide behind a scanned one for weeks and come back when that scan fails. */
 export const OWN_PRICE_MAX_AGE_MS = 72 * HOUR_MS;
-/** Exchange prices refresh about hourly; a day without one means the feed is down. */
-const MATERIALS_MAX_AGE_MIN = 24 * 60;
 
 export interface RecipeQuote {
   key: string;
@@ -55,6 +54,7 @@ function heldOwn(r: RecipeView, quote: TryQuote | null, own: Record<ManualLeg, b
     ...(result && flagged && result.total < GATE_FLAGGED_MIN_RESULT_TOTAL ? [`return >${RETURN_FLAG_MULTIPLE}× cost on only ${result.total} listings`] : []),
     ...((base || result) && r.scanStale ? ["the scanned price is old"] : []),
     ...((own.base && expired(manual.base, nowMs)) || (own.sale && expired(manual.sale, nowMs)) ? ["your own price is over 3 days old: enter it again"] : []),
+    ...materialsHeld(r.liveMaterials),
   ];
 }
 
@@ -79,14 +79,8 @@ export function quoteRecipe(r: RecipeView, manual: ManualPrices = {}, rates: Mon
   const cost = recipeCost(r, expired(manual.base, nowMs) ? null : ownBase);
   const entryDiv = cost.knownDiv ?? 0;
   const quote = priced ? { baseDiv, materialsDiv, entryDiv, saleDiv, hitRate, basesListed: r.report?.base?.total ?? null } : null;
-  const held = [
-    ...(own.base || own.sale ? heldOwn(r, quote, own, manual, nowMs) : r.gate.ok ? [] : r.gate.reasons),
-    ...(r.liveMaterials.some((l) => (l.ageMin ?? 0) > MATERIALS_MAX_AGE_MIN) ? ["material prices are over a day old"] : []),
-  ];
-  // many logged bricks and no hit measure 0%: no odds to quote, but the loss per attempt is known
-  const neverHits = r.report != null && hitRate === 0 && baseDiv != null && materialsDiv != null;
-  const evDiv = quote ? evOf(quote) : neverHits ? -(baseDiv + materialsDiv) : null;
-  return { key: r.key, recipe: r, baseDiv, materialsDiv, saleDiv, cost, quote, evDiv, own, missing, held, trusted: held.length === 0 };
+  const held = own.base || own.sale ? heldOwn(r, quote, own, manual, nowMs) : r.gate.ok ? [] : r.gate.reasons;
+  return { key: r.key, recipe: r, baseDiv, materialsDiv, saleDiv, cost, quote, evDiv: quote && evOf(quote), own, missing, held, trusted: held.length === 0 };
 }
 
 /** Only a non-negative EV on prices that may be ranked is an offer; everything else is "Review". */

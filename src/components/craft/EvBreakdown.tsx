@@ -1,17 +1,9 @@
-import { computeMargin, computeNearMiss, RETURN_FLAG_MULTIPLE } from "../../core/craftValuation";
-import type { NearMiss } from "../../core/craftRecipes";
+import { computeMargin, RETURN_FLAG_MULTIPLE } from "../../core/craftValuation";
 import { useRecipeQuote } from "./CraftQuotesContext";
 import type { RecipeQuote } from "./craftQuote";
 import { evLabel, priceLabel, type RecipeView } from "./craftView";
 import { NearMissLine } from "./NearMissLine";
 import { basisWord, pct, recipeHitRate } from "./ProvenanceChips";
-
-/** The scan's distance to profit, redone with today's material prices like every other number on the card. */
-export function nearMissToday(q: RecipeQuote): NearMiss | null {
-  const { report } = q.recipe;
-  if (!q.quote || !report?.nearMiss || !report.base || !report.result?.band) return null;
-  return computeNearMiss(q.quote.baseDiv, report.result.band, q.quote.materialsDiv, q.quote.hitRate, { base: report.base, result: report.result });
-}
 
 function EvFormula({ q, ex }: { q: RecipeQuote; ex: number | null }) {
   if (!q.quote) return null;
@@ -58,7 +50,7 @@ function UnpricedBreakEven({ q, ex }: { q: RecipeQuote; ex: number | null }) {
 /** How the EV is made up and how far it is from profit, all from the one quote the row shows. */
 export function EvBreakdown({ r, ex }: { r: RecipeView; ex: number | null }) {
   const q = useRecipeQuote(r);
-  const near = nearMissToday(q);
+  const near = r.report?.nearMiss;
   return (
     <>
       <EvFormula q={q} ex={ex} />

@@ -26,8 +26,7 @@ export function RecipeFacts({ r, ex }: { r: RecipeView; ex: number | null }) {
   const hit = recipeHitRate(r);
   const sells = r.purpose === "sell";
   const { baseDiv, materialsDiv, saleDiv, evDiv: ev, own, missing } = useRecipeQuote(r);
-  // a scan that worked can still wait for a material with no price today
-  const reason = ev != null || !sells ? null : (missingReason(r) ?? `no price for: ${missing.join(", ")}`);
+  const reason = ev != null || !sells ? null : (missingReason(r) ?? `missing: ${missing.join(", ")}`);
   return (
     <dl className="space-y-1.5 rounded-md border border-neutral-800 bg-neutral-950/40 p-3">
       <Fact label={own.base ? "base · your price" : "base"} value={priceLabel(baseDiv, ex)} />

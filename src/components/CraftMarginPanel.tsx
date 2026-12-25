@@ -109,7 +109,7 @@ function useOpenCards() {
 }
 
 /** A pick opened from the budget panel: drop the filter that may hide it, expand it and bring it into view. */
-function useOpenRequest(setFilter: (f: RecipeFilter) => void, cards: ReturnType<typeof useOpenCards>): void {
+function useOpenRequest(filter: RecipeFilter, setFilter: (f: RecipeFilter) => void, cards: ReturnType<typeof useOpenCards>): void {
   const { openRequest } = useCraftQuotes();
   const pending = useRef<string | null>(null);
   const add = useRef(cards.add);
@@ -120,10 +120,10 @@ function useOpenRequest(setFilter: (f: RecipeFilter) => void, cards: ReturnType<
     setFilter("all");
     add.current(openRequest.key);
   }, [openRequest, setFilter]);
-  // after every render: the row exists only once the new filter and the open card are on screen
+  // after every render: the row is in its final place only once the filter is gone and the card is open
   useEffect(() => {
     const key = pending.current;
-    const row = key != null && cards.open.has(key) ? document.getElementById(recipeRowId(key)) : null;
+    const row = key != null && filter === "all" && cards.open.has(key) ? document.getElementById(recipeRowId(key)) : null;
     if (!row) return;
     pending.current = null;
     row.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -155,7 +155,7 @@ export function CraftMarginPanel() {
   const [actionErr, setActionErr] = useState<string | null>(null);
   const cards = useOpenCards();
   const { budget, quotes } = useCraftQuotes();
-  useOpenRequest(setFilter, cards);
+  useOpenRequest(filter, setFilter, cards);
   const quoteOf = new Map(quotes.map((q) => [q.key, q]));
   const all = [...(data?.recipes ?? [])].sort((a, b) => evRank(quoteOf.get(b.key)) - evRank(quoteOf.get(a.key)));
   const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, quoteOf.get(r.key), f)).length])) as Record<RecipeFilter, number>;

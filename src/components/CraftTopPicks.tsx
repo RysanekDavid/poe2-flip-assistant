@@ -4,8 +4,6 @@ import { Flame } from "lucide-react";
 import { evLabel, priceLabel, type RecipeView } from "./craft/craftView";
 import { useCraftMargins } from "./craft/CraftMarginsContext";
 import { useCraftQuotes } from "./craft/CraftQuotesContext";
-import { isCraftable, type RecipeQuote } from "./craft/craftQuote";
-import { nearMissToday } from "./craft/EvBreakdown";
 import { ConfidenceBadge } from "./craft/NearMissLine";
 import type { NearMiss } from "../core/craftRecipes";
 import { RETURN_FLAG_MULTIPLE } from "../core/craftValuation";
@@ -19,14 +17,14 @@ export function RecipeIcon({ r }: { r: RecipeView }) {
   return <img src={icon} alt="" className="h-6 w-6 object-contain" />;
 }
 
-function PickChip({ q, rank, ex }: { q: RecipeQuote; rank: number; ex: number | null }) {
-  const r = q.recipe;
+function PickChip({ r, rank, ex }: { r: RecipeView; rank: number; ex: number | null }) {
+  const ev = r.report?.evDiv ?? 0;
   return (
     <span className="flex items-center gap-2 rounded-md bg-neutral-950/50 px-2.5 py-1.5 text-sm">
       <span className="text-xs text-neutral-500">{rank}.</span>
       <RecipeIcon r={r} />
       <span className="text-neutral-300">{r.label}</span>
-      <span className="font-semibold tabular-nums text-emerald-400">{evLabel(q.evDiv, ex)}</span>
+      <span className="font-semibold tabular-nums text-emerald-400">{evLabel(ev, ex)}</span>
       {r.report?.nearMiss && <ConfidenceBadge confidence={r.report.nearMiss.confidence} />}
       {r.report?.returnFlagged && (
         <span
@@ -49,14 +47,15 @@ function NearMissStatus({ nm, gateOk, ex }: { nm: NearMiss; gateOk: boolean; ex:
 }
 
 /** "closest to profit": what the recipe is short by and the hit rate it would need. */
-function NearMissChip({ q, nm, ex }: { q: RecipeQuote; nm: NearMiss; ex: number | null }) {
-  const r = q.recipe;
-  const why = [...q.held, ...(nm.evDiv <= 0 ? ["EV not positive at current prices"] : [])].join("\n");
+function NearMissChip({ r, ex }: { r: RecipeView; ex: number | null }) {
+  const nm = r.report?.nearMiss;
+  if (!nm) return null;
+  const why = [...r.gate.reasons, ...(nm.evDiv <= 0 ? ["EV not positive at current prices"] : [])].join("\n");
   return (
     <span className="flex items-center gap-2 rounded-md border border-dashed border-neutral-800 px-2.5 py-1.5 text-sm" title={why}>
       <RecipeIcon r={r} />
       <span className="text-neutral-400">{r.label}</span>
-      <NearMissStatus nm={nm} gateOk={q.trusted} ex={ex} />
+      <NearMissStatus nm={nm} gateOk={r.gate.ok} ex={ex} />
       <span className="text-xs tabular-nums text-neutral-500">
         needs hit ≥{(nm.breakEvenHitRate * 100).toFixed(0)}% (model {(nm.modelHitRate * 100).toFixed(0)}%)
       </span>
@@ -72,23 +71,17 @@ function NearMissChip({ q, nm, ex }: { q: RecipeQuote; nm: NearMiss; ex: number 
  */
 export function CraftTopPicks() {
   const { data, error } = useCraftMargins();
-  const { budget, quotes } = useCraftQuotes();
+  const { budget } = useCraftQuotes();
   if (error) return <p role="alert" className="text-sm text-bad">craft ranking unavailable: {error}</p>;
   if (!data || !data.recipes.some((r) => r.report)) return null;
-  const byKey = new Map(quotes.map((q) => [q.key, q]));
-  const quotesOf = (keys: string[]): RecipeQuote[] => keys.map((k) => byKey.get(k)).filter((q): q is RecipeQuote => q != null);
-  // the server ranks with the scan's material prices; a pick that no longer pays today joins the near misses
-  const pays = (q: RecipeQuote): boolean => isCraftable(q) && (q.evDiv ?? 0) > 0;
-  const ranked = quotesOf(data.rank.picks);
-  const picks = ranked.filter(pays).sort((a, b) => (b.evDiv ?? 0) - (a.evDiv ?? 0)).slice(0, SLOTS);
   // with a budget the budget panel ranks the picks: two "best crafts" lists would disagree. The
   // near misses stay, because the budget panel only names what it does not offer.
-  if (budget.budgetDiv != null && picks.length > 0) return null;
-  const near = [...ranked.filter((q) => !pays(q)), ...quotesOf(data.rank.nearMisses)]
-    .flatMap((q) => {
-      const nm = nearMissToday(q);
-      return nm ? [{ q, nm }] : [];
-    })
+  if (budget.budgetDiv != null && data.rank.picks.length > 0) return null;
+  const byKey = new Map(data.recipes.map((r) => [r.key, r]));
+  const views = (keys: string[]): RecipeView[] => keys.map((k) => byKey.get(k)).filter((r): r is RecipeView => r != null);
+  const picks = views(data.rank.picks).slice(0, SLOTS);
+  const near = views(data.rank.nearMisses)
+    .filter((r) => r.report?.nearMiss)
     .slice(0, SLOTS - picks.length);
   const ex = data.exaltPerDivine;
 
@@ -98,12 +91,12 @@ export function CraftTopPicks() {
         <Flame className={`h-4 w-4 ${picks.length > 0 ? "text-orange-400" : "text-neutral-500"}`} />
         craft right now
       </span>
-      {picks.map((q, i) => (
-        <PickChip key={q.key} q={q} rank={i + 1} ex={ex} />
+      {picks.map((r, i) => (
+        <PickChip key={r.key} r={r} rank={i + 1} ex={ex} />
       ))}
       {near.length > 0 && <span className="text-xs text-neutral-500">{picks.length > 0 ? "next closest:" : "closest to profit:"}</span>}
-      {near.map(({ q, nm }) => (
-        <NearMissChip key={q.key} q={q} nm={nm} ex={ex} />
+      {near.map((r) => (
+        <NearMissChip key={r.key} r={r} ex={ex} />
       ))}
       {picks.length === 0 && near.length === 0 && (
         <span className="text-xs text-neutral-400">
