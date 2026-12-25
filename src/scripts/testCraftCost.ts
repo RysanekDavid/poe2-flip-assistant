@@ -23,22 +23,27 @@ function testTierBoundaries(): void {
     [0.001, "starter"], [0.999, "starter"], [1, "budget"], [9.999, "budget"],
     [10, "investment"], [39.999, "investment"], [40, "endgame"], [900, "endgame"],
   ];
-  for (const [div, tier] of cases) assert.equal(tierOfCost(div), tier, `${div} div`);
-  assert.equal(tierOfCost(0.1 + 0.2 + 0.7), "budget", "summed parts that make exactly 1 are not Starter");
-  assert.equal(tierOfCost(null), "unpriced");
+  for (const [div, tier] of cases) assert.equal(tierOfCost({ knownDiv: div, complete: true }), tier, `${div} div`);
+  assert.equal(tierOfCost({ knownDiv: 0.1 + 0.2 + 0.7, complete: true }), "budget", "summed parts that make exactly 1 are not Starter");
+  assert.equal(tierOfCost({ knownDiv: null, complete: false }), "incomplete");
+  // a lower bound places a craft only where it cannot be wrong: at the open-ended top level
+  for (const div of [0.001, 0.999, 1, 10, 39.999]) assert.equal(tierOfCost({ knownDiv: div, complete: false }), "incomplete", `at least ${div} div`);
+  for (const div of [40, 900]) assert.equal(tierOfCost({ knownDiv: div, complete: false }), "endgame", `at least ${div} div`);
 }
 
 function testLowerBoundsAndUnpriced(): void {
   const whole = sumCost([part("a", 2), part("b", 0.5)]);
   assert.deepEqual(whole, { knownDiv: 2.5, complete: true, missing: [] });
   const noBase = entryCost([part("the base", null), part("Orb", 12)], 0.5);
-  assert.deepEqual([noBase.knownDiv, noBase.complete, noBase.missing, noBase.tier], [12, false, ["the base"], "investment"], "tiered as a lower bound");
+  assert.deepEqual([noBase.knownDiv, noBase.complete, noBase.missing, noBase.tier], [12, false, ["the base"], "incomplete"], "an unknown base never looks cheap");
+  assert.equal(cost(5, null).tier, "incomplete", "the same for a missing material");
+  assert.equal(cost(null, 41).tier, "endgame", "the known part alone reaches the top level");
   assert.equal(noBase.perSuccessDiv, 24);
   const zero = sumCost([part("a", 0), part("b", 3)]);
   assert.deepEqual([zero.knownDiv, zero.complete, zero.missing], [3, false, ["a"]], "a 0 price is missing, never free");
   const none = entryCost([part("the base", null), part("Orb", null)], 0.3);
-  assert.deepEqual([none.knownDiv, none.complete, none.perSuccessDiv, none.tier], [null, false, null, "unpriced"]);
-  assert.equal(entryCost([], 0.3).tier, "unpriced", "nothing to price is not a free craft");
+  assert.deepEqual([none.knownDiv, none.complete, none.perSuccessDiv, none.tier], [null, false, null, "incomplete"]);
+  assert.equal(entryCost([], 0.3).tier, "incomplete", "nothing to price is not a free craft");
   assert.equal(entryCost([part("a", 1)], 0).perSuccessDiv, null, "a 0% hit rate has no average per success");
   assert.throws(() => entryCost([part("a", 1)], 1.5), /hit rate/);
 }
@@ -58,7 +63,7 @@ function testGroupingOrder(): void {
     { key: "fits-budget-tier", c: cost(2) },
     { key: "endgame", c: cost(80) },
     { key: "unpriced", c: cost(null, null) },
-    { key: "unknown-starter", c: cost(null, 0.2) },
+    { key: "partly-priced", c: cost(null, 0.2) },
     { key: "fits-starter", c: cost(0.2) },
     { key: "fits-budget-tier-2", c: cost(1.5) },
   ];
@@ -66,16 +71,17 @@ function testGroupingOrder(): void {
     groupByTier(items, (i) => i.c, { budgetDiv, onlyAffordable, keep: (i) => keep.includes(i.key) });
   const flat = (l: ReturnType<typeof run>) => l.groups.map((g) => `${g.tier}:${g.rows.map((r) => r.item.key).join(",")}`);
   assert.deepEqual(flat(run(false)), [
-    "starter:fits-starter,unknown-starter",
+    "starter:fits-starter",
     "budget:fits-budget-tier,fits-budget-tier-2,over-budget-tier",
     "endgame:endgame",
-    "unpriced:unpriced",
+    "incomplete:unpriced,partly-priced",
   ], "cheapest tier first; inside it within budget first, then the caller's order");
   assert.deepEqual(run(false).hidden, { over: 0, unknown: 0 }, "nothing hides unless asked");
   assert.deepEqual(flat(run(true)), ["starter:fits-starter", "budget:fits-budget-tier,fits-budget-tier-2"]);
   assert.deepEqual(run(true).hidden, { over: 2, unknown: 2 });
   assert.deepEqual(flat(run(true, ["endgame"])).at(-1), "endgame:endgame", "an open card is never hidden");
-  assert.deepEqual(flat(run(false, [], null))[0], "starter:unknown-starter,fits-starter", "no budget keeps the caller's order");
+  assert.deepEqual(flat(run(false, [], null))[0], "starter:fits-starter", "no budget keeps the cheapest tier first");
+  assert.equal(flat(run(false, [], null)).at(-1), "incomplete:unpriced,partly-priced", "no budget keeps the caller's order");
 }
 
 function testBudget(): void {
@@ -106,4 +112,4 @@ testLowerBoundsAndUnpriced();
 testBudgetFit();
 testGroupingOrder();
 testBudget();
-console.log("ALL PASS — craft cost: tier boundaries, lower bounds, unpriced, budget fit, grouping order, Chaos/Divine conversion, net-worth default");
+console.log("ALL PASS — craft cost: tier boundaries, lower bounds, price incomplete, budget fit, grouping order, Chaos/Divine conversion, net-worth default");

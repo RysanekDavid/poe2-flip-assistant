@@ -77,12 +77,13 @@ function testSections(): void {
     assert.ok(i >= 0, `missing "${s}" in: ${text.slice(0, 600)}`);
     return i;
   };
-  const order = [at("Starter under 1 div"), at(second.label), at("Endgame 40 div and up"), at(first.label), at("Not priced yet"), at(fourth.label)];
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), "cheapest tier first, unpriced last");
+  const order = [at("Starter under 1 div"), at(second.label), at("Endgame 40 div and up"), at(first.label), at("Price incomplete a part has no price"), at(third.label), at(fourth.label)];
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), "cheapest tier first, incomplete prices last");
+  assert.doesNotMatch(text, /Budget 1 to under|Investment/, "the unscanned recipe claims no level of its own");
   assert.match(text, /1 try at least /, "an unscanned recipe shows a lower bound");
   assert.match(text, /needs 4[01](\.\d+)? div more/, "above the budget says how much is missing");
   assert.ok(html.includes("opacity-50"), "the row above the budget is dimmed");
-  assert.ok(html.includes("border-l-pink-400") && html.includes("border-l-stone-400"), "tier accents on the rows");
+  assert.ok(html.includes("border-l-pink-400") && html.includes("border-l-stone-400") && html.includes("border-l-neutral-600"), "tier accents on the rows");
   assert.match(textOf(list(budgetOf(400, "chaos"))), /needs [\d,.]+ chaos more/);
   assert.doesNotMatch(textOf(list(budgetOf(null))), /needs|hidden/, "no budget, no judgement");
 }
@@ -99,6 +100,8 @@ function testExpandedAndControl(): void {
   const summary = createElement(CostSummary, { cost: recipeCost(r), fit: { kind: "over" as const, needDiv: 40, atLeast: false }, budget: budgetOf(10), ex: 200 });
   const html = markup(summary);
   assert.match(textOf(html), /Endgame one try 50(\.\d+)? div per success \d+(\.\d+)? div needs 40 div more/);
+  const unpriced = createElement(CostSummary, { cost: recipeCost(recipes[3]!), fit: { kind: "unknown" as const }, budget: budgetOf(10), ex: 200 });
+  assert.match(textOf(markup(unpriced)), /Price incomplete one try not priced per success not priced$/, "nothing to add to \"not priced\"");
   assert.equal(typeof MarginBreakdown, "function");
   const control = markup(createElement(BudgetControl, { budget: budgetOf(80, "chaos"), filter: true }));
   assert.ok(control.includes('value="80"') && control.includes('aria-label="Chaos Orb"') && control.includes('aria-pressed="true"'));

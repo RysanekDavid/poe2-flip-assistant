@@ -1,12 +1,13 @@
 /**
  * What one try of a craft costs, and which cost level that puts it in. Pure and client-safe.
  * Nothing here is guessed: a part with no price is named in `missing` and the sum becomes a lower
- * bound ("at least X"), which is also how it is tiered and compared with a budget.
+ * bound ("at least X"). A lower bound never places a craft in a cheaper level or inside a budget.
  */
 
 export const COST_TIERS = ["starter", "budget", "investment", "endgame"] as const;
 export type CostTier = (typeof COST_TIERS)[number];
-export type TierKey = CostTier | "unpriced";
+/** "incomplete": a part has no price, so how much one try costs is not known. */
+export type TierKey = CostTier | "incomplete";
 
 /**
  * Lowest cost of one try, in Divine, for each tier above Starter. Our judgement, not a game fact:
@@ -46,9 +47,11 @@ export function sumCost(parts: readonly CostPart[]): KnownCost {
   return { knownDiv: priced > 0 ? sum : null, complete: missing.length === 0 && priced > 0, missing };
 }
 
-export function tierOfCost(knownDiv: number | null): TierKey {
-  if (knownDiv == null) return "unpriced";
+export function tierOfCost({ knownDiv, complete }: Pick<KnownCost, "knownDiv" | "complete">): TierKey {
+  if (knownDiv == null) return "incomplete";
+  // the known part alone reaching the top level proves it; below that, a lower bound proves nothing
   if (knownDiv + EPSILON_DIV >= TIER_FLOOR_DIV.endgame) return "endgame";
+  if (!complete) return "incomplete";
   if (knownDiv + EPSILON_DIV >= TIER_FLOOR_DIV.investment) return "investment";
   if (knownDiv + EPSILON_DIV >= TIER_FLOOR_DIV.budget) return "budget";
   return "starter";
@@ -65,7 +68,7 @@ export function entryCost(parts: readonly CostPart[], hitRate: number): EntryCos
   if (!(hitRate >= 0 && hitRate <= 1)) throw new Error(`craft cost: hit rate must be in [0, 1], got ${hitRate}`);
   const cost = sumCost(parts);
   const perSuccessDiv = cost.knownDiv != null && hitRate > 0 ? cost.knownDiv / hitRate : null;
-  return { ...cost, tier: tierOfCost(cost.knownDiv), perSuccessDiv, hitRate };
+  return { ...cost, tier: tierOfCost(cost), perSuccessDiv, hitRate };
 }
 
 export type BudgetFit =
@@ -99,7 +102,7 @@ export interface TierGroup<T> {
 }
 
 export interface TierListing<T> {
-  /** Cheapest tier first, "unpriced" last; empty tiers are left out. */
+  /** Cheapest tier first, "incomplete" last; empty tiers are left out. */
   groups: TierGroup<T>[];
   /** What "only what I can afford" took out. */
   hidden: { over: number; unknown: number };
@@ -124,7 +127,7 @@ export function groupByTier<T>(items: readonly T[], costOf: (item: T) => EntryCo
   }
   // Array.sort is stable, so the caller's ranking (EV) is kept inside a budget group
   shown.sort((a, b) => FIT_ORDER[a.fit.kind] - FIT_ORDER[b.fit.kind]);
-  const tiers: readonly TierKey[] = [...COST_TIERS, "unpriced"];
+  const tiers: readonly TierKey[] = [...COST_TIERS, "incomplete"];
   const groups = tiers.map((tier) => ({ tier, rows: shown.filter((r) => r.cost.tier === tier) })).filter((g) => g.rows.length > 0);
   return { groups, hidden };
 }

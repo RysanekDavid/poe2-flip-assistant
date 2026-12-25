@@ -69,7 +69,7 @@ export function CostSummary({ cost, fit, budget, ex }: { cost: EntryCost; fit: B
       <span title={`one try ÷ ${pct(cost.hitRate)} hit rate, the rate the margin uses — an average, a real run can cost far more`}>
         per success <span className="tabular-nums text-neutral-100">{costLabel(cost, cost.perSuccessDiv, ex)}</span>
       </span>
-      <FitTag fit={fit} budget={budget} showFits />
+      <FitTag fit={fit} budget={budget} showFits={cost.knownDiv != null} />
     </p>
   );
 }
