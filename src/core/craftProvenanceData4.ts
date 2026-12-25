@@ -59,7 +59,7 @@ export const DEADEYE_PROVENANCE: Record<string, RecipeProvenance> = {
     hitRateBasis: {
       basis: "unknown",
       n: null,
-      note: "XTheFarmerX estimates Spirit 43+ at 1 in 20-25 per reveal (his own weights, about 5 rerolls shown). 0.64 = 1 − (24/25)^25: the 25 reveals the material bill pays for, at the cautious end.",
+      note: "XTheFarmerX estimates Spirit 43+ at 1 in 20-25 per reveal (his own weights, about 5 rerolls shown). At the cautious end of that, stopping on Spirit or after 25 reveals: 0.64 = 1 − (24/25)^25, and the material bill pays the mean of that loop, 16 reveals.",
     },
     extraEntityRefs: ["perfect-essence-of-enhancement"],
     kbRuleRefs: ["§4", "§5", "§7", "§8"],
@@ -85,7 +85,7 @@ export const DEADEYE_PROVENANCE: Record<string, RecipeProvenance> = {
     hitRateBasis: {
       basis: "unknown",
       n: null,
-      note: "No attempts or cost stated. The fracture is 1 in 4 on four modifiers; 0.15 shades it for the finishing steps — the cautious end.",
+      note: "No attempts or cost stated. The fracture is 1 in 4 on four modifiers; 0.15 shades it for the finishing steps — the cautious end. The cost is open too: no Chaos count is stated, so no margin is computed.",
     },
     extraEntityRefs: [],
     kbRuleRefs: ["§1", "§2", "§4", "§5"],

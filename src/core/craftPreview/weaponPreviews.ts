@@ -208,7 +208,7 @@ const bowDeadeye: RecipePreview = {
       add: [desecrated("AbyssModBowSpearAmanamuSuffixCompanionAndLocalAttackSpeed")],
       miss: { add: [desecrated("AbyssModBowSpearAmanamuSuffixChancePierceAdditionalTime", { target: false })] },
     },
-    { step: 7, augments: ["astrids-creativity", "greater-iron-rune"] },
+    { step: 7, augments: ["astrids-creativity", "perfect-iron-rune"] },
     { step: 8, optional: true, unchanged: "the Forgemark only changes the item at the reforge, and into a random modifier" },
   ],
 };

@@ -39,7 +39,7 @@ export const GUIDES_11: Record<string, CraftGuide> = {
           },
           {
             do: "Optional, only with no suffix worth keeping: a Perfect Exalted Orb on the last prefix.",
-            why: "Accuracy and % elemental damage are both dead on a pure physical bow.",
+            why: "Accuracy and % elemental damage are both dead on a pure physical bow. Not in the material bill.",
             mats: [MATS.perfectExalted],
             unverified: "The creator's 'about 1 in 9' for a bad result has no modifier weights behind it.",
           },
@@ -82,12 +82,12 @@ export const GUIDES_11: Record<string, CraftGuide> = {
         title: "Finish",
         steps: [
           {
-            do: "Greater Iron Rune in the second socket, a Masterwork Rune on it, then one Divine Orb.",
+            do: "Greater Iron Rune in the second socket, a Masterwork Rune on it (it becomes a Perfect Iron Rune, 20%), then one Divine Orb.",
             mats: [MATS.greaterIronRune, MATS.masterworkRune, MATS.divine],
           },
           {
             do: "Optional, on a dead modifier: Sanguine Iron, then reforge the bow at the Reforging Bench.",
-            why: "Replaces the modifier you choose with a Greater Forgemark; the reforge turns it into a random Fractured modifier of level 35 or higher (item text).",
+            why: "Replaces the modifier you choose with a Greater Forgemark; the reforge turns it into a random Fractured modifier of level 35 or higher (item text). Not in the material bill.",
             mats: [MATS.sanguineIron],
             warning: "Works once: an item with a Fractured modifier cannot be marked. The new modifier is random and can never be changed.",
           },
@@ -100,7 +100,7 @@ export const GUIDES_11: Record<string, CraftGuide> = {
   amulet_plus3_spirit_loop: {
     goal: "Rare amulet: +3 to Level of all Projectile Skills + two wanted suffixes + Spirit 43 or higher + two Fractured prefixes of any kind. Pick this when unfractured +3 amulets are cheap; pick 'fractured +3 + chaos Spirit' when a fractured +3 costs little more — it is shorter and needs no Forgemarks.",
     shopping:
-      "Rare amulet with +3 to Level of all Projectile Skills and two good or two open suffixes, ilvl 75+. NOT fractured, not corrupted, no crafted and no desecrated suffix. Stellar, Solar, Gold and Jade work; skip Absent, Lament, Twisted, Portent, Distorted, Dusk, Gloam, Penumbra and Tenebrous Amulets (they lack 3 + 3 slots). The loop does not work for +4.",
+      "Rare amulet with +3 to Level of all Projectile Skills as its only suffix (two open), ilvl 75+. NOT fractured, not corrupted, no crafted suffix and no desecrated modifier anywhere, prefix or suffix: an item holds only one. Stellar, Solar, Gold and Jade work; skip Absent, Lament, Twisted, Portent, Distorted, Dusk, Gloam, Penumbra and Tenebrous Amulets (they lack 3 + 3 slots). The loop does not work for +4.",
     marketCheck: "Price +3 Projectile amulets with 43+ Spirit first, and the two Auric Gold. The number of bone rerolls is the swing cost.",
     phases: [
       {
@@ -136,12 +136,12 @@ export const GUIDES_11: Record<string, CraftGuide> = {
         title: "Spirit loop",
         steps: [
           {
-            do: "Omen of Sinistral Necromancy + a Preserved Collarbone, then reveal and look for Spirit 43+.",
+            do: "Omen of Sinistral Necromancy + a Preserved Collarbone, then reveal and look for Spirit 43+. Stop on a hit, or after 25 reveals.",
             why: "Three prefixes are full and two are Fractured, so the bone has one legal target: the unfractured prefix (our reading of the slot rules).",
             mats: [MATS.omenSinistralNecromancy, MATS.preservedCollarbone, MATS.runicAlloy],
             pick: ["+(47-50) to Spirit", "+(43-46) to Spirit"],
             unverified: ONE_CREATOR,
-            onFail: "No Spirit: a Runic Alloy (or a Perfect Essence of Enhancement) replaces the desecrated prefix with a crafted one, then repeat this step — the bone removes the crafted modifier again. No Omen of Light and no Crystallisation omen.",
+            onFail: "No Spirit: a Runic Alloy (or a Perfect Essence of Enhancement) replaces the desecrated prefix with a crafted one, then repeat this step — the bone removes the crafted modifier again. No Omen of Light and no Crystallisation omen. After the 25th miss stop and list it: the bill and the hit rate assume that stop.",
             retryFrom: { phase: "Spirit loop" },
             warning: "Never use Essence of the Breach here: its modifier is Fractured and holds the crafted slot for good.",
           },

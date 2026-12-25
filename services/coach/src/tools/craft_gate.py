@@ -154,7 +154,7 @@ class MarginReport(_Stored):
     """A stored RecipeMarginReport; rows that do not parse are unreadable, never guessed at."""
 
     key: str
-    status: Literal["ok", "missing-materials", "leg-failed"]
+    status: Literal["ok", "missing-materials", "leg-failed", "unknown-cost"]
     base: LegReport | None
     result: LegReport | None
     # Validated only as present, like the app's schema requires; lines are not read here.

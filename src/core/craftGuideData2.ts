@@ -71,7 +71,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
     goal: "+2 to Level of all Projectile Skills gloves, Fractured, with attack speed, flat elemental damage and a desecrated suffix.",
     shopping:
       "NORMAL Polished Bracers, Barbed Bracers, Secured Wraps or Vaal Wraps, ilvl 75+: the Perfect orbs need item level 70, and projectile damage, additional projectile and crit from Kolr's Hunt are level 75. One augment socket is enough; two means an Exceptional base (single source).",
-    marketCheck: "Price finished Fractured +2 Projectile gloves first. The source states no cost and no attempts.",
+    marketCheck: "Price finished Fractured +2 Projectile gloves first. The source states no attempts and no cost beyond \"possibly thousands of Chaos Orbs\", so no margin is computed: the materials shown are a floor.",
     phases: [
       {
         title: "Socket and build four modifiers",
@@ -90,6 +90,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
           {
             do: "Chaos Orbs until +2 to Level of all Projectile Skills lands.",
             mats: [MATS.chaos],
+            warning: "No count is stated: the route's own warning is \"possibly thousands of Chaos Orbs\". Set a budget before you start.",
             check: "Exactly 4 modifiers, one of them the +2.",
           },
           {
@@ -110,9 +111,9 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             warning: "Whittling trap: the top attack speed tier (14-16%) is only modifier level 60, so a good attack speed is often the lowest and gets removed.",
           },
           {
-            do: "A Perfect Exalted Orb (or a Greater one) — keep one slot open, on the suffix side.",
+            do: "Omen of Sinistral Exaltation, then a Perfect Exalted Orb (or a Greater one): it can only add a prefix, so one suffix slot stays open.",
             why: "Every Abyss-only glove modifier is a suffix; an open prefix only offers base modifiers in the reveal.",
-            mats: [MATS.perfectExalted],
+            mats: [MATS.omenSinistralExaltation, MATS.perfectExalted],
           },
           {
             do: "Ancient Rib with Omen of Abyssal Echoes; reveal at the Well of Souls.",

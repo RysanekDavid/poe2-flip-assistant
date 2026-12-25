@@ -63,6 +63,17 @@ export function assembleReport(shell: RecipeMarginReport, base: LegReport, resul
   }
 }
 
+/** A material whose count no source states makes the bill a floor, and a margin computed against a
+ *  floor only ever overstates the profit: keep the priced legs, publish no EV. */
+export function blockUnknownCost(recipe: CraftRecipe, outcome: ScanOutcome): ScanOutcome {
+  const unknown = recipe.materials.filter((m) => m.countUnknown).map((m) => m.material.label);
+  const { report } = outcome;
+  if (unknown.length === 0 || report.status !== "ok" || !report.base) return outcome;
+  const floor = (report.base.priceDiv + report.materialsDiv).toFixed(1);
+  const error = `cost is at least ${floor} div (base + materials): no source states the count of ${unknown.join(", ")}, so no EV is computed and it is not ranked`;
+  return { report: { ...report, status: "unknown-cost", evDiv: 0, marginPct: 0, returnFlagged: false, nearMiss: null, error }, transient: false };
+}
+
 /** Build a full report for one recipe: materials (free) → rates → both legs (live) → EV +
  *  near-miss. Market, transport and engine failures all become a report; only a rejected cookie
  *  (TradeAuthError) throws, so nothing is persisted over the stored reports. Each leg
@@ -113,7 +124,7 @@ export async function buildReport(recipe: CraftRecipe, scan: ScanContext, prices
     };
     return { report, transient: failures.some((f) => f.transient) };
   }
-  return assembleReport(shell, base, result);
+  return blockUnknownCost(recipe, assembleReport(shell, base, result));
 }
 
 /** Pure: keep the stored report instead of the new one? Only when the new scan failed for a
@@ -122,7 +133,7 @@ export async function buildReport(recipe: CraftRecipe, scan: ScanContext, prices
  *  With nothing good stored (e.g. a never-scanned recipe) the transient failure IS stored: a
  *  rates outage then leaves a leg-failed report with base null, replaced by the next clean scan. */
 export function keepPreviousReport(previous: RecipeMarginReport | null, outcome: ScanOutcome): boolean {
-  return outcome.transient && previous?.status === "ok";
+  return outcome.transient && (previous?.status === "ok" || previous?.status === "unknown-cost");
 }
 
 /** Pure: does this report warrant a CRAFT_MARGIN alert? EV + margin thresholds AND the confidence

@@ -184,7 +184,7 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
 
 // --- prefill refusal ---
 {
-  const mats = { totalDiv: 1.5, missing: [] as string[] };
+  const mats = { totalDiv: 1.5, missing: [] as string[], unknownCount: [] };
   const good = prefillCosts(report(), {}, mats);
   ok("prefill from a floor-validated base", good.ok && near(good.baseCostDiv, 2) && near(good.matsCostDiv, 1.5));
   const failedBase = prefillCosts(report({ status: "leg-failed", base: null }), {}, mats);
@@ -195,7 +195,7 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
   ok("floor-percentile base still prefills (only the result method changed)", p30.ok && near(p30.baseCostDiv, 2));
   const manual = prefillCosts(null, { baseCostDiv: 3 }, mats);
   ok("manual base price accepted without any report", manual.ok && near(manual.baseCostDiv, 3));
-  const missingMats = prefillCosts(report(), {}, { totalDiv: 0.2, missing: ["omen-of-light"] });
+  const missingMats = prefillCosts(report(), {}, { totalDiv: 0.2, missing: ["omen-of-light"], unknownCount: [] });
   ok("unpriced material → refused, asks for matsCostDiv", !missingMats.ok && missingMats.needs.includes("matsCostDiv"));
 }
 

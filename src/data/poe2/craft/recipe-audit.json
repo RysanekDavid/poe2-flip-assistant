@@ -645,6 +645,7 @@
         "kolrs-hunt",
         "omen-of-abyssal-echoes",
         "omen-of-light",
+        "omen-of-sinistral-exaltation",
         "omen-of-whittling",
         "perfect-exalted-orb",
         "perfect-orb-of-augmentation",
@@ -662,6 +663,7 @@
         "kolrs-hunt": "4ee765f53444d8b7",
         "omen-of-abyssal-echoes": "ade6ae704af55982",
         "omen-of-light": "150083b22c736919",
+        "omen-of-sinistral-exaltation": "1dc11d17798ec5ab",
         "omen-of-whittling": "5177583fdab841c7",
         "perfect-exalted-orb": "9cd3b59ea993c8e9",
         "perfect-orb-of-augmentation": "c68b77de64b20acb",
@@ -794,6 +796,12 @@
               "verdict": "unknown",
               "detail": "Perfect Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
               "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Exaltation pairing matches verified rule omen-sinistral-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
             }
           ]
         },

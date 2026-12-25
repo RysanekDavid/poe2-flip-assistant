@@ -19,6 +19,8 @@ export interface RuleCtx {
 }
 
 const FORGEMARKS: ReadonlySet<string> = new Set(["auric-gold", "sanguine-iron"]);
+// A Fracturing Orb is not here: it locks a modifier that is already on the item, it never adds one.
+const FRACTURED_LINE_SOURCES: ReadonlySet<string> = new Set([...FORGEMARKS, "essence-of-the-breach"]);
 const RANK = { Normal: 0, Magic: 1, Rare: 2 } as const;
 const inPools = (pools: readonly Record<string, Record<string, number>>[], id: string): boolean =>
   pools.some((p) => Object.values(p).some((tiers) => id in tiers));
@@ -116,6 +118,8 @@ export function stepProblems(step: GuideStep, delta: PreviewStep, before: ItemSt
   const byEssence = essenceFractures(delta, mats);
   if (delta.fracture && !byEssence && !has(/fracturing-orb/)) out.push("fractures without a Fracturing Orb");
   if (delta.fracture && !byEssence && before.lines.length + (delta.add?.length ?? 0) < 4) out.push("fractures an item with fewer than 4 modifiers");
+  const addsFractured = (delta.add ?? []).some((line) => "origin" in line && line.origin === "fractured");
+  if (addsFractured && !mats.some((m) => FRACTURED_LINE_SOURCES.has(m))) out.push("adds a fractured modifier with no currency that can create one");
   if (delta.corrupt && !has(/putrefaction|vaal/)) out.push("corrupts without a corrupting material");
   if (delta.catalyst && !mats.includes(delta.catalyst) && !named) out.push(`quality from ${delta.catalyst}, which the step does not use`);
   if (delta.quality !== undefined && !has(QUALITY_MATS) && !named) out.push("changes quality without a quality material");

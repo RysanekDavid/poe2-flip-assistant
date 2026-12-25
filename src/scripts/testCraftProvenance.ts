@@ -78,7 +78,7 @@ function testProvenanceData(): void {
   // only the 27 recipes that predate durability (craftRecipeData 1-7, listed first) may lack it
   const LEGACY = 27;
   const noDurability = RECIPES.slice(LEGACY).filter((r) => !provenanceFor(r.key).durability).map((r) => r.key);
-  ok("every recipe after the 28 legacy ones has why_it_works + breaks_when", noDurability.length === 0, noDurability.join(","));
+  ok("every recipe after the 27 legacy ones has why_it_works + breaks_when", noDurability.length === 0, noDurability.join(","));
 }
 
 /** Every linked video's creator is the committed oEmbed author_name for that URL. */

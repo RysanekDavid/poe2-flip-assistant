@@ -72,7 +72,7 @@ const glovesProjectile: RecipePreview = {
     { step: 3, remove: ["s2"], add: [runeMod("MarksmanInfluenceProjectileSkills2")] },
     { step: 4, fracture: "MarksmanInfluenceProjectileSkills2", miss: { fracture: "p1" } },
     { step: 5, remove: ["s1"], add: [target("IncreasedAttackSpeed4")] },
-    { step: 6, add: [target("AddedColdDamage9")] },
+    { step: 6, add: [target("AddedLightningDamage9")] },
     {
       step: 7,
       add: [desecrated("AbyssModArmourJewelleryUlamanSuffixLightningChaosResistance")],

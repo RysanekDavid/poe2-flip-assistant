@@ -23,6 +23,7 @@ export type StatGroup = "explicit" | "fractured" | "pseudo" | "desecrated" | "cr
 export interface RecipeStatSpec {
   text: string;
   min?: number; // lower bound of the sellable tier (result legs) / the buy requirement (base legs)
+  max?: number; // upper bound, for counters ("# Suffix Modifiers" at most 1 = two open suffixes)
   group?: StatGroup;
   // Result legs only: 1 = defines the archetype (kept when the comparable search is relaxed),
   // 2 = support mod that narrows the strict search and is dropped when that search is too thin.
@@ -59,6 +60,9 @@ export interface RecipeMaterialLine {
   material: CraftMaterial;
   qtyPerAttempt: number;
   manualPriceDiv?: number; // static fallback until the ninja category flows (source → "manual")
+  // No source states how many this takes: qtyPerAttempt is only a floor, so the recipe's cost is
+  // "at least" and its report is never ranked or alerted (status "unknown-cost").
+  countUnknown?: boolean;
   note?: string;
 }
 
@@ -193,7 +197,7 @@ export const NearMissSchema = z.object({
 
 export const RecipeMarginReportSchema = z.object({
   key: z.string(),
-  status: z.enum(["ok", "missing-materials", "leg-failed"]),
+  status: z.enum(["ok", "missing-materials", "leg-failed", "unknown-cost"]),
   base: LegReportSchema.nullable(),
   result: LegReportSchema.nullable(),
   materials: z.array(MaterialReportLineSchema),

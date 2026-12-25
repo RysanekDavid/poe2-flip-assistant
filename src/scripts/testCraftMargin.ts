@@ -10,7 +10,9 @@ import { buildStatIndex } from "../core/statResolver";
 import { buildTradeQuery } from "../lib/tradeLink";
 import { getDb } from "../db/database";
 import type { CraftRecipe, LegReport, RecipeMarginReport, RecipeStatSpec } from "../core/craftRecipes";
-import { assembleReport, buildReport } from "../core/craftMargin";
+import { assembleReport, blockUnknownCost, buildReport, shouldAlert } from "../core/craftMargin";
+import { prefillCosts } from "../core/craftPrefill";
+import { rankGate } from "../core/craftValuation";
 import { runScannerCases } from "./craftScannerCases";
 import type { MaterialPrice } from "../db/craftQueries";
 import type { StatOption } from "../api/tradeMeta";
@@ -222,9 +224,26 @@ async function noRatesIsTransient(): Promise<void> {
   );
   const zeroMedian = assembleReport(shell, leg({ priceDiv: 1 }), leg({ band: { p25: 0, p50: 0, p75: 0 } }));
   ok("near-miss on a zero median → leg-failed, not a throw", zeroMedian.report.status === "leg-failed" && /engine error/.test(zeroMedian.report.error ?? ""));
+
+  // a material nobody counted makes the bill a floor: the legs stay, the margin and the rank do not
+  const gloves = RECIPES.find((r) => r.key === "gloves_projectile_plus2")!;
+  const rich = assembleReport(shell, leg({ priceDiv: 1, method: "floor-percentile", band: null }), leg({ priceDiv: 500, band: { p25: 400, p50: 500, p75: 600 } }));
+  const blocked = blockUnknownCost(gloves, rich).report;
+  ok("unknown count → status unknown-cost with no EV", blocked.status === "unknown-cost" && blocked.evDiv === 0 && blocked.marginPct === 0 && blocked.nearMiss === null);
+  ok("…states the floor and names the material", /at least 2\.0 div/.test(blocked.error ?? "") && /Chaos Orb/.test(blocked.error ?? ""), blocked.error ?? "");
+  ok("…is neither ranked nor alerted", !rankGate(blocked).ok && !shouldAlert(blocked));
+  ok("a fully counted recipe passes through untouched", blockUnknownCost(RECIPES[0]!, rich) === rich);
+  const prefill = prefillCosts(blocked, {}, { totalDiv: 1, missing: [], unknownCount: ["Chaos Orb"] });
+  ok("…and its materials cost is never prefilled", !prefill.ok && prefill.needs.join() === "matsCostDiv" && /no known count for: Chaos Orb/.test(prefill.error));
+
+  const counter = legToQuery(
+    { label: "x", stats: [{ text: "# Suffix Modifiers", max: 1, group: "pseudo" }], note: "" },
+    buildStatIndex([{ id: "pseudo.suffixes", text: "# Suffix Modifiers", group: "pseudo" }]),
+  ).query.stats?.[0];
+  ok("a stat's max reaches the trade filter", counter?.id === "pseudo.suffixes" && counter.max === 1 && counter.min === undefined);
 }
 
-// --- recipe integrity: 35 recipes, valid hitRate, every material has a positive expected qty ---
+// --- recipe integrity: 36 recipes, valid hitRate, every material has a positive expected qty ---
 {
   ok("36 curated recipes", RECIPES.length === 36, String(RECIPES.length));
   const badRate = RECIPES.filter((r) => !(r.hitRate > 0 && r.hitRate <= 1));

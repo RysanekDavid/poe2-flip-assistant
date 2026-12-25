@@ -5,6 +5,8 @@
 import "../config/env";
 import { MATS } from "../core/craftMaterials";
 import { RECIPES, type CraftRecipe, type GuideStep } from "../core/craftRecipes";
+import { SPIRIT_LOOP } from "../core/craftRecipeData10";
+import { resolveRetry } from "../core/craftRetry";
 import { checkStep, recipeLegality } from "../core/craftProvenance/legality";
 import { entityByExchangeId, loadEntityCatalog } from "../core/entities/load";
 import { comboFor, loadCraftCatalog } from "../core/tools/craftmoves/catalog";
@@ -186,6 +188,38 @@ const recipe = (key: string): CraftRecipe => {
   const foreign: Partial<Record<CraftRecipe["domain"], string>> = { armour: MATS.whetstone.id, weapon: MATS.scrap.id };
   const wrongQuality = RECIPES.filter((r) => allSteps(r).some((s) => uses(s, foreign[r.domain] ?? "")));
   ok("armour never spends Whetstones, weapons never spend Scraps", wrongQuality.length === 0, wrongQuality.map((r) => r.key).join(","));
+}
+
+// --- a retry is only honest if its materials are on the bill ---
+{
+  const unbilled: string[] = [];
+  for (const r of RECIPES) {
+    const billed = new Set(r.materials.map((m) => m.material.id));
+    const steps = allSteps(r);
+    steps.forEach((s, at) => {
+      const retry = resolveRetry(r.guide, at);
+      if (!retry?.ok) return; // unresolved references are testCraftRetry's finding
+      for (const m of steps.slice(retry.target.idx, at + 1).flatMap((x) => x.mats ?? [])) if (!billed.has(m.id)) unbilled.push(`${r.key}: ${m.id}`);
+    });
+  }
+  ok("every material a retry loop spends is billed", unbilled.length === 0, unbilled.join(","));
+}
+
+// --- a capped stop-on-first-hit loop: the hit rate and the bill must describe the same loop ---
+{
+  const amulet = recipe("amulet_plus3_spirit_loop");
+  let stillMissing = 1;
+  let reveals = 0; // mean reveals: each one is bought only if every earlier one missed
+  for (let k = 0; k < SPIRIT_LOOP.cap; k++) {
+    reveals += stillMissing;
+    stillMissing *= 1 - SPIRIT_LOOP.perReveal;
+  }
+  const qty = (id: string): number | undefined => amulet.materials.find((m) => m.material.id === id)?.qtyPerAttempt;
+  ok("hit rate is the chance of a hit before the stop", Math.abs(amulet.hitRate - (1 - stillMissing)) < 0.005, String(amulet.hitRate));
+  const perReveal = [MATS.omenSinistralNecromancy.id, MATS.preservedCollarbone.id].map(qty);
+  ok("bone and omen are billed at the mean reveals, not the cap", perReveal.every((n) => n === Math.round(reveals)), `${perReveal.join(",")} vs ${reveals.toFixed(2)}`);
+  ok("one reset before every reveal but the first", qty(MATS.runicAlloy.id) === Math.round(reveals) - 1, String(qty(MATS.runicAlloy.id)));
+  ok("the guide states the stop", allSteps(amulet).some((s) => stepText(s).includes(`after ${SPIRIT_LOOP.cap} reveals`)));
 }
 
 // --- data integrity survives the edits ---
