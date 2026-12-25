@@ -151,7 +151,7 @@ function changeOption(ctx: ChangeContext, move: PricedMoveView): IntentOption | 
   return make(group, pool.filter((l) => l.key !== target.key), note);
 }
 
-const GROUP_ORDER: Readonly<Record<OptionGroup, number>> = { add: 0, frees: 0, replace: 1, reroll: 2, rebuild: 3 };
+export const GROUP_ORDER: Readonly<Record<OptionGroup, number>> = { add: 0, frees: 0, replace: 1, reroll: 2, rebuild: 3 };
 const cost = (m: PricedMoveView): number => m.totalDiv ?? Number.POSITIVE_INFINITY;
 const byCost = (a: PricedMoveView, b: PricedMoveView): number =>
   (cost(a) === cost(b) ? 0 : cost(a) - cost(b)) || a.id.localeCompare(b.id);

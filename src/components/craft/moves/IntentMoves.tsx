@@ -1,12 +1,14 @@
 "use client";
 
-import { budgetFit, sumCost } from "../../../core/craftCostTier";
+import { useId, useState } from "react";
 import { intentMoves, modLines, type Intent, type IntentOption, type IntentResult, type ModLine, type OptionGroup } from "../../../core/tools/craftmoves/intent";
-import type { BlockedMoveView, CraftMovesResponse, PricedMoveView } from "../../../lib/tools/craftMovesContract";
+import { rankOptions, TOP_PER_GROUP, type RankedOption } from "../../../core/tools/craftmoves/intentRank";
+import type { BlockedMoveView, CraftMovesResponse } from "../../../lib/tools/craftMovesContract";
 import { costLabel, FitTag, missingText } from "../cost/CostViews";
 import type { CraftBudget } from "../cost/useCraftBudget";
 import { MatIcon } from "../craftView";
 import { UnverifiedBadge } from "./MovesTable";
+import { MoveWarnings } from "./MoveWarnings";
 
 function groupTitle(group: OptionGroup, intent: Intent): string {
   switch (group) {
@@ -31,9 +33,6 @@ const RISK_WORD: Record<OptionGroup, string> = {
   rebuild: "also lost",
 };
 
-const moveCost = (m: PricedMoveView) =>
-  sumCost(m.materials.map((x) => ({ label: x.label, div: x.unitDiv == null ? null : x.unitDiv * x.qty })));
-
 function AtRisk({ option, kept }: { option: IntentOption; kept: ReadonlySet<string> }) {
   if (option.group === "add" || (option.group === "reroll" && option.atRisk.length === 0)) return null;
   if (option.atRisk.length === 0) return <p className="text-xs text-neutral-300">only this mod can be hit</p>;
@@ -54,16 +53,14 @@ function AtRisk({ option, kept }: { option: IntentOption; kept: ReadonlySet<stri
 }
 
 interface RowProps {
-  option: IntentOption;
+  option: RankedOption;
   kept: ReadonlySet<string>;
   budget: CraftBudget;
   ex: number | null;
 }
 
 function OptionRow({ option, kept, budget, ex }: RowProps) {
-  const m = option.move;
-  const cost = moveCost(m);
-  const fit = budgetFit(cost, budget.budgetDiv);
+  const { move: m, cost, fit } = option;
   return (
     <li className="space-y-0.5 py-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -81,16 +78,48 @@ function OptionRow({ option, kept, budget, ex }: RowProps) {
         <span className="text-sm tabular-nums text-neutral-200" title={missingText(cost) || "materials at today's prices"}>
           {costLabel(cost, cost.knownDiv, ex)}
         </span>
-        <FitTag fit={fit} budget={budget} showFits />
+        <FitTag fit={fit} budget={budget} showFits={cost.knownDiv != null} />
       </div>
       {option.note && <p className="text-xs text-neutral-400">{option.note}</p>}
       <AtRisk option={option} kept={kept} />
-      {m.warnings.map((w) => (
-        <p key={w} className="text-xs text-red-400">
-          {w}
-        </p>
-      ))}
+      <MoveWarnings warnings={m.warnings} />
     </li>
+  );
+}
+
+interface GroupProps {
+  title: string;
+  options: RankedOption[];
+  kept: ReadonlySet<string>;
+  budget: CraftBudget;
+  ex: number | null;
+}
+
+/** One kind of answer: the best few rows, the rest behind "show N more". */
+function OptionSection({ title, options, kept, budget, ex }: GroupProps) {
+  const [all, setAll] = useState(false);
+  const listId = useId();
+  const extra = options.length - TOP_PER_GROUP;
+  return (
+    <section>
+      <h5 className="text-xs uppercase tracking-wider text-neutral-400">{title}</h5>
+      <ul id={listId} className="divide-y divide-neutral-800">
+        {(all ? options : options.slice(0, TOP_PER_GROUP)).map((o) => (
+          <OptionRow key={o.move.id} option={o} kept={kept} budget={budget} ex={ex} />
+        ))}
+      </ul>
+      {extra > 0 && (
+        <button
+          type="button"
+          aria-expanded={all}
+          aria-controls={listId}
+          onClick={() => setAll(!all)}
+          className="rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-200 hover:border-neutral-500"
+        >
+          {all ? "show fewer" : `show ${extra} more`}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -143,7 +172,7 @@ interface Props {
  */
 export function IntentMoves({ r, intent, kept, budget }: Props) {
   const result = intent && intentMoves({ state: r.state, moves: r.moves, blocked: r.blocked, intent, kept });
-  const options = result?.options ?? [];
+  const options = rankOptions(result?.options ?? [], budget.budgetDiv);
   const target = intent?.kind === "change" ? modLines(r.state).find((l) => l.key === intent.key) : null;
   const heading = !intent ? null : intent.kind === "fill" ? `Fill the open ${intent.side}` : `Change: ${target?.text ?? "this mod"}`;
   const groups = [...new Set(options.map((o) => o.group))];
@@ -155,16 +184,15 @@ export function IntentMoves({ r, intent, kept, budget }: Props) {
       </p>
       {intent &&
         groups.map((group) => (
-          <section key={group}>
-            <h5 className="text-xs uppercase tracking-wider text-neutral-400">{groupTitle(group, intent)}</h5>
-            <ul className="divide-y divide-neutral-800">
-              {options
-                .filter((o) => o.group === group)
-                .map((o) => (
-                  <OptionRow key={o.move.id} option={o} kept={kept} budget={budget} ex={r.rates.exaltPerDivine} />
-                ))}
-            </ul>
-          </section>
+          // keyed by the question too, so "show more" closes again on the next tap
+          <OptionSection
+            key={`${intent.kind}-${intent.kind === "fill" ? intent.side : intent.key}-${group}`}
+            title={groupTitle(group, intent)}
+            options={options.filter((o) => o.group === group)}
+            kept={kept}
+            budget={budget}
+            ex={r.rates.exaltPerDivine}
+          />
         ))}
       {result && <Refused blocked={result.blocked} open={options.length === 0} />}
     </div>

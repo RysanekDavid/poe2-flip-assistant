@@ -8,11 +8,13 @@ import { intentMoves, lineBlockReason, modLines, type Intent, type IntentResult 
 import { moveEffect } from "../../core/tools/craftmoves/intentEffects";
 import { ALL_RULES } from "../../core/tools/craftmoves/rules";
 import type { CraftCatalog } from "../../core/tools/craftmoves/catalog";
-import type { CraftMovesResponse } from "../../lib/tools/craftMovesContract";
+import { moveCost, rankOptions, TOP_PER_GROUP } from "../../core/tools/craftmoves/intentRank";
+import type { CraftMovesResponse, PricedMoveView } from "../../lib/tools/craftMovesContract";
 import { resolveBudget } from "../../lib/craftBudget";
 import { itemText, RING, ringDesecratedSuffix, ringLines, renderFamily } from "./craftMovesFixtures";
 
 const { ItemIntentCard } = require("../../components/craft/moves/ItemIntentCard") as typeof import("../../components/craft/moves/ItemIntentCard");
+const { MoveWarnings, warningLabel } = require("../../components/craft/moves/MoveWarnings") as typeof import("../../components/craft/moves/MoveWarnings");
 const { IntentMoves, intentHint } = require("../../components/craft/moves/IntentMoves") as typeof import("../../components/craft/moves/IntentMoves");
 
 const PREFIXES = ["IncreasedLife", "IncreasedMana", "PhysicalDamage"];
@@ -128,6 +130,51 @@ const budget: CraftBudget = {
   setAmount: () => undefined, setUnit: () => undefined, setOnlyAffordable: () => undefined, resetToNetWorth: null,
 };
 
+/** Within a group: keep-safe first, then fits, fully priced, "at least", unpriced; 3 rows shown. */
+function testRanking(cat: CraftCatalog, respond: Respond): void {
+  const full = respond(ringLines(cat, PREFIXES, SUFFIXES));
+  const life = keyOf(full, /maximum Life/i);
+  const price = (id: string, ...units: Array<number | null>): PricedMoveView => ({
+    ...full.moves.find((m) => m.id === id)!,
+    materials: units.map((unitDiv, i) => ({ key: `${id}-${i}`, label: `${id}-${i}`, ninjaId: "x", qty: 1, unitDiv, totalDiv: unitDiv, icon: null, ageMin: null })),
+  });
+  // all five can change the prefix; chaos (cheap) and alloy can also hit the kept suffix
+  const moves = [
+    price("chaos", 0.1),
+    price("alloy", null),
+    price("omen-sinistral-erasure", 0.5, null),
+    price("omen-sinistral-crystallisation", null),
+    price("omen-whittling-sinistral", 5),
+  ];
+  const kept = new Set([keyOf(full, /Fire Resistance/)]);
+  const { options } = intentMoves({ state: full.state, moves, blocked: [], intent: { kind: "change", key: life }, kept });
+  const ranked = (budgetDiv: number | null) => rankOptions(options, budgetDiv).map((o) => o.move.id);
+  assert.deepEqual(ranked(10), ["omen-whittling-sinistral", "omen-sinistral-erasure", "omen-sinistral-crystallisation", "chaos", "alloy"]);
+  assert.equal(rankOptions(options, 10)[0]!.fit.kind, "fits");
+  const tight = rankOptions(options, 0.2);
+  assert.deepEqual(tight.map((o) => o.fit.kind), ["over", "over", "unknown", "fits", "unknown"], "a kept mod at risk goes last even when it fits");
+  assert.equal(moveCost(moves[2]!).complete, false);
+
+  const html = markup(createElement(IntentMoves, { r: { ...full, moves }, intent: { kind: "change", key: life }, kept, budget }));
+  assert.match(html, /<button[^>]*aria-expanded="false"[^>]*aria-controls="[^"]+"[^>]*>show 2 more</);
+  assert.equal(html.match(/<li /g)?.length, TOP_PER_GROUP);
+  assert.doesNotMatch(textOf(html), /not priced (price incomplete|may not fit)/, "an unpriced move says only that");
+}
+
+function testWarnings(cat: CraftCatalog, respond: Respond): void {
+  const all = respond(ringLines(cat, PREFIXES, SUFFIXES)).moves.flatMap((m) => m.warnings);
+  const whittling = all.find((w) => w.includes("MODIFIER LEVEL"))!;
+  assert.equal(warningLabel(whittling), "removes by hidden mod level");
+  const losses = all.filter((w) => /corrupt|wiped/i.test(w));
+  assert.equal(losses.length, 2, "Putrefaction corrupts and wipes");
+  for (const text of losses) assert.equal(warningLabel(text), null, `always spelled out: ${text}`);
+  assert.equal(warningLabel("one fracture per item, ever"), null, "short enough to read");
+  assert.equal(warningLabel("throws the magic mods away — Alchemy makes a fresh 4-mod rare; Regal keeps them"), null);
+  const html = markup(createElement(MoveWarnings, { warnings: [whittling, ...losses] }));
+  assert.match(html, /<button type="button"[^>]*aria-describedby[^>]*>.*removes by hidden mod level<\/button>/);
+  assert.ok(html.includes('role="tooltip"') && textOf(html).includes("CORRUPTS the item"));
+}
+
 function testMarkup(cat: CraftCatalog, respond: Respond): void {
   const choice = { intent: null, kept: none, onIntent: () => undefined, onKeep: () => undefined };
   const card = (r: CraftMovesResponse) => markup(createElement(ItemIntentCard, { r, choice }));
@@ -161,5 +208,7 @@ export function runIntentCases(cat: CraftCatalog, build: (text: string) => Craft
   testWhittlingAndDesecrated(cat, respond);
   testNotClickable(cat, respond);
   testReasons(cat, respond);
+  testRanking(cat, respond);
+  testWarnings(cat, respond);
   testMarkup(cat, respond);
 }
