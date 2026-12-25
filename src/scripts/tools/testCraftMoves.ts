@@ -13,14 +13,15 @@ import { classifyText, type ItemState } from "../../core/tools/craftmoves/classi
 import { KB_GATE_EXAMPLES, tierGates } from "../../core/tools/craftmoves/gates";
 import { ALL_RULES, evaluateRules, KB, legalMoves } from "../../core/tools/craftmoves/rules";
 import { priceMoves } from "../../core/tools/craftmoves/cost";
-import { assembleMoves } from "../../core/tools/craftmoves/moves";
-import { craftMovesResponseSchema, rulesStale } from "../../lib/tools/craftMovesContract";
+import { assembleMoves, itemHeader } from "../../core/tools/craftmoves/moves";
+import { craftMovesResponseSchema, rulesStale, type CraftMovesResponse } from "../../lib/tools/craftMovesContract";
 import { itemText, RING, ringDesecratedSuffix, ringLines, renderFamily } from "./craftMovesFixtures";
 import { assertPanelExport } from "./toolsTestKit";
 import { runJewelAndTagCases } from "./craftMovesJewelCases";
 import { KB6_FACTS, testKbLiquids } from "./craftMovesKbLiquids";
 import { SAMPLE_ITEM } from "../../components/craft/moves/craftMovesClient";
 import { runRankCases } from "./craftMovesRankCases";
+import { runIntentCases } from "./craftMovesIntentCases";
 import { runTargetCases } from "./craftMovesTargets";
 import { runModPoolCases } from "./testModPool";
 import { runPlannerDataCases } from "./craftMovesPlannerData";
@@ -70,6 +71,13 @@ function classify(cat: CraftCatalog, text: string): ItemState {
   const r = classifyText(text, cat);
   assert.ok(r, "fixture must parse as an item");
   return r.state;
+}
+
+/** The route's response for a pasted text, without prices or the price book. */
+function respond(cat: CraftCatalog, text: string): CraftMovesResponse {
+  const state = classify(cat, text);
+  const header = itemHeader(parseItem(text)!, state.baseType);
+  return craftMovesResponseSchema.parse({ league: "Test", header, ...assembleMoves(state, cat, new Map(), null), bookValue: null, bookError: null });
 }
 
 function testFullRare(cat: CraftCatalog): void {
@@ -221,7 +229,7 @@ function testParserMarker(): void {
 
 function testContract(cat: CraftCatalog): void {
   const s = classify(cat, itemText({ ...RING, rarity: "Rare", ilvl: 82, lines: ringLines(cat, ["IncreasedLife"], ["FireResistance"]) }));
-  const body = { league: "Test", ...assembleMoves(s, cat, new Map(), null), bookValue: null, bookError: null };
+  const body = { league: "Test", header: { name: null, implicits: [], runes: [] }, ...assembleMoves(s, cat, new Map(), null), bookValue: null, bookError: null };
   const parsed = craftMovesResponseSchema.parse(body);
   assert.ok(parsed.gates.some((g) => g.family === "FireResistance" && g.kbRow != null && g.present), "KB-row gate marked on a present family");
   assert.ok(parsed.moves.every((m) => m.totalDiv === null), "no prices → every total null");
@@ -249,6 +257,7 @@ testPricing();
 testParserMarker();
 testContract(cat);
 runRankCases(cat);
+runIntentCases(cat, (text) => respond(cat, text));
 runTargetCases(cat);
 runPlannerDataCases(cat, kbText);
 assertPanelExport("src/components/craft/moves/CraftMovesTool.tsx", "CraftMovesTool", "src/components/shell/tabs/CraftTab.tsx");
@@ -264,7 +273,7 @@ runModPoolCases(cat)
     console.log(
       `ALL PASS — craft-moves: catalog stamp, ${KB_GATE_EXAMPLES.length} KB §3 gate rows, ${KB6_FACTS.length} KB §6 facts, fixtures (full/2+2/magic/desecrated/corrupted/unmatched/advanced), jewels/liquids/catalysed/headers/markers, ` +
         `${ALL_RULES.length} rules with provenance, rarity targets vs item text (entity catalog + currency-core §1/§4), null-not-zero pricing, desecrated marker, contract, ` +
-        "next-best-move cards (Sinistral first on an open prefix, Whittling never top-3, corrupted → none, variants collapse), outcome text, share link, panel wiring; " +
+        "item intent (fill/change, at-risk, non-clickable lines, refusal reasons, rule coverage, markup), next-best-move cards (Sinistral first on an open prefix, Whittling never top-3, corrupted → none, variants collapse), outcome text, share link, panel wiring; " +
         "catalog v2 (groups + tags), Crystallisation vs omen item text, Dusk/Gloam signed allowances; " +
         "mod pool (KB gates, text → stat, book ref boundaries + escaping, coverage, null-not-zero, live cache TTL + budget, contract)",
     ),

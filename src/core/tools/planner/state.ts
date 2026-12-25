@@ -203,6 +203,7 @@ function projectAffix(ctx: PlanCtx, a: PlanAffix, anySide: AffixSide): Affix {
   return {
     lines: mod ? rolledLines(mod.text) : [`(a ${side} mod)`],
     kind: a.kind,
+    fractured: a.kind === "fractured",
     side,
     family: t?.family ?? null,
     modId: t?.modId ?? null,

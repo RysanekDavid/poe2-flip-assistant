@@ -17,7 +17,7 @@ const FAMILY_LABEL: Record<MoveFamilyView, string> = {
   liquid: "Liquid emotions",
 };
 
-function UnverifiedBadge({ source }: { source: string }) {
+export function UnverifiedBadge({ source }: { source: string }) {
   return (
     <span
       title={`not backed by the verified 0.5.x KB — source: ${source}`}

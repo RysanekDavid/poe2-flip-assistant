@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ExternalLink, NotebookPen } from "lucide-react";
 import { PNL_CHANGED_EVENT } from "../CraftPnlPanel";
 import type { LegReport } from "../../core/craftRecipes";
@@ -150,10 +150,11 @@ function UseSpecs({ r }: { r: RecipeView }) {
 
 /** Full EV derivation for one recipe: session, actions, itemized materials, the literal formula
  *  and both legs. Rendered inside the expanded row of the margin panel. */
-export function MarginBreakdown({ r, ex, icons, intervalMin }: { r: RecipeView; ex: number | null; icons: Record<string, string>; intervalMin: number }) {
+export function MarginBreakdown({ r, ex, icons, intervalMin, cost }: { r: RecipeView; ex: number | null; icons: Record<string, string>; intervalMin: number; cost: ReactNode }) {
   const rep = r.report;
   return (
     <div className="space-y-3 border-t border-neutral-800 bg-neutral-950/30 p-2 sm:p-4">
+      {cost}
       {rep?.error && <p className="text-sm text-bad">⚠ {rep.error}</p>}
       {r.lastError && (
         <p className="text-xs text-amber-500" title={r.lastError}>

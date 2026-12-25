@@ -21,6 +21,8 @@ const INITIAL: NetWorthState = { data: null, error: null, loaded: false };
  */
 let state: NetWorthState = INITIAL;
 let timer: number | null = null;
+/** Bumped on every reset, so a read that started for the previous account is thrown away. */
+let session = 0;
 const listeners = new Set<() => void>();
 
 function emit(next: NetWorthState): void {
@@ -28,17 +30,32 @@ function emit(next: NetWorthState): void {
   for (const listener of listeners) listener();
 }
 
+/**
+ * Forget the net worth on logout and login: this store outlives a client-side navigation, so the
+ * next account would otherwise see the previous one's number.
+ */
+export function resetNetWorthSummary(): void {
+  session += 1;
+  emit(INITIAL);
+}
+
+/** The store itself, for useSyncExternalStore and its test. */
+export const netWorthSnapshot = (): NetWorthState => state;
+
 function load(): void {
+  const startedIn = session;
   fetch(ROUTE, { cache: "no-store" })
     .then(async (r) => netWorthSummarySchema.parse(await assertOk(r, ROUTE).json()))
-    .then((data) => emit({ data, error: null, loaded: true }))
+    .then((data) => {
+      if (startedIn === session) emit({ data, error: null, loaded: true });
+    })
     .catch((e: unknown) => {
       console.warn("[net-worth] summary read failed:", describeError(e));
-      emit({ data: state.data, error: describeError(e), loaded: true });
+      if (startedIn === session) emit({ data: state.data, error: describeError(e), loaded: true });
     });
 }
 
-function subscribe(listener: () => void): () => void {
+export function subscribeNetWorth(listener: () => void): () => void {
   listeners.add(listener);
   if (listeners.size === 1) {
     load();
@@ -55,5 +72,5 @@ function subscribe(listener: () => void): () => void {
 
 /** The latest net-worth summary, shared by every component that shows it. */
 export function useNetWorthSummary(): NetWorthState {
-  return useSyncExternalStore(subscribe, () => state, () => INITIAL);
+  return useSyncExternalStore(subscribeNetWorth, netWorthSnapshot, () => INITIAL);
 }

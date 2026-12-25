@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import { Diamond, Gem, Loader2, Play, Shield, Sword } from "lucide-react";
 import { loadSavedSession } from "./craft/CraftSessionWizard";
+import { BudgetControl } from "./craft/cost/BudgetControl";
+import { useCraftBudget } from "./craft/cost/useCraftBudget";
 import { useCraftMargins } from "./craft/CraftMarginsContext";
 import type { RecipeView } from "./craft/craftView";
-import { isCraftable, RecipeRow, type DomainMeta } from "./craft/RecipeRow";
+import { RecipeList } from "./craft/RecipeList";
+import { isCraftable, type DomainMeta } from "./craft/RecipeRow";
 import { ScannerBanner } from "./craft/ScannerBanner";
 import { scannerBlockedReason } from "../lib/craftScannerContract";
 import { Button } from "./ui/Button";
@@ -119,7 +122,8 @@ function StaleAuditNotice({ patch }: { patch: string }) {
 }
 
 /**
- * Every recipe in one panel, ranked by modelled EV per attempt, narrowed by filter chips; each row
+ * Every recipe in one panel, sectioned by the cost of one try and ranked by modelled EV per attempt
+ * inside a section, narrowed by filter chips and the player's budget; each row
  * expands to the full derivation + guide and launches an interactive craft session. Read-only
  * pricing; the human crafts.
  */
@@ -129,6 +133,7 @@ export function CraftMarginPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
   const cards = useOpenCards();
+  const budget = useCraftBudget(data?.chaosPerDivine ?? null);
   const all = [...(data?.recipes ?? [])].sort(byEv);
   const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, f)).length])) as Record<RecipeFilter, number>;
   const recipes = all.filter((r) => matchesFilter(r, filter));
@@ -137,27 +142,26 @@ export function CraftMarginPanel() {
   const refresh = data?.canRefresh ? <RefreshButton blocked={blocked} onNotice={setNotice} onError={setActionErr} /> : null;
   return (
     <Panel title="Recipes" right={<>{status && <span className="text-xs text-neutral-400">{status}</span>}{refresh}</>}>
+      <div className="mb-3">
+        <BudgetControl budget={budget} filter />
+      </div>
       <FilterChips filter={filter} onFilter={setFilter} counts={counts} />
       {notice && <p className="mb-3 text-sm text-sky-400">{notice}</p>}
       {(error ?? actionErr) && <p role="alert" className="mb-3 text-sm text-bad">error: {error ?? actionErr}</p>}
       {data && <ScannerBanner scanner={data.scanner} unpriced={!data.recipes.some((r) => r.report)} />}
       {data && !data.audit.current && <StaleAuditNotice patch={data.audit.gameDataPatch} />}
-      <div className="space-y-2">
-        {recipes.map((r) => (
-          <RecipeRow
-            key={r.key}
-            r={r}
-            ex={data?.exaltPerDivine ?? null}
-            icons={data?.icons ?? {}}
-            meta={CRAFT_DOMAINS[r.domain]}
-            intervalMin={data?.intervalMin ?? 0}
-            open={cards.open.has(r.key)}
-            onToggle={() => cards.toggle(r.key)}
-            onOpen={() => cards.add(r.key)}
-          />
-        ))}
-        {recipes.length === 0 && !error && <p className="py-3 text-center text-sm text-neutral-400">{data ? "No recipe matches this filter." : "Loading recipes…"}</p>}
-      </div>
+      <RecipeList
+        recipes={recipes}
+        budget={budget}
+        ex={data?.exaltPerDivine ?? null}
+        icons={data?.icons ?? {}}
+        intervalMin={data?.intervalMin ?? 0}
+        domains={CRAFT_DOMAINS}
+        open={cards.open}
+        onToggle={cards.toggle}
+        onOpen={cards.add}
+      />
+      {recipes.length === 0 && !error && <p className="py-3 text-center text-sm text-neutral-400">{data ? "No recipe matches this filter." : "Loading recipes…"}</p>}
     </Panel>
   );
 }

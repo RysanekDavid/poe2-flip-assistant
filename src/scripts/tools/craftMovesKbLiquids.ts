@@ -15,6 +15,8 @@ export const KB6_FACTS: ReadonlyArray<{ rule: string; text: string }> = [
   { rule: "potent ferocity", text: "**Potent Liquid Ferocity** (non-Ancient) on a rare BASIC jewel: same removal wording" },
   { rule: "potent ferocity mod", text: "**\"(40–60)% increased Effect of Suffixes\"** (PREFIX slot) or **\"(40–60)% increased Effect of Prefixes\"** (SUFFIX slot)" },
   { rule: "ancient contempt", text: "Ancient Potent Liquid **Contempt** (rare Time-Lost jewels): the same \"+1 Suffix Modifier allowed\" (prefix slot) / \"+1 Prefix Modifier allowed\" (suffix slot) pair" },
+  { rule: "ancient contempt removal", text: "\"Removes a random modifer and Augments a Rare Time-Lost Jewel with a new guaranteed Crafted Fractured modifier\" (sic)" },
+  { rule: "ancient ferocity removal", text: "Ancient Ferocity removes a mod too: \"Removes a random modifer and Augments a Rare Time-Lost Jewel with a new guaranteed Crafted modifier\" (sic)" },
   { rule: "ancient ferocity", text: "\"Notable Passive Skills in Radius also grant +(5–7)% to Fire/Cold/Lightning Resistance\" (Diamond: +(4–5)% Chaos" },
   { rule: "jewel caps", text: "rare basic jewel = 2 prefixes + 2 suffixes, magic = 1 + 1" },
   { rule: "time-lost cap", text: "**Rare Time-Lost jewel = 2 + 2**" },
@@ -76,7 +78,6 @@ export function testKbLiquids(kbText: string, cat: CraftCatalog): void {
   for (const id of LIQUID_RULES) {
     const rule = ALL_RULES.find((r) => r.id === id);
     assert.ok(rule && rule.verified && rule.source.includes(`${KB} §6`), `${id} is verified against ${KB} §6`);
-    // §6 states the removal wording for the Potent tier only
-    assert.equal(/removes a random mod/.test(rule.effect), id.startsWith("liquid-potent"), `${id} claims removal only where §6 does`);
+    assert.match(rule.effect, /^removes a random mod/, `${id}: §6 states a removal for every tier`);
   }
 }

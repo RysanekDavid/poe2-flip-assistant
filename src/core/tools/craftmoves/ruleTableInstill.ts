@@ -149,7 +149,8 @@ const REMOVAL_SIDE_UNVERIFIED =
   `which mod is removed, and whether the crafted mod then takes ITS side, is unverified (${S6} "Still UNVERIFIED" a)`;
 const CONTEMPT_PERMANENT =
   `the "+1 … allowed" mod is Fractured since 1.0.0: it can't be stripped and keeps its slot, so a new jewel ends at 3 + 1 wanted mods (${S6})`;
-const ANCIENT_REMOVAL = `${S6} states the "removes a random modifier" wording for the Potent tier only`;
+const ANCIENT_REMOVAL =
+  `the Ancient item text reads "removes a random modifier" too; which side it takes was tested on the Potent tier only (${S6})`;
 
 /** Potent tiers: rare BASIC jewels. Ancient tiers: rare Time-Lost jewels only. Both write the crafted slot. */
 function liquidCheck(tier: "potent" | "ancient") {
@@ -184,13 +185,13 @@ const LIQUIDS: MoveRule[] = [
     `removes a random mod and adds ${CONTEMPT_PAIR} — the side is not controllable`,
     [REMOVAL_SIDE_UNVERIFIED, CONTEMPT_PERMANENT]),
   liquid("liquid-ancient-contempt", "Ancient Potent Liquid Contempt", "ancientPotentLiquidContempt", "ancient",
-    `adds ${CONTEMPT_PAIR} — the same pair as the Potent tier`,
+    `removes a random mod and adds ${CONTEMPT_PAIR} — the same pair as the Potent tier`,
     [ANCIENT_REMOVAL, "the Time-Lost affix cap is unresolved, so the slot it opens cannot be counted"]),
   liquid("liquid-potent-ferocity", "Potent Liquid Ferocity", "potentLiquidFerocity", "potent",
     "removes a random mod and adds a crafted '(40–60)% increased Effect of Suffixes' (PREFIX slot) or '… of Prefixes' (SUFFIX slot)",
     [REMOVAL_SIDE_UNVERIFIED]),
   liquid("liquid-ancient-ferocity", "Ancient Potent Liquid Ferocity", "ancientPotentLiquidFerocity", "ancient",
-    "adds a crafted radius SUFFIX: Notable Passive Skills in Radius also grant +(5–7)% Fire / Cold / Lightning Resistance by colour",
+    "removes a random mod and adds a crafted radius SUFFIX: Notable Passive Skills in Radius also grant +(5–7)% Fire / Cold / Lightning Resistance by colour",
     [ANCIENT_REMOVAL, "Diamond grants +(4–5)% Chaos Resistance per the datamine (Game8 says 5–7%)"]),
 ];
 

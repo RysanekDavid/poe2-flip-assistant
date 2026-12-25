@@ -393,14 +393,18 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
 - Ancient Potent Liquid **Contempt** (rare Time-Lost jewels): the same "+1 Suffix Modifier
   allowed" (prefix slot) / "+1 Prefix Modifier allowed" (suffix slot) pair on all four colours —
   the catalog has ONE mod per side, shared by both tiers. (poe2db Ancient_Potent_Liquid_Contempt
-  accessed 2026-09-28 + RePoE `EndgameDistilledEmotionTimeLost3`.)
+  accessed 2026-09-28 + RePoE `EndgameDistilledEmotionTimeLost3`.) It removes a mod too: "Removes a
+  random modifer and Augments a Rare Time-Lost Jewel with a new guaranteed Crafted Fractured
+  modifier" (sic) [verified-primary — entity catalog 1.0.0].
 - Ancient Potent Liquid **Ferocity** (rare Time-Lost jewels): **NOT** "Effect of Suffixes" (the
   earlier entry was wrong) — a colour-keyed radius SUFFIX "Notable Passive Skills in Radius also
   grant +(5–7)% to Fire/Cold/Lightning Resistance" (Diamond: +(4–5)% Chaos per poe2db and RePoE
   `CraftedJewelRadiusChaosResistance`; Game8 says (5–7)% — CONFLICT, trust the datamine). Ancient
   **Melancholy** = "Upgrades Radius to Very Large" (prefix). (poe2db Ancient_Potent_Liquid_Ferocity
   / _Melancholy accessed 2026-09-28 + RePoE `CraftedJewelRadius*Resistance` /
-  `CraftedJewelRadiusExtraLargeSize`.)
+  `CraftedJewelRadiusExtraLargeSize`.) Ancient Ferocity removes a mod too: "Removes a random modifer
+  and Augments a Rare Time-Lost Jewel with a new guaranteed Crafted modifier" (sic)
+  [verified-primary — entity catalog 1.0.0].
 - **Affix caps**: rare basic jewel = 2 prefixes + 2 suffixes, magic = 1 + 1 [single-source:
   Maxroll 0.5.2 jewel guide; researcher pass accessed 2026-09-29]. **Rare Time-Lost jewel = 2 + 2**
   too [owner trade observation 2026-10-02: rare Time-Lost Sapphires listed at 2 + 2, none at 3 + 3;
