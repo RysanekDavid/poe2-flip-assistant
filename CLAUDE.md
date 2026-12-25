@@ -43,8 +43,8 @@ Rozpracované:
   nejde), 5 jewelů má zrušené mody. Není to zlepšení z 2/14 na 2/2 — benchmark se zmenšil.
 
 - **Statistiky buildů pro prezentaci** (větev `feat/build-stats-tool`): offline nástroj `tools/build_stats`
-  (lokální JSON → anonymizované CSV + grafy CZ/EN), mimo web i deploy. **Čeká na rozhodnutí ownera:** odkud
-  brát data; live scraper poe.ninja builds v něm není (interní API, dřívější scraper odstraněn kvůli ToS).
+  (lokální JSON → anonymizované CSV + grafy CZ/EN), mimo web i deploy. Zdroj dat:
+  veřejné stránky poe.ninja builds, owner má písemné povolení (2026-12-25); sběr v nástroji zatím není.
 
 Na později (planner):
 
