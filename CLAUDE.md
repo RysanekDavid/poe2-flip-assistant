@@ -42,6 +42,13 @@ Rozpracované:
   eseje v `essenceOutcomesGear.ts`). `craft:eval`: 2 z 2 počítaných; 13 položek je `outdated` (postup v 1.0.0
   nejde), 5 jewelů má zrušené mody. Není to zlepšení z 2/14 na 2/2 — benchmark se zmenšil.
 
+- **Statistiky buildů pro prezentaci** (větev `feat/build-stats-tool`): offline nástroj `tools/build_stats`
+  (lokální JSON → anonymizované CSV + grafy CZ/EN), mimo web i deploy. Zdroj dat:
+  veřejné stránky poe.ninja builds, owner má písemné povolení (2026-12-25); pomalý sběr je
+  `build_stats.ninja_pages`. **Blokováno 2026-12-25:** první běh dostal HTTP 403 a skončil. Poe.ninja
+  výjimku z ochrany proti botům nedává a obcházet ji nechce, takže sběrač nespouštět. Povolení použít data
+  platí, export ale nenabízejí. K dispozici je jen pilot 100 Deadeye (lokálně, mimo git).
+
 Na později (planner):
 
 - Benchmark potřebuje nové creator crafty z 1.0.x (hlavně jewely a zbraně); teď počítá jen 2 položky.
