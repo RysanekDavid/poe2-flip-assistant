@@ -37,8 +37,9 @@ Preview step rules (`testCraftPreview.ts`, `testCraftItemStates.ts`):
 - A session never draws a success after "it failed". A state nobody drew is said, not guessed.
 
 The previews and recipe texts were fact-checked on 2026-12-24 and the corrections applied. One claim
-was not adopted: Astrid's Creativity is not Socket-bound (RePoE 1.0.1: "can be replaced"), so
-`boots_es_ms_spirit_fracture` keeps it in place and puts one Perfect Iron Rune in the second socket.
+was not adopted then and is corrected now (2026-12-25): Astrid's Creativity IS Socket-bound (the
+game's keyword and poe2db win over the item description's "can be replaced"; knowledge base §7).
+`boots_es_ms_spirit_fracture` puts one Perfect Iron Rune in the second socket either way.
 
 Open:
 

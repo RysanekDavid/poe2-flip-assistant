@@ -7,6 +7,9 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
+**Corrections 2026-12-25 (partial, game 1.0.1):** §7 — Astrid's Creativity is Socket-bound and can
+never be replaced (the earlier "replaceable by another augment" was wrong).
+
 **Corrections 2026-12-24 (partial, game 1.0.0/1.0.1):** §1 — what Transmutation and Regal do, from their item
 texts; §4 — the Crystallisation omens name Alloys in their own
 text; §6 — the "strip Contempt, keep the third mod" 5-mod jewel can't be made any more; §7, §8 — the
@@ -451,8 +454,11 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   Creativity**: that augment reads "All Equipment: Can have 1 additional Crafted Modifiers"
   [verified-primary — [poe2db Astrids_Creativity](https://poe2db.tw/us/Astrids_Creativity), accessed
   2026-10-01 in the fact-check; entity catalog: "Place into an empty Augment Socket in any
-  Equipment"]. It is replaceable by another augment; whether the second crafted mod survives that
-  swap is untested. Without it, Greater then Perfect essence stacking is dead; Essences/Perfect Essences/Imbued Alloys all write the same slot
+  Equipment"]. It is **Socket-bound**: once socketed it cannot be removed, replaced or extracted
+  [cf — the item description says it "can be replaced by other Augment items", but
+  [poe2db](https://poe2db.tw/us/Astrids_Creativity) lists the item as Socket-bound and the game's
+  keyword says Socket-bound augments "cannot be removed, replaced or extracted by any means" (RePoE
+  1.0.1); the keyword wins, accessed 2026-12-25]. Kolr's Hunt is Socket-bound too. Without it, Greater then Perfect essence stacking is dead; Essences/Perfect Essences/Imbued Alloys all write the same slot
   (Perfect/Alloy remove a random mod, then write theirs). A second crafted mod is refused, never swapped
   in for the first (below). Removable via Annulment/Chaos (list non-exhaustive).
 - **Targets:** Lesser, regular and Greater essences upgrade a MAGIC item to rare, adding their

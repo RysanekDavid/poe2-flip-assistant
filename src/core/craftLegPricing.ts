@@ -58,8 +58,9 @@ export function legToQuery(
     // one text can name several trade stats (local vs global crit, per-class "more Spell Damage"):
     // picking one would search the wrong stat for this item class, so ask for any of them
     const twins = matches.filter((m) => m.group === pick.group);
-    if (twins.length > 1) anyOf.push({ min: 1, filters: twins.map((m) => ({ id: m.id, min: s.min })) });
-    else filters.push({ id: pick.id, min: s.min });
+    const bounds = { min: s.min, ...(s.max != null ? { max: s.max } : {}) };
+    if (twins.length > 1) anyOf.push({ min: 1, filters: twins.map((m) => ({ id: m.id, ...bounds })) });
+    else filters.push({ id: pick.id, ...bounds });
   }
   const query: TradeQuery = {
     name: leg.name,

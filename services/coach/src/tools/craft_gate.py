@@ -39,7 +39,6 @@ RECIPES: dict[str, RecipeMeta] = {
     "armour_putrefaction": RecipeMeta("Body Armour · putrefaction ES", "armour"),
     "gloves_projectile_plus2": RecipeMeta("Gloves · +2 Projectile Skills", "armour"),
     "wand_alloy_crystallisation": RecipeMeta("Wand · alloy crystallisation (budget)", "weapon"),
-    "amulet_giga_spirit": RecipeMeta("Amulet · giga Spirit", "jewellery"),
     "quarterstaff_desecrate_crit": RecipeMeta("Quarterstaff · desecrate-first crit", "weapon"),
     "amulet_desecrated_beginner": RecipeMeta("Amulet · beginner desecrated", "jewellery"),
     "helmet_tiara_es": RecipeMeta("Helmet · Tiara ES essence + desecrated", "armour"),
@@ -92,6 +91,10 @@ RECIPES: dict[str, RecipeMeta] = {
     "shield_armour_fracture": RecipeMeta("Shield · fractured flat Armour Tower Shield", "armour"),
     "jewel_liquid_fear_4mod_budget": RecipeMeta("Emerald · Liquid Fear 4-mod (budget)", "jewel"),
     "boots_es_ms_spirit_fracture": RecipeMeta("Boots · ES 35% MS + Spirit, fractured", "armour"),
+    "bow_phys_abrasion_amanamu": RecipeMeta("Bow · phys + +2 Attack Skills (Deadeye)", "weapon"),
+    "amulet_plus3_spirit_loop": RecipeMeta(
+        "Amulet · +3 projectile + Spirit, desecration loop", "jewellery"
+    ),
 }
 
 # craftValuation.ts gate constants.
@@ -151,7 +154,7 @@ class MarginReport(_Stored):
     """A stored RecipeMarginReport; rows that do not parse are unreadable, never guessed at."""
 
     key: str
-    status: Literal["ok", "missing-materials", "leg-failed"]
+    status: Literal["ok", "missing-materials", "leg-failed", "unknown-cost"]
     base: LegReport | None
     result: LegReport | None
     # Validated only as present, like the app's schema requires; lines are not read here.

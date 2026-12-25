@@ -58,6 +58,7 @@ def test_recipe_identity_matches_the_typescript_recipe_data() -> None:
         "craftRecipeData7.ts",
         "craftRecipeData8.ts",
         "craftRecipeData9.ts",
+        "craftRecipeData10.ts",
     ):
         source = _ts(f"src/core/{name}")
         matches = pattern.findall(source)
@@ -191,6 +192,8 @@ def test_stored_enums_match_the_typescript_schemas() -> None:
     source = _ts("src/core/craftRecipes.ts")
     assert _zod_enum(source, "valuation") == get_args(craft_gate.Valuation)
     assert _zod_enum(source, "confidence") == get_args(craft_gate.Confidence)
+    status = craft_gate.MarginReport.model_fields["status"].annotation
+    assert _zod_enum(source, "status") == get_args(status)
     method = craft_gate.LegReport.model_fields["method"].annotation
     assert _zod_enum(source, "method") == get_args(method)
 

@@ -22,15 +22,16 @@ export type PrefillResult =
 
 /**
  * Attempt costs: explicit user numbers win; otherwise the base comes only from a trusted leg and
- * the materials from today's snapshot prices (all materials priced, or none of it counts).
+ * the materials from today's snapshot prices (all materials priced and counted, or none of it counts).
  */
 export function prefillCosts(
   report: RecipeMarginReport | null,
   explicit: { baseCostDiv?: number; matsCostDiv?: number },
-  mats: { totalDiv: number; missing: readonly string[] },
+  mats: { totalDiv: number; missing: readonly string[]; unknownCount: readonly string[] },
 ): PrefillResult {
   const base = explicit.baseCostDiv ?? trustedBase(report)?.priceDiv ?? null;
-  const matsCost = explicit.matsCostDiv ?? (mats.missing.length === 0 ? mats.totalDiv : null);
+  const complete = mats.missing.length === 0 && mats.unknownCount.length === 0;
+  const matsCost = explicit.matsCostDiv ?? (complete ? mats.totalDiv : null);
   const needs: Array<"baseCostDiv" | "matsCostDiv"> = [];
   const why: string[] = [];
   if (base == null) {
@@ -39,7 +40,11 @@ export function prefillCosts(
   }
   if (matsCost == null) {
     needs.push("matsCostDiv");
-    why.push(`no live price for: ${mats.missing.join(", ")} — enter the materials cost`);
+    const reasons = [
+      ...(mats.missing.length > 0 ? [`no live price for: ${mats.missing.join(", ")}`] : []),
+      ...(mats.unknownCount.length > 0 ? [`no known count for: ${mats.unknownCount.join(", ")}`] : []),
+    ];
+    why.push(`${reasons.join("; ")} — enter the materials cost`);
   }
   if (base == null || matsCost == null) return { ok: false, needs, error: why.join("; ") };
   return { ok: true, baseCostDiv: base, matsCostDiv: matsCost };

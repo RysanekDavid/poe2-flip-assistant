@@ -1,6 +1,7 @@
 import { recipeProvenanceSchema, type RecipeProvenance, type RecipeSource } from "./craftProvenance/schema";
 import { COMPILATION, EXPANSION_PROVENANCE } from "./craftProvenanceData2";
 import { WAVE3_PROVENANCE } from "./craftProvenanceData3";
+import { DEADEYE_PROVENANCE } from "./craftProvenanceData4";
 
 /**
  * Structured provenance for every curated recipe, migrated from the free-text `source` strings the
@@ -28,7 +29,6 @@ function video(title: string, url: string, creator: string, date: string | null,
 }
 
 const S4 = video("How to Craft The Best Jewels in The Game (5 mods)", "https://www.youtube.com/watch?v=NK-Oat_OtgQ", "Fubgun", "2026-06-13", "04-how-to-craft-the-best-jewels-in-the-game-5-mods-path-of-exil.txt");
-const S5 = video("How To Craft The Best Gloves in The Game, +2 Projectiles", "https://www.youtube.com/watch?v=xu5UpEE8UP8", "Fubgun", "2026-06-08", "05-how-to-craft-the-best-gloves-in-the-game-2-projectiles-ice-s.txt");
 const S8 = video("How To Craft Your Mid Budget and High End BiS Wands For STUPIDLY CHEAP!", "https://www.youtube.com/watch?v=SlwiQGb5l4U", "XTheFarmerX", "2026-06-20", "08-how-to-craft-your-mid-budget-and-high-end-bis-wands-for-stup.txt");
 const S9 = video("Easy Bow/Spear/Quarterstaff Craft | Step By Step Crafting Guide", "https://www.youtube.com/watch?v=ZEXG6K_7Nyg", "XTheFarmerX", "2026-05-31", "09-easy-bow-spear-quarterstaff-craft-step-by-step-crafting-guid.txt");
 const S10 = video("Stupidly Easy Putrefaction \"Craft\" For BiS League Start Gear", "https://www.youtube.com/watch?v=Gdc5I2BmBGY", "XTheFarmerX", null, "10-stupidly-easy-putrefaction-craft-for-bis-league-start-gear-i.txt");
@@ -94,14 +94,6 @@ const DATA: Record<string, RecipeProvenance> = {
   boots_putrefaction: PUTREFACTION_BOOTS,
   boots_putrefaction_ev: PUTREFACTION_BOOTS,
   armour_putrefaction: { ...PUTREFACTION_BOOTS, status: "reviewed" },
-  gloves_projectile_plus2: {
-    patchVerified: "0.5.5b",
-    status: "draft",
-    sources: [S5],
-    hitRateBasis: { basis: "unknown", n: null, note: "Curated 0.15: 1-in-4 on 4 fracturable mods (1.0.0; S5's 1-in-3 used a desecrated blocker) folded with the finish's brick risk." },
-    extraEntityRefs: [],
-    kbRuleRefs: ["§2", "§5"],
-  },
   wand_alloy_crystallisation: {
     patchVerified: "0.5.5b",
     status: "draft",
@@ -109,14 +101,6 @@ const DATA: Record<string, RecipeProvenance> = {
     hitRateBasis: { basis: "creator_claim", n: null, note: "S8: the final T1 'gain' exalt lands about 1-in-3 to 1-in-4; a miss still sells as a mid wand." },
     extraEntityRefs: [],
     kbRuleRefs: ["§1", "§4", "§5", "§7"],
-  },
-  amulet_giga_spirit: {
-    patchVerified: "0.5.5b",
-    status: "draft",
-    sources: [S11],
-    hitRateBasis: { basis: "unknown", n: null, note: "Curated estimate: S11's Spirit chaos hunt runs until it lands (T1 ~200–300 chaos, T2 in ~30); the finishing slams swing the sale." },
-    extraEntityRefs: [],
-    kbRuleRefs: ["§1", "§4", "§5", "§8"],
   },
   quarterstaff_desecrate_crit: {
     patchVerified: "0.5.5b",
@@ -142,6 +126,7 @@ const DATA: Record<string, RecipeProvenance> = {
   },
   ...EXPANSION_PROVENANCE,
   ...WAVE3_PROVENANCE,
+  ...DEADEYE_PROVENANCE,
 };
 
 /** Validated once at import: a malformed entry is a data bug and must stop the process. */

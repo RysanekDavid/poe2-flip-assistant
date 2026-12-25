@@ -14,8 +14,8 @@ export const previewLineSchema = z.union([
   z.object({ id: z.string(), mod: z.string(), origin: origin.optional(), target: z.boolean().optional() }).strict(),
   // A modifier only a socketed rune unlocks (RePoE, not in the craft catalog).
   z.object({ id: z.string(), runeMod: z.string(), target: z.boolean().optional() }).strict(),
-  // Any modifier you do not care about.
-  z.object({ id: z.string(), junk: side }).strict(),
+  // Any modifier you do not care about; a Forgemark reforge can leave one Fractured.
+  z.object({ id: z.string(), junk: side, origin: z.literal("fractured").optional() }).strict(),
   // A desecrated modifier before the Well of Souls reveals it.
   z.object({ id: z.string(), hidden: side }).strict(),
 ]);

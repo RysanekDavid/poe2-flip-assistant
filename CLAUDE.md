@@ -26,6 +26,11 @@ Rozpracované:
   - Na později (M2): art zbraňových a armour bází (15) stáhne vlastník `npm run sync:base-art`
     (potřebuje `DATA_SOURCE_CONTACT`); otevřené body
     v `docs/plans/craft-item-window.md`.
+  - Deadeye recepty (PR `feat/deadeye-recipes`, 36 receptů): luk + amulet se Spirit smyčkou (nahrazuje
+    `amulet_giga_spirit`), rukavice +2 přepsány; ring/quiver vynechány (bez základu pro hit rate / neověřené).
+    Po review: rukavice jsou `unknown-cost` (počet Chaosů nikdo neuvádí; bez EV a alertů), flaky 403
+    test opraven. Na později: UI neukazuje „at least“ u součtu materiálů (jen v chybové hlášce karty);
+    `docs/kb/manifest.json` bude v konfliktu s `feat/craft-tiers-owned-item` (PR #157).
 
 - **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny
   odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,
