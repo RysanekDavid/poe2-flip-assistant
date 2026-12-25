@@ -21,7 +21,7 @@ is unknown, are counted in `skipped_items`. All counts are builds, not item copi
 ## Collecting builds from poe.ninja
 
 **Do not run this now.** poe.ninja's bot protection refuses it (HTTP 403, 2026-12-25), they give no
-exceptions, and it must not be bypassed. They offered to consider an anonymous export instead.
+exceptions, and it must not be bypassed. They do not offer an export either.
 
 poe.ninja gave the owner written permission (2026-12-25) to collect their public build pages for
 anonymised statistics. They asked that their servers never feel it, so the limits are constants:

@@ -47,7 +47,7 @@ Rozpracované:
   veřejné stránky poe.ninja builds, owner má písemné povolení (2026-12-25); pomalý sběr je
   `build_stats.ninja_pages`. **Blokováno 2026-12-25:** první běh dostal HTTP 403 a skončil. Poe.ninja
   výjimku z ochrany proti botům nedává a obcházet ji nechce, takže sběrač nespouštět. Povolení použít data
-  platí; další krok je anonymní export od nich (nabídli ho) a načíst ho přes `--input-json`.
+  platí, export ale nenabízejí. K dispozici je jen pilot 100 Deadeye (lokálně, mimo git).
 
 Na později (planner):
 
