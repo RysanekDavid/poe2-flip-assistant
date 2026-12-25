@@ -11,7 +11,7 @@ import { Panel } from "../../ui/Panel";
 import { PasteBox, usePasteAutoRead } from "../../ui/PasteBox";
 import { postJson, SAMPLE_ITEM } from "./craftMovesClient";
 import { GatesTable } from "./GatesTable";
-import { ItemStateCard } from "./ItemStateCard";
+import { ItemIntentPanel } from "./ItemIntentPanel";
 import { MoveCards } from "./MoveCards";
 import { MovesTable } from "./MovesTable";
 import { SellAsIsCard } from "./SellAsIsCard";
@@ -61,15 +61,13 @@ function Results({ view }: { view: Extract<View, { kind: "done" }> }) {
   const asIs = asIsDiv ?? r.bookValue?.valueDiv ?? null;
   return (
     <div className="flex flex-col gap-3">
+      <ItemIntentPanel r={r} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold text-neutral-100">Next best moves</h3>
         <ShareLink text={text} />
       </div>
       <MoveCards key={view.seq} r={r} text={text} asIsDiv={asIs} />
-      <div className="grid gap-3 lg:grid-cols-2">
-        <ItemStateCard s={r.state} />
-        <SellAsIsCard text={text} book={r.bookValue} bookError={r.bookError} ex={ex} onLive={onLive} />
-      </div>
+      <SellAsIsCard text={text} book={r.bookValue} bookError={r.bookError} ex={ex} onLive={onLive} />
       <Panel title={`All ${r.moves.length} legal moves`} collapsible defaultOpen={false}>
         <MovesTable moves={r.moves} blocked={r.blocked} locked={r.locked} ex={ex} />
       </Panel>
@@ -83,7 +81,7 @@ function Results({ view }: { view: Extract<View, { kind: "done" }> }) {
   );
 }
 
-/** Paste an item → the three next best moves (priced, no fake odds), its value as-is, the full legal list. */
+/** Paste an item → tap a mod or slot for the moves that serve it, the three next best moves (priced, no fake odds), its value as-is, the full legal list. */
 export function CraftMovesTool({ initialText = null }: { initialText?: string | null }) {
   const [text, setText] = useState(initialText ?? "");
   const { view, read, lastRead } = useCraftRead();

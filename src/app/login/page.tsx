@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogIn, Loader2 } from "lucide-react";
 import { z } from "zod/v3";
 import { Brand } from "../../components/shell/Brand";
+import { resetNetWorthSummary } from "../../components/wealth/useNetWorthSummary";
 
 const ErrorBody = z.object({ error: z.string() });
 
@@ -50,6 +51,7 @@ export default function LoginPage() {
         setError(await loginErrorMessage(res));
         return;
       }
+      resetNetWorthSummary();
       router.replace("/");
       router.refresh();
     } catch {

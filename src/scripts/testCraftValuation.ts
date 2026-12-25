@@ -121,6 +121,8 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
 {
   ok("healthy report passes the gate", rankGate(report()).ok, rankGate(report()).reasons.join("; "));
   ok("healthy high-EV report alerts", shouldAlert(report()));
+  const oldPrice = { id: "m", label: "m", qty: 1, unitDiv: 1, totalDiv: 1, source: "ninja" as const, ageMin: 25 * 60 };
+  ok("day-old material prices: NO alert", !shouldAlert(report({ materials: [oldPrice] })));
   const whale = report({ result: leg({ priceDiv: 500, samples: 3, total: 5 }), evDiv: 83, marginPct: 502 });
   ok("3-of-5 whale cluster: gate fails", !rankGate(whale).ok, rankGate(whale).reasons.join("; "));
   ok("3-of-5 whale cluster: NO alert", !shouldAlert(whale));

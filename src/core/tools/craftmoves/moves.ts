@@ -9,11 +9,13 @@ import {
   RULES_REVERIFY_AFTER,
   type CraftMovesResponse,
   type CraftValueResponse,
+  type ItemHeaderView,
 } from "../../../lib/tools/craftMovesContract";
 import { loadCraftCatalog, type CraftCatalog } from "./catalog";
 import { classifyItem, type ItemState } from "./classify";
 import { readItemMeta } from "./itemMeta";
 import { evaluateRules } from "./rules";
+import { cleanItemLine } from "./modMatcher";
 import { tierGates } from "./gates";
 import { ninjaIdsOf, priceMoves, type SnapshotPrice } from "./cost";
 import { outcomeText, rolledLines } from "./outcome";
@@ -47,7 +49,7 @@ export function assembleMoves(
   cat: CraftCatalog,
   prices: ReadonlyMap<string, SnapshotPrice>,
   rates: ResolvedRates | null,
-): Omit<CraftMovesResponse, "league" | "bookValue" | "bookError"> {
+): Omit<CraftMovesResponse, "league" | "header" | "bookValue" | "bookError"> {
   const ev = evaluateRules(state);
   const moves = priceMoves(ev.moves, prices, rates?.rates ?? null);
   const gates = tierGates(state, cat);
@@ -59,9 +61,21 @@ export function assembleMoves(
     blocked: ev.blocked,
     gates,
     patch: { rules: RULES_PATCH, data: cat.gameDataPatch, repoe: cat.repoeVersion, reverifyAfter: RULES_REVERIFY_AFTER },
-    rates: { exaltPerDivine: rates?.rates.exaltPerDivine ?? null, source: rates?.source ?? null },
+    rates: {
+      exaltPerDivine: rates?.rates.exaltPerDivine ?? null,
+      chaosPerDivine: rates?.rates.chaosPerDivine ?? null,
+      source: rates?.source ?? null,
+    },
     odds: ODDS_LINKS.map((l) => ({ ...l })),
   };
+}
+
+/** Name, implicits and runes for the item window. Ctrl+Alt+C "{ … }" header rows are not text. */
+export function itemHeader(parsed: ParsedItem, baseType: string | null): ItemHeaderView {
+  const of = (marker: "implicit" | "rune" | "enchant"): string[] =>
+    parsed.mods.filter((m) => m.marker === marker && !m.raw.startsWith("{")).map((m) => cleanItemLine(m.raw));
+  const name = parsed.name && parsed.name !== (baseType ?? parsed.baseType) ? parsed.name : null;
+  return { name, implicits: [...of("enchant"), ...of("implicit")], runes: of("rune") };
 }
 
 /** Price-book reference for a rare (the book only holds rare signatures); null for anything else. */
@@ -96,7 +110,7 @@ export async function nextMoves(text: string, league: string): Promise<CraftMove
     bookError = e instanceof Error ? e.message : String(e);
     console.error(`[craft-moves] book value failed: ${bookError}`);
   }
-  return { league, ...assembleMoves(state, cat, prices, rates), bookValue, bookError };
+  return { league, header: itemHeader(parsed, state.baseType), ...assembleMoves(state, cat, prices, rates), bookValue, bookError };
 }
 
 export class RatesUnavailableError extends Error {

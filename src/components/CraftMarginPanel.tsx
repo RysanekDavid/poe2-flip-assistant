@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Diamond, Gem, Loader2, Play, Shield, Sword } from "lucide-react";
 import { loadSavedSession } from "./craft/CraftSessionWizard";
+import { AffordableFilter } from "./craft/cost/BudgetControl";
 import { useCraftMargins } from "./craft/CraftMarginsContext";
+import { useCraftQuotes } from "./craft/CraftQuotesContext";
 import type { RecipeView } from "./craft/craftView";
-import { isCraftable, RecipeRow, type DomainMeta } from "./craft/RecipeRow";
+import { RecipeList } from "./craft/RecipeList";
+import { isCraftable, type RecipeQuote } from "./craft/craftQuote";
+import { recipeRowId, type DomainMeta } from "./craft/RecipeRow";
 import { ScannerBanner } from "./craft/ScannerBanner";
 import { scannerBlockedReason } from "../lib/craftScannerContract";
 import { Button } from "./ui/Button";
@@ -33,16 +37,14 @@ const FILTER_LABEL: Record<RecipeFilter, string> = {
   armour: "Armour",
 };
 
-export function matchesFilter(r: RecipeView, filter: RecipeFilter): boolean {
+export function matchesFilter(r: RecipeView, quote: RecipeQuote | undefined, filter: RecipeFilter): boolean {
   if (filter === "all") return true;
-  if (filter === "profitable") return isCraftable(r) && (r.report?.evDiv ?? 0) > 0;
+  if (filter === "profitable") return quote != null && isCraftable(quote) && (quote.evDiv ?? 0) > 0;
   return r.domain === filter;
 }
 
-/** EV rank: priced recipes by EV descending, unscanned ones last. */
-function byEv(a: RecipeView, b: RecipeView): number {
-  return (b.report?.evDiv ?? -Infinity) - (a.report?.evDiv ?? -Infinity);
-}
+/** EV rank: priced recipes by EV descending, unpriced ones last (a finite floor: two of them must compare equal). */
+const evRank = (q: RecipeQuote | undefined): number => q?.evDiv ?? -Number.MAX_VALUE;
 
 /** Owner-only "queue refresh" (re-prices ALL domains on the poller); `blocked` = why nothing would consume it. */
 function RefreshButton({ blocked, onNotice, onError }: { blocked: string | null; onNotice: (s: string) => void; onError: (s: string) => void }) {
@@ -106,6 +108,28 @@ function useOpenCards() {
   return { open, toggle, add };
 }
 
+/** A pick opened from the budget panel: drop the filter that may hide it, expand it and bring it into view. */
+function useOpenRequest(filter: RecipeFilter, setFilter: (f: RecipeFilter) => void, cards: ReturnType<typeof useOpenCards>): void {
+  const { openRequest } = useCraftQuotes();
+  const pending = useRef<string | null>(null);
+  const add = useRef(cards.add);
+  add.current = cards.add;
+  useEffect(() => {
+    if (!openRequest) return;
+    pending.current = openRequest.key;
+    setFilter("all");
+    add.current(openRequest.key);
+  }, [openRequest, setFilter]);
+  // after every render: the row is in its final place only once the filter is gone and the card is open
+  useEffect(() => {
+    const key = pending.current;
+    const row = key != null && filter === "all" && cards.open.has(key) ? document.getElementById(recipeRowId(key)) : null;
+    if (!row) return;
+    pending.current = null;
+    row.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+}
+
 /** The recipe checks predate the current game data; the operator step lives in the owner's tooltip only. */
 function StaleAuditNotice({ patch }: { patch: string }) {
   const { me } = useNavMode();
@@ -119,7 +143,8 @@ function StaleAuditNotice({ patch }: { patch: string }) {
 }
 
 /**
- * Every recipe in one panel, ranked by modelled EV per attempt, narrowed by filter chips; each row
+ * Every recipe in one panel, sectioned by the cost of one try and ranked by modelled EV per attempt
+ * inside a section, narrowed by filter chips and the player's budget; each row
  * expands to the full derivation + guide and launches an interactive craft session. Read-only
  * pricing; the human crafts.
  */
@@ -129,35 +154,37 @@ export function CraftMarginPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
   const cards = useOpenCards();
-  const all = [...(data?.recipes ?? [])].sort(byEv);
-  const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, f)).length])) as Record<RecipeFilter, number>;
-  const recipes = all.filter((r) => matchesFilter(r, filter));
+  const { budget, quotes } = useCraftQuotes();
+  useOpenRequest(filter, setFilter, cards);
+  const quoteOf = new Map(quotes.map((q) => [q.key, q]));
+  const all = [...(data?.recipes ?? [])].sort((a, b) => evRank(quoteOf.get(b.key)) - evRank(quoteOf.get(a.key)));
+  const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, quoteOf.get(r.key), f)).length])) as Record<RecipeFilter, number>;
+  const recipes = all.filter((r) => matchesFilter(r, quoteOf.get(r.key), filter));
   const status = data ? (data.enabled ? `auto · stalest every ${data.intervalMin} min` : "off") : null;
   const blocked = data ? scannerBlockedReason(data.scanner) : null;
   const refresh = data?.canRefresh ? <RefreshButton blocked={blocked} onNotice={setNotice} onError={setActionErr} /> : null;
   return (
     <Panel title="Recipes" right={<>{status && <span className="text-xs text-neutral-400">{status}</span>}{refresh}</>}>
+      <div className="mb-3">
+        <AffordableFilter budget={budget} />
+      </div>
       <FilterChips filter={filter} onFilter={setFilter} counts={counts} />
       {notice && <p className="mb-3 text-sm text-sky-400">{notice}</p>}
       {(error ?? actionErr) && <p role="alert" className="mb-3 text-sm text-bad">error: {error ?? actionErr}</p>}
       {data && <ScannerBanner scanner={data.scanner} unpriced={!data.recipes.some((r) => r.report)} />}
       {data && !data.audit.current && <StaleAuditNotice patch={data.audit.gameDataPatch} />}
-      <div className="space-y-2">
-        {recipes.map((r) => (
-          <RecipeRow
-            key={r.key}
-            r={r}
-            ex={data?.exaltPerDivine ?? null}
-            icons={data?.icons ?? {}}
-            meta={CRAFT_DOMAINS[r.domain]}
-            intervalMin={data?.intervalMin ?? 0}
-            open={cards.open.has(r.key)}
-            onToggle={() => cards.toggle(r.key)}
-            onOpen={() => cards.add(r.key)}
-          />
-        ))}
-        {recipes.length === 0 && !error && <p className="py-3 text-center text-sm text-neutral-400">{data ? "No recipe matches this filter." : "Loading recipes…"}</p>}
-      </div>
+      <RecipeList
+        recipes={recipes}
+        budget={budget}
+        ex={data?.exaltPerDivine ?? null}
+        icons={data?.icons ?? {}}
+        intervalMin={data?.intervalMin ?? 0}
+        domains={CRAFT_DOMAINS}
+        open={cards.open}
+        onToggle={cards.toggle}
+        onOpen={cards.add}
+      />
+      {recipes.length === 0 && !error && <p className="py-3 text-center text-sm text-neutral-400">{data ? "No recipe matches this filter." : "Loading recipes…"}</p>}
     </Panel>
   );
 }

@@ -1,19 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ExternalLink, NotebookPen } from "lucide-react";
 import { PNL_CHANGED_EVENT } from "../CraftPnlPanel";
 import type { LegReport } from "../../core/craftRecipes";
 import { CraftSessionInline } from "./CraftSessionWizard";
+import { ManualPriceForm } from "./ManualPriceForm";
 import { MaterialsTable } from "./MaterialsTable";
 import { RecipeShowcase } from "./RecipeShowcase";
-import { NearMissLine } from "./NearMissLine";
-import { evLabel, priceLabel, type RecipeView } from "./craftView";
+import { EvBreakdown } from "./EvBreakdown";
+import { priceLabel, type RecipeView } from "./craftView";
 import { GateNote } from "./GateNote";
-import { basisWord, pct, recipeHitRate } from "./ProvenanceChips";
 import { SourcesList } from "./SourcesList";
 import { RecipeDurabilityNote } from "./DurabilityNote";
-import { RETURN_FLAG_MULTIPLE } from "../../core/craftValuation";
 
 /** How a leg's number was derived — a percentile of floor-passing asks or a comparable median,
  *  never "the price". */
@@ -74,25 +73,6 @@ function LegBlock({ title, leg, note, ex }: { title: string; leg: LegReport | nu
   );
 }
 
-/**
- * The market gate for a recipe whose result found no usable comparables: with the base and
- * materials priced, say what a hit would have to sell for instead of showing no number at all.
- */
-function UnpricedBreakEven({ r, ex }: { r: RecipeView; ex: number | null }) {
-  const rep = r.report;
-  const hit = recipeHitRate(r);
-  if (!rep?.base || rep.nearMiss || rep.result || !(hit.effective > 0)) return null;
-  const cost = rep.base.priceDiv + rep.materialsDiv;
-  return (
-    <p className="rounded-md border border-neutral-800 bg-neutral-950/50 px-3 py-2 text-xs text-neutral-400">
-      result unpriced — a hit must sell for ≥ <span className="tabular-nums text-neutral-200">{priceLabel(cost / hit.effective, ex)}</span>{" "}
-      <span className="text-neutral-500">
-        (cost {priceLabel(cost, ex)} ÷ hit {pct(hit.effective)} {basisWord(hit)})
-      </span>
-    </p>
-  );
-}
-
 /** POST helper for the card actions: resolves to the JSON body, rejects with the server's error. */
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -150,10 +130,11 @@ function UseSpecs({ r }: { r: RecipeView }) {
 
 /** Full EV derivation for one recipe: session, actions, itemized materials, the literal formula
  *  and both legs. Rendered inside the expanded row of the margin panel. */
-export function MarginBreakdown({ r, ex, icons, intervalMin }: { r: RecipeView; ex: number | null; icons: Record<string, string>; intervalMin: number }) {
+export function MarginBreakdown({ r, ex, icons, intervalMin, cost }: { r: RecipeView; ex: number | null; icons: Record<string, string>; intervalMin: number; cost: ReactNode }) {
   const rep = r.report;
   return (
     <div className="space-y-3 border-t border-neutral-800 bg-neutral-950/30 p-2 sm:p-4">
+      {cost}
       {rep?.error && <p className="text-sm text-bad">⚠ {rep.error}</p>}
       {r.lastError && (
         <p className="text-xs text-amber-500" title={r.lastError}>
@@ -167,6 +148,7 @@ export function MarginBreakdown({ r, ex, icons, intervalMin }: { r: RecipeView; 
       )}
 
       <RecipeShowcase r={r} ex={ex} icons={icons} />
+      <ManualPriceForm r={r} />
 
       {/* the interactive guide is the card's working area — the rest is supporting detail below */}
       <CraftSessionInline r={r} ex={ex} icons={icons} />
@@ -174,24 +156,7 @@ export function MarginBreakdown({ r, ex, icons, intervalMin }: { r: RecipeView; 
       <MaterialsTable r={r} ex={ex} icons={icons} />
       {r.provenance.durability && <RecipeDurabilityNote d={r.provenance.durability} />}
 
-      {rep?.status === "ok" && rep.base && rep.result && (
-        <p className="rounded-md bg-neutral-950/50 px-3 py-2 text-xs text-neutral-400">
-          <span className="text-neutral-500">EV = </span>
-          hit {pct(rep.hitRate)} ({basisWord(recipeHitRate(r))}) × {priceLabel(rep.result.priceDiv, ex)}
-          {rep.returnFlagged && (
-            <span className="text-amber-500" title={`hit × result is over ${RETURN_FLAG_MULTIPLE}× the attempt cost — plausible for cheap bases, but open the result search and check the asks are real`}>
-              {" "}(&gt;{RETURN_FLAG_MULTIPLE}× cost — verify)
-            </span>
-          )}
-          <span className="text-neutral-500"> − </span>base {priceLabel(rep.base.priceDiv, ex)}
-          <span className="text-neutral-500"> − </span>mats {priceLabel(rep.materialsDiv, ex)}
-          <span className="text-neutral-500"> = </span>
-          <span className={`font-semibold ${rep.evDiv >= 0 ? "text-emerald-400" : "text-bad"}`}>{evLabel(rep.evDiv, ex)}</span>
-          <span className="text-neutral-500"> / attempt</span>
-        </p>
-      )}
-      {rep?.nearMiss && rep.result && <NearMissLine nm={rep.nearMiss} result={rep.result} gate={r.gate} ex={ex} basis={basisWord(recipeHitRate(r))} />}
-      <UnpricedBreakEven r={r} ex={ex} />
+      <EvBreakdown r={r} ex={ex} />
 
       {r.purpose === "use" ? (
         <UseSpecs r={r} />

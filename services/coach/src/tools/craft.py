@@ -1,10 +1,12 @@
-"""Craft margins: the curated recipes' stored EV reports, ranked the way the app ranks them.
+"""Craft margins: stored EV reports, ranked by the app's rules on scan-time prices.
 
 Reports are written by the web app's craft poller (src/core/craftMargin.ts) into
 `craft_margin_reports`, one row per (league, recipe). The poller scans under one shared account,
 so reports exist only for the league it scanned; another league gets an honest "none here".
 Every fresh, readable report is returned as a pick, a near-miss or unpriced (craftRank.ts), so an
 answer with no profitable craft can still say which one is closest and what it would need.
+The web app redoes each report with today's material prices (src/core/craftReprice.ts); this tool
+does not yet, so its EV can differ from the Craft tab until the next scan.
 """
 
 import json
@@ -49,7 +51,8 @@ _EV_FORMULA = (
 )
 _CAVEAT = (
     "Asks are observed trade listings, not sales; in a deep market the result median is its "
-    "cheap end; hit rates are curated estimates, not measured probabilities."
+    "cheap end; hit rates are curated estimates, not measured probabilities. Material prices are "
+    "from the scan, so the EV can differ from the Craft tab, which uses today's."
 )
 # Unpriced rows carry the engine's error so the answer can say why; long multi-leg errors are cut
 # here (marked with an ellipsis) so one row cannot push the ranked ones out of the byte cap.

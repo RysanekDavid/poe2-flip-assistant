@@ -18,6 +18,7 @@ import { ALL_MATERIALS } from "./craftMaterials";
 import { getDefaultLeague } from "./leagueState";
 import { resolveRates } from "./rates";
 import { storedReport } from "./craftReports";
+import { materialsHeld } from "./craftReprice";
 import { BASE_PERCENTILE, computeMargin, computeNearMiss, RETURN_FLAG_MULTIPLE, rankGate } from "./craftValuation";
 import { RECIPES, SCANNED_RECIPES, type CraftRecipe, type LegReport, type RecipeMarginReport } from "./craftRecipes";
 import type { ExchangeRates } from "./priceEngine";
@@ -129,7 +130,7 @@ export function keepPreviousReport(previous: RecipeMarginReport | null, outcome:
  *  gate (≥8 listed, ≥5 usable asks per leg, bait not dominating, no widened search). */
 export function shouldAlert(report: RecipeMarginReport): boolean {
   const { alertMarginPct, alertMinEvDiv } = config.craftMargin;
-  return rankGate(report).ok && report.marginPct >= alertMarginPct && report.evDiv >= alertMinEvDiv;
+  return rankGate(report).ok && materialsHeld(report.materials).length === 0 && report.marginPct >= alertMarginPct && report.evDiv >= alertMinEvDiv;
 }
 
 /** " · sells 8.0–14.0 div · high confidence" for the alert text; empty without a near-miss. */

@@ -25,20 +25,18 @@ export interface RecipeView {
   report: RecipeMarginReport | null;
   gate: RankGate; // may this report drive a top pick / alert (server-computed)
   scannedAt: string | null;
+  scanStale: boolean; // the stored scan is too old to rank
   lastError: string | null; // transient failure of a newer scan; the report is the last good one
   lastErrorAt: string | null;
   evHistory: number[];
   liveMaterials: MaterialReportLine[]; // today's exchange prices; needs no scan
 }
 
-/** Priced material lines: the scan's (what its EV used) when there is one, else today's exchange prices. */
-export function pricedMaterials(r: Pick<RecipeView, "report" | "liveMaterials">): MaterialReportLine[] {
-  return r.report?.materials ?? r.liveMaterials;
-}
-
-/** Materials total in Div; null when an unscanned recipe has a line with no price. */
-export function materialsTotal(r: Pick<RecipeView, "report" | "liveMaterials">): number | null {
-  if (r.report) return r.report.materialsDiv;
+/**
+ * Materials total in Div at today's exchange prices; null while a line has no price. The Craft tab
+ * never shows the scan's own material prices: they can be hours older than the ones beside them.
+ */
+export function materialsTotal(r: Pick<RecipeView, "liveMaterials">): number | null {
   const lines = r.liveMaterials;
   if (lines.some((l) => l.totalDiv == null)) return null;
   return lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
