@@ -1,0 +1,5 @@
+.venv/
+.uv-cache/
+__pycache__/
+.ruff_cache/
+/poe_stats_out/
