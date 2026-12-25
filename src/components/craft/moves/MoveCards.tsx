@@ -76,7 +76,7 @@ function OutcomeValue({ card, text, ex, asIsDiv }: ValueProps) {
           net if it hits <span className={`font-semibold tabular-nums ${net >= 0 ? "text-good" : "text-bad"}`}>{evLabel(net, ex)}</span>
         </p>
       )}
-      {live.kind === "done" && net == null && hit != null && <p className="text-xs text-neutral-400">value the item as-is (left) to see the net</p>}
+      {live.kind === "done" && net == null && hit != null && <p className="text-xs text-neutral-400">value the item as-is (below) to see the net</p>}
     </div>
   );
 }

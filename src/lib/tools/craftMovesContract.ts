@@ -144,8 +144,18 @@ export const rankedMoveSchema = z.object({
 });
 export type RankedMoveView = z.infer<typeof rankedMoveSchema>;
 
+/** What the item window prints around the affixes; none of it takes part in any rule. */
+export const itemHeaderSchema = z.object({
+  /** The printed name line when it is not just the base type; null on a normal item. */
+  name: z.string().nullable(),
+  implicits: z.array(z.string()),
+  runes: z.array(z.string()),
+});
+export type ItemHeaderView = z.infer<typeof itemHeaderSchema>;
+
 export const craftMovesResponseSchema = z.object({
   league: z.string(),
+  header: itemHeaderSchema,
   state: itemStateSchema,
   locked: z.string().nullable(),
   moves: z.array(pricedMoveSchema),
@@ -157,7 +167,7 @@ export const craftMovesResponseSchema = z.object({
   bookValue: bookValueSchema.nullable(),
   /** Why the book value could not be computed (the trade2 stat catalog was unreachable), else null. */
   bookError: z.string().nullable(),
-  rates: z.object({ exaltPerDivine: z.number().nullable(), source: z.string().nullable() }),
+  rates: z.object({ exaltPerDivine: z.number().nullable(), chaosPerDivine: z.number().nullable(), source: z.string().nullable() }),
   odds: z.array(oddsLinkSchema),
 });
 export type CraftMovesResponse = z.infer<typeof craftMovesResponseSchema>;

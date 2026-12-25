@@ -125,10 +125,10 @@ function testMagicAndNormalCards(cat: CraftCatalog): void {
 
 function testLockedAndContract(cat: CraftCatalog): void {
   const corrupted = classify(cat, itemText({ ...RING, rarity: "Rare", ilvl: 82, lines: ringLines(cat, ["IncreasedLife"], ["FireResistance"]), extra: ["Corrupted"] }));
-  const body = { league: "T", ...assembleMoves(corrupted, cat, new Map(), null), bookValue: null, bookError: null };
+  const body = { league: "T", header: { name: null, implicits: [], runes: [] }, ...assembleMoves(corrupted, cat, new Map(), null), bookValue: null, bookError: null };
   assert.deepEqual(craftMovesResponseSchema.parse(body).ranked, [], "corrupted → no cards");
   const open = classify(cat, SAMPLE_ITEM);
-  const parsed = craftMovesResponseSchema.parse({ league: "T", ...assembleMoves(open, cat, new Map(), null), bookValue: null, bookError: null });
+  const parsed = craftMovesResponseSchema.parse({ league: "T", header: { name: null, implicits: [], runes: [] }, ...assembleMoves(open, cat, new Map(), null), bookValue: null, bookError: null });
   assert.ok(parsed.ranked.length > 0 && parsed.ranked.every((c) => parsed.moves.some((m) => m.id === c.move.id)), "cards come from the legal list");
   assert.ok(parsed.ranked.every((c) => c.move.totalDiv === null), "unpriced stays null on a card");
 }
