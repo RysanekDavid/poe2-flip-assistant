@@ -56,12 +56,15 @@ export function craftMarginRows(league: string) {
   const recipes = RECIPES.map((r) => {
     const row = stored.get(r.key);
     const report = row ? parseStoredReport(r.key, row.report_json) : null;
+    const freshness = row ? rowFreshness(row) : null;
     return {
       ...recipeMeta(r),
       provenance: viewOf(views, r.key),
       report,
-      gate: report && row ? rankGate(report, rowFreshness(row)) : { ok: false, reasons: ["not scanned yet"] },
+      gate: report && freshness ? rankGate(report, freshness) : { ok: false, reasons: ["not scanned yet"] },
       scannedAt: row?.scanned_at ?? null,
+      // on its own because the gate stops at "leg-failed" and never reaches the age of the other leg
+      scanStale: freshness != null && freshness.ageMs > freshness.maxAgeMs,
       // a transient trade2 failure since that scan — the report above is the last GOOD one
       lastError: row?.last_error ?? null,
       lastErrorAt: row?.last_error_at ?? null,

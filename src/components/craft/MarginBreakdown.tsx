@@ -5,6 +5,7 @@ import { ExternalLink, NotebookPen } from "lucide-react";
 import { PNL_CHANGED_EVENT } from "../CraftPnlPanel";
 import type { LegReport } from "../../core/craftRecipes";
 import { CraftSessionInline } from "./CraftSessionWizard";
+import { ManualPriceForm } from "./ManualPriceForm";
 import { MaterialsTable } from "./MaterialsTable";
 import { RecipeShowcase } from "./RecipeShowcase";
 import { NearMissLine } from "./NearMissLine";
@@ -168,6 +169,7 @@ export function MarginBreakdown({ r, ex, icons, intervalMin, cost }: { r: Recipe
       )}
 
       <RecipeShowcase r={r} ex={ex} icons={icons} />
+      <ManualPriceForm r={r} />
 
       {/* the interactive guide is the card's working area — the rest is supporting detail below */}
       <CraftSessionInline r={r} ex={ex} icons={icons} />

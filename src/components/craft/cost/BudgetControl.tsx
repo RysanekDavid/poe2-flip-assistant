@@ -89,8 +89,8 @@ function SourceNote({ budget }: { budget: CraftBudget }) {
   );
 }
 
-/** Budget for one try. `filter` adds the "only what I can afford" tick where a list can hide rows. */
-export function BudgetControl({ budget, filter = false }: { budget: CraftBudget; filter?: boolean }) {
+/** Budget for one try. */
+export function BudgetControl({ budget }: { budget: CraftBudget }) {
   const id = useId();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -103,18 +103,22 @@ export function BudgetControl({ budget, filter = false }: { budget: CraftBudget;
         <UnitSwitch budget={budget} />
       </span>
       <SourceNote budget={budget} />
-      {filter && (
-        <label className={`inline-flex items-center gap-1.5 text-sm ${budget.budgetDiv == null ? "text-neutral-500" : "text-neutral-300"}`}>
-          <input
-            type="checkbox"
-            checked={budget.onlyAffordable}
-            disabled={budget.budgetDiv == null}
-            onChange={(e) => budget.setOnlyAffordable(e.target.checked)}
-            className="h-4 w-4 accent-amber-400"
-          />
-          only what I can afford
-        </label>
-      )}
     </div>
+  );
+}
+
+/** Sits by the list it narrows; needs a budget to mean anything. */
+export function AffordableFilter({ budget }: { budget: CraftBudget }) {
+  return (
+    <label className={`inline-flex items-center gap-1.5 text-sm ${budget.budgetDiv == null ? "text-neutral-500" : "text-neutral-300"}`}>
+      <input
+        type="checkbox"
+        checked={budget.onlyAffordable}
+        disabled={budget.budgetDiv == null}
+        onChange={(e) => budget.setOnlyAffordable(e.target.checked)}
+        className="h-4 w-4 accent-amber-400"
+      />
+      only what I can afford
+    </label>
   );
 }

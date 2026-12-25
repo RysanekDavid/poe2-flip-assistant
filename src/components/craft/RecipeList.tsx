@@ -4,6 +4,7 @@ import { groupByTier, type TierListing } from "../../core/craftCostTier";
 import { recipeCost } from "./cost/recipeCost";
 import { TierHeader } from "./cost/TierMarks";
 import type { CraftBudget } from "./cost/useCraftBudget";
+import { useCraftQuotes } from "./CraftQuotesContext";
 import type { RecipeView } from "./craftView";
 import { RecipeRow, type DomainMeta } from "./RecipeRow";
 
@@ -34,7 +35,9 @@ function HiddenNote({ hidden }: { hidden: TierListing<RecipeView>["hidden"] }) {
  * container, so a row that changes tier on a price refresh moves without losing its open session.
  */
 export function RecipeList({ recipes, budget, ex, icons, intervalMin, domains, open, onToggle, onOpen }: Props) {
-  const { groups, hidden } = groupByTier(recipes, recipeCost, {
+  const { quotes } = useCraftQuotes();
+  const ownBase = new Map(quotes.filter((q) => q.own.base).map((q) => [q.key, q.baseDiv]));
+  const { groups, hidden } = groupByTier(recipes, (r) => recipeCost(r, ownBase.get(r.key) ?? null), {
     budgetDiv: budget.budgetDiv,
     onlyAffordable: budget.onlyAffordable && budget.budgetDiv != null,
     keep: (r) => open.has(r.key),

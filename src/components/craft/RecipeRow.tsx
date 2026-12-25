@@ -8,6 +8,7 @@ import { Sparkline } from "../ui/Sparkline";
 import { CostSummary, FitTag, RowCost } from "./cost/CostViews";
 import { TIER_META } from "./cost/tierMeta";
 import type { CraftBudget } from "./cost/useCraftBudget";
+import { useRecipeQuote } from "./CraftQuotesContext";
 import { evLabel, type RecipeView } from "./craftView";
 import { GateNote } from "./GateNote";
 import { MarginBreakdown } from "./MarginBreakdown";
@@ -19,6 +20,9 @@ export interface DomainMeta {
   title: string;
   icon: LucideIcon;
 }
+
+/** Anchor the budget panel scrolls to. */
+export const recipeRowId = (key: string): string => `recipe-${key}`;
 
 /** Only a gate-passing, non-negative EV earns the amber Craft button; everything else is "Review". */
 export function isCraftable(r: RecipeView): boolean {
@@ -40,16 +44,18 @@ function UseCell() {
 }
 
 function EvCell({ r, ex }: { r: RecipeView; ex: number | null }) {
+  const { evDiv, own } = useRecipeQuote(r);
   if (r.purpose === "use") return <UseCell />;
   const rep = r.report;
+  const ownEv = own.base || own.sale ? evDiv : null;
   const ok = rep?.status === "ok";
   // a losing or unconfirmed EV stays readable but muted: it is a number to review, not an offer
   const tone = !ok ? "text-neutral-400" : isCraftable(r) ? "text-good" : rep.evDiv < 0 ? "text-red-300/70" : "text-neutral-300";
   return (
     <div className="ml-auto w-28 shrink-0 text-right sm:ml-0" title="expected profit per attempt at current prices: hit% × result price − base − materials">
       <div className="text-xs text-neutral-400">EV / attempt</div>
-      <div className={`text-lg font-semibold tabular-nums ${tone}`}>{ok ? evLabel(rep.evDiv, ex) : "—"}</div>
-      <div className="text-xs tabular-nums text-neutral-400">{ok ? `${rep.marginPct.toFixed(0)}% margin` : ""}</div>
+      <div className={`text-lg font-semibold tabular-nums ${tone}`}>{ok ? evLabel(rep.evDiv, ex) : evLabel(ownEv, ex)}</div>
+      <div className="text-xs tabular-nums text-neutral-400">{ok ? `${rep.marginPct.toFixed(0)}% margin` : ownEv != null ? "your price" : ""}</div>
     </div>
   );
 }
@@ -116,7 +122,7 @@ export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, interval
   };
   const dim = fit.kind === "over" && !open ? DIM : "";
   return (
-    <div className={`overflow-hidden rounded-lg border border-l-4 border-line bg-neutral-950/40 ${TIER_META[cost.tier].edge}`}>
+    <div id={recipeRowId(r.key)} className={`scroll-mt-20 overflow-hidden rounded-lg border border-l-4 border-line bg-neutral-950/40 ${TIER_META[cost.tier].edge}`}>
       <div className="flex items-start gap-3 py-2.5 pl-3 sm:items-center">
         {/* beside the row's button, not inside it: the art opens its own preview */}
         <span className={`shrink-0 ${dim}`}>

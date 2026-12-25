@@ -27,6 +27,14 @@ Rozpracované:
     (potřebuje `DATA_SOURCE_CONTACT`); otevřené body
     v `docs/plans/craft-item-window.md`.
 
+- **Craft podle zisku, rychlosti prodeje a poptávky (schváleno 2026-12-25)** — plán D1–D4 v
+  `docs/plans/craft-demand.md`.
+  - D1 (= M3 + M4 craft reworku, výběr podle rozpočtu + vlastní ceny): PR `feat/craft-budget-tiers`, spojené
+    s cenovými úrovněmi a „Mám tenhle item“ (nahrazuje PR #156 a #157). Jeden rozpočet pro celý Craft tab.
+  - Další: D2 rychlost prodeje (rozšířit `src/core/snipeOutcomes` na hotové itemy; mění i ranking v Coachi).
+  - **Rozhodnuto 2026-12-25:** data o buildech sbírá a dodá owner sám. Čekají na ně D3, D4 i recepty pro
+    Lightning Deadeye (PR #158, nemergovat před tím).
+
 - **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny
   odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,
   ukáže to v Patch notes a pošle jeden alert; owner může vložit text oficiálních notes (Add patch notes).

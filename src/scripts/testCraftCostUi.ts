@@ -12,11 +12,12 @@ import { resolveBudget } from "../lib/craftBudget";
 
 const { RecipeList } = require("../components/craft/RecipeList") as typeof import("../components/craft/RecipeList");
 const { CostSummary } = require("../components/craft/cost/CostViews") as typeof import("../components/craft/cost/CostViews");
-const { BudgetControl } = require("../components/craft/cost/BudgetControl") as typeof import("../components/craft/cost/BudgetControl");
+const { AffordableFilter, BudgetControl } = require("../components/craft/cost/BudgetControl") as typeof import("../components/craft/cost/BudgetControl");
 const { recipeCost } = require("../components/craft/cost/recipeCost") as typeof import("../components/craft/cost/recipeCost");
 /* rows read the shared margins feed for their preview; the provider's fetch lives in an effect, which a
  * server render never runs */
 const { CraftMarginsProvider } = require("../components/craft/CraftMarginsContext") as typeof import("../components/craft/CraftMarginsContext");
+const { CraftQuotesProvider } = require("../components/craft/CraftQuotesContext") as typeof import("../components/craft/CraftQuotesContext");
 const { Wrench } = require("lucide-react") as typeof import("lucide-react");
 /* the panel's own domain table would pull the whole app shell (next/font) into a plain tsx run */
 const meta = { title: "Domain", icon: Wrench };
@@ -48,7 +49,7 @@ function view(recipe: (typeof RECIPES)[number], base: number | null, priced = tr
   return {
     key: recipe.key, label: recipe.label, domain: recipe.domain, purpose: "sell", heroIcon: null, guide: recipe.guide, preview: null,
     provenance, baseSpec: recipe.base, resultSpec: recipe.result, materialSpecs: [], report, gate: { ok: false, reasons: ["x"] },
-    scannedAt: null, lastError: null, lastErrorAt: null, evHistory: [], liveMaterials: materials,
+    scannedAt: null, scanStale: false, lastError: null, lastErrorAt: null, evHistory: [], liveMaterials: materials,
   };
 }
 
@@ -61,9 +62,13 @@ const recipes = [view(first, 50), view(second, 0.2), view(third, null), view(fou
 const list = (budget: CraftBudget, open: string[] = []): string =>
   markup(
     createElement(CraftMarginsProvider, {
-      children: createElement(RecipeList, {
-        recipes, budget, ex: 200, icons: {}, intervalMin: 5, domains, open: new Set(open),
-        onToggle: () => undefined, onOpen: () => undefined,
+      children: createElement(CraftQuotesProvider, {
+        userId: 1,
+        budget,
+        children: createElement(RecipeList, {
+          recipes, budget, ex: 200, icons: {}, intervalMin: 5, domains, open: new Set(open),
+          onToggle: () => undefined, onOpen: () => undefined,
+        }),
       }),
     }),
   );
@@ -74,6 +79,14 @@ function testWholeOrbs(): void {
   const c = recipeCost({ ...r, liveMaterials: [{ ...r.liveMaterials[0]!, ...line }] });
   assert.equal(c.knownDiv, 150, "one try needs the whole orb on top of the 50 div base");
   assert.ok(Math.abs(c.perSuccessDiv! - 85 / c.hitRate) < 1e-9, "the average counts 0.35 of it");
+}
+
+function testOwnBase(): void {
+  const unscanned = recipes[2]!;
+  assert.equal(recipeCost(unscanned).tier, "incomplete");
+  assert.equal(recipeCost(unscanned, 12).tier, "investment", "a typed base price completes the cost");
+  const scanned = recipes[0]!;
+  assert.equal(recipeCost(scanned, 1).knownDiv, recipeCost(scanned).knownDiv, "a scanned base wins over a typed one");
 }
 
 function testUnconvertedNote(): void {
@@ -117,12 +130,16 @@ function testExpandedAndControl(): void {
   const expanded = list(budgetOf(10), [first.key]);
   assert.match(textOf(expanded), /Endgame one try 50(\.\d+)? div average per success \d+(\.\d+)? div needs 41 div more/, "the open row shows the chip and both figures");
   assert.match(expanded, /class="inline-flex items-center gap-1 rounded border px-1\.5 text-xs border-pink-400\/50 text-pink-300"/, "the tier chip itself");
-  const control = markup(createElement(BudgetControl, { budget: budgetOf(80, "chaos"), filter: true }));
+  const control = markup(createElement(BudgetControl, { budget: budgetOf(80, "chaos") }));
   assert.ok(control.includes('value="80"') && control.includes('aria-label="Chaos Orb"') && control.includes('aria-pressed="true"'));
-  assert.match(textOf(control), /Budget .*only what I can afford/);
+  assert.match(textOf(control), /^Budget/);
+  const tick = (amount: number | null): string => markup(createElement(AffordableFilter, { budget: budgetOf(amount) }));
+  assert.match(textOf(tick(80)), /only what I can afford/);
+  assert.ok(tick(null).includes("disabled") && !tick(80).includes("disabled"), "nothing to compare with until a budget is set");
 }
 
 testWholeOrbs();
+testOwnBase();
 testUnconvertedNote();
 testSections();
 testAffordableOnly();

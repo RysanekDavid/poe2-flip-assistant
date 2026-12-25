@@ -41,7 +41,7 @@ export function FitTag({ fit, budget, showFits = false }: { fit: BudgetFit; budg
   }
 }
 
-const ONE_TRY = "what you need in hand for one try: base (latest scan) + materials (today's exchange), in whole orbs";
+const ONE_TRY = "what you need in hand for one try: base (latest scan, or your own price) + materials (today's exchange), in whole orbs";
 const perSuccessTip = (hitRate: number): string => `an average over many tries: expected quantities ÷ ${pct(hitRate)} hit rate — a real run can cost far more`;
 
 /** The row's one cost figure; the average per success rides in the tooltip. */

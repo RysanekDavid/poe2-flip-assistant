@@ -7,11 +7,15 @@ import { CraftMarginPanel } from "../../CraftMarginPanel";
 import { CraftTopPicks } from "../../CraftTopPicks";
 import { CraftPnlPanel } from "../../CraftPnlPanel";
 import { MaterialsPanel } from "../../MaterialsPanel";
+import { BudgetPanel } from "../../craft/BudgetPanel";
 import { CraftMarginsProvider, useCraftMargins } from "../../craft/CraftMarginsContext";
+import { CraftQuotesProvider } from "../../craft/CraftQuotesContext";
+import { useCraftBudget } from "../../craft/cost/useCraftBudget";
 import { MOD_POOL_LEGEND } from "../../../lib/tools/modPoolContract";
 import { decodeItem, SHARE_PARAM } from "../../../lib/tools/shareItem";
 import { ComputedLeague } from "../../ui/ComputedLeague";
 import { PageHeader } from "../../ui/PageHeader";
+import { useNavMode } from "../NavModeProvider";
 import { PanelLoading } from "../PanelLoading";
 import { TAB_ICONS } from "../tabIcons";
 import { useTabRoute } from "../useTabRoute";
@@ -47,14 +51,18 @@ function RecipesLeague() {
 }
 
 function Recipes() {
+  const { data } = useCraftMargins();
+  const budget = useCraftBudget(data?.chaosPerDivine ?? null);
+  const { me } = useNavMode();
   return (
-    <>
+    <CraftQuotesProvider userId={me.id} budget={budget}>
+      <BudgetPanel />
       <CraftTopPicks />
       <CraftMarginPanel />
       {/* real attempts logged against the model (hit rate + net) */}
       <CraftPnlPanel />
       <MaterialsPanel />
-    </>
+    </CraftQuotesProvider>
   );
 }
 

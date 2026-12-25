@@ -6,14 +6,14 @@ import { recipeHitRate } from "../ProvenanceChips";
 const wholeOrbs = (qty: number): number => Math.ceil(qty - 1e-9);
 
 /**
- * One try of a recipe at current prices: the base of the latest scan (the only base price there is)
- * plus every material at today's exchange price, in whole orbs. The average per success keeps the
+ * One try of a recipe at current prices: the base of the latest scan, or the price the player typed
+ * where the scan has none (`ownBaseDiv`), plus every material at today's exchange price, in whole orbs. The average per success keeps the
  * expected quantities and the hit rate the EV uses. A craft-to-use recipe is never scanned, so its
  * base is always a missing part.
  */
-export function recipeCost(r: Pick<RecipeView, "report" | "provenance" | "liveMaterials">): EntryCost {
+export function recipeCost(r: Pick<RecipeView, "report" | "provenance" | "liveMaterials">, ownBaseDiv: number | null = null): EntryCost {
   const parts = [
-    { label: "the base", div: r.report?.base?.priceDiv ?? null },
+    { label: "the base", div: r.report?.base?.priceDiv ?? ownBaseDiv },
     ...r.liveMaterials.map((line) => ({
       label: line.label,
       div: line.unitDiv == null ? null : line.unitDiv * wholeOrbs(line.qty),
