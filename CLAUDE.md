@@ -27,6 +27,12 @@ Rozpracované:
     (potřebuje `DATA_SOURCE_CONTACT`); otevřené body
     v `docs/plans/craft-item-window.md`.
 
+- **Craft podle zisku, rychlosti prodeje a poptávky (schváleno 2026-12-25)** — plán D1–D4 v
+  `docs/plans/craft-demand.md`.
+  - D1 (= M3 + M4 craft reworku, výběr podle rozpočtu + vlastní ceny): PR `feat/craft-budget-pick`.
+  - Další: D2 rychlost prodeje (rozšířit `src/core/snipeOutcomes` na hotové itemy; mění i ranking v Coachi).
+  - **Čeká na rozhodnutí ownera (D3, D4):** odkud brát data o buildech; poe.ninja builds nescrapujeme.
+
 - **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny
   odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,
   ukáže to v Patch notes a pošle jeden alert; owner může vložit text oficiálních notes (Add patch notes).

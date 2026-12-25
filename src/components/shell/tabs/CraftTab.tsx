@@ -7,7 +7,9 @@ import { CraftMarginPanel } from "../../CraftMarginPanel";
 import { CraftTopPicks } from "../../CraftTopPicks";
 import { CraftPnlPanel } from "../../CraftPnlPanel";
 import { MaterialsPanel } from "../../MaterialsPanel";
+import { BudgetPanel } from "../../craft/BudgetPanel";
 import { CraftMarginsProvider, useCraftMargins } from "../../craft/CraftMarginsContext";
+import { CraftQuotesProvider } from "../../craft/CraftQuotesContext";
 import { MOD_POOL_LEGEND } from "../../../lib/tools/modPoolContract";
 import { decodeItem, SHARE_PARAM } from "../../../lib/tools/shareItem";
 import { ComputedLeague } from "../../ui/ComputedLeague";
@@ -48,13 +50,14 @@ function RecipesLeague() {
 
 function Recipes() {
   return (
-    <>
+    <CraftQuotesProvider>
+      <BudgetPanel />
       <CraftTopPicks />
       <CraftMarginPanel />
       {/* real attempts logged against the model (hit rate + net) */}
       <CraftPnlPanel />
       <MaterialsPanel />
-    </>
+    </CraftQuotesProvider>
   );
 }
 

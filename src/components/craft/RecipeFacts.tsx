@@ -1,4 +1,5 @@
-import { evLabel, materialsTotal, priceLabel, type RecipeView } from "./craftView";
+import { evLabel, priceLabel, type RecipeView } from "./craftView";
+import { useRecipeQuote } from "./CraftQuotesContext";
 import { basisWord, pct, recipeHitRate } from "./ProvenanceChips";
 
 /** Cost, sale price and hit rate beside the item, from the same report as the breakdown below. */
@@ -25,13 +26,15 @@ export function RecipeFacts({ r, ex }: { r: RecipeView; ex: number | null }) {
   const rep = r.report;
   const hit = recipeHitRate(r);
   const sells = r.purpose === "sell";
-  const ev = rep?.status === "ok" ? rep.evDiv : null;
-  const reason = missingReason(r);
+  const { baseDiv, materialsDiv, saleDiv, evDiv, own } = useRecipeQuote(r);
+  const ownEv = own.base || own.sale ? evDiv : null;
+  const ev = rep?.status === "ok" ? rep.evDiv : ownEv;
+  const reason = ownEv == null ? missingReason(r) : null;
   return (
     <dl className="space-y-1.5 rounded-md border border-neutral-800 bg-neutral-950/40 p-3">
-      <Fact label="base" value={priceLabel(rep?.base?.priceDiv ?? null, ex)} />
-      <Fact label="materials" value={priceLabel(materialsTotal(r), ex)} />
-      {sells ? <Fact label="sells for" value={priceLabel(rep?.result?.priceDiv ?? null, ex)} /> : <Fact label="sells for" value="craft to use" tone="text-neutral-300" />}
+      <Fact label={own.base ? "base · your price" : "base"} value={priceLabel(baseDiv, ex)} />
+      <Fact label="materials" value={priceLabel(materialsDiv, ex)} />
+      {sells ? <Fact label={own.sale ? "sells for · your price" : "sells for"} value={priceLabel(saleDiv, ex)} /> : <Fact label="sells for" value="craft to use" tone="text-neutral-300" />}
       <Fact label={`hit rate · ${basisWord(hit)}`} value={hit.effective > 0 ? pct(hit.effective) : "—"} />
       {sells && <Fact label="EV / attempt" value={ev == null ? "—" : evLabel(ev, ex)} tone={ev != null && ev >= 0 ? "text-good" : "text-neutral-300"} />}
       {reason && <p className="text-xs text-amber-300">{reason}</p>}

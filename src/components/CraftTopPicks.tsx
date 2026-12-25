@@ -3,13 +3,14 @@
 import { Flame } from "lucide-react";
 import { evLabel, priceLabel, type RecipeView } from "./craft/craftView";
 import { useCraftMargins } from "./craft/CraftMarginsContext";
+import { useCraftQuotes } from "./craft/CraftQuotesContext";
 import { ConfidenceBadge } from "./craft/NearMissLine";
 import type { NearMiss } from "../core/craftRecipes";
 import { RETURN_FLAG_MULTIPLE } from "../core/craftValuation";
 
 const SLOTS = 3;
 
-function RecipeIcon({ r }: { r: RecipeView }) {
+export function RecipeIcon({ r }: { r: RecipeView }) {
   const icon = r.heroIcon ?? r.report?.result?.icon ?? null;
   if (!icon) return null;
   // eslint-disable-next-line @next/next/no-img-element -- poecdn item art
@@ -70,8 +71,10 @@ function NearMissChip({ r, ex }: { r: RecipeView; ex: number | null }) {
  */
 export function CraftTopPicks() {
   const { data, error } = useCraftMargins();
+  const { budget } = useCraftQuotes();
   if (error) return <p role="alert" className="text-sm text-bad">craft ranking unavailable: {error}</p>;
-  if (!data || !data.recipes.some((r) => r.report)) return null;
+  // with a budget typed in, the budget panel is the ranking: two "best crafts" lists would disagree
+  if (budget || !data || !data.recipes.some((r) => r.report)) return null;
   const byKey = new Map(data.recipes.map((r) => [r.key, r]));
   const views = (keys: string[]): RecipeView[] => keys.map((k) => byKey.get(k)).filter((r): r is RecipeView => r != null);
   const picks = views(data.rank.picks).slice(0, SLOTS);
