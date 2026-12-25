@@ -50,7 +50,7 @@ function ModRow({ mod, locked, open, onToggle, choice, content }: RowProps) {
   if (reason) {
     return (
       <Tooltip tip={reason} align="start">
-        <span tabIndex={0} aria-disabled="true" className={`${ROW} cursor-help`}>
+        <span role="button" tabIndex={0} aria-disabled="true" className={`${ROW} cursor-help`}>
           {content}
           {tag}
         </span>
@@ -97,7 +97,7 @@ function SlotRow({ side, locked, open, onToggle, choice, content }: SlotProps) {
   if (locked) {
     return (
       <Tooltip tip={locked} align="start">
-        <span tabIndex={0} aria-disabled="true" className={`${ROW} cursor-help`}>
+        <span role="button" tabIndex={0} aria-disabled="true" className={`${ROW} cursor-help`}>
           {content}
         </span>
       </Tooltip>

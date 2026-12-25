@@ -14,6 +14,7 @@ import { resolveBudget } from "../../lib/craftBudget";
 import { itemText, RING, ringDesecratedSuffix, ringLines, renderFamily } from "./craftMovesFixtures";
 
 const { ItemIntentCard } = require("../../components/craft/moves/ItemIntentCard") as typeof import("../../components/craft/moves/ItemIntentCard");
+const { pastedItemView } = require("../../components/craft/moves/pastedItemView") as typeof import("../../components/craft/moves/pastedItemView");
 const { MoveWarnings, warningLabel } = require("../../components/craft/moves/MoveWarnings") as typeof import("../../components/craft/moves/MoveWarnings");
 const { IntentMoves, intentHint } = require("../../components/craft/moves/IntentMoves") as typeof import("../../components/craft/moves/IntentMoves");
 
@@ -113,6 +114,42 @@ function testNotClickable(cat: CraftCatalog, respond: Respond): void {
   assert.equal(intentHint(corrupted), `Nothing to change: ${corrupted.locked}.`);
 }
 
+/** Crafted AND fractured: the slot is spent and the mod is locked, tag or no tag for Contempt. */
+function testCraftedFractured(cat: CraftCatalog, respond: Respond, build: (text: string) => CraftMovesResponse): void {
+  const quality = "+20% to Maximum Quality";
+  const r = respond([`${quality} (fractured)`, ...ringLines(cat, [], ["FireResistance"])]);
+  const affix = r.state.affixes.find((a) => a.lines[0] === quality)!;
+  assert.deepEqual([affix.kind, affix.fractured, r.state.slots.crafted, r.state.slots.fractured], ["crafted", true, 1, 1]);
+  const line = modLines(r.state).find((l) => l.text === quality)!;
+  assert.match(lineBlockReason(line, r.locked) ?? "", /fractured/);
+  const fire = run(r, { kind: "change", key: keyOf(r, /Fire Resistance/) });
+  assert.ok(ids(fire).includes("annul") && ids(fire).includes("chaos"));
+  assert.ok(fire.options.every((o) => o.group === "rebuild" || o.atRisk.length === 0), "no removal can reach the fractured mod");
+  assert.equal(pastedItemView(r.state, r.header).lines.find((l) => l.key === line.key)!.origin, "fractured");
+
+  const alone = respond([`${quality} (fractured)`]);
+  assert.match(alone.blocked.find((b) => b.id === "annul")?.reason ?? "", /fractured/);
+
+  const jewel = build(itemText({ itemClass: "Jewels", base: "Ruby", rarity: "Rare", ilvl: 80, lines: ["+1 Suffix Modifier allowed"] }));
+  assert.deepEqual([jewel.state.affixes[0]!.kind, jewel.state.affixes[0]!.fractured], ["crafted", true], "Contempt's mod is Fractured since 1.0.0");
+}
+
+function testAncientLiquidsAndNecromancy(cat: CraftCatalog, respond: Respond, build: (text: string) => CraftMovesResponse): void {
+  for (const id of ["liquid-ancient-contempt", "liquid-ancient-ferocity"]) assert.equal(moveEffect(id).removes, "random", id);
+  const timeLost = build(itemText({ itemClass: "Jewels", base: "Time-Lost Ruby", rarity: "Rare", ilvl: 80, lines: ["Upgrades Radius to Medium"] }));
+  const change = run(timeLost, { kind: "change", key: "a0" });
+  assert.equal(change.options.find((o) => o.move.id === "liquid-ancient-contempt")?.group, "replace");
+  const slot = run(timeLost, { kind: "fill", side: "suffix" });
+  assert.ok(!ids(slot).some((id) => id.startsWith("liquid-")), "a liquid removes first, so it is not a plain fill");
+
+  const sideFull = respond(ringLines(cat, PREFIXES, SUFFIXES.slice(0, 2)));
+  assert.ok(sideFull.moves.some((m) => m.id === "omen-sinistral-necromancy"), "the rule itself is legal here");
+  const life = run(sideFull, { kind: "change", key: keyOf(sideFull, /maximum Life/i) });
+  assert.ok(!ids(life).some((id) => id.includes("necromancy") || id.startsWith("bone-")), "no documented removal on a full side only");
+  const full = respond(ringLines(cat, PREFIXES, SUFFIXES));
+  assert.ok(ids(run(full, { kind: "change", key: keyOf(full, /maximum Life/i) })).includes("omen-sinistral-necromancy"));
+}
+
 function testReasons(cat: CraftCatalog, respond: Respond): void {
   const r = respond(ringLines(cat, ["IncreasedLife"], ["FireResistance"]));
   const blocked = [
@@ -183,6 +220,8 @@ function testMarkup(cat: CraftCatalog, respond: Respond): void {
   assert.match(textOf(open), /Doom Loop .*open prefix/);
   const locked = card(respond(ringLines(cat, ["IncreasedLife"], ["FireResistance"]), "Rare", ["Corrupted"]));
   assert.ok(!locked.includes("aria-expanded") && locked.includes('aria-disabled="true"') && locked.includes('role="tooltip"'));
+  const disabled = locked.match(/<span[^>]*aria-disabled="true"[^>]*>/g) ?? [];
+  assert.ok(disabled.length > 0 && disabled.every((tag) => tag.includes('role="button"')), "aria-disabled sits on a role");
   const odd = card(respond([...ringLines(cat, ["IncreasedLife"], []), "Grants 3 Moonbeams per Sneeze"]));
   assert.match(textOf(odd), /Moonbeams .*not recognised/);
 
@@ -207,6 +246,8 @@ export function runIntentCases(cat: CraftCatalog, build: (text: string) => Craft
   testChange(cat, respond);
   testWhittlingAndDesecrated(cat, respond);
   testNotClickable(cat, respond);
+  testCraftedFractured(cat, respond, build);
+  testAncientLiquidsAndNecromancy(cat, respond, build);
   testReasons(cat, respond);
   testRanking(cat, respond);
   testWarnings(cat, respond);

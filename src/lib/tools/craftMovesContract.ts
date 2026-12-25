@@ -31,6 +31,7 @@ const sideSchema = z.enum(["prefix", "suffix"]);
 export const affixSchema = z.object({
   lines: z.array(z.string()),
   kind: z.enum(["explicit", "crafted", "fractured", "desecrated"]),
+  fractured: z.boolean(),
   side: sideSchema.nullable(),
   family: z.string().nullable(),
   modId: z.string().nullable(),

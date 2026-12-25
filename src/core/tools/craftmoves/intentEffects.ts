@@ -17,7 +17,7 @@ export interface Adds {
   toRare?: boolean;
 }
 
-/** "when-full": a bone removes a mod only where there is no room for the new one (KB §5). */
+/** "when-full": a bone removes a mod only when the whole item is full (KB §5). */
 export type Removes = "random" | "lowest-level" | "desecrated" | "all" | "when-full";
 
 export interface MoveEffect {
@@ -82,9 +82,8 @@ const EFFECTS: Readonly<Record<string, MoveEffect>> = {
   "omen-light": takes("desecrated"),
   "liquid-potent-contempt": swaps(bone, "random"),
   "liquid-potent-ferocity": swaps(bone, "random"),
-  // the KB states the removal for the Potent tier only, so none is claimed for the Ancient one
-  "liquid-ancient-contempt": adds(bone),
-  "liquid-ancient-ferocity": adds({ count: 1, side: "suffix", capForces: true }),
+  "liquid-ancient-contempt": swaps(bone, "random"),
+  "liquid-ancient-ferocity": swaps({ count: 1, side: "suffix", capForces: true }, "random"),
 };
 
 /** Greater / Perfect orbs differ only by floor, so they share their base orb's entry. */

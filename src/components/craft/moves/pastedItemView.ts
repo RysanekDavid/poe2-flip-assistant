@@ -10,7 +10,7 @@ export function pastedItemView(state: ItemStateView, header: ItemHeaderView): It
     return {
       key: line.key,
       side: line.side ?? "any",
-      origin: line.unrevealed ? "hidden" : line.kind,
+      origin: line.unrevealed ? "hidden" : line.fractured ? "fractured" : line.kind,
       text: line.text,
       tier,
       target: false,

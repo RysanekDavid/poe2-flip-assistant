@@ -17,6 +17,8 @@ export interface ModLine {
   side: Side | null;
   level: number | null;
   kind: "explicit" | "crafted" | "fractured" | "desecrated";
+  /** Locked in place, whatever the kind: no removal or reroll reaches it. */
+  fractured: boolean;
   unrevealed: boolean;
   /** Text the catalog does not know for this base. */
   unmatched: boolean;
@@ -30,18 +32,19 @@ export function modLines(state: ItemStateView): ModLine[] {
       side: a.side,
       level: a.level,
       kind: a.kind,
+      fractured: a.fractured,
       unrevealed: a.unrevealed,
       unmatched: a.family == null && a.modId == null && !a.unrevealed,
     }),
   );
-  const unread = state.unmatched.map((text, i): ModLine => ({ key: `u${i}`, text, side: null, level: null, kind: "explicit", unrevealed: false, unmatched: true }));
+  const unread = state.unmatched.map((text, i): ModLine => ({ key: `u${i}`, text, side: null, level: null, kind: "explicit", fractured: false, unrevealed: false, unmatched: true }));
   return [...affixes, ...unread];
 }
 
 /** Why a line cannot be tapped, or null when it can. `locked` is the whole item's lock. */
 export function lineBlockReason(line: ModLine, locked: string | null): string | null {
   if (locked) return locked;
-  if (line.kind === "fractured") return "fractured — locked in place; no currency can remove or change it";
+  if (line.fractured) return "fractured — locked in place; no currency can remove or change it";
   if (line.unmatched) return "not recognised in the mod catalog — which mod it is can't be told, so no move is matched to it";
   return null;
 }
@@ -90,7 +93,7 @@ function fillNote(state: ItemStateView, a: Adds, side: Side): { sure: boolean; n
 
 /** Which lines a removal can take. Unreadable and side-less lines count on either side. */
 function removalPool(state: ItemStateView, effect: MoveEffect, lines: readonly ModLine[]): { pool: ModLine[]; note: string | null } {
-  const free = lines.filter((l) => l.kind !== "fractured");
+  const free = lines.filter((l) => !l.fractured);
   const onSide = free.filter((l) => effect.side == null || l.side == null || l.side === effect.side);
   switch (effect.removes) {
     case null:
@@ -101,10 +104,9 @@ function removalPool(state: ItemStateView, effect: MoveEffect, lines: readonly M
       return { pool: onSide, note: null };
     case "desecrated":
       return { pool: free.filter((l) => l.kind === "desecrated"), note: null };
-    case "when-full": {
-      const room = effect.side ? openOn(state, effect.side) : state.openTotal;
-      return { pool: room === 0 ? onSide : [], note: "no room, so the bone removes a mod first" };
-    }
+    case "when-full":
+      // the KB documents a removal on a FULL item only, not on a full side with the other one open
+      return { pool: state.openTotal === 0 ? onSide : [], note: "the item is full, so the bone removes a mod first" };
     case "lowest-level":
       return lowestLevel(onSide);
   }
@@ -142,7 +144,7 @@ function changeOption(ctx: ChangeContext, move: PricedMoveView): IntentOption | 
   if (effect.rerolls === "reveal") return target.unrevealed ? make("reroll", [], "rerolls the three reveal options once") : null;
   if (effect.rerolls === "values") {
     if (target.unrevealed) return null;
-    const others = lines.filter((l) => l.key !== target.key && l.kind !== "fractured" && !l.unrevealed);
+    const others = lines.filter((l) => l.key !== target.key && !l.fractured && !l.unrevealed);
     return make("reroll", others, "new numbers, same mods and tiers");
   }
   const { pool, note } = removalPool(state, effect, lines);
