@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Diamond, Gem, Loader2, Play, Shield, Sword } from "lucide-react";
 import { loadSavedSession } from "./craft/CraftSessionWizard";
 import { useCraftMargins } from "./craft/CraftMarginsContext";
+import { useCraftQuotes } from "./craft/CraftQuotesContext";
 import type { RecipeView } from "./craft/craftView";
-import { isCraftable, RecipeRow, type DomainMeta } from "./craft/RecipeRow";
+import { isCraftable, RecipeRow, recipeRowId, type DomainMeta } from "./craft/RecipeRow";
 import { ScannerBanner } from "./craft/ScannerBanner";
 import { scannerBlockedReason } from "../lib/craftScannerContract";
 import { Button } from "./ui/Button";
@@ -106,6 +107,21 @@ function useOpenCards() {
   return { open, toggle, add };
 }
 
+/** A pick opened from the budget panel: drop the filter that may hide it, expand it and bring it into view. */
+function useOpenRequest(setFilter: (f: RecipeFilter) => void, open: (key: string) => void): void {
+  const { openRequest } = useCraftQuotes();
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    if (!openRequest) return;
+    setFilter("all");
+    openRef.current(openRequest.key);
+    // next frame: the row may only be rendered once the filter is gone
+    const frame = requestAnimationFrame(() => document.getElementById(recipeRowId(openRequest.key))?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    return () => cancelAnimationFrame(frame);
+  }, [openRequest, setFilter]);
+}
+
 /** The recipe checks predate the current game data; the operator step lives in the owner's tooltip only. */
 function StaleAuditNotice({ patch }: { patch: string }) {
   const { me } = useNavMode();
@@ -129,6 +145,7 @@ export function CraftMarginPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
   const cards = useOpenCards();
+  useOpenRequest(setFilter, cards.add);
   const all = [...(data?.recipes ?? [])].sort(byEv);
   const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, f)).length])) as Record<RecipeFilter, number>;
   const recipes = all.filter((r) => matchesFilter(r, filter));
