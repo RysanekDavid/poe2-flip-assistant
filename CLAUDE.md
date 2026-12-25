@@ -45,8 +45,9 @@ Rozpracované:
 - **Statistiky buildů pro prezentaci** (větev `feat/build-stats-tool`): offline nástroj `tools/build_stats`
   (lokální JSON → anonymizované CSV + grafy CZ/EN), mimo web i deploy. Zdroj dat:
   veřejné stránky poe.ninja builds, owner má písemné povolení (2026-12-25); pomalý sběr je
-  `build_stats.ninja_pages`. **Blokováno 2026-12-25:** první běh dostal HTTP 403 a skončil. Znovu spustit až po
-  odpovědi poe.ninja (výjimka pro identifikátor); ochranu proti botům neobcházet.
+  `build_stats.ninja_pages`. **Blokováno 2026-12-25:** první běh dostal HTTP 403 a skončil. Poe.ninja
+  výjimku z ochrany proti botům nedává a obcházet ji nechce, takže sběrač nespouštět. Povolení použít data
+  platí; další krok je anonymní export od nich (nabídli ho) a načíst ho přes `--input-json`.
 
 Na později (planner):
 
