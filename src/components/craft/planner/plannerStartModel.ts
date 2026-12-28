@@ -25,9 +25,30 @@ import {
  * doesn't. Typing a price never re-plans by itself; it marks the plan as out of date.
  */
 
-export const DEFAULT_START: StartInput = { mode: "compare", carried: [], fractured: true, askDiv: null, note: null };
+export const DEFAULT_START: StartInput = { mode: "compare", carried: [], fractured: true, askDiv: null, priced: null, note: null };
 
 export const CARRIED_CLEARED_NOTE = "The mod you picked for the bought base is no longer on your item: pick another, or leave none and the planner chooses.";
+
+const NO_ASK = { askDiv: null, priced: null } as const;
+
+/** The exact mods a pick stands for (a pool: any of its candidates). */
+const modsOf = (input: PlannerInput, c: CarriedPick): string[] =>
+  c.kind === "slot" ? [input.slots[c.side][c.slot]?.minModId ?? ""] : (input.pools[c.side]?.candidates.map((p) => p.minModId) ?? []);
+
+/** Everything that makes the bought base the one a price was typed for, plus the mods that must end up fractured (they rule bases out). */
+function pricedBaseKey(input: PlannerInput): string {
+  const { mode, carried, fractured, priced } = input.start;
+  const from = carried.length > 0 && mode === "bought" ? { carried, fractured } : priced;
+  const mustFracture = (["prefix", "suffix"] as const).flatMap((s) => input.slots[s].flatMap((p) => (p?.fractured ? [p.minModId] : [])));
+  return JSON.stringify([mode, input.itemClass, input.base, input.ilvl, mustFracture, from ? [from.fractured, from.carried.map((c) => modsOf(input, c)).sort()] : null]);
+}
+
+/** The one rule for a typed price: any edit that makes it another base (base, item level, mods, tier, fractured) forgets it. */
+export function keepAsk(before: PlannerInput, after: PlannerInput): PlannerInput {
+  const { askDiv } = after.start;
+  if (askDiv == null || askDiv !== before.start.askDiv || pricedBaseKey(before) === pricedBaseKey(after)) return after;
+  return { ...after, start: { ...after.start, ...NO_ASK } };
+}
 
 /** The same wanted mod in a slot: a tier change keeps it, another family (or source) is another mod. */
 const sameMod = (a: SlotPick | null | undefined, b: SlotPick | null | undefined): boolean => a != null && b != null && a.family === b.family && a.side === b.side && a.source === b.source;
@@ -81,7 +102,7 @@ export function requestsFor(input: PlannerInput): { primary: PlanRequest; bought
   const s = input.start;
   if (s.mode === "clean") return { primary: base, bought: null };
   if (s.mode === "bought") return { primary: { ...base, start: boughtStart(input.slots, input.pools, s) }, bought: null };
-  return { primary: base, bought: { ...base, start: { kind: "bought", carried: null, askDiv: s.askDiv } } };
+  return { primary: base, bought: { ...base, start: boughtStart(input.slots, input.pools, { ...s, carried: [] }) } };
 }
 
 /** The request index of a pool's first slot: single targets come first, then the prefix pool's slots, then the suffix pool's. */
@@ -96,10 +117,57 @@ export function carriedRef(slots: Slots, pools: Pools, c: CarriedPick): number |
   return poolReady(pools[c.side]) ? poolSlot0(slots, pools, c.side) : null;
 }
 
-/** The bought start as the server takes it: the player's chips, or the planner's own pick when none are set. */
+/**
+ * The bought start as the server takes it: the player's chips, else the picked base the price was typed
+ * for, else the planner's own pick, which goes without a price (nobody priced that base yet).
+ */
 export function boughtStart(slots: Slots, pools: Pools, s: StartInput): NonNullable<PlanRequest["start"]> {
-  const refs = s.carried.map((c) => carriedRef(slots, pools, c)).filter((r): r is number => r != null);
-  return { kind: "bought", carried: refs.length === 0 ? null : refs.map((ref) => ({ ref, fractured: s.fractured })), askDiv: s.askDiv };
+  const from = s.carried.length > 0 ? s : s.askDiv != null ? s.priced : null;
+  const refs = (from?.carried ?? []).map((c) => carriedRef(slots, pools, c)).filter((r): r is number => r != null);
+  if (!from || refs.length === 0) return { kind: "bought", carried: null, askDiv: null };
+  return { kind: "bought", carried: refs.map((ref) => ({ ref, fractured: from.fractured })), askDiv: s.askDiv };
+}
+
+/** The pick on the item a plan's carried mod stands for, by its exact mod; null when the item changed since. */
+function pickOf(input: PlannerInput, modIds: readonly string[]): CarriedPick | null {
+  for (const side of ["prefix", "suffix"] as const) {
+    const slot = input.slots[side].findIndex((p) => p != null && modIds.includes(p.minModId));
+    if (slot >= 0) return { kind: "slot", side, slot };
+    if (input.pools[side]?.candidates.some((p) => modIds.includes(p.minModId))) return { kind: "pool", side };
+  }
+  return null;
+}
+
+/** A result card as pricing sees it: the request it answers and the start it shows. */
+export interface PricedCard {
+  req: PlanRequest;
+  start: PlanResponse["start"];
+}
+
+/** A request without its start: the wanted item itself (toRequest builds it, so the key order is stable). */
+const itemOf = ({ start: _start, ...item }: PlanRequest): string => JSON.stringify(item);
+
+/** The picks on the item the card's base carries, or null when that base is not the one a new plan would start from. */
+function cardPicks(input: PlannerInput, { req, start }: PricedCard): readonly CarriedPick[] | null {
+  if (start.kind !== "bought" || itemOf(req) !== itemOf(toRequest(input))) return null;
+  const picks = start.carried.map((c) => pickOf(input, c.modIds)).filter((c): c is CarriedPick => c != null);
+  if (picks.length !== start.carried.length) return null;
+  const chips = input.start.mode === "bought" ? input.start.carried : [];
+  const names = (list: readonly CarriedPick[]): string => JSON.stringify(list.map((c) => modsOf(input, c)).sort());
+  const same = names(chips) === names(picks) && input.start.fractured === start.carried.some((c) => c.fractured);
+  return chips.length === 0 || same ? picks : null;
+}
+
+/**
+ * What a price typed on a result card changes: it belongs to the base that card shows, so the next plan
+ * starts from that one. Null = the item changed under the card, so its base can't be priced any more.
+ */
+export function askPatch(input: PlannerInput, card: PricedCard | null, askDiv: number | null): Partial<StartInput> | null {
+  const carried = card ? cardPicks(input, card) : null;
+  if (!carried || card?.start.kind !== "bought") return null;
+  if (askDiv == null) return NO_ASK;
+  if (input.start.mode === "bought" && input.start.carried.length > 0) return { askDiv };
+  return { askDiv, priced: { carried, fractured: card.start.carried.some((c) => c.fractured) } };
 }
 
 /** Materials + the bases bought at the player's price; null until both are known. */

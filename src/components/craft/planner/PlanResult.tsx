@@ -13,7 +13,7 @@ import { PlanSession, PLAN_SESSION_KEY } from "./PlanSession";
 import { PlanSummary } from "./PlanSummary";
 import { PlanTimeline, TimelineSkeleton } from "./PlanTimeline";
 
-type Ask = { value: number | null; onChange: (v: number | null) => void };
+type Ask = { value: number | null; onChange: ((v: number | null) => void) | null };
 
 /**
  * Everything under the input item: nothing yet, the bench being planned, the plan with its sticky
@@ -114,7 +114,7 @@ export function PlanResult({ state, stale, baseArt, onReplan, onAlternative, ask
     <div className="space-y-3">
       {stale && (
         <p className="flex flex-wrap items-center gap-2 rounded-md border border-amber-400/40 bg-amber-950/30 px-3 py-2 text-sm text-amber-200">
-          You changed the item since this plan.
+          The item or the base price changed since this plan.
           <Button size="sm" onClick={onReplan}>
             <RefreshCw aria-hidden className="h-3.5 w-3.5" /> plan it again
           </Button>

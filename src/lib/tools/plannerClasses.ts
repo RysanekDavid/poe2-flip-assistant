@@ -31,3 +31,8 @@ export const plannerClassSchema = z.enum(PLANNER_CLASSES);
 
 const ARMOUR: ReadonlySet<string> = new Set(ARMOUR_CLASSES);
 export const isArmourClass = (itemClass: string): boolean => ARMOUR.has(itemClass);
+
+const NO_ARTIFICER: ReadonlySet<string> = new Set(["Quivers", "Sceptres"]);
+/** Classes an Artificer's Orb adds a socket to: "a Martial Weapon, wand, staff or Armour" (item text, 1.0.1; it names no sceptre). */
+export const takesSocket = (itemClass: string): boolean =>
+  ARMOUR.has(itemClass) || ((WEAPON_CLASSES as readonly string[]).includes(itemClass) && !NO_ARTIFICER.has(itemClass));

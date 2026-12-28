@@ -49,7 +49,6 @@ ALLOY_ITEM_CLASSES: dict[str, frozenset[str]] = {
     "AlloyElementalPenetration1": frozenset({"gloves"}),
     "AlloyElementalSkillLimit1": frozenset({"wand"}),
     "AlloyExposureEffect1": frozenset({"focus", "staff", "wand"}),
-    "AlloyFlaskChargesPerSecond1": frozenset({"belt"}),
     "AlloyLightningDamageIgnites1": frozenset({"talisman"}),
     "AlloyLocalWardIncreasePercent1": _WARD_ARMOUR,
     "AlloyManaCostEfficiency1": frozenset({"helmet"}),
@@ -82,6 +81,7 @@ ALLOY_ITEM_CLASSES: dict[str, frozenset[str]] = {
 UNUSED_ALLOY_MOD_IDS = frozenset(
     {
         "AlloyAccuracyAttackSpeedHybrid1",  # Celestial Alloy grants the crit hybrid since 1.0.0
+        "AlloyFlaskChargesPerSecond1",  # Swift Alloy has no belt outcome since 1.0.0
         "AlloyLocalWardIncreasePercent2",
         "AlloyManaNearbyAllyAttackSpeedHybrid1",
         "AlloySpiritPresenceAreaOfEffectHybrid1",

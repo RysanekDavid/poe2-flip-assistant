@@ -15,7 +15,7 @@ import { carriedLabel } from "./plannerStartModel";
  */
 
 const MODES: ReadonlyArray<{ mode: StartMode; label: string; tip: string }> = [
-  { mode: "compare", label: "let the planner compare", tip: "Two plans side by side: from a clean base, and from a base you buy with one wanted mod already fractured (the planner picks which)." },
+  { mode: "compare", label: "let the planner compare", tip: "Two plans side by side: from a clean base, and from a base you buy with wanted mods already on it: a magic base with one or two (items of up to five mods), or a rare with one fractured (the planner picks which)." },
   { mode: "clean", label: "a clean base", tip: "Only plans that start from a plain base you craft everything on." },
   { mode: "bought", label: "a base I buy with…", tip: "You buy a base that already has the mods you pick below; the plan crafts the rest." },
 ];
@@ -116,12 +116,14 @@ function BoughtFields(props: Props) {
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Toggle checked={s.fractured} onChange={(v) => props.onChange({ fractured: v, carried: v ? s.carried.slice(0, 1) : s.carried })} label="fractured" />
-        <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
-          base price <AskField value={s.askDiv} onChange={(v) => props.onChange({ askDiv: v })} label="your price for the bought base" />
-        </span>
+        {s.carried.length > 0 && (
+          <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
+            base price <AskField value={s.askDiv} onChange={(v) => props.onChange({ askDiv: v })} label="your price for the bought base" />
+          </span>
+        )}
       </div>
       {/* the note already says what an empty pick means: the hint below would repeat it */}
-      {!s.note && <p className="text-xs text-neutral-400">{s.carried.length === 0 ? "No mod picked: the planner chooses which wanted mod the base carries fractured." : s.fractured ? "A rare base with this mod fractured." : "A magic base with just these mods (one prefix, one suffix)."}</p>}
+      {!s.note && !s.priced && <p className="text-xs text-neutral-400">{s.carried.length === 0 ? "No mod picked: the planner chooses the base, magic with wanted mods on it (items of up to five mods) or a rare with one fractured. You enter its price on the plan." : s.fractured ? "A rare base with this mod fractured." : "A magic base with just these mods (one prefix, one suffix)."}</p>}
     </div>
   );
 }
@@ -142,11 +144,13 @@ export function StartChooser(props: Props) {
         ))}
       </div>
       {s.mode === "bought" && <BoughtFields {...props} />}
-      {s.mode === "compare" && (
-        <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
-          bought base price <AskField value={s.askDiv} onChange={(v) => props.onChange({ askDiv: v })} label="your price for the bought base" />
-          <InfoTip tip="The price of a base with the planner's pick already fractured — check the trade link on the bought plan. Without it, the bought plan's total waits for the price." />
-        </span>
+      {s.priced && s.askDiv != null && (
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-300">
+          The bought plan starts from the base you priced at {s.askDiv} div.
+          <button type="button" onClick={() => props.onChange({ askDiv: null, priced: null })} className="text-sky-300 hover:underline">
+            clear, let the planner pick
+          </button>
+        </p>
       )}
     </fieldset>
   );

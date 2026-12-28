@@ -9,8 +9,8 @@ import { rows, type ClassRow, type EssenceOutcomeRow } from "./essenceRows";
  * (testEssenceTable). Bows take the one-handed values and Crossbows the two-handed ones.
  *
  * Not here: Greater Infinite (a random attribute),
- * the corrupted essences and Hysteria stay out for the reasons given in essenceOutcomes.ts. Alloys on
- * weapons and armour are not listed yet either, so an alloy-only mod is refused there.
+ * the corrupted essences other than Horror stay out for the reasons given in essenceOutcomes.ts. Alloys are
+ * in alloyOutcomesGear.ts.
  */
 
 const ONE_HANDED = ["One Hand Swords", "One Hand Maces", "Spears", "Daggers", "Bows"] as const;
@@ -99,4 +99,7 @@ const PERFECT_ROWS: readonly EssenceOutcomeRow[] = [
   ...perfect("Opulence", on(["Gloves"], "EssenceGoldDropped1", "(10-15)% increased Quantity of Gold Dropped by Slain Enemies")),
 ];
 
-export const GEAR_ESSENCE_OUTCOMES: readonly EssenceOutcomeRow[] = [...GREATER_ROWS, ...PERFECT_ROWS];
+/** The one corrupted essence a gear plan uses: no Vaal involved, it writes on a rare like a Perfect one. */
+const HORROR_ROWS: readonly EssenceOutcomeRow[] = rows("essence-of-horror", "Essence of Horror", "corrupted", "Essence", on(["Gloves", "Boots"], "EssenceLocalRuneAndSoulCoreEffect1", "60% increased effect of Socketed Augment Items"));
+
+export const GEAR_ESSENCE_OUTCOMES: readonly EssenceOutcomeRow[] = [...GREATER_ROWS, ...PERFECT_ROWS, ...HORROR_ROWS];

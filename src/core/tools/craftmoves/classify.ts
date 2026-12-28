@@ -72,6 +72,8 @@ export interface ItemState {
   openSuffixes: number | null;
   openTotal: number | null;
   slots: { crafted: number; desecrated: number; fractured: number; unrevealed: number };
+  /** Crafted mods the item may hold: one, or two with Astrid's Creativity socketed (KB §7). */
+  craftedCap: number;
   unmatched: string[];
   flags: StateFlag[];
 }
@@ -164,6 +166,11 @@ function applyBaseAllowance(state: ItemState, extra: Allowance): void {
   }
 }
 
+/** Astrid's Creativity as the item shows it once socketed: "Can have 1 additional Crafted Modifiers" (KB §7). */
+const EXTRA_CRAFTED = /^Can have (\d+) additional Crafted Modifiers?$/i;
+
+const craftedCapOf = (parsed: ParsedItem): number => parsed.mods.reduce((cap, m) => cap + Number(EXTRA_CRAFTED.exec(m.raw.trim())?.[1] ?? 0), 1);
+
 function emptyState(parsed: ParsedItem, meta: ItemMeta, itemClass: string | null, baseType: string | null): ItemState {
   const jewel = itemClass === "Jewels";
   const timeLost = jewel && /time-lost/i.test(baseType ?? parsed.baseType);
@@ -187,6 +194,7 @@ function emptyState(parsed: ParsedItem, meta: ItemMeta, itemClass: string | null
     openSuffixes: null,
     openTotal: null,
     slots: { crafted: 0, desecrated: 0, fractured: 0, unrevealed: 0 },
+    craftedCap: craftedCapOf(parsed),
     unmatched: [],
     flags: [],
   };

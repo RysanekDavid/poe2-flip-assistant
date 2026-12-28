@@ -1,5 +1,5 @@
 import type { ClaimVerdict } from "../../../lib/claim";
-import { isArmourClass, PLANNER_CLASSES } from "../../../lib/tools/plannerClasses";
+import { isArmourClass, PLANNER_CLASSES, takesSocket } from "../../../lib/tools/plannerClasses";
 import { comboFor, type AffixSide, type CatalogCombo, type CraftCatalog } from "../craftmoves/catalog";
 import { baseAllowance, catalystQualityCap } from "../craftmoves/classify";
 import { CATALYSTS } from "./catalystTags";
@@ -175,7 +175,11 @@ function pairIssues(targets: readonly ResolvedTarget[]): FeasibilityIssue[] {
 export function slotIssues(base: BaseInfo, targets: readonly ResolvedTarget[]): FeasibilityIssue[] {
   const out: FeasibilityIssue[] = [];
   const crafted = targets.filter((t) => t.source === "essence");
-  if (crafted.length > 1) out.push({ severity: "impossible", rule: "one-crafted", message: "two essence- or alloy-only mods: one crafted mod per item — a second needs Astrid's Creativity, which this planner does not plan", grade: "vp", source: SRC.crafted, target: crafted[1]!.idx });
+  const craftedMax = takesSocket(base.itemClass) ? 2 : 1;
+  if (crafted.length > craftedMax) {
+    const limit = craftedMax === 2 ? "an item holds one crafted mod, two with Astrid's Creativity" : "one crafted mod per item, and Astrid's Creativity (a second one) needs a socket this item can't have";
+    out.push({ severity: "impossible", rule: "one-crafted", message: `${crafted.length} essence- or alloy-only mods: ${limit}`, grade: "vp", source: SRC.crafted, target: crafted[craftedMax]!.idx });
+  }
   const desecrated = targets.filter((t) => t.source === "desecrated");
   if (desecrated.length > 1) out.push({ severity: "impossible", rule: "one-desecrated", message: "two desecrated mods: one per item — only Omen of Putrefaction exceeds it, and it corrupts the item (not planned)", grade: "vp", source: SRC.desecration, target: desecrated[1]!.idx });
   const fractured = targets.filter((t) => t.fractured);

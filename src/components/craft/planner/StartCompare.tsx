@@ -5,6 +5,7 @@ import type { BandView, PlanResponse, PlanRequest } from "../../../lib/tools/cra
 import { fmtDivOrEx, fmtDivOrExRange } from "../../../lib/format";
 import { BuyLink } from "./BuyLink";
 import { usePlan, type PlanState } from "./plannerClient";
+import { BOUGHT_BASE_LIMIT } from "../../../lib/tools/craftPlannerContractStart";
 import { carriedText, cheaperPlan, totalWithBase } from "./plannerStartModel";
 import { AskField } from "./StartChooser";
 
@@ -52,11 +53,11 @@ interface CardProps {
   active: boolean;
   cheaper: boolean;
   askDiv: number | null;
-  onAsk: (v: number | null) => void;
+  onAsk: ((v: number | null) => void) | null;
   onPick: () => void;
 }
 
-function BoughtLines({ plan, askDiv, onAsk }: { plan: PlanResponse; askDiv: number | null; onAsk: (v: number | null) => void }) {
+function BoughtLines({ plan, askDiv, onAsk }: { plan: PlanResponse; askDiv: number | null; onAsk: ((v: number | null) => void) | null }) {
   if (plan.start.kind !== "bought") return null;
   const ex = plan.exaltPerDivine ?? 0;
   const buys = plan.start.buys.point;
@@ -67,9 +68,15 @@ function BoughtLines({ plan, askDiv, onAsk }: { plan: PlanResponse; askDiv: numb
       </p>
       <p className="flex flex-wrap items-center gap-1.5">
         materials {plan.totals.div ? `≈ ${fmtDivOrEx(plan.totals.div.point, ex)}` : "not priced yet"} + base
-        <AskField value={askDiv} onChange={onAsk} label="your price for the bought base" />
-        {buys > 1.0001 && <span className="text-neutral-400">× {buys.toFixed(1)} bases</span>}
+        {onAsk ? <AskField value={askDiv} onChange={onAsk} label="your price for the bought base" /> : <span className="text-amber-200">(the item changed: plan it again to price its base)</span>}
+        {buys > 1.0001 && <span className="text-neutral-400">× {buys.toFixed(1)} bases (a miss means buying the next one)</span>}
+        {buys > BOUGHT_BASE_LIMIT && <span className="text-amber-200">that many matching bases may not be on sale</span>}
       </p>
+      {askDiv == null && plan.start.assumedDiv != null && (
+        <p className="text-neutral-400">
+          Our guess for this base: {fmtDivOrEx(plan.start.assumedDiv, ex)} each{buys > 1.0001 ? `, about ${fmtDivOrEx(plan.start.assumedDiv * buys, ex)} for all of them` : ""}. Check the trade link, enter the real price and press Plan it again.
+        </p>
+      )}
       <BuyLink plan={plan} />
     </div>
   );
@@ -115,7 +122,7 @@ interface Props {
   view: PlanView;
   onView: (v: PlanView) => void;
   askDiv: number | null;
-  onAsk: (v: number | null) => void;
+  onAsk: ((v: number | null) => void) | null;
 }
 
 export function StartCompare({ primary, bought, view, onView, askDiv, onAsk }: Props) {

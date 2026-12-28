@@ -1,6 +1,8 @@
+import { BOUGHT_BASE_LIMIT } from "../../../lib/tools/craftPlannerContractStart";
 import { edgesFrom } from "./methods";
 import { startMoves } from "./methodsStart";
-import { blend, excessBaseCost, moveSpend, startSpend, type RankSpend } from "./rank";
+import { blend, excessBaseCost, moveSpend, startSpend, WHITE_BASE_LIMIT, type RankSpend } from "./rank";
+import { purchaseRankDiv } from "./purchaseRank";
 import { allMet, stateKey } from "./state";
 import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
 
@@ -10,7 +12,7 @@ import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
  * model, deterministic and explainable: equal-cost plans are broken by the method order list.
  * Cost = expected Divine (point) + λ·(dear end − point); a fracture (or any can't-repair step)
  * restarts the plan on a new base, so its edge divides the point by p and the dear end by p's low
- * end. White bases past WHITE_BASE_LIMIT add a penalty on top. Both only grow along a path, so the
+ * end. White bases past WHITE_BASE_LIMIT (bought ones past BOUGHT_BASE_LIMIT) add a penalty on top. Both only grow along a path, so the
  * search ends; but only the cheapest path per state is kept, by the blended cost, and a later restart
  * weighs the dear end and the base count more — so before a restart it can miss a slightly cheaper plan.
  */
@@ -79,7 +81,7 @@ interface Exact extends Rank {
   path: PathLink;
   /** What the path costs so far, without the excess-base penalty that `g` adds. */
   spend: RankSpend;
-  /** White bases the path uses on average (0 for a bought start: its bases are priced). */
+  /** Bases the path uses on average, white or bought (each kind has its own limit). */
   bases: number;
 }
 
@@ -104,15 +106,15 @@ export type EdgeMode = "lazy" | "eager";
 
 type Progress = Pick<Exact, "g" | "spend" | "bases">;
 
-const progress = (spend: RankSpend, bases: number): Progress => ({ g: blend(spend) + excessBaseCost(bases), spend, bases });
+const progress = (spend: RankSpend, bases: number, ctx: PlanCtx): Progress => ({ g: blend(spend) + excessBaseCost(bases, ctx.start.kind === "bought" ? BOUGHT_BASE_LIMIT : WHITE_BASE_LIMIT), spend, bases });
 
 /** Cost and white-base count after a move. A restart scales each end by its own end of the odds, exactly as the shown totals do (unroll.ts). */
 function advance(from: Exact, move: Move, ctx: PlanCtx): Progress {
-  const bases = from.bases + (from.bases > 0 ? (move.bases?.point ?? 0) : 0);
+  const bases = from.bases + (move.bases?.point ?? 0);
   const cost = moveSpend(move, ctx);
   const p = move.restartP ?? 1;
   const pLow = move.restartP == null ? 1 : (move.odds.low ?? p);
-  return progress({ point: (from.spend.point + cost.point) / p, high: (from.spend.high + cost.high) / pLow }, bases / p);
+  return progress({ point: (from.spend.point + cost.point) / p, high: (from.spend.high + cost.high) / pLow }, bases / p, ctx);
 }
 
 const sigOf = (sig: string, order: number, methodId: string): string => `${sig}${String(order).padStart(3, "0")}:${methodId}|`;
@@ -172,8 +174,11 @@ function unwind(link: PathLink): Move[] {
   return out.reverse();
 }
 
+/** Only a base the planner chose needs the stand-in: one the player described is the only candidate. */
+const purchaseOf = (move: Move, ctx: PlanCtx): number => (move.bought && ctx.start.kind === "bought" && ctx.start.carried == null ? purchaseRankDiv(ctx, move.bought) : 0);
+
 function child(parent: Exact | null, move: Move, order: number, rank: Omit<Rank, "g">, ctx: PlanCtx): Exact {
-  const at = parent ? advance(parent, move, ctx) : progress(startSpend(move, ctx), ctx.start.kind === "clean" ? 1 : 0);
+  const at = parent ? advance(parent, move, ctx) : progress(startSpend(move, ctx, purchaseOf(move, ctx)), 1, ctx);
   return { kind: "exact", state: move.next, key: stateKey(move.next), ...at, sig: rank.sig, born: rank.born, slot: rank.slot, path: { move, order, prev: parent?.path ?? null } };
 }
 

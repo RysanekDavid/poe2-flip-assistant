@@ -132,7 +132,7 @@ function testAutoPickKeepsFracture(cat: CraftCatalog): void {
   for (const req of [FRACTURED_T1RES_RING, FRACTURE_PLUS3_AMULET]) {
     const ctx = ctxOf(cat, { ...req, start: { kind: "bought", carried: null, askDiv: null } });
     const want = ctx.targets.filter((t) => t.fractured).map((t) => t.idx);
-    const refs = startMoves(ctx).flatMap((m) => m.bought?.carried.map((c) => c.ref) ?? []);
+    const refs = startMoves(ctx).flatMap((m) => m.bought?.carried.filter((c) => c.fractured).map((c) => c.ref) ?? []);
     assert.ok(refs.length > 0, `${req.base}: a bought start is offered`);
     assert.deepEqual([...new Set(refs)], want, `${req.base}: only the mod that must be fractured is bought fractured`);
   }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PlannerCatalog, PlannerPool } from "../../../lib/tools/craftPlannerContract";
 import { carryQuality, emptySlots, findFamily, NO_POOLS, refitSlots, type ItemClass, type PlannerInput, type Pools, type Side, type SidePool, type SlotPick, type StartInput } from "./plannerModel";
-import { DEFAULT_START, poolFromSide, withPool, withSlots } from "./plannerStartModel";
+import { DEFAULT_START, keepAsk, poolFromSide, withPool, withSlots } from "./plannerStartModel";
 
 /** The input item's state: base, item level, the slot picks, the mod pools and the plan options. */
 
@@ -91,7 +91,9 @@ function rebase(cur: PlannerInput, caps: { p: number; s: number }): PlannerInput
 }
 
 export function usePlannerInput(catalog: PlannerCatalog) {
-  const [input, setInput] = useState<PlannerInput>(() => initial(catalog));
+  const [input, setRaw] = useState<PlannerInput>(() => initial(catalog));
+  // every edit goes through here, so a typed base price can never outlive the base it was typed for
+  const setInput = useCallback((edit: (cur: PlannerInput) => PlannerInput) => setRaw((cur) => keepAsk(cur, edit(cur))), []);
   const pickBase = useCallback(
     (itemClass: ItemClass, base: string) =>
       setInput((cur) => {
@@ -104,13 +106,13 @@ export function usePlannerInput(catalog: PlannerCatalog) {
   );
   const setSlot = useCallback(
     (side: Side, i: number, value: SlotPick | null) => setInput((cur) => withSlots(cur, { ...cur.slots, [side]: cur.slots[side].map((x, k) => (k === i ? value : x)) })),
-    [],
+    [setInput],
   );
-  const setIlvl = useCallback((ilvl: number) => setInput((cur) => ({ ...cur, ilvl })), []);
-  const setSlots = useCallback((slots: PlannerInput["slots"]) => setInput((cur) => withSlots(cur, slots)), []);
-  const setOptions = useCallback((patch: Partial<Pick<PlannerInput, "includeUnverified" | "quality">>) => setInput((cur) => ({ ...cur, ...patch })), []);
+  const setIlvl = useCallback((ilvl: number) => setInput((cur) => ({ ...cur, ilvl })), [setInput]);
+  const setSlots = useCallback((slots: PlannerInput["slots"]) => setInput((cur) => withSlots(cur, slots)), [setInput]);
+  const setOptions = useCallback((patch: Partial<Pick<PlannerInput, "includeUnverified" | "quality">>) => setInput((cur) => ({ ...cur, ...patch })), [setInput]);
   // the player touching the start answers the note
-  const setStart = useCallback((patch: Partial<StartInput>) => setInput((cur) => ({ ...cur, start: { ...cur.start, note: null, ...patch } })), []);
+  const setStart = useCallback((patch: Partial<StartInput>) => setInput((cur) => ({ ...cur, start: { ...cur.start, note: null, ...patch } })), [setInput]);
   const setPool = useCallback(
     (side: Side, pool: SidePool | "from-side" | null) =>
       setInput((cur) => withPool(cur, side, pool === "from-side" ? poolFromSide(cur.slots, side) : pool, capOf(capsOf(catalog, cur.itemClass, cur.base), side))),

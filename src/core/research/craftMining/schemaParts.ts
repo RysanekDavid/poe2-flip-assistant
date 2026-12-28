@@ -35,6 +35,7 @@ export const PLANNER_METHOD_IDS = [
   "breach-quality",
   "catalyse-finish",
   "essence-greater",
+  "second-crafted-slot",
   "essence-perfect",
   "alloy",
   "desecrate",

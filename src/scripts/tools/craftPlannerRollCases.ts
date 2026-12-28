@@ -71,16 +71,21 @@ function testSlamOnceGate(cat: CraftCatalog): void {
   assert.ok(count(at(), rare("explicit")) > 0, "a cheap clean item: one slam, or the next base");
   assert.equal(count(at(), rare("fractured")), 0, "never throw away a base the plan fractured itself");
   assert.ok(count(at({ kind: "bought", carried: null, askDiv: 2 }), rare("fractured")) > 0, "a bought fractured base has a price to weigh");
-  assert.equal(count(at({ kind: "bought", carried: null, askDiv: null }), rare("explicit")), 0, "no advice to throw away a base of unknown price");
+  assert.equal(count(at({ kind: "bought", carried: [{ ref: 1, fractured: false }], askDiv: null }), rare("explicit")), 0, "no advice to throw away the player's own base of unknown price");
+  assert.equal(count(at({ kind: "bought", carried: null, askDiv: null }), rare("fractured")), 0, "nor a fractured rare nobody priced");
+  assert.ok(count(at({ kind: "bought", carried: null, askDiv: null }), rare("explicit")) > 0, "a magic base the planner picked is replaceable at the price it assumed (assumedDiv)");
   const move = offered(at(), rare("explicit"), /^slam-once-prefix-exalt$/)[0]!;
   assert.ok(near(move.restartP!, move.odds.point!) && qty(move, "exalted") === 1, "one Exalt, a miss restarts");
 }
 
 /** A restart divides the dear end by the low end of the odds: a one-try step only wins when the shown totals agree. */
 function testRestartRisk(cat: CraftCatalog): void {
-  const boots = request("Boots", "Studded Sandals", [target("StunThreshold", "suffix", "StunThreshold4"), target("ItemFoundRarityIncrease", "suffix", "ItemFoundRarityIncrease3"), target("Intelligence", "suffix", "Intelligence5")], { kind: "bought", carried: null, askDiv: 1 });
+  const boots = request("Boots", "Studded Sandals", [target("StunThreshold", "suffix", "StunThreshold4"), target("ItemFoundRarityIncrease", "suffix", "ItemFoundRarityIncrease3"), target("Intelligence", "suffix", "Intelligence5")], { kind: "bought", carried: [{ ref: 1, fractured: true }], askDiv: 1 });
   const p = planOf(cat, { ...boots, ilvl: 82 });
   assert.ok(!p.steps.some((s) => s.method.startsWith("slam-once")), `the repaired slam is cheaper with bases and risk counted: ${p.steps.map((s) => s.method).join(", ")}`);
+  const own = planOf(cat, { ...boots, ilvl: 82, start: { kind: "bought", carried: null, askDiv: 1 } });
+  assert.ok(own.start.kind === "bought" && own.start.rarity === "Magic" && own.steps.some((x) => x.method.startsWith("slam-once")), "left to choose at the same price, it buys magic bases and starts over on a miss");
+  assert.ok(own.totalsWithBase!.div!.point < p.totalsWithBase!.div!.point && own.totalsWithBase!.div!.high < p.totalsWithBase!.div!.high, "because every base included that is cheaper, in the bad case too");
 }
 
 /** A clean start may buy a rare for its fractured mod: nobody gave its price, so no step may throw it away. */

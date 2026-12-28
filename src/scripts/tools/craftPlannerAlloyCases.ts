@@ -24,12 +24,52 @@ const methods = (p: PlanResponse): string => p.steps.map((s) => s.method).join("
 /** poe2db prints each alloy mod's side; the catalog (RePoE Alloy*) must agree. */
 const POE2DB_SIDE: Record<string, "prefix" | "suffix"> = {
   AlloyAttackSpeedRing1: "suffix",
-  AlloyFlaskChargesPerSecond1: "suffix",
   AlloyMaximumRunicWard1: "prefix",
   AlloyMaximumRunicWardPercent1: "prefix",
   AlloyRunicWardRechargeRate1: "prefix",
   AlloyRecoverRunicWardOnCharmUse1: "prefix",
   AlloyEffectOfResistanceMods1: "prefix",
+  AlloyAttackSpeedIfMissingWardRecently1: "suffix",
+  AlloyReducedSlowPotency1: "suffix",
+  AlloySkillEffectDuration1: "suffix",
+  AlloyDamagingAilmentDuration1: "suffix",
+  AlloyArchonDuration1: "suffix",
+  AlloyRemnantPickupRange1: "suffix",
+  AlloyPresenceAreaOfEffect1: "suffix",
+  AlloyTemporaryMinionSkillLimit1: "suffix",
+  AlloySpellAreaOfEffect1: "suffix",
+  AlloyAttackAreaOfEffect1: "suffix",
+  AlloySpiritOnBoots1: "suffix",
+  AlloyChanceToChain1: "suffix",
+  AlloyMaximumElementalInfusions1: "suffix",
+  AlloyAilmentMagnitude1: "suffix",
+  AlloyExposureEffect1: "suffix",
+  AlloyMinionDamagingAilmentMagnitude1: "suffix",
+  AlloyMaximumRunicWardWeapon1: "suffix",
+  AlloyRunicWardOnBlock1: "suffix",
+  AlloyEffectOfSocketedAugments1: "suffix",
+  AlloyCastSpeedGloves1: "suffix",
+  AlloyTotemPlacementSpeed1: "suffix",
+  AlloyNaturesArchon1: "suffix",
+  AlloyElementalSkillLimit1: "suffix",
+  AlloyPuppeteerStacks1: "suffix",
+  AlloyBallistaLimit1: "suffix",
+  AlloyMarkEffect: "suffix",
+  AlloyRetainGlory1: "suffix",
+  AlloyBellLimit1: "suffix",
+  AlloyMeleeStrikeRange1: "suffix",
+  AlloyLightningDamageIgnites1: "suffix",
+  AlloyCastSpeedDamageAsExtraColdHybrid1: "suffix",
+  AlloyCastSpeedDamageAsExtraColdHybridOneHand1: "suffix",
+  AlloyAttributeIncreasedLocalPhysicalDamageHybrid1: "suffix",
+  AlloyDamageAsExtraFireTwoHandWhileMissingRunicWard1: "prefix",
+  AlloyDamageAsExtraFireWhileMissingRunicWard1: "prefix",
+  AlloyPuppetMasterChance1: "prefix",
+  AlloySpellLevelManaHybrid1: "prefix",
+  AlloyAccuracyCritChanceHybrid1: "prefix",
+  AlloyManaCostEfficiency1: "prefix",
+  AlloyElementalPenetration1: "prefix",
+  AlloyLocalWardIncreasePercent1: "prefix",
 };
 
 const SWIFT_RING = target("IncreasedAttackSpeedNoCastSpeed", "suffix", "AlloyAttackSpeedRing1");
@@ -42,7 +82,7 @@ function testAlloyTable(cat: CraftCatalog): void {
     assert.equal(mod.side, POE2DB_SIDE[r.modId], `${r.modId} side vs poe2db`);
     assert.equal(mod.text, r.poe2dbText, `${r.essenceId} ${r.itemClass}: catalog text = poe2db text`);
     assert.equal(r.tier, "alloy");
-    assert.match(r.source, /^https:\/\/poe2db\.tw\/us\/[A-Za-z]+_Alloy$/);
+    assert.match(r.source, /^https:\/\/poe2db\.tw\/us\/[A-Za-z_]+_Alloy$/);
     assert.equal(isRmtUrl(r.source), false);
     assert.ok(ALL_MATERIALS.some((m) => m.id === r.essenceId && m.group === "currency"), `${r.essenceId} is a priced currency material`);
   }

@@ -15,11 +15,15 @@ import type { Band, Estimate, Method, Move, PlanAffix, PlanCtx, PlanState, Resol
 
 /**
  * May a miss throw this item away? Only when what it throws away is known: a bought base needs its
- * price (a white one has a ranking stand-in, rank.ts). A fractured mod on a clean start was either paid
- * for on the way or came with a rare bought for it, whose price nobody gave: that one is repaired.
+ * price; a white one, and a magic one the planner picked itself, have a ranking stand-in (rank.ts,
+ * purchaseRank.ts). A fractured mod was either paid for on the way or came with a rare bought for it,
+ * whose price nobody gave: that one is repaired.
  */
-export const mayStartOver = (ctx: PlanCtx, state: PlanState): boolean =>
-  ctx.start.kind === "clean" ? !hasKind(state, "fractured") : ctx.start.askDiv != null;
+export function mayStartOver(ctx: PlanCtx, state: PlanState): boolean {
+  if (ctx.start.kind === "bought" && ctx.start.askDiv != null) return true;
+  if (ctx.start.kind === "bought" && ctx.start.carried != null) return false;
+  return !hasKind(state, "fractured");
+}
 
 /**
  * Another wanted mod landing instead counts as a miss in the odds (this step's plan goes on with `label`),
