@@ -138,10 +138,18 @@ function pickOf(input: PlannerInput, modIds: readonly string[]): CarriedPick | n
   return null;
 }
 
+/** A result card as pricing sees it: the request it answers and the start it shows. */
+export interface PricedCard {
+  req: PlanRequest;
+  start: PlanResponse["start"];
+}
+
+/** A request without its start: the wanted item itself (toRequest builds it, so the key order is stable). */
+const itemOf = ({ start: _start, ...item }: PlanRequest): string => JSON.stringify(item);
+
 /** The picks on the item the card's base carries, or null when that base is not the one a new plan would start from. */
-function cardPicks(input: PlannerInput, plan: Pick<PlanResponse, "start" | "base">): readonly CarriedPick[] | null {
-  const { start, base } = plan;
-  if (start.kind !== "bought" || base.itemClass !== input.itemClass || base.name !== input.base || base.ilvl !== input.ilvl) return null;
+function cardPicks(input: PlannerInput, { req, start }: PricedCard): readonly CarriedPick[] | null {
+  if (start.kind !== "bought" || itemOf(req) !== itemOf(toRequest(input))) return null;
   const picks = start.carried.map((c) => pickOf(input, c.modIds)).filter((c): c is CarriedPick => c != null);
   if (picks.length !== start.carried.length) return null;
   const chips = input.start.mode === "bought" ? input.start.carried : [];
@@ -154,12 +162,12 @@ function cardPicks(input: PlannerInput, plan: Pick<PlanResponse, "start" | "base
  * What a price typed on a result card changes: it belongs to the base that card shows, so the next plan
  * starts from that one. Null = the item changed under the card, so its base can't be priced any more.
  */
-export function askPatch(input: PlannerInput, plan: Pick<PlanResponse, "start" | "base"> | null, askDiv: number | null): Partial<StartInput> | null {
-  const carried = plan ? cardPicks(input, plan) : null;
-  if (!carried || plan?.start.kind !== "bought") return null;
+export function askPatch(input: PlannerInput, card: PricedCard | null, askDiv: number | null): Partial<StartInput> | null {
+  const carried = card ? cardPicks(input, card) : null;
+  if (!carried || card?.start.kind !== "bought") return null;
   if (askDiv == null) return NO_ASK;
   if (input.start.mode === "bought" && input.start.carried.length > 0) return { askDiv };
-  return { askDiv, priced: { carried, fractured: plan.start.carried.some((c) => c.fractured) } };
+  return { askDiv, priced: { carried, fractured: card.start.carried.some((c) => c.fractured) } };
 }
 
 /** Materials + the bases bought at the player's price; null until both are known. */

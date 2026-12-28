@@ -2,7 +2,7 @@
  * each start mode, pool slots and their request indices, pool mode on/off, the live check with pools,
  * the bought base's total and its trade-search body. Imported by testPlannerUi.ts. */
 import assert from "node:assert/strict";
-import { liveCheck, NO_POOLS, type PlannerInput, type SlotPick } from "../../components/craft/planner/plannerModel";
+import { liveCheck, NO_POOLS, toRequest, type PlannerInput, type SlotPick } from "../../components/craft/planner/plannerModel";
 import { withAlternative } from "../../components/craft/planner/alternativesModel";
 import {
   askPatch,
@@ -126,8 +126,7 @@ function testCheaperBadge(): void {
 /** A price typed for one base must never reach the server as the price of another. */
 function testAskBelongsToItsBase(): void {
   const input = ring();
-  const base = { name: input.base, itemClass: input.itemClass, ilvl: input.ilvl };
-  const card = (modIds: string[], fractured: boolean, on = base) => ({ base: on, start: { kind: "bought" as const, rarity: "Magic" as const, carried: [{ ref: 0, fractured, modIds, text: "…" }], askDiv: null, assumedDiv: 1, buys: { point: 9, low: 9, high: 9 } } });
+  const card = (modIds: string[], fractured: boolean, on = input) => ({ req: toRequest(on), start: { kind: "bought" as const, rarity: "Magic" as const, carried: [{ ref: 0, fractured, modIds, text: "…" }], askDiv: null, assumedDiv: 1, buys: { point: 9, low: 9, high: 9 } } });
   const fire = card([FIRE.minModId], false);
   const edit = (cur: PlannerInput, patch: Partial<PlannerInput>): PlannerInput => keepAsk(cur, { ...cur, ...patch });
   const type = (cur: PlannerInput, on: ReturnType<typeof card>, v: number | null): PlannerInput => edit(cur, { start: { ...cur.start, ...askPatch(cur, on, v) } });
@@ -150,15 +149,42 @@ function testAskBelongsToItsBase(): void {
   ];
   for (const [what, patch] of others) assert.deepEqual(ask(edit(priced, patch)), [null, null], `${what}: its price goes`);
 
-  const stale = [card(["GoneMod1"], false), card([FIRE.minModId], false, { ...base, name: "Gold Ring" }), card([FIRE.minModId], false, { ...base, ilvl: 70 })];
+  const stale = [card(["GoneMod1"], false), card([FIRE.minModId], false, { ...input, base: "Gold Ring" }), card([FIRE.minModId], false, { ...input, ilvl: 70 }), card([FIRE.minModId], false, { ...input, ...prefixes([{ ...COLD, fractured: true }, FIRE, null]) })];
   for (const c of stale) assert.equal(askPatch(input, c, 2), null, "a card of another item can't be priced");
+
+  const any = (candidates: SlotPick[]) => withPool(input, "prefix", { candidates, need: 1 }, 3);
+  const [two, three] = [any([COLD, FIRE]), any([COLD, FIRE, LIGHT])];
+  const pool = (on: PlannerInput) => card([COLD.minModId, FIRE.minModId], true, on);
+  assert.equal(askPatch(two, pool(two), 3)?.askDiv, 3, "a pool's own card takes the price");
+  assert.equal(askPatch(three, pool(two), 3), null, "a wider pool is another base");
+  assert.equal(askPatch(two, fire, 3), null, "a single mod turned into a pool too");
+  assert.equal(askPatch(input, pool(two), 3), null, "and a pool turned back into a single mod");
+}
+
+/** A cheaper-variant chip re-plans at once: the request it sends and the input it saves must agree on the price. */
+function testAskThroughAlternative(): void {
+  const mustFracture = { ...COLD, fractured: true };
+  const base = ring();
+  const input: PlannerInput = { ...base, slots: { ...base.slots, prefix: [mustFracture, FIRE, null] }, start: { ...DEFAULT_START, askDiv: 3, priced: { carried: [{ kind: "slot", side: "prefix", slot: 1 }], fractured: false } } };
+  const lower = "AddedColdDamage6";
+  const text = "Adds # to # Cold damage to Attacks";
+  const alt: AlternativeView = {
+    changes: [{ kind: "relax", target: 0, side: "prefix", family: COLD.family, from: { modId: COLD.minModId, text, level: 60, k: 7, n: 9 }, to: { modId: lower, text, level: 50, k: 6, n: 9 } }],
+    targets: toRequest({ ...input, slots: { ...input.slots, prefix: [{ ...mustFracture, minModId: lower }, FIRE, null] } }).targets,
+    totals: { div: null, basis: "estimate" },
+    impractical: false,
+  };
+  const next = withAlternative(input, alt);
+  const saved = keepAsk(input, withSlots(input, next.slots));
+  assert.deepEqual(requestsFor(next), requestsFor(saved), "sent = saved");
+  assert.equal(next.start.askDiv, null);
 }
 
 /** The same with the player's own chips. */
 function testAskWithChips(): void {
   const chip = (side: "prefix" | "suffix", slot: number) => ({ kind: "slot" as const, side, slot });
   const input = ring({ start: { ...DEFAULT_START, mode: "bought", fractured: true, carried: [chip("prefix", 1)], askDiv: 3 } });
-  const card = { base: { name: input.base, itemClass: input.itemClass, ilvl: input.ilvl }, start: { kind: "bought" as const, rarity: "Rare" as const, carried: [{ ref: 1, fractured: true, modIds: [FIRE.minModId], text: "…" }], askDiv: 3, assumedDiv: null, buys: { point: 1, low: 1, high: 1 } } };
+  const card = { req: toRequest(input), start: { kind: "bought" as const, rarity: "Rare" as const, carried: [{ ref: 1, fractured: true, modIds: [FIRE.minModId], text: "…" }], askDiv: 3, assumedDiv: null, buys: { point: 1, low: 1, high: 1 } } };
   assert.deepEqual(askPatch(input, card, 5), { askDiv: 5 }, "the card shows the chips' base");
   const switched = keepAsk(input, { ...input, start: { ...input.start, carried: [chip("prefix", 0)] } });
   assert.equal(switched.start.askDiv, null, "another chip is another base");
@@ -173,6 +199,7 @@ function testAskWithChips(): void {
 export function runStartUiCases(): void {
   testAskBelongsToItsBase();
   testAskWithChips();
+  testAskThroughAlternative();
   testStaleCarried();
   testCheaperBadge();
   testNames();

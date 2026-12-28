@@ -146,10 +146,10 @@ function Picker({ b }: { b: BuilderState }) {
 
 function Results({ b }: { b: BuilderState }) {
   const card = b.plans.bought.kind === "idle" ? b.plans.primary : b.plans.bought;
-  const plan = card.kind === "plan" ? card.data : null;
-  const askable = askPatch(b.input, plan, null) != null;
+  const priceable = card.kind === "plan" ? { req: card.req, start: card.data.start } : null;
+  const askable = askPatch(b.input, priceable, null) != null;
   const onAsk = (v: number | null) => {
-    const patch = askPatch(b.input, plan, v);
+    const patch = askPatch(b.input, priceable, v);
     if (patch) b.setStart(patch);
   };
   const ask = { value: askable ? b.input.start.askDiv : null, onChange: askable ? onAsk : null };
