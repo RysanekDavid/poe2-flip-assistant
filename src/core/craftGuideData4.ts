@@ -70,11 +70,11 @@ function vileRobeGuide(headline: RobeHeadline): CraftGuide {
   const isSpirit = headline === "spirit";
   const buy = isSpirit ? "50+ Spirit" : "T1 flat ES (+91–96, so the robe is ilvl 79+)";
   return {
-    goal: `Rare Vile Robe: ${isSpirit ? "50+ Spirit" : "T1 flat ES"} + the essence's %ES + two resistances + a desecrated prefix. 10–15 ex in → 2–4 div typical.`,
-    shopping: `MAGIC Vile Robe (drop level 65, 171 base ES; RePoE) with ${buy}, ~10–15 ex. The compilation calls it "Veil Robe" — the base is Vile Robe.`,
+    goal: `Rare Vile Robe: ${isSpirit ? "50+ Spirit" : "T1 flat ES"} + the essence's %ES + two resistances + a desecrated prefix.`,
+    shopping: `MAGIC Vile Robe (drop level 65, 171 base ES; RePoE) with ${buy}. The compilation calls it "Veil Robe" — the base is Vile Robe.`,
     marketCheck: "Price finished rare Vile Robes with the same headline + 60%+ resistances. The Codex summary puts sales at 2–4 div; the compilation says 2–8.",
     phases: [...robeOpeningPhases(isSpirit ? "Spirit" : "T1 flat ES"), ...robeFinishPhases(headline)],
-    brick: "No real brick: every step adds value to a 10–15 ex base. The spread is how many resistances land and how good the desecrated prefix is.",
+    brick: "No real brick: every step adds value to the base. The spread is how many resistances land and how good the desecrated prefix is.",
   };
 }
 
@@ -103,7 +103,7 @@ function robeFinishPhases(headline: RobeHeadline): GuidePhase[] {
       steps: [
         {
           do: "Two Artificer's Orbs + Greater Iron Runes, Armourer's Scraps to 20% quality, then list.",
-          why: "More ES on the tooltip buyers filter on. The Codex summary corrupts with a Vaal only after profit is locked in — skip it on a flip.",
+          why: "More ES on the tooltip buyers filter on. The Codex summary corrupts with a Vaal only as a last gamble — skip it on an item you mean to sell.",
           mats: [MATS.artificers, MATS.scrap],
         },
       ],
@@ -115,7 +115,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
   helmet_tiara_es: {
     goal: "Rare Ancestral Tiara: T1 flat ES + the essence's (68–79)% ES + a desecrated hybrid %ES/Life + resistances. 300+ ES caster helmet.",
     shopping:
-      "WHITE (normal) Ancestral Tiara — drop level 80, 109 base ES (RePoE), the base the Forge of Exiles write-up names. Kamasan Tiara (drop 75, 103 ES) works only at ilvl 78+ (the hybrid's T1 is modifier level 78). ~1 ex each; buy 3–5, the first gate is per base.",
+      "WHITE (normal) Ancestral Tiara — drop level 80, 109 base ES (RePoE), the base the Forge of Exiles write-up names. Kamasan Tiara (drop 75, 103 ES) works only at ilvl 78+ (the hybrid's T1 is modifier level 78). Buy 3–5, the first gate is per base.",
     marketCheck:
       "Price finished 300+ ES Tiaras with resistances before buying bases. The expensive items (Perfect Exalt, omens) only go on bases that already passed the flat-ES gate.",
     phases: [
@@ -189,16 +189,16 @@ export const GUIDES_4: Record<string, CraftGuide> = {
       },
     ],
     brick:
-      "The flat-ES gate is the only real loss: a white base (~1 ex) plus a Perfect Transmute (and maybe an Aug). After the essence every step adds value; a missed hybrid still sells as a T1-flat ES helmet.",
+      "The flat-ES gate is the only real loss: a white base plus a Perfect Transmute (and maybe an Aug). After the essence every step adds value; a missed hybrid is still a T1-flat ES helmet.",
   },
 
   armour_vile_robe_spirit: vileRobeGuide("spirit"),
   armour_vile_robe_es: vileRobeGuide("es"),
 
   quiver_putrefaction: {
-    goal: "Corrupted 6-mod rare quiver: Damage with Bow Skills + bow-attack suffixes. 1–2 ex base → 2–12 div per the compilation.",
+    goal: "Corrupted 6-mod rare quiver: Damage with Bow Skills + bow-attack suffixes.",
     shopping:
-      "Cheapest RARE quiver, ilvl 81+ — Damage with Bow Skills' T1 (41–45%) is modifier level 81 (RePoE). The compilation names 'Citadel or Prime Quiver'; neither exists in the 0.5.5b base list — the closest is Primed Quiver ((7–10)% increased Attack Speed implicit). Visceral (crit chance) and Penetrating (pierce) are the other endgame implicits. Prefer a 6-mod rare (same 1–2 ex). Not corrupted, not desecrated.",
+      "Cheapest RARE quiver, ilvl 81+ — Damage with Bow Skills' T1 (41–45%) is modifier level 81 (RePoE). The compilation names 'Citadel or Prime Quiver'; neither exists in the 0.5.5b base list — the closest is Primed Quiver ((7–10)% increased Attack Speed implicit). Visceral (crit chance) and Penetrating (pierce) are the other endgame implicits. Prefer a 6-mod rare. Not corrupted, not desecrated.",
     marketCheck: "~4 ex omen + ~1 ex Jawbone + a 1–2 ex base per try (compilation). Price corrupted quivers with 36%+ bow damage first.",
     phases: [
       {
@@ -232,14 +232,14 @@ export const GUIDES_4: Record<string, CraftGuide> = {
           },
           {
             do: "Keep an Omen of Abyssal Echoes for a good quiver that hits a junk option set.",
-            why: "One reroll of the three options (KB §4). A waste on a fresh 1-ex base.",
+            why: "One reroll of the three options (KB §4). A waste on a fresh base.",
             mats: [MATS.omenAbyssalEchoes],
             onFail: "No bow damage in the reveals → sell cheap, next base.",
           },
         ],
       },
     ],
-    brick: "Slot machine like the boots/body recipes: ~1 in 3 lands a sellable quiver; one good hit pays several bases.",
+    brick: "Slot machine like the boots/body recipes: most corruptions of the dice give nothing special.",
   },
 
   crossbow_sovereign_ballista: {

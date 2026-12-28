@@ -141,7 +141,7 @@ export const GUIDES_11: Record<string, CraftGuide> = {
             mats: [MATS.omenSinistralNecromancy, MATS.preservedCollarbone, MATS.runicAlloy],
             pick: ["+(47-50) to Spirit", "+(43-46) to Spirit"],
             unverified: ONE_CREATOR,
-            onFail: "No Spirit: a Runic Alloy (or a Perfect Essence of Enhancement) replaces the desecrated prefix with a crafted one, then repeat this step — the bone removes the crafted modifier again. No Omen of Light and no Crystallisation omen. After the 25th miss stop and list it: the bill and the hit rate assume that stop.",
+            onFail: "No Spirit: a Runic Alloy (or a Perfect Essence of Enhancement) replaces the desecrated prefix with a crafted one, then repeat this step — the bone removes the crafted modifier again. No Omen of Light and no Crystallisation omen. After the 25th miss stop and list it.",
             retryFrom: { phase: "Spirit loop" },
             warning: "Never use Essence of the Breach here: its modifier is Fractured and holds the crafted slot for good.",
           },

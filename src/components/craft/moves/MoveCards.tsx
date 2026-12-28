@@ -5,7 +5,7 @@ import { familyLabel } from "../../../core/tools/craftmoves/rank";
 import type { CraftMovesResponse, RankedMoveView } from "../../../lib/tools/craftMovesContract";
 import { Button } from "../../ui/Button";
 import { PriceChip } from "../../ui/PriceChip";
-import { evLabel, MatIcon, priceLabel } from "../craftView";
+import { signedLabel, MatIcon, priceLabel } from "../craftView";
 import { useCountdown } from "../../ui/useCountdown";
 import { fetchLiveValue, type LiveState } from "./SellAsIsCard";
 
@@ -73,7 +73,7 @@ function OutcomeValue({ card, text, ex, asIsDiv }: ValueProps) {
       )}
       {net != null && (
         <p className="text-sm" title="value if it hits − move cost − value as-is; not odds-weighted (odds are not public)">
-          net if it hits <span className={`font-semibold tabular-nums ${net >= 0 ? "text-good" : "text-bad"}`}>{evLabel(net, ex)}</span>
+          net if it hits <span className={`font-semibold tabular-nums ${net >= 0 ? "text-good" : "text-bad"}`}>{signedLabel(net, ex)}</span>
         </p>
       )}
       {live.kind === "done" && net == null && hit != null && <p className="text-xs text-neutral-400">value the item as-is (below) to see the net</p>}

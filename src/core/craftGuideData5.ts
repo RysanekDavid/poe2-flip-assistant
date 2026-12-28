@@ -102,7 +102,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
             do: "Fracturing Orb at exactly 4 mods.",
             why: "Needs 4 fracturable mods (item text); a jewel tops out at four and desecrated mods don't count (poe2db 1.0.0 patch notes) → 1-in-4 to lock the radius.",
             mats: [MATS.fracturing],
-            onFail: "Wrong mod fractured → sell the jewel as-is, next base (the loss lives in hitRate).",
+            onFail: "Wrong mod fractured → sell the jewel as-is, next base.",
             unverified: RADIUS_FRACTURE,
           },
         ],

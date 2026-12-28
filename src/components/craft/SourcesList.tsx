@@ -1,7 +1,8 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import type { CreatorClaim, ProvenanceView, RecipeSource, SourceTier } from "../../core/craftProvenance/schema";
+import type { GuideProvenance } from "../../core/craftGuides";
+import type { RecipeSource, SourceTier } from "../../core/craftProvenance/schema";
 import { Tooltip } from "../ui/Tooltip";
 import { StatusChip, staleText } from "./ProvenanceChips";
 
@@ -60,37 +61,8 @@ function SourceTitle({ s }: { s: RecipeSource }) {
   );
 }
 
-/** What the creators said (prices, sales, odds): dated, timestamped context — never our margin. */
-function CreatorClaims({ claims, sources }: { claims: CreatorClaim[]; sources: RecipeSource[] }) {
-  if (claims.length === 0) return null;
-  return (
-    <div className="space-y-1 border-t border-neutral-800 pt-1.5">
-      <Tooltip tip="What the video says, with its timestamp. Context only: prices move, and the margin on this card comes from live prices alone.">
-        <span className="cursor-help uppercase tracking-wide text-neutral-500">Creator said</span>
-      </Tooltip>
-      <ul className="space-y-0.5">
-        {claims.map((c) => {
-          const s = sources.find((x) => x.ref === c.sourceRef);
-          return (
-            <li key={`${c.sourceRef}-${c.at}-${c.text}`} className="text-neutral-400">
-              <span className="text-neutral-300">{s?.creator ?? "creator"}</span>
-              {s && showsDate(s) && (
-                <>
-                  {" · "}
-                  <SourceDate s={s} />
-                </>
-              )}
-              <span className="tabular-nums text-neutral-500"> @ {c.at}</span>: {c.text}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 /** Where the recipe came from, the KB sections it leans on, and why it may be stale. */
-export function SourcesList({ p }: { p: ProvenanceView }) {
+export function SourcesList({ p }: { p: GuideProvenance }) {
   return (
     <div className="space-y-1.5 rounded-md border border-neutral-800 bg-neutral-950/40 px-3 py-2 text-xs">
       <div className="flex flex-wrap items-center gap-2 text-neutral-400">
@@ -105,7 +77,6 @@ export function SourcesList({ p }: { p: ProvenanceView }) {
           <SourceRow key={`${s.title ?? s.creator ?? ""}-${s.url ?? s.ref ?? ""}`} s={s} />
         ))}
       </ul>
-      <CreatorClaims claims={p.creatorClaims} sources={p.sources} />
       {p.stale.length > 0 && (
         <ul className="space-y-0.5 text-amber-300">
           {p.stale.map((r) => (

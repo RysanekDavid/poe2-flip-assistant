@@ -1,54 +1,14 @@
 "use client";
 
-// Type-only imports are erased at build → safe to pull the canonical report shapes into client
-// components instead of hand-duplicating them (which drifts from the engine).
-import type { CraftDomain, CraftGuide, CraftPurpose, MaterialReportLine, RecipeMarginReport } from "../../core/craftRecipes";
-import type { RankGate } from "../../core/craftValuation";
+// Type-only imports are erased at build → safe to pull the server's shapes into client components
+// instead of hand-duplicating them (which drifts).
+import type { RecipeGuide } from "../../core/craftGuides";
 import type { ResolvedPreview } from "../../core/itemView";
-import type { ProvenanceView } from "../../core/craftProvenance/schema";
 
-/** The margins-route response row: static recipe meta + the latest live report + EV history. */
-export interface RecipeView {
-  key: string;
-  label: string;
-  domain: CraftDomain;
-  purpose: CraftPurpose; // "use" = craft-to-use: never scanned, no margin
-  hotFor: string[]; // classes this item is hot for, hottest first (craftDemand)
-  heroIcon: string | null;
-  guide: CraftGuide;
+/** One recipe as the guides route sends it, plus its item preview. */
+export interface RecipeView extends RecipeGuide {
   // the item through the craft, from /api/craft/previews; null until it arrives (or if it failed)
   preview: ResolvedPreview | null;
-  // sources, verified patch, staleness, step legality and the hit rate the EV uses (calibrated)
-  provenance: ProvenanceView;
-  baseSpec: { label: string; note: string };
-  resultSpec: { label: string; note: string };
-  materialSpecs: Array<{ id: string; label: string; group: string; qty: number; note: string | null }>;
-  report: RecipeMarginReport | null;
-  gate: RankGate; // may this report drive a top pick / alert (server-computed)
-  scannedAt: string | null;
-  scanStale: boolean; // the stored scan is too old to rank
-  lastError: string | null; // transient failure of a newer scan; the report is the last good one
-  lastErrorAt: string | null;
-  evHistory: number[];
-  liveMaterials: MaterialReportLine[]; // today's exchange prices; needs no scan
-}
-
-/**
- * Materials total in Div at today's exchange prices; null while a line has no price or no known count. The Craft tab
- * never shows the scan's own material prices: they can be hours older than the ones beside them.
- */
-export function materialsTotal(r: Pick<RecipeView, "liveMaterials">): number | null {
-  const lines = r.liveMaterials;
-  if (lines.some((l) => l.totalDiv == null || l.countUnknown)) return null;
-  return lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
-}
-
-/** The total as text: "at least X" when a count is unknown, "—" while something has no price. */
-export function materialsTotalLabel(r: Pick<RecipeView, "liveMaterials">, exPerDiv: number | null): string {
-  const lines = r.liveMaterials;
-  if (lines.some((l) => l.totalDiv == null)) return "—";
-  const floor = priceLabel(lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0), exPerDiv);
-  return lines.some((l) => l.countUnknown) ? `at least ${floor}` : floor;
 }
 
 /** Per-material display info (live price label + item art) resolved by the parent panel. */
@@ -79,8 +39,8 @@ export function priceLabel(div: number | null | undefined, exPerDiv: number | nu
   return `${div.toPrecision(2)} div`;
 }
 
-/** Signed variant for EV — negative EV is a real number the user must see, not missing data. */
-export function evLabel(div: number | null | undefined, exPerDiv: number | null): string {
+/** Signed variant — a negative net is a real number the user must see, not missing data. */
+export function signedLabel(div: number | null | undefined, exPerDiv: number | null): string {
   if (div == null || !Number.isFinite(div)) return "—";
   if (div === 0) return "0 div";
   const sign = div < 0 ? "−" : "+";

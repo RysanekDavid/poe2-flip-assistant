@@ -1,14 +1,10 @@
 import cron from "node-cron";
 import { config } from "../config/env";
-import { pruneStaleRecipeReports } from "../db/craftQueries";
 import { credForUser } from "../auth/credForUser";
 import { POLLER_MAX_INLINE_WAIT_MS, setMaxInlineWaitMs, type TradeCred } from "../api/tradeClient";
 import { runCycle } from "./marketCycle";
 import { runAutoSnipe, drainScanRequests } from "./tradeScans";
 import { SNIPE_PROFILES } from "../core/snipeProfiles";
-import { SCANNED_RECIPES } from "../core/craftRecipes";
-import { CRAFT_SCAN_OWNER } from "../core/craftScanner";
-import { startCraftMargin } from "./craftLoop";
 import { withHeartbeat } from "../core/heartbeat";
 import { startPatchNotesWatcher } from "../sources/patchNotes/watcher";
 import { startGameDataWatcher } from "../sources/gameData/watcher";
@@ -23,7 +19,7 @@ import { getUserById } from "../db/userQueries";
 import { runSnipeOutcomeChecks, snipeOutcomesProblem } from "../core/snipeOutcomes/run";
 import { SNIPE_OUTCOMES_INTERVAL_MIN } from "../core/subsystems";
 
-const OWNER_ID = CRAFT_SCAN_OWNER.id; // seeded owner; the autosnipe, craft-margin and unique-trade scans run under the owner's cred
+const OWNER_ID = 1; // seeded owner; the autosnipe and unique-trade scans run under the owner's cred
 
 const errText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -40,15 +36,9 @@ function start(): void {
   // The owner's cred (stored or .env) backs the shared auto-snipe market scan.
   const ownerCred = credForUser({ id: OWNER_ID, role: "owner" });
 
-  // Drop stored reports/history for recipes that are no longer scanned (removed/renamed keys, or a
-  // recipe turned craft-to-use, whose old margin must not linger).
-  pruneStaleRecipeReports(SCANNED_RECIPES.map((r) => r.key));
-
   startTradeScans();
   startAutoSnipe(ownerCred);
   startSnipeOutcomes(ownerCred);
-  // resolves the cookie per scan, so one saved after boot starts pricing without a restart
-  startCraftMargin(() => credForUser(CRAFT_SCAN_OWNER));
   startBalanceLoop();
   startScoutValues(); // poe2scout unique + lineage-gem prices for every polled league
   // trade2 prices for the boss uniques scout leaves at 0 or unlisted: shared scan, owner's cookie

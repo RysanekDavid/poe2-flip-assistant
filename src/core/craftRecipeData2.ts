@@ -194,7 +194,7 @@ export const RECIPES_2: CraftRecipe[] = [
       rarity: "magic",
       ilvlMin: 75,
       stats: [],
-      note: "Any cheap MAGIC amulet base (~2 div), open prefix preferred. ~4 div all-in.",
+      note: "Any cheap MAGIC amulet base, open prefix preferred. ~4 div all-in.",
     },
     result: {
       label: "Rare amulet · T1 Rarity",

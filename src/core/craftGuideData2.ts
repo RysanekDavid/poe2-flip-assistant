@@ -43,8 +43,8 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             why: "Prefixes resolve before suffixes. A sellable body = a solid defence flat + % multiplier + two 30%+ resistances.",
             pick: [
               "prefix: flat Evasion/ES (high roll)",
-              "prefix: % Ev/ES — multiplies the flat (T3-T4 hybrid ≈ T1 single)",
-              "prefix: hybrid %ES/Ev + Life",
+              "prefix: % Evasion/ES — multiplies the flat (T3-T4 hybrid ≈ T1 single)",
+              "prefix: hybrid %ES/Evasion + Life",
               "prefix: flat Life (T3+ only)",
               "prefix: Spirit — only once defences are secured",
               "suffix: fire/cold/lightning res 30%+",
@@ -53,7 +53,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
           },
           {
             do: "Keep 1-2 Omens of Abyssal Echoes in reserve — activate ONE only when a good item hits a junk option set.",
-            why: "Echoes rerolls the three offered options once (~0.25 div). Worth it late on an already-good body; a waste on a fresh 1-ex base.",
+            why: "Echoes rerolls the three offered options once. Worth it late on an already-good body; a waste on a fresh base.",
             mats: [MATS.omenAbyssalEchoes],
             onFail: "No usable defence prefix in the reveals → junk, sell for scraps, next base.",
           },
@@ -64,7 +64,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "~1 in 3 lands a sellable body. Same slot machine as the boots recipe, second-highest-demand slot.",
+    brick: "most results are ordinary. Same slot machine as the boots recipe, second-highest-demand slot.",
   },
 
   gloves_projectile_plus2: {
@@ -129,9 +129,9 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   },
 
   wand_alloy_crystallisation: {
-    goal: "Budget caster wand: T3+ crit suffix + guaranteed cast-speed (alloy) suffix + T1-ish spell damage. ~10-30 div in, ~80-100 div sale.",
+    goal: "Budget caster wand: T3+ crit suffix + guaranteed cast-speed (alloy) suffix + T1-ish spell damage.",
     shopping:
-      "Cheap RARE wand (~5 div) with a natural T3+ crit mod, an open suffix and 2 junk prefixes, ilvl 80+. The alloy and the Essence of the Abyss each remove one of those prefixes.",
+      "Cheap RARE wand with a natural T3+ crit mod, an open suffix and 2 junk prefixes, ilvl 80+. The alloy and the Essence of the Abyss each remove one of those prefixes.",
     marketCheck: "Self-crafting a ~50 div wand for ~10 div is the whole point. Price finished cast-speed/spell-damage wands; one lucky triple hit turned a 30 div craft into a 400 div sale, but price the floor.",
     phases: [
       {
@@ -182,9 +182,9 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   },
 
   quarterstaff_desecrate_crit: {
-    goal: "~490 pdps quarterstaff with flat Physical, Critical Hit Chance and Critical Damage Bonus. ~4 div base + ~1 div mats → 6-9+ div sale.",
+    goal: "~490 pdps quarterstaff with flat Physical, Critical Hit Chance and Critical Damage Bonus.",
     shopping:
-      "Magic quarterstaff bought near the TOP of its observed flat-roll range (e.g. 145-150+ of a ~130-150+ span), ilvl 80+, ~4 div. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
+      "Magic quarterstaff bought near the TOP of its observed flat-roll range (e.g. 145-150+ of a ~130-150+ span), ilvl 80+. Base roll RANGE matters as much as the affix — bottom-of-range is poor value even at the same price.",
     marketCheck: "A staff's Amanamu mods carry no crit or physical damage, so this is a separate recipe from the bow craft. Price finished 400+ pdps crit staves first.",
     phases: [
       {
@@ -216,7 +216,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
             do: "1-2 Exalted Orb slams ONLY if the desecration result is already good, then Artificer socket + Greater Iron Rune.",
             why: "The stop-loss is the whole edge here — exalts are wasted on a staff that didn't hit.",
             mats: [MATS.exalted, MATS.artificers],
-            check: "~490 pdps tooltip → list it. Rune ~1 ex, not tracked.",
+            check: "~490 pdps tooltip → list it. The rune is not on the materials list.",
           },
         ],
       },
@@ -225,8 +225,8 @@ export const GUIDES_2: Record<string, CraftGuide> = {
   },
 
   amulet_desecrated_beginner: {
-    goal: "Rare amulet: guaranteed T1 Rarity + a defensive/attribute prefix + a desecrated jackpot (Spirit or extra Rarity) + filler. ~4 div total.",
-    shopping: "Any cheap MAGIC amulet base (~2 div), open prefix preferred.",
+    goal: "Rare amulet: guaranteed T1 Rarity + a defensive/attribute prefix + a desecrated jackpot (Spirit or extra Rarity) + filler.",
+    shopping: "Any cheap MAGIC amulet base, open prefix preferred.",
     marketCheck: "Profitable even on a non-jackpot life/ES/evasion result. ~1-in-15 shot at the Spirit/Rarity jackpot is the upside — price the plain T1-rarity floor, don't bank the jackpot.",
     phases: [
       {
@@ -256,7 +256,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Guaranteed T1 Rarity means almost every attempt is sellable — hence the high hitRate. The jackpot is gravy, not the plan.",
+    brick: "Guaranteed T1 Rarity means almost every attempt is usable. The jackpot is gravy, not the plan.",
   },
 
 };

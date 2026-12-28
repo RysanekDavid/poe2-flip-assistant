@@ -20,7 +20,7 @@ interface MaterialRow {
   ageMin: number | null;
 }
 interface Resp {
-  computedLeague: string; // same league as the margin reports these materials feed
+  computedLeague: string; // the league the recipe cards price in
   materials: MaterialRow[];
   exaltPerDivine: number | null;
 }
@@ -45,7 +45,7 @@ function ageLabel(min: number | null): string {
 }
 
 /**
- * Craft-material price tracker. The curated inputs the margin engine consumes, grouped by kind,
+ * Craft-material price tracker. The materials the recipes use, grouped by kind,
  * each with its live ninja price (Div, exalt fallback), 7d change + sparkline, and data age.
  * Click a row to open its full price chart below — same chart the Flips tab uses.
  */

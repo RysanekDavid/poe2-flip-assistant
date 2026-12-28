@@ -166,7 +166,7 @@ const glovesGuide: CraftGuide = {
       ],
     },
   ],
-  brick: "Slot machine: the ~40 ex (rune + omen + base) is the stake per pair; a miss keeps only what the normal reveals give.",
+  brick: "Slot machine: the rune, omen and base are the stake per pair; a miss keeps only what the normal reveals give.",
 };
 
 const quarterstaffGuide: CraftGuide = {
@@ -246,7 +246,7 @@ const bootsGuide: CraftGuide = {
         },
         {
           do: "Omen of Greater Exaltation + one Greater Exalted Orb.",
-          why: `${EXALT_PAIR} The unrevealed mod holds its slot, so the two land on the two open slots. The compilation: 'Perfect Exalt is ~2.5 div and not required'.`,
+          why: `${EXALT_PAIR} The unrevealed mod holds its slot, so the two land on the two open slots. The compilation says a Perfect Exalt is not required.`,
           mats: [MATS.omenGreaterExaltation, MATS.greaterExalted],
           check: "Six mods, one unrevealed.",
         },
@@ -272,7 +272,7 @@ function bootsFinish(): GuidePhase {
       },
       {
         do: "Bad reveal on a good pair → Omen of Abyssal Echoes for one reroll of the options; or strip it: Omen of Light + an Orb of Annulment, then another Rib.",
-        why: "Light makes the next Annulment remove only Desecrated modifiers (item text). The compilation marks both conditional (Echoes ~93 ex, Light ~3 div).",
+        why: "Light makes the next Annulment remove only Desecrated modifiers (item text). The compilation marks both conditional.",
         mats: [MATS.omenAbyssalEchoes, MATS.omenLight, MATS.annul, MATS.preservedRib],
       },
       {
@@ -285,9 +285,9 @@ function bootsFinish(): GuidePhase {
 }
 
 const bodyGuide: CraftGuide = {
-  goal: "Rare Evasion/ES body armour: the base's % Evasion and Energy Shield + the essence's life + a desecrated prefix + resistances. '~12 ex in → ~1 div out' (the compilation).",
+  goal: "Rare Evasion/ES body armour: the base's % Evasion and Energy Shield + the essence's life + a desecrated prefix + resistances.",
   shopping:
-    "MAGIC Evasion/ES body armour, ilvl 70+, ~1 ex (the compilation). Its 'T1 Evasion+ES': RePoE's top (101–110)% increased Evasion and Energy Shield is modifier level 75; an ilvl 70–74 base tops at (92–100)% (level 65).",
+    "MAGIC Evasion/ES body armour, ilvl 70+. Its 'T1 Evasion+ES': RePoE's top (101–110)% increased Evasion and Energy Shield is modifier level 75; an ilvl 70–74 base tops at (92–100)% (level 65).",
   marketCheck: "Price rare EV/ES chests with 100+ life and resistances first; the compilation calls it the 'simplest armour recipe'.",
   phases: [
     {
@@ -297,7 +297,7 @@ const bodyGuide: CraftGuide = {
           do: "Greater Essence of the Body.",
           why: `Adds '+(120—139) to maximum Life' on body armours (poe2db) and upgrades to rare. ${ESSENCE_KEEPS}`,
           mats: [MATS.greaterEssenceTheBody],
-          check: "Rare: % EV/ES + life.",
+          check: "Rare: % Evasion/ES + life.",
         },
       ],
     },
@@ -333,7 +333,7 @@ const bodyGuide: CraftGuide = {
       ],
     },
   ],
-  brick: "No brick: a ~1 ex base plus a cheap essence. A weak reveal still leaves a life + defence chest.",
+  brick: "No brick: a cheap base plus a cheap essence. A weak reveal still leaves a life + defence chest.",
 };
 
 export const GUIDES_6: Record<string, CraftGuide> = {

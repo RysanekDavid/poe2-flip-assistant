@@ -1,10 +1,8 @@
 "use client";
 
-import type { BudgetFit, EntryCost, KnownCost } from "../../../core/craftCostTier";
+import type { BudgetFit, KnownCost } from "../../../core/craftCostTier";
 import { needAmount } from "../../../lib/craftBudget";
 import { priceLabel } from "../craftView";
-import { pct } from "../ProvenanceChips";
-import { TierChip } from "./TierMarks";
 import type { CraftBudget } from "./useCraftBudget";
 
 type BudgetUnits = Pick<CraftBudget, "unit" | "chaosPerDivine">;
@@ -42,40 +40,4 @@ export function FitTag({ fit, budget, showFits = false }: { fit: BudgetFit; budg
         </span>
       );
   }
-}
-
-const ONE_TRY = "what you need in hand for one try: base (latest scan, or your own price) + materials (today's exchange), in whole orbs";
-const perSuccessTip = (hitRate: number): string => `an average over many tries: expected quantities ÷ ${pct(hitRate)} hit rate — a real run can cost far more`;
-
-/** The row's one cost figure; the average per success rides in the tooltip. */
-export function RowCost({ cost, ex }: { cost: EntryCost; ex: number | null }) {
-  if (cost.knownDiv == null) return null;
-  const tip = [
-    ONE_TRY,
-    `average per success: ${costLabel(cost, cost.perSuccessDiv, ex)} (${perSuccessTip(cost.hitRate)})`,
-    missingText(cost),
-  ]
-    .filter(Boolean)
-    .join("\n");
-  return (
-    <span className="cursor-help tabular-nums text-neutral-300" title={tip}>
-      1 try {costLabel(cost, cost.knownDiv, ex)}
-    </span>
-  );
-}
-
-/** The expanded recipe's cost line: tier chip, one try, average per success. */
-export function CostSummary({ cost, fit, budget, ex }: { cost: EntryCost; fit: BudgetFit; budget: BudgetUnits; ex: number | null }) {
-  return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-300">
-      <TierChip tier={cost.tier} />
-      <span title={missingText(cost) || ONE_TRY}>
-        one try <span className="tabular-nums text-neutral-100">{costLabel(cost, cost.knownDiv, ex)}</span>
-      </span>
-      <span title={perSuccessTip(cost.hitRate)}>
-        average per success <span className="tabular-nums text-neutral-100">{costLabel(cost, cost.perSuccessDiv, ex)}</span>
-      </span>
-      <FitTag fit={fit} budget={budget} showFits={cost.knownDiv != null} />
-    </p>
-  );
 }

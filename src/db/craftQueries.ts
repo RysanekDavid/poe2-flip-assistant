@@ -3,9 +3,9 @@ import { getDb } from "./database";
 import { latestPriceRowsFor, latestSnapshotRows } from "./latestSnapshotQueries";
 
 /**
- * Craft-margin persistence — kept out of queries.ts, which is already over the file-size cap.
- * Reports are SHARED (market-derived, not per-user): the poller writes, every web client reads.
- * They are LEAGUE-SCOPED: EV computed from one league's prices says nothing about another's.
+ * Craft persistence — kept out of queries.ts, which is already over the file-size cap.
+ * The margin reports are SHARED (market-derived, not per-user) and LEAGUE-SCOPED. Nothing writes
+ * them while the margin calculation is rebuilt; stored rows stay for their item art.
  */
 
 export interface CraftMarginRow {
@@ -18,40 +18,6 @@ export interface CraftMarginRow {
   last_error_at: string | null;
 }
 
-/** Upsert the latest report for one recipe (poller writes it each scan). */
-export function upsertCraftMargin(
-  league: string,
-  key: string,
-  reportJson: string,
-  evDiv: number,
-  marginPct: number,
-): void {
-  getDb()
-    .prepare(
-      `INSERT INTO craft_margin_reports (league, recipe_key, report_json, ev_div, margin_pct, scanned_at)
-       VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-       ON CONFLICT(league, recipe_key) DO UPDATE SET
-         report_json = excluded.report_json, ev_div = excluded.ev_div,
-         margin_pct = excluded.margin_pct, scanned_at = CURRENT_TIMESTAMP,
-         last_error = NULL, last_error_at = NULL`,
-    )
-    .run(league, key, reportJson, evDiv, marginPct);
-}
-
-/**
- * Record a transient scan failure (trade2 transport / rate-limit) WITHOUT touching the stored
- * report: a good report stays visible and rankable, the failure is shown beside it. scanned_at is
- * left alone on purpose, so the recipe stays stalest and the next tick retries it.
- */
-export function recordCraftScanError(league: string, key: string, error: string): void {
-  getDb()
-    .prepare(
-      `UPDATE craft_margin_reports SET last_error = ?, last_error_at = CURRENT_TIMESTAMP
-       WHERE league = ? AND recipe_key = ?`,
-    )
-    .run(error, league, key);
-}
-
 /** One league's stored recipe reports, newest scan first. */
 export function getCraftMargins(league: string): CraftMarginRow[] {
   return getDb()
@@ -62,68 +28,11 @@ export function getCraftMargins(league: string): CraftMarginRow[] {
     .all(league) as CraftMarginRow[];
 }
 
-/** Append one EV point to a recipe's history (drives the margin sparkline). */
-export function insertMarginHistory(league: string, key: string, evDiv: number, marginPct: number): void {
-  getDb()
-    .prepare("INSERT INTO craft_margin_history (league, recipe_key, ev_div, margin_pct) VALUES (?, ?, ?, ?)")
-    .run(league, key, evDiv, marginPct);
-}
-
-/** A recipe's recent EV history, oldest→newest, for a sparkline. */
-export function getMarginHistory(
-  league: string,
-  key: string,
-  limit = 30,
-): Array<{ ev_div: number; scanned_at: string }> {
-  return (
-    getDb()
-      .prepare(
-        `SELECT ev_div, scanned_at FROM craft_margin_history
-         WHERE league = ? AND recipe_key = ? ORDER BY scanned_at DESC LIMIT ?`,
-      )
-      .all(league, key, limit) as Array<{ ev_div: number; scanned_at: string }>
-  ).reverse();
-}
-
 /** Drop craft-margin history older than the retention window, across ALL leagues (time-based). */
 export function pruneMarginHistory(retentionDays: number): number {
   return getDb()
     .prepare(`DELETE FROM craft_margin_history WHERE scanned_at < datetime('now', ?)`)
     .run(`-${retentionDays} days`).changes;
-}
-
-/** Delete stored reports/history for recipe keys no longer present in code (recipe removed/renamed). */
-export function pruneStaleRecipeReports(validKeys: readonly string[]): number {
-  const db = getDb();
-  const stored = (db.prepare("SELECT recipe_key FROM craft_margin_reports").all() as Array<{ recipe_key: string }>).map(
-    (r) => r.recipe_key,
-  );
-  const valid = new Set(validKeys);
-  let deleted = 0;
-  for (const key of stored) {
-    if (valid.has(key)) continue;
-    db.prepare("DELETE FROM craft_margin_reports WHERE recipe_key = ?").run(key);
-    db.prepare("DELETE FROM craft_margin_history WHERE recipe_key = ?").run(key);
-    deleted++;
-  }
-  return deleted;
-}
-
-/** Queue a full-refresh request (web POST) for the poller to consume — the web + poller are
- *  separate processes with separate rate limiters, so the web must NOT call trade2 directly. */
-export function requestCraftRefresh(): void {
-  getDb()
-    .prepare(
-      `INSERT INTO craft_refresh_request (id, requested, requested_at) VALUES (1, 1, CURRENT_TIMESTAMP)
-       ON CONFLICT(id) DO UPDATE SET requested = 1, requested_at = CURRENT_TIMESTAMP`,
-    )
-    .run();
-}
-
-/** Atomically read-and-clear the refresh flag. Returns true iff a refresh was pending. */
-export function consumeCraftRefresh(): boolean {
-  const changes = getDb().prepare("UPDATE craft_refresh_request SET requested = 0 WHERE id = 1 AND requested = 1").run().changes;
-  return changes > 0;
 }
 
 export interface MaterialPrice {
@@ -151,7 +60,7 @@ export function getCurrencyDivMap(league: string): Map<string, number> {
 
 /**
  * Latest priced snapshot for a set of material ids (Div price + 7d spark + age). One query, so the
- * margin engine and the materials panel share the same source. Ids with no snapshot are absent
+ * recipe guides and the materials panel share the same source. Ids with no snapshot are absent
  * from the map (the caller decides whether that's "missing-materials" or falls back to a manual price).
  */
 export function getMaterialPrices(league: string, ids: readonly string[]): Map<string, MaterialPrice> {
@@ -173,8 +82,7 @@ export function getMaterialPrices(league: string, ids: readonly string[]): Map<s
 }
 
 // ---------------------------------------------------------------------------
-// Craft P&L — real attempts the user logs (PER-USER), closing the loop on the
-// model's EV/hitRate estimates with actual costs, outcomes and sale prices.
+// Craft P&L — real attempts the user logs (PER-USER): actual costs, outcomes and sale prices.
 // ---------------------------------------------------------------------------
 
 export type AttemptOutcome = "open" | "hit" | "brick";
@@ -245,7 +153,7 @@ export interface RecipePnl {
 const REALIZED = "(outcome = 'brick' OR (outcome = 'hit' AND sold_div IS NOT NULL))";
 
 /**
- * Per-recipe aggregates over the user's attempts — real hit rate + realized net vs the model.
+ * Per-recipe aggregates over the user's attempts — their hit count and realized net.
  * A hit with no sale price is KEPT/PENDING, not a loss: counting its cost against a 0 sale would
  * show every unsold hit as a brick. Realized = bricks + hits with a recorded sale.
  */

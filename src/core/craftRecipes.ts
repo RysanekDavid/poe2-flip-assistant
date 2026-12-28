@@ -5,8 +5,9 @@ import type { Rarity } from "../lib/tradeLink";
 import { HIT_RATE_BASES } from "./craftProvenance/schema";
 
 /**
- * Curated craft recipes ranked by live EV per attempt:
- *   EV = hitRate × result-comparable-median − base cost − material cost.
+ * Curated craft recipes. The margin engine's EV per attempt
+ *   (hitRate × result-comparable-median − base cost − material cost)
+ * is computed by no running code and shown nowhere until it is rebuilt: its inputs were wrong.
  *
  * These are DELIBERATELY approximate — PoE2 craft mechanics shift patch to patch and the exact
  * omen/essence/quantity for each hit is a moving target. Every leg and material carries a `note`
@@ -258,7 +259,16 @@ export function recipePurpose(r: Pick<CraftRecipe, "purpose">): CraftPurpose {
   return r.purpose ?? "sell";
 }
 
-/** The recipes the margin scanner prices: every craft-to-sell one. */
+/**
+ * Taken off the listing on 2026-12-29: their route or economics are wrong. The definitions stay so
+ * that attempts players logged on them keep their names.
+ */
+export const WITHDRAWN_RECIPE_KEYS: ReadonlySet<string> = new Set(["boots_es_ms_spirit_fracture", "amulet_plus4_breach_quality"]);
+
+/** The recipes the Craft tab lists and new attempts can be logged on. */
+export const LISTED_RECIPES: readonly CraftRecipe[] = RECIPES.filter((r) => !WITHDRAWN_RECIPE_KEYS.has(r.key));
+
+/** The recipes the margin engine can price: every craft-to-sell one. */
 export const SCANNED_RECIPES: readonly CraftRecipe[] = RECIPES.filter((r) => recipePurpose(r) === "sell");
 
 // A broken retry jump is a data bug: stop server boot / CI here, not a player's craft mid-session.

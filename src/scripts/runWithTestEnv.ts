@@ -9,7 +9,7 @@ const targets = {
   "craft-valuation": "src/scripts/testCraftValuation.ts",
   "craft-guides": "src/scripts/testCraftGuides.ts",
   "craft-cost": "src/scripts/testCraftCost.ts",
-  "craft-cost-ui": "src/scripts/testCraftCostUi.ts",
+  "craft-guide-list": "src/scripts/testCraftGuideList.ts",
   "craft-session": "src/scripts/testCraftSession.ts",
   "craft-provenance": "src/scripts/testCraftProvenance.ts",
   balance: "src/scripts/testBalanceLeague.ts",
@@ -57,8 +57,6 @@ process.env.APP_DISABLE_DOTENV = "1";
 process.env.OWNER_PASSWORD = "test-only-owner-password";
 process.env.AUTH_SECRET = "test-only-auth-secret";
 process.env.DB_PATH = resolve("data", `tmp-${target}-test.db`);
-// the craft-scanner cases run trade2 code paths (against a stubbed transport), which refuse to run without a contact
-if (target === "craft") process.env.DATA_SOURCE_CONTACT = "test@example.invalid";
 
 import(pathToFileURL(resolve(targets[target])).href).catch((error: unknown) => {
   console.error(error);

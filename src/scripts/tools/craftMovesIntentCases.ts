@@ -163,8 +163,8 @@ function testReasons(cat: CraftCatalog, respond: Respond): void {
 }
 
 const budget: CraftBudget = {
-  ...resolveBudget({ unit: "div", amount: 1 }, null, 40), chaosPerDivine: 40, onlyAffordable: false,
-  setAmount: () => undefined, setUnit: () => undefined, setOnlyAffordable: () => undefined, resetToNetWorth: null,
+  ...resolveBudget({ unit: "div", amount: 1 }, null, 40), chaosPerDivine: 40,
+  setAmount: () => undefined, setUnit: () => undefined, resetToNetWorth: null,
 };
 
 /** Within a group: keep-safe first, then fits, fully priced, "at least", unpriced; 3 rows shown. */
