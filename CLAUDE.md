@@ -40,8 +40,14 @@ Rozpracované:
   - Na později (D1): Coach (`services/coach/src/tools/craft.py`) pořád řadí podle cen z doby scanu, takže se
     může lišit od Craft tabu; přepočítat i tam.
   - Další: D2 rychlost prodeje (rozšířit `src/core/snipeOutcomes` na hotové itemy; mění i ranking v Coachi).
-  - **Rozhodnuto 2026-12-25:** data o buildech sbírá a dodá owner sám. Čekají na ně D3, D4 i recepty pro
-    Lightning Deadeye (PR #158, nemergovat před tím).
+  - D3 + D4 (hot itemy, 2026-12-28): PR `feat/build-demand`, obsahuje PR #159 i #158. Data dodal owner
+    (10 871 postav, level 95+). `npm run craft:demand -- "<složka>"` z nich udělá anonymní
+    `src/data/poe2/builds/craft-demand.json`; spustit po každé změně result legu (hlídá `testCraftDemand.ts`).
+  - **Rozhodnuto 2026-12-28:** v UI žádná procenta, jen „hot“ pro třídu a výběr třídy; hlavní je craft recept.
+    Hot = aspoň 15 % postav ascendancy nosí ten druh itemu (`HOT_SHARE`).
+  - 11 receptů pro hot itemy, které recept neměly (celkem 47); důkazy v `docs/research/hot-item-routes.cs.md`.
+  - Na později: ověřit názvy statů (`npm run craft:check-stats`, potřebuje `DATA_SOURCE_CONTACT`), Coach
+    zatím hot třídy nezná, `crossbow_sovereign_ballista` a `spear_bleed_abrasion_necro` nikdo nenosí.
 
 - **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny
   odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,

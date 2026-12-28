@@ -17,8 +17,8 @@ Four questions decide whether a craft is worth it, and each has its own source:
 |---|---|
 | D1 | Budget pick: attempts, chance of at least one hit, average profit, price confidence; own base / sale price where the scan has none. |
 | D2 | Sale speed: re-check about 10 finished-item listings per recipe after 24 h, rank by profit × share gone, warn on "expensive but barely moves". |
-| D3 | Build data: `tools/build_stats` (PR #155) reads mods, tiers and combinations by craft-catalog mod id; the app reads one anonymised committed file with league, date, source and sample size. |
-| D4 | Recipes for your ascendancy with "worn by X% (n = …)" per mod; hidden under 30 builds. Warn when almost nobody wears it. |
+| D3 | Build data: `npm run craft:demand` counts, per ascendancy, who wears what each recipe makes; the app reads one anonymised committed file with league, date and sample size. |
+| D4 | A recipe is marked hot for a class, a class picker filters the list, and every hot kind of item gets a recipe. |
 
 ## D1 rules
 
@@ -40,7 +40,18 @@ Four questions decide whether a craft is worth it, and each has its own source:
 - The Coach mirrors the ranking (`services/coach/src/tools/craft_gate.py`, golden fixture), so a ranking
   change lands in both.
 
+## D3 + D4 rules (changed 2026-12-28)
+
+- The owner decided: no percentages in the UI. What matters is that an item is hot for a class, and above
+  all the craft recipe for it.
+- Hot = at least 15% of an ascendancy's sampled characters wear the kind of item the recipe's result leg
+  describes: its tier 1 stats and its DPS, Energy Shield, Evasion and Armour floors. Tier 2 stats, item
+  level and how the modifier got there are ignored.
+- Each count stores a digest of the leg it was made for. Change the leg and `testCraftDemand.ts` fails until
+  `npm run craft:demand` runs again.
+- A route nobody showed end to end says so ("unverified"); evidence is in `docs/research/hot-item-routes.md`.
+
 ## Where build data comes from
 
-Decided 2026-12-25: the owner collects the build data and hands it over; the app and its agents do not
-collect it. D3, D4 and the Lightning Deadeye recipes (PR #158) wait for it.
+The owner collects the build data and hands it over; the app and its agents do not collect it. First
+delivery 2026-12-28: 10,871 characters, level 95+. The raw files hold account names and stay outside the repo.
