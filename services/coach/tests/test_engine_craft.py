@@ -46,13 +46,13 @@ def test_picks_rank_first_by_ev_then_near_misses(craft_db: Path, market_league: 
     add_craft(craft_db, market_league, "bow_amanamu", craft_report("bow_amanamu", 1.2))
     jewel = "jewel_timelost_fractured_radius"
     add_craft(craft_db, market_league, jewel, craft_report(jewel, 3.4))
-    thin = craft_report("amulet_giga_spirit", 9.9, result=leg(6.0, samples=3, total=6))
-    add_craft(craft_db, market_league, "amulet_giga_spirit", thin)
+    thin = craft_report("amulet_plus3_spirit_loop", 9.9, result=leg(6.0, samples=3, total=6))
+    add_craft(craft_db, market_league, "amulet_plus3_spirit_loop", thin)
 
     result = _invoke(market_league)
 
     keys = [recipe["key"] for recipe in result["recipes"]]
-    assert keys == ["jewel_timelost_fractured_radius", "bow_amanamu", "amulet_giga_spirit"]
+    assert keys == ["jewel_timelost_fractured_radius", "bow_amanamu", "amulet_plus3_spirit_loop"]
     top, _, gated = result["recipes"]
     assert top["verdict"] == "pick" and "blocking" not in top
     assert top["label"] == "Time-Lost Sapphire · fractured Large radius"
@@ -240,8 +240,8 @@ def test_malformed_row_beside_good_ones_is_counted_and_skipped(
     jewel = "jewel_timelost_fractured_radius"
     add_craft(craft_db, market_league, jewel, craft_report(jewel, 3.4))
     # A number stored as text is corrupt in the app's zod schema too.
-    corrupt = craft_report("amulet_giga_spirit", 2.0, evDiv="2.0")
-    add_craft(craft_db, market_league, "amulet_giga_spirit", corrupt)
+    corrupt = craft_report("amulet_plus3_spirit_loop", 2.0, evDiv="2.0")
+    add_craft(craft_db, market_league, "amulet_plus3_spirit_loop", corrupt)
 
     result = _invoke(market_league)
 
@@ -289,3 +289,14 @@ def _state(league: str) -> dict[str, object]:
         "league": league,
         "messages": [AIMessage(content="", tool_calls=[call])],
     }
+
+
+def test_an_old_priced_report_of_an_uncounted_recipe_is_not_a_pick(
+    craft_db: Path, market_league: str
+) -> None:
+    key = "gloves_projectile_plus2"
+    add_craft(craft_db, market_league, key, craft_report(key, 9.0))
+    entry = _invoke(market_league, "armour")["recipes"][0]
+    assert entry["key"] == key
+    assert entry["verdict"] == "unpriced" and entry["status"] == "unknown-cost"
+    assert "ev_div" not in entry

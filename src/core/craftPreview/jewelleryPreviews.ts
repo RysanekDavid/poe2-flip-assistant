@@ -1,4 +1,4 @@
-import { desecrated, essence, fractured, hiddenP, junkP, junkS, mod, target } from "./lines";
+import { desecrated, essence, fractured, fracturedJunkP, hiddenP, junkP, junkS, mod, target } from "./lines";
 import type { RecipePreview } from "./schema";
 
 /** Ring, amulet and belt previews — see weaponPreviews.ts for the conventions. */
@@ -32,15 +32,21 @@ const amuletFracture: RecipePreview = {
   ],
 };
 
-const amuletGigaSpirit: RecipePreview = {
-  base: "Gold Amulet",
-  ilvl: 75,
-  start: { rarity: "Rare", lines: [junkP("p1"), junkP("p2")] },
+const amuletSpiritLoop: RecipePreview = {
+  base: "Stellar Amulet",
+  ilvl: 80,
+  start: { rarity: "Rare", lines: [mod("GlobalProjectileSkillGemLevel3")] },
   steps: [
-    { step: 1, remove: ["p1"], add: [target("IncreasedSpirit5")] },
-    { step: 2, add: [essence("EssenceGlobalDefences1")] },
-    { step: 3, add: [target("FireResist7"), target("ColdResist7")] },
-    { step: 4, quality: 20, catalyst: "xophs-catalyst", add: [desecrated("ItemFoundRarityIncrease3")] },
+    { step: 1, add: [target("FireResist7"), target("ColdResist7")] },
+    { step: 2, add: [junkP("p1"), junkP("p2"), target("IncreasedMana12")] },
+    { step: 3, remove: ["p1", "p2"], add: [fracturedJunkP("f1"), fracturedJunkP("f2")] },
+    {
+      step: 4,
+      remove: ["IncreasedMana12"],
+      add: [desecrated("IncreasedSpirit5")],
+      miss: { remove: ["IncreasedMana12"], add: [desecrated("IncreasedLife7", { target: false })] },
+    },
+    { step: 5, quality: 20, catalyst: "adaptive-catalyst" },
   ],
 };
 
@@ -142,7 +148,7 @@ const ringGoldRarity: RecipePreview = {
 export const JEWELLERY_PREVIEWS = {
   ring_catalysing_exalt: ringCatalysing,
   amulet_fracture_plus3: amuletFracture,
-  amulet_giga_spirit: amuletGigaSpirit,
+  amulet_plus3_spirit_loop: amuletSpiritLoop,
   amulet_desecrated_beginner: amuletBeginner,
   ring_breach_mana_stacker: ringBreachMana,
   amulet_plus3_spirit_chaos: amuletSpiritChaos,

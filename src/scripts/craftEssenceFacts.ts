@@ -45,6 +45,11 @@ export const ESSENCE_FACTS: Facts = {
     ...each(["Foci"], "(18-19)% more Spell Damage"),
     ...each(["Staves"], "(67-76)% more Spell Damage"),
   },
+  "greater-essence-of-command": each(["Sceptres"], "Allies in your Presence deal (75-89)% increased Damage"),
+  "greater-essence-of-haste": {
+    ...each(MARTIAL.filter((c) => c !== "Bows" && c !== "Crossbows"), "(23-25)% increased Attack Speed"),
+    ...each(["Bows", "Crossbows"], "(14-16)% increased Attack Speed"),
+  },
   "essence-of-horror": each(["Gloves", "Boots"], "60% increased effect of Socketed Augment Items"),
   "perfect-essence-of-the-mind": each(["Rings"], "(4-6)% increased maximum Mana"),
   "greater-essence-of-the-body": {
@@ -60,5 +65,10 @@ export const ESSENCE_FACTS: Facts = {
     ...each(MARTIAL, "(15-20)% increased Physical Damage", "+(7-10) to all Attributes"),
   },
   "mystic-alloy": each(["Boots"], "+(10-15) to Spirit"),
+  "runic-alloy": each(["Amulets"], "(6-10)% increased maximum Runic Ward"),
+  "perfect-essence-of-battle": {
+    ...each(MARTIAL_1H, "+2 to Level of all Attack Skills"),
+    ...each(MARTIAL_2H, "+3 to Level of all Attack Skills"),
+  },
   "concentrated-liquid-fear": each(["Jewels"], "(12-18)% increased Critical Damage Bonus"),
 };

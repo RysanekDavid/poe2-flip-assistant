@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "../ui/Button";
-import { materialsTotal, MatIcon, priceLabel, pricedMaterials, type RecipeView } from "./craftView";
+import { materialsTotalLabel, MatIcon, priceLabel, type RecipeView } from "./craftView";
 
 /** Costs the server could not prefill and asked the user for (409 `needs`). */
 export type CostField = "baseCostDiv" | "matsCostDiv";
@@ -52,11 +52,11 @@ function BaseCard({ r, ex }: { r: RecipeView; ex: number | null }) {
 }
 
 /** The recipe DEFINITION is the source of truth — the stored report can lag a recipe change by one
- *  scan cycle. Prices join in from the report where the ids still match. */
+ *  scan cycle. Prices join in from today's exchange. */
 function shoppingRows(r: RecipeView) {
   return r.materialSpecs.map((m) => {
-    const line = pricedMaterials(r).find((x) => x.id === m.id);
-    return { id: m.id, label: m.label, qty: m.qty, unitDiv: line?.unitDiv ?? null };
+    const line = r.liveMaterials.find((x) => x.id === m.id);
+    return { id: m.id, label: m.label, qty: m.qty, unitDiv: line?.unitDiv ?? null, countUnknown: line?.countUnknown ?? false };
   });
 }
 
@@ -76,7 +76,7 @@ function ShoppingChecklist({ r, ex, icons, bought, toggle }: ChecklistProps) {
         <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
           shopping list — tick off as you buy ({mats.filter((m) => bought.has(m.id)).length}/{mats.length})
         </p>
-        {materialsTotal(r) != null && <span className="text-xs text-neutral-500">materials ~{priceLabel(materialsTotal(r), ex)}</span>}
+        <span className="text-xs text-neutral-500">materials {materialsTotalLabel(r, ex)}</span>
       </div>
       <ul className="space-y-1">
         {mats.map((m) => (
@@ -85,9 +85,15 @@ function ShoppingChecklist({ r, ex, icons, bought, toggle }: ChecklistProps) {
               <input type="checkbox" checked={bought.has(m.id)} onChange={() => toggle(m.id)} />
               <span className={`inline-flex items-center gap-1.5 ${bought.has(m.id) ? "text-neutral-500 line-through" : ""}`}>
                 <MatIcon icon={icons[m.id] ?? null} size={6} />
-                {m.qty}× {m.label}
+                {m.qty}
+                {m.countUnknown ? "+" : ""}× {m.label}
               </span>
-              {m.unitDiv != null && <span className="ml-auto text-xs text-neutral-500">{priceLabel(m.unitDiv * m.qty, ex)}</span>}
+              {m.unitDiv != null && (
+                <span className="ml-auto text-xs text-neutral-500">
+                  {m.countUnknown ? "nobody states how many, at least " : ""}
+                  {priceLabel(m.unitDiv * m.qty, ex)}
+                </span>
+              )}
             </label>
           </li>
         ))}

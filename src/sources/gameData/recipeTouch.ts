@@ -19,6 +19,12 @@ export const RECIPE_CATEGORY_CLASSES: Record<string, string> = {
   "weapon.spear": "Spears",
   "weapon.wand": "Wands",
   "weapon.warstaff": "Quarterstaves",
+  "weapon.twosword": "Two Hand Swords",
+  "weapon.crossbow": "Crossbows",
+  "weapon.dagger": "Daggers",
+  "weapon.staff": "Staves",
+  "weapon.sceptre": "Sceptres",
+  "armour.focus": "Foci",
 };
 
 /** "(23-28)% increased Fire Damage" and "#% increased Fire Damage" reduce to the same key. */

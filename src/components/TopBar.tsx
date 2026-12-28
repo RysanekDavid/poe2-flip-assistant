@@ -13,7 +13,7 @@ import { tabRouteHref } from "./shell/tabRegistry";
 import { useTabRoute } from "./shell/useTabRoute";
 import { AlertsPanel } from "./AlertFeed";
 import { assertOk } from "../lib/clientWarn";
-import { useNetWorthSummary } from "./wealth/useNetWorthSummary";
+import { resetNetWorthSummary, useNetWorthSummary } from "./wealth/useNetWorthSummary";
 import { useAlertCenter } from "./alerts/AlertsContext";
 import { useDismiss } from "./ui/useDismiss";
 
@@ -156,6 +156,7 @@ function UserMenu() {
     await fetch("/api/auth/logout", { method: "POST" })
       .then((r) => assertOk(r, "/api/auth/logout"))
       .catch((error: unknown) => console.error("[auth] logout request failed — session may still be active", error));
+    resetNetWorthSummary();
     router.replace("/login");
     router.refresh();
   }

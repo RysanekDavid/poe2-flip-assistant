@@ -15,6 +15,8 @@ export type AffixKind = "explicit" | "crafted" | "fractured" | "desecrated";
 export interface Affix {
   lines: string[];
   kind: AffixKind;
+  /** Locked in place. Separate from `kind`: a crafted mod can be fractured too (Essence of the Breach). */
+  fractured: boolean;
   side: AffixSide | null;
   family: string | null;
   modId: string | null;
@@ -198,7 +200,7 @@ function finalize(state: ItemState): ItemState {
   for (const a of state.affixes) {
     if (a.kind === "crafted") state.slots.crafted++;
     if (a.kind === "desecrated") state.slots.desecrated++;
-    if (a.kind === "fractured") state.slots.fractured++;
+    if (a.fractured) state.slots.fractured++;
     if (a.unrevealed) state.slots.unrevealed++;
   }
   const sideless = state.affixes.filter((a) => a.side == null);

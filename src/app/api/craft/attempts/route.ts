@@ -116,7 +116,8 @@ export async function POST(req: Request): Promise<Response> {
   const recipe = RECIPES.find((r) => r.key === b.recipeKey)!;
   const { lines, missing } = priceMaterials(recipe, getMaterialPrices(league, recipe.materials.map((m) => m.material.id)));
   const totalDiv = lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
-  const costs = prefillCosts(actionableReport(league, recipe.key), b, { totalDiv, missing });
+  const unknownCount = recipe.materials.filter((m) => m.countUnknown).map((m) => m.material.label);
+  const costs = prefillCosts(actionableReport(league, recipe.key), b, { totalDiv, missing, unknownCount });
   if (!costs.ok) return NextResponse.json({ error: costs.error, needs: costs.needs }, { status: 409 });
 
   const id = addCraftAttempt(user.id, { recipeKey: b.recipeKey, ...costs, note: b.note ?? null });

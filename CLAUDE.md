@@ -26,6 +26,28 @@ Rozpracované:
   - Na později (M2): art zbraňových a armour bází (15) stáhne vlastník `npm run sync:base-art`
     (potřebuje `DATA_SOURCE_CONTACT`); otevřené body
     v `docs/plans/craft-item-window.md`.
+  - Deadeye recepty (PR `feat/deadeye-recipes`, 36 receptů): luk + amulet se Spirit smyčkou (nahrazuje
+    `amulet_giga_spirit`), rukavice +2 přepsány; ring/quiver vynechány (bez základu pro hit rate / neověřené).
+    Po review: rukavice jsou `unknown-cost` (počet Chaosů nikdo neuvádí; bez EV a alertů), flaky 403
+    test opraven. Na později: UI neukazuje „at least“ u součtu materiálů (jen v chybové hlášce karty);
+    `docs/kb/manifest.json` bude v konfliktu s `feat/craft-tiers-owned-item` (PR #157).
+
+- **Craft podle zisku, rychlosti prodeje a poptávky (schváleno 2026-12-25)** — plán D1–D4 v
+  `docs/plans/craft-demand.md`.
+  - D1 (= M3 + M4 craft reworku, výběr podle rozpočtu + vlastní ceny): PR `feat/craft-budget-tiers`, spojené
+    s cenovými úrovněmi a „Mám tenhle item“ (nahrazuje PR #156 a #157). Jeden rozpočet pro celý Craft tab.
+    EV, pořadí i brána se počítají s dnešními cenami materiálů (`src/core/craftReprice.ts`).
+  - Na později (D1): Coach (`services/coach/src/tools/craft.py`) pořád řadí podle cen z doby scanu, takže se
+    může lišit od Craft tabu; přepočítat i tam.
+  - Další: D2 rychlost prodeje (rozšířit `src/core/snipeOutcomes` na hotové itemy; mění i ranking v Coachi).
+  - D3 + D4 (hot itemy, 2026-12-28): PR `feat/build-demand`, obsahuje PR #159 i #158. Data dodal owner
+    (10 868 postav, level 95+). `npm run craft:demand -- "<složka>" "<liga>"` z nich udělá anonymní
+    `src/data/poe2/builds/craft-demand.json`; spustit po každé změně result legu (hlídá `testCraftDemand.ts`).
+  - **Rozhodnuto 2026-12-28:** v UI žádná procenta, jen „hot“ pro třídu a výběr třídy; hlavní je craft recept.
+    Hot = aspoň 15 % postav ascendancy nosí ten druh itemu (`HOT_SHARE`).
+  - 11 receptů pro hot itemy, které recept neměly (celkem 47); důkazy v `docs/research/hot-item-routes.cs.md`.
+  - Na později: ověřit názvy statů (`npm run craft:check-stats`, potřebuje `DATA_SOURCE_CONTACT`), Coach
+    zatím hot třídy nezná, `crossbow_sovereign_ballista` a `spear_bleed_abrasion_necro` nikdo nenosí.
 
 - **Data 1.0.1 + Patches tab funguje sám** (PR `feat/craft-data-1.0.1`): snapshot RePoE 1.0.1.2.2 a všechny
   odvozené artefakty; poller job `game-data` hlídá novou verzi dat, spočítá „co se změnilo v itemech“,

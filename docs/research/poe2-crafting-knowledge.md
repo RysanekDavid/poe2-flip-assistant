@@ -7,6 +7,9 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
+**Corrections 2026-12-25 (partial, game 1.0.1):** §7 — Astrid's Creativity is Socket-bound and can
+never be replaced (the earlier "replaceable by another augment" was wrong).
+
 **Corrections 2026-12-24 (partial, game 1.0.0/1.0.1):** §1 — what Transmutation and Regal do, from their item
 texts; §4 — the Crystallisation omens name Alloys in their own
 text; §6 — the "strip Contempt, keep the third mod" 5-mod jewel can't be made any more; §7, §8 — the
@@ -393,14 +396,18 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
 - Ancient Potent Liquid **Contempt** (rare Time-Lost jewels): the same "+1 Suffix Modifier
   allowed" (prefix slot) / "+1 Prefix Modifier allowed" (suffix slot) pair on all four colours —
   the catalog has ONE mod per side, shared by both tiers. (poe2db Ancient_Potent_Liquid_Contempt
-  accessed 2026-09-28 + RePoE `EndgameDistilledEmotionTimeLost3`.)
+  accessed 2026-09-28 + RePoE `EndgameDistilledEmotionTimeLost3`.) It removes a mod too: "Removes a
+  random modifer and Augments a Rare Time-Lost Jewel with a new guaranteed Crafted Fractured
+  modifier" (sic) [verified-primary — entity catalog 1.0.0].
 - Ancient Potent Liquid **Ferocity** (rare Time-Lost jewels): **NOT** "Effect of Suffixes" (the
   earlier entry was wrong) — a colour-keyed radius SUFFIX "Notable Passive Skills in Radius also
   grant +(5–7)% to Fire/Cold/Lightning Resistance" (Diamond: +(4–5)% Chaos per poe2db and RePoE
   `CraftedJewelRadiusChaosResistance`; Game8 says (5–7)% — CONFLICT, trust the datamine). Ancient
   **Melancholy** = "Upgrades Radius to Very Large" (prefix). (poe2db Ancient_Potent_Liquid_Ferocity
   / _Melancholy accessed 2026-09-28 + RePoE `CraftedJewelRadius*Resistance` /
-  `CraftedJewelRadiusExtraLargeSize`.)
+  `CraftedJewelRadiusExtraLargeSize`.) Ancient Ferocity removes a mod too: "Removes a random modifer
+  and Augments a Rare Time-Lost Jewel with a new guaranteed Crafted modifier" (sic)
+  [verified-primary — entity catalog 1.0.0].
 - **Affix caps**: rare basic jewel = 2 prefixes + 2 suffixes, magic = 1 + 1 [single-source:
   Maxroll 0.5.2 jewel guide; researcher pass accessed 2026-09-29]. **Rare Time-Lost jewel = 2 + 2**
   too [owner trade observation 2026-10-02: rare Time-Lost Sapphires listed at 2 + 2, none at 3 + 3;
@@ -451,8 +458,11 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   Creativity**: that augment reads "All Equipment: Can have 1 additional Crafted Modifiers"
   [verified-primary — [poe2db Astrids_Creativity](https://poe2db.tw/us/Astrids_Creativity), accessed
   2026-10-01 in the fact-check; entity catalog: "Place into an empty Augment Socket in any
-  Equipment"]. It is replaceable by another augment; whether the second crafted mod survives that
-  swap is untested. Without it, Greater then Perfect essence stacking is dead; Essences/Perfect Essences/Imbued Alloys all write the same slot
+  Equipment"]. It is **Socket-bound**: once socketed it cannot be removed, replaced or extracted
+  [cf — the item description says it "can be replaced by other Augment items", but
+  [poe2db](https://poe2db.tw/us/Astrids_Creativity) lists the item as Socket-bound and the game's
+  keyword says Socket-bound augments "cannot be removed, replaced or extracted by any means" (RePoE
+  1.0.1); the keyword wins, accessed 2026-12-25]. Kolr's Hunt is Socket-bound too. Without it, Greater then Perfect essence stacking is dead; Essences/Perfect Essences/Imbued Alloys all write the same slot
   (Perfect/Alloy remove a random mod, then write theirs). A second crafted mod is refused, never swapped
   in for the first (below). Removable via Annulment/Chaos (list non-exhaustive).
 - **Targets:** Lesser, regular and Greater essences upgrade a MAGIC item to rare, adding their

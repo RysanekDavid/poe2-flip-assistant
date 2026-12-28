@@ -1,4 +1,5 @@
 import { ARMOUR_PREVIEWS } from "./armourPreviews";
+import { HOT_PREVIEWS } from "./hotPreviews";
 import { JEWEL_PREVIEWS } from "./jewelPreviews";
 import { JEWELLERY_PREVIEWS } from "./jewelleryPreviews";
 import type { RecipePreview } from "./schema";
@@ -10,4 +11,5 @@ export const ALL_PREVIEWS = {
   ...ARMOUR_PREVIEWS,
   ...JEWELLERY_PREVIEWS,
   ...JEWEL_PREVIEWS,
+  ...HOT_PREVIEWS,
 } as const satisfies Record<string, RecipePreview>;

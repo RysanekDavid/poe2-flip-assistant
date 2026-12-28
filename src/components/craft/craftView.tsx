@@ -13,6 +13,7 @@ export interface RecipeView {
   label: string;
   domain: CraftDomain;
   purpose: CraftPurpose; // "use" = craft-to-use: never scanned, no margin
+  hotFor: string[]; // classes this item is hot for, hottest first (craftDemand)
   heroIcon: string | null;
   guide: CraftGuide;
   // the item through the craft, from /api/craft/previews; null until it arrives (or if it failed)
@@ -25,23 +26,29 @@ export interface RecipeView {
   report: RecipeMarginReport | null;
   gate: RankGate; // may this report drive a top pick / alert (server-computed)
   scannedAt: string | null;
+  scanStale: boolean; // the stored scan is too old to rank
   lastError: string | null; // transient failure of a newer scan; the report is the last good one
   lastErrorAt: string | null;
   evHistory: number[];
   liveMaterials: MaterialReportLine[]; // today's exchange prices; needs no scan
 }
 
-/** Priced material lines: the scan's (what its EV used) when there is one, else today's exchange prices. */
-export function pricedMaterials(r: Pick<RecipeView, "report" | "liveMaterials">): MaterialReportLine[] {
-  return r.report?.materials ?? r.liveMaterials;
+/**
+ * Materials total in Div at today's exchange prices; null while a line has no price or no known count. The Craft tab
+ * never shows the scan's own material prices: they can be hours older than the ones beside them.
+ */
+export function materialsTotal(r: Pick<RecipeView, "liveMaterials">): number | null {
+  const lines = r.liveMaterials;
+  if (lines.some((l) => l.totalDiv == null || l.countUnknown)) return null;
+  return lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
 }
 
-/** Materials total in Div; null when an unscanned recipe has a line with no price. */
-export function materialsTotal(r: Pick<RecipeView, "report" | "liveMaterials">): number | null {
-  if (r.report) return r.report.materialsDiv;
+/** The total as text: "at least X" when a count is unknown, "—" while something has no price. */
+export function materialsTotalLabel(r: Pick<RecipeView, "liveMaterials">, exPerDiv: number | null): string {
   const lines = r.liveMaterials;
-  if (lines.some((l) => l.totalDiv == null)) return null;
-  return lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
+  if (lines.some((l) => l.totalDiv == null)) return "—";
+  const floor = priceLabel(lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0), exPerDiv);
+  return lines.some((l) => l.countUnknown) ? `at least ${floor}` : floor;
 }
 
 /** Per-material display info (live price label + item art) resolved by the parent panel. */

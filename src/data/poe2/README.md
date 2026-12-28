@@ -56,6 +56,13 @@ commit both. The JSON (~3.6 MB, mostly tier pools repeated across base-type comb
 (~175 KB); Node's gzip writes mtime 0, so an unchanged snapshot rebuilds to identical bytes. Like
 the snapshot it comes from, it holds no spawn weights the tool could turn into probabilities.
 
+## Derived artifact: craft demand
+
+`builds/craft-demand.json` counts, per ascendancy, how many sampled characters wear the kind of item each
+craft recipe makes. `npm run craft:demand -- "<folder with the build export>" "<league>"` writes it. The export comes
+from the owner, holds account names and never enters the repo; the artifact holds counts only.
+`testCraftDemand.ts` fails when a recipe's result leg changed since the count, so re-run it then.
+
 ## Derived artifact: regex datasets
 
 `regex/{waystone,tablet,relic,jewel}.json` are the mod pools the Tools → Regex pool tabs build

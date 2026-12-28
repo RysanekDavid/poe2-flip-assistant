@@ -35,7 +35,7 @@ export async function GET(): Promise<Response> {
   // app default league only. A user viewing another league still sees them, labelled with the
   // league they were computed for rather than silently reattributed to theirs.
   const league = getDefaultLeague();
-  const { recipes, audit, icons } = craftMarginRows(league);
+  const { recipes, audit, icons, hot } = craftMarginRows(league);
 
   // a craft-to-use recipe is never scanned, so it has no tier: it is not "unpriced", it has no price
   const tiers = rankCandidates(recipes.filter((r) => r.purpose === "sell"));
@@ -53,6 +53,7 @@ export async function GET(): Promise<Response> {
     ratesFetchedAt: resolved?.fetchedAt ?? null,
     icons,
     audit,
+    hot,
     recipes,
     rank: { picks: keys(tiers.picks), nearMisses: keys(tiers.nearMisses), unpriced: keys(tiers.unpriced) },
   });

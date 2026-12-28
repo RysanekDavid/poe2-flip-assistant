@@ -18,6 +18,7 @@ import { ALL_MATERIALS } from "./craftMaterials";
 import { getDefaultLeague } from "./leagueState";
 import { resolveRates } from "./rates";
 import { storedReport } from "./craftReports";
+import { materialsHeld, withoutMargin } from "./craftReprice";
 import { BASE_PERCENTILE, computeMargin, computeNearMiss, RETURN_FLAG_MULTIPLE, rankGate } from "./craftValuation";
 import { RECIPES, SCANNED_RECIPES, type CraftRecipe, type LegReport, type RecipeMarginReport } from "./craftRecipes";
 import type { ExchangeRates } from "./priceEngine";
@@ -61,6 +62,12 @@ export function assembleReport(shell: RecipeMarginReport, base: LegReport, resul
     console.error(`[craft-margin] ${error}`);
     return { report: { ...shell, status: "leg-failed", base, result, error }, transient: false };
   }
+}
+
+/** The scan's side of withoutMargin: a recipe with an unstated material count never gets an EV. */
+export function blockUnknownCost(recipe: CraftRecipe, outcome: ScanOutcome): ScanOutcome {
+  const report = withoutMargin(outcome.report, recipe.materials.filter((m) => m.countUnknown).map((m) => m.material.label));
+  return report === outcome.report ? outcome : { report, transient: false };
 }
 
 /** Build a full report for one recipe: materials (free) → rates → both legs (live) → EV +
@@ -113,7 +120,7 @@ export async function buildReport(recipe: CraftRecipe, scan: ScanContext, prices
     };
     return { report, transient: failures.some((f) => f.transient) };
   }
-  return assembleReport(shell, base, result);
+  return blockUnknownCost(recipe, assembleReport(shell, base, result));
 }
 
 /** Pure: keep the stored report instead of the new one? Only when the new scan failed for a
@@ -122,14 +129,14 @@ export async function buildReport(recipe: CraftRecipe, scan: ScanContext, prices
  *  With nothing good stored (e.g. a never-scanned recipe) the transient failure IS stored: a
  *  rates outage then leaves a leg-failed report with base null, replaced by the next clean scan. */
 export function keepPreviousReport(previous: RecipeMarginReport | null, outcome: ScanOutcome): boolean {
-  return outcome.transient && previous?.status === "ok";
+  return outcome.transient && (previous?.status === "ok" || previous?.status === "unknown-cost");
 }
 
 /** Pure: does this report warrant a CRAFT_MARGIN alert? EV + margin thresholds AND the confidence
  *  gate (≥8 listed, ≥5 usable asks per leg, bait not dominating, no widened search). */
 export function shouldAlert(report: RecipeMarginReport): boolean {
   const { alertMarginPct, alertMinEvDiv } = config.craftMargin;
-  return rankGate(report).ok && report.marginPct >= alertMarginPct && report.evDiv >= alertMinEvDiv;
+  return rankGate(report).ok && materialsHeld(report.materials).length === 0 && report.marginPct >= alertMarginPct && report.evDiv >= alertMinEvDiv;
 }
 
 /** " · sells 8.0–14.0 div · high confidence" for the alert text; empty without a near-miss. */

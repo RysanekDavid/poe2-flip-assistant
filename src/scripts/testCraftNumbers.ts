@@ -25,6 +25,8 @@ function runeLines(ids: readonly string[]): Line[] {
 
 const CATEGORY_CLASS: Record<string, string> = {
   "weapon.bow": "Bows", "weapon.warstaff": "Quarterstaves", "weapon.wand": "Wands", "weapon.spear": "Spears",
+  "weapon.twosword": "Two Hand Swords", "weapon.crossbow": "Crossbows", "weapon.dagger": "Daggers", "weapon.staff": "Staves",
+  "weapon.sceptre": "Sceptres", "armour.focus": "Foci",
   "armour.boots": "Boots", "armour.chest": "Body Armours", "armour.gloves": "Gloves", "armour.helmet": "Helmets",
   "armour.quiver": "Quivers", "accessory.ring": "Rings", "accessory.amulet": "Amulets", "accessory.belt": "Belts",
 };

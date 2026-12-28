@@ -22,6 +22,7 @@ interface HeaderInfo {
   side: AffixSide | null;
   name: string | null;
   kind: AffixKind | null;
+  fractured: boolean;
   skip: boolean; // implicit / enchant / rune / unique headers
 }
 
@@ -41,15 +42,16 @@ export function parseHeader(line: string): HeaderInfo | null {
   const side: AffixSide | null = /\bprefix\b/i.test(body) ? "prefix" : /\bsuffix\b/i.test(body) ? "suffix" : null;
   const kind: AffixKind | null = /\bdesecrated\b/i.test(body)
     ? "desecrated"
-    : /\bfractured\b/i.test(body)
-      ? "fractured"
-      : /\bcrafted\b/i.test(body)
-        ? "crafted"
+    : /\bcrafted\b/i.test(body)
+      ? "crafted"
+      : /\bfractured\b/i.test(body)
+        ? "fractured"
         : null;
   return {
     side,
     name: /"([^"]+)"/.exec(body)?.[1] ?? null,
     kind,
+    fractured: /\bfractured\b/i.test(body),
     skip: side == null && /\b(implicit|enchant|rune|unique|corrupted)\b/i.test(body),
   };
 }
@@ -73,6 +75,10 @@ export function groupLines(parsed: ParsedItem, ignored: string[]): LineGroup[] {
   }
   return groups.filter((g) => g.lines.length > 0 && !g.header?.skip);
 }
+
+/** Contempt's "+1 … allowed" pair is Fractured since 1.0.0, on existing jewels too, so it is locked
+ *  whether or not the pasted line carries the tag (KB §6). Other crafted mods rely on the tag. */
+const FRACTURED_SINCE_1_0: ReadonlySet<string> = new Set(["CraftedJewelAdditionalSuffixAllowed", "CraftedJewelAdditionalPrefixAllowed"]);
 
 function domainFits(kind: AffixKind, h: TemplateHit): boolean {
   if (kind === "desecrated") return h.mod.domain === "desecrated";
@@ -101,7 +107,7 @@ export interface MatchContext {
 
 function unrevealedAffix(line: Line, header: HeaderInfo | null): Affix {
   const side = header?.side ?? (/\bprefix\b/i.test(line.text) ? "prefix" : /\bsuffix\b/i.test(line.text) ? "suffix" : null);
-  return { lines: [line.text], kind: "desecrated", side, family: null, modId: null, level: null, tier: null, unrevealed: true, note: null };
+  return { lines: [line.text], kind: "desecrated", fractured: false, side, family: null, modId: null, level: null, tier: null, unrevealed: true, note: null };
 }
 
 /** Match the lines at `at`; returns the affix (or null = unmatched line) and how many lines it used. */
@@ -131,9 +137,14 @@ function matchOne(ctx: MatchContext, lines: Line[], at: number, header: HeaderIn
   // a mod only a crafted source writes (essence, liquid emotion) IS the crafted mod, tagged or not
   const craftedOnly = chosen != null ? chosen.mod.craftedOnly : hits.every((h) => h.mod.craftedOnly);
   const desecrated = kind === "desecrated" || chosen?.mod.domain === "desecrated" || (res.modId == null && hits.every((h) => h.mod.domain === "desecrated"));
+  const fractured =
+    header?.fractured === true ||
+    lines.slice(at, at + res.lineCount).some((l) => l.kind === "fractured") ||
+    (res.modId != null && FRACTURED_SINCE_1_0.has(res.modId));
   const affix: Affix = {
     lines: texts.slice(at, at + res.lineCount),
     kind: desecrated ? "desecrated" : craftedOnly ? "crafted" : kind,
+    fractured,
     side: header?.side ?? res.side,
     family: res.family,
     modId: res.modId,
@@ -153,8 +164,8 @@ function splitsIntoSingles(ctx: MatchContext, texts: string[], at: number, count
   return true;
 }
 
-function uncataloguedAffix(lines: string[], kind: AffixKind, side: AffixSide | null, note: string): Affix {
-  return { lines, kind, side, family: null, modId: null, level: null, tier: null, unrevealed: false, note };
+function uncataloguedAffix(lines: string[], kind: AffixKind, side: AffixSide | null, note: string, fractured = kind === "fractured"): Affix {
+  return { lines, kind, fractured, side, family: null, modId: null, level: null, tier: null, unrevealed: false, note };
 }
 
 /** One Ctrl+Alt+C header = exactly one affix, whatever its lines matched. */
@@ -171,7 +182,8 @@ function matchHeaderGroup(ctx: MatchContext, lines: Line[], header: HeaderInfo):
     return;
   }
   const note = header.side ? "text not in the catalog — side taken from the Ctrl+Alt+C header" : "text not in the catalog";
-  ctx.state.affixes.push(uncataloguedAffix(texts, kind, header.side, note));
+  const fractured = header.fractured || lines.some((l) => l.kind === "fractured");
+  ctx.state.affixes.push(uncataloguedAffix(texts, kind, header.side, note, fractured));
 }
 
 export function matchGroup(ctx: MatchContext, group: LineGroup): void {

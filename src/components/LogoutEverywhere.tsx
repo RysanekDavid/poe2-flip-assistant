@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut } from "lucide-react";
+import { resetNetWorthSummary } from "./wealth/useNetWorthSummary";
 
 /** Revoke every session of this account (all browsers/devices), then land on the login page. */
 export function LogoutEverywhere() {
@@ -17,6 +18,7 @@ export function LogoutEverywhere() {
     try {
       const res = await fetch("/api/auth/logout-all", { method: "POST" });
       if (!res.ok) throw new Error(`logout failed (${res.status})`);
+      resetNetWorthSummary();
       router.replace("/login");
       router.refresh();
     } catch (e) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { priceLabel, pricedMaterials, type MatInfoFn, type RecipeView } from "./craftView";
+import { priceLabel, type MatInfoFn, type RecipeView } from "./craftView";
 import { PNL_CHANGED_EVENT } from "../CraftPnlPanel";
 import { GuideRunner } from "./GuideRunner";
 import { recipeStepItems } from "./recipeStates";
@@ -143,7 +143,7 @@ async function saveOutcome(attemptId: number, brick: boolean, soldDiv: number | 
 export function CraftSessionInline({ r, ex, icons }: { r: RecipeView; ex: number | null; icons: Record<string, string> }) {
   const s = useCraftSession(r);
   const matInfo: MatInfoFn = (id) => {
-    const line = pricedMaterials(r).find((m) => m.id === id);
+    const line = r.liveMaterials.find((m) => m.id === id);
     return { price: line?.unitDiv != null ? priceLabel(line.unitDiv, ex) : null, icon: icons[id] ?? null };
   };
   const onSave = (brick: boolean, soldDiv: number | null): void => {

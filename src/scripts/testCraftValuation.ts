@@ -89,7 +89,6 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
     "exactly the cheap-base recipes (~1–30 ex bases) carry a cheap base floor",
     legFloors ===
       [
-        "amulet_giga_spirit",
         "armour_evasion_es_body_essence",
         "armour_putrefaction",
         "armour_vile_robe_es",
@@ -121,6 +120,8 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
 {
   ok("healthy report passes the gate", rankGate(report()).ok, rankGate(report()).reasons.join("; "));
   ok("healthy high-EV report alerts", shouldAlert(report()));
+  const oldPrice = { id: "m", label: "m", qty: 1, unitDiv: 1, totalDiv: 1, source: "ninja" as const, ageMin: 25 * 60 };
+  ok("day-old material prices: NO alert", !shouldAlert(report({ materials: [oldPrice] })));
   const whale = report({ result: leg({ priceDiv: 500, samples: 3, total: 5 }), evDiv: 83, marginPct: 502 });
   ok("3-of-5 whale cluster: gate fails", !rankGate(whale).ok, rankGate(whale).reasons.join("; "));
   ok("3-of-5 whale cluster: NO alert", !shouldAlert(whale));
@@ -185,7 +186,7 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
 
 // --- prefill refusal ---
 {
-  const mats = { totalDiv: 1.5, missing: [] as string[] };
+  const mats = { totalDiv: 1.5, missing: [] as string[], unknownCount: [] };
   const good = prefillCosts(report(), {}, mats);
   ok("prefill from a floor-validated base", good.ok && near(good.baseCostDiv, 2) && near(good.matsCostDiv, 1.5));
   const failedBase = prefillCosts(report({ status: "leg-failed", base: null }), {}, mats);
@@ -196,7 +197,7 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
   ok("floor-percentile base still prefills (only the result method changed)", p30.ok && near(p30.baseCostDiv, 2));
   const manual = prefillCosts(null, { baseCostDiv: 3 }, mats);
   ok("manual base price accepted without any report", manual.ok && near(manual.baseCostDiv, 3));
-  const missingMats = prefillCosts(report(), {}, { totalDiv: 0.2, missing: ["omen-of-light"] });
+  const missingMats = prefillCosts(report(), {}, { totalDiv: 0.2, missing: ["omen-of-light"], unknownCount: [] });
   ok("unpriced material → refused, asks for matsCostDiv", !missingMats.ok && missingMats.needs.includes("matsCostDiv"));
 }
 

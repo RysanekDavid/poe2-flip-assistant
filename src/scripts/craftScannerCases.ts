@@ -39,7 +39,16 @@ async function noCredIsRecorded(ok: Check): Promise<void> {
   ok("disabled wins over everything", status({ enabled: false, hasOwnerCred: false }).state === "disabled");
 }
 
+/** The rate governor keeps its request log in the DB, so a run started within the search pace of the
+ *  previous one waited locally instead of reaching the stubbed 403. */
+function forgetEarlierRunsRequests(): void {
+  const db = getDb();
+  if (!/tmp-craft-test\.db$/.test(db.name)) throw new Error(`refusing to clear the trade request log of ${db.name}: not the craft test DB`);
+  db.exec("DELETE FROM trade_rate_hits");
+}
+
 async function authFailureStopsTheScan(ok: Check): Promise<void> {
+  forgetEarlierRunsRequests();
   const thrown = await tryLeg(forbidden).then(() => null, (e: unknown) => e);
   ok("403 is not classified as a temporary leg failure", thrown instanceof TradeAuthError);
 
@@ -91,10 +100,21 @@ function materialsNeedNoScan(ok: Check): void {
   getDb().prepare("DELETE FROM price_snapshots WHERE league = ?").run(league);
 }
 
+/** EVs stored before a recipe lost its material count were computed against a floor: no trend from them. */
+function uncountedShowsNoTrend(ok: Check): void {
+  const league = `scanner-test-trend-${Date.now()}`;
+  const add = getDb().prepare("INSERT INTO craft_margin_history (league, recipe_key, ev_div, margin_pct) VALUES (?, ?, 9, 90)");
+  for (const key of ["gloves_projectile_plus2", "bow_amanamu"]) add.run(league, key);
+  const trend = (key: string): number => craftMarginRows(league).recipes.find((r) => r.key === key)!.evHistory.length;
+  ok("a recipe with an unknown material count shows no old EV trend, others keep theirs", trend("gloves_projectile_plus2") === 0 && trend("bow_amanamu") === 1);
+  getDb().prepare("DELETE FROM craft_margin_history WHERE league = ?").run(league);
+}
+
 export async function runScannerCases(ok: Check): Promise<void> {
   await noCredIsRecorded(ok);
   await authFailureStopsTheScan(ok);
   staleAndRecovery(ok);
   materialsNeedNoScan(ok);
+  uncountedShowsNoTrend(ok);
   clearHeartbeats();
 }

@@ -48,7 +48,7 @@ export function needMods(s: ItemState, count: number, side?: "prefix" | "suffix"
  */
 export function needRemovable(s: ItemState, count: number, side?: "prefix" | "suffix"): Block {
   const onSide = s.affixes.filter((a) => side == null || a.side === side);
-  const removable = onSide.filter((a) => a.kind !== "fractured").length;
+  const removable = onSide.filter((a) => !a.fractured).length;
   if (removable >= count) return null;
   const where = side ?? "explicit";
   const fractured = onSide.length - removable;
@@ -81,6 +81,6 @@ export function whittlingTarget(s: ItemState): string {
   if (s.slots.unrevealed > 0) return "an unrevealed desecrated mod counts as level 1 — it is whittled first";
   const unknown = s.affixes.filter((a) => a.level == null);
   if (unknown.length > 0 || s.unmatched.length > 0) return "at least one mod's level is unreadable — the hover preview is the only truth";
-  const lowest = [...s.affixes].sort((a, b) => (a.level ?? 0) - (b.level ?? 0))[0];
+  const lowest = s.affixes.filter((a) => !a.fractured).sort((a, b) => (a.level ?? 0) - (b.level ?? 0))[0];
   return lowest ? `lowest modifier level we can read: "${lowest.lines.join(" / ")}" (level ${lowest.level}) — confirm on the hover preview` : "no mods to whittle";
 }
