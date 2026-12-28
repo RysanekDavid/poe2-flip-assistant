@@ -16,6 +16,7 @@ interface Props {
   icons: Record<string, string>;
   intervalMin: number;
   domains: Readonly<Record<RecipeView["domain"], DomainMeta>>;
+  pickedClass: string | null;
   open: ReadonlySet<string>;
   onToggle: (key: string) => void;
   onOpen: (key: string) => void;
@@ -34,7 +35,7 @@ function HiddenNote({ hidden }: { hidden: TierListing<RecipeView>["hidden"] }) {
  * The recipes sectioned by the cost of one try, cheapest first. Headers and rows are siblings in one
  * container, so a row that changes tier on a price refresh moves without losing its open session.
  */
-export function RecipeList({ recipes, budget, ex, icons, intervalMin, domains, open, onToggle, onOpen }: Props) {
+export function RecipeList({ recipes, budget, ex, icons, intervalMin, domains, pickedClass, open, onToggle, onOpen }: Props) {
   const { quotes } = useCraftQuotes();
   const costs = new Map(quotes.map((q) => [q.key, q.cost]));
   const { groups, hidden } = groupByTier(recipes, (r) => costs.get(r.key) ?? recipeCost(r), {
@@ -57,6 +58,7 @@ export function RecipeList({ recipes, budget, ex, icons, intervalMin, domains, o
             icons={icons}
             meta={domains[r.domain]}
             intervalMin={intervalMin}
+            pickedClass={pickedClass}
             open={open.has(r.key)}
             onToggle={() => onToggle(r.key)}
             onOpen={() => onOpen(r.key)}

@@ -12,6 +12,7 @@ import type { CraftBudget } from "./cost/useCraftBudget";
 import { useRecipeQuote } from "./CraftQuotesContext";
 import { isCraftable, type RecipeQuote } from "./craftQuote";
 import { evLabel, type RecipeView } from "./craftView";
+import { HotBadge } from "./HotBadge";
 import { GateNote } from "./GateNote";
 import { MarginBreakdown } from "./MarginBreakdown";
 import { RecipeArt } from "./RecipeArt";
@@ -79,13 +80,14 @@ interface Props {
   cost: EntryCost;
   fit: BudgetFit;
   budget: CraftBudget;
+  pickedClass: string | null;
 }
 
 /* Above the budget the art and EV fade; the name and "needs X more" keep readable contrast. */
 const DIM = "opacity-50 saturate-50";
 
 /** Domain, hit rate, check status and the cost of one try under the recipe's name. */
-function RowMeta({ r, ex, meta, intervalMin, cost, fit, budget }: Pick<Props, "r" | "ex" | "meta" | "intervalMin" | "cost" | "fit" | "budget">) {
+function RowMeta({ r, ex, meta, intervalMin, cost, fit, budget, pickedClass }: Omit<Props, "open" | "onToggle" | "onOpen" | "icons">) {
   const rep = r.report;
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-neutral-400">
@@ -93,6 +95,7 @@ function RowMeta({ r, ex, meta, intervalMin, cost, fit, budget }: Pick<Props, "r
         <meta.icon aria-hidden className="h-3.5 w-3.5" />
         {meta.title}
       </span>
+      <HotBadge hotFor={r.hotFor} picked={pickedClass} />
       <RowCost cost={cost} ex={ex} />
       <FitTag fit={fit} budget={budget} />
       <HitRateChip h={recipeHitRate(r)} live={r.provenance.hitRate} />
@@ -105,7 +108,7 @@ function RowMeta({ r, ex, meta, intervalMin, cost, fit, budget }: Pick<Props, "r
 }
 
 /** One recipe: art, name, cost, hit rate, gate note, EV trend + EV, and Craft (or Review). Expands inline. */
-export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, intervalMin, cost, fit, budget }: Props) {
+export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, intervalMin, cost, fit, budget, pickedClass }: Props) {
   const rep = r.report;
   const heroIcon = r.heroIcon ?? rep?.result?.icon ?? rep?.base?.icon ?? null;
   const quote = useRecipeQuote(r);
@@ -127,7 +130,7 @@ export function RecipeRow({ r, ex, open, onToggle, onOpen, icons, meta, interval
           {/* phones: the name takes the first line, EV + button wrap under it */}
           <div className="min-w-0 flex-1 basis-full sm:basis-0">
             <div className={`truncate font-medium ${dim ? "text-neutral-400" : "text-neutral-100"}`}>{r.label}</div>
-            <RowMeta r={r} ex={ex} meta={meta} intervalMin={intervalMin} cost={cost} fit={fit} budget={budget} />
+            <RowMeta r={r} ex={ex} meta={meta} intervalMin={intervalMin} cost={cost} fit={fit} budget={budget} pickedClass={pickedClass} />
           </div>
           {r.evHistory.length >= 2 && (
             <span title="EV trend across the last scans" className={dim}>

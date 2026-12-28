@@ -7,6 +7,7 @@ import { AffordableFilter } from "./craft/cost/BudgetControl";
 import { useCraftMargins } from "./craft/CraftMarginsContext";
 import { useCraftQuotes } from "./craft/CraftQuotesContext";
 import type { RecipeView } from "./craft/craftView";
+import { HotClassPicker, useHotClass } from "./craft/HotClassPicker";
 import { RecipeList } from "./craft/RecipeList";
 import { isCraftable, type RecipeQuote } from "./craft/craftQuote";
 import { recipeRowId, type DomainMeta } from "./craft/RecipeRow";
@@ -109,21 +110,21 @@ function useOpenCards() {
 }
 
 /** A pick opened from the budget panel: drop the filter that may hide it, expand it and bring it into view. */
-function useOpenRequest(filter: RecipeFilter, setFilter: (f: RecipeFilter) => void, cards: ReturnType<typeof useOpenCards>): void {
+function useOpenRequest(unfiltered: boolean, clearFilters: () => void, cards: ReturnType<typeof useOpenCards>): void {
   const { openRequest } = useCraftQuotes();
   const pending = useRef<string | null>(null);
-  const add = useRef(cards.add);
-  add.current = cards.add;
+  const latest = useRef({ add: cards.add, clearFilters });
+  latest.current = { add: cards.add, clearFilters };
   useEffect(() => {
     if (!openRequest) return;
     pending.current = openRequest.key;
-    setFilter("all");
-    add.current(openRequest.key);
-  }, [openRequest, setFilter]);
+    latest.current.clearFilters();
+    latest.current.add(openRequest.key);
+  }, [openRequest]);
   // after every render: the row is in its final place only once the filter is gone and the card is open
   useEffect(() => {
     const key = pending.current;
-    const row = key != null && filter === "all" && cards.open.has(key) ? document.getElementById(recipeRowId(key)) : null;
+    const row = key != null && unfiltered && cards.open.has(key) ? document.getElementById(recipeRowId(key)) : null;
     if (!row) return;
     pending.current = null;
     row.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -155,9 +156,15 @@ export function CraftMarginPanel() {
   const [actionErr, setActionErr] = useState<string | null>(null);
   const cards = useOpenCards();
   const { budget, quotes } = useCraftQuotes();
-  useOpenRequest(filter, setFilter, cards);
+  const [pickedClass, pickClass] = useHotClass(data?.hot ?? null);
+  const clearFilters = (): void => {
+    setFilter("all");
+    pickClass(null);
+  };
+  useOpenRequest(filter === "all" && pickedClass === null, clearFilters, cards);
   const quoteOf = new Map(quotes.map((q) => [q.key, q]));
-  const all = [...(data?.recipes ?? [])].sort((a, b) => evRank(quoteOf.get(b.key)) - evRank(quoteOf.get(a.key)));
+  const hot = (data?.recipes ?? []).filter((r) => pickedClass === null || r.hotFor.includes(pickedClass));
+  const all = hot.sort((a, b) => evRank(quoteOf.get(b.key)) - evRank(quoteOf.get(a.key)));
   const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, quoteOf.get(r.key), f)).length])) as Record<RecipeFilter, number>;
   const recipes = all.filter((r) => matchesFilter(r, quoteOf.get(r.key), filter));
   const status = data ? (data.enabled ? `auto · stalest every ${data.intervalMin} min` : "off") : null;
@@ -165,7 +172,8 @@ export function CraftMarginPanel() {
   const refresh = data?.canRefresh ? <RefreshButton blocked={blocked} onNotice={setNotice} onError={setActionErr} /> : null;
   return (
     <Panel title="Recipes" right={<>{status && <span className="text-xs text-neutral-400">{status}</span>}{refresh}</>}>
-      <div className="mb-3">
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {data && <HotClassPicker info={data.hot} picked={pickedClass} onPick={pickClass} />}
         <AffordableFilter budget={budget} />
       </div>
       <FilterChips filter={filter} onFilter={setFilter} counts={counts} />
@@ -180,6 +188,7 @@ export function CraftMarginPanel() {
         icons={data?.icons ?? {}}
         intervalMin={data?.intervalMin ?? 0}
         domains={CRAFT_DOMAINS}
+        pickedClass={pickedClass}
         open={cards.open}
         onToggle={cards.toggle}
         onOpen={cards.add}

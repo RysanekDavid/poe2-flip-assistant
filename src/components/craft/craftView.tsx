@@ -13,6 +13,7 @@ export interface RecipeView {
   label: string;
   domain: CraftDomain;
   purpose: CraftPurpose; // "use" = craft-to-use: never scanned, no margin
+  hotFor: string[]; // classes this item is hot for, hottest first (craftDemand)
   heroIcon: string | null;
   guide: CraftGuide;
   // the item through the craft, from /api/craft/previews; null until it arrives (or if it failed)

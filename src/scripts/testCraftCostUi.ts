@@ -47,7 +47,7 @@ function view(recipe: (typeof RECIPES)[number], base: number | null, priced = tr
   const provenance = views.get(recipe.key);
   assert.ok(provenance);
   return {
-    key: recipe.key, label: recipe.label, domain: recipe.domain, purpose: "sell", heroIcon: null, guide: recipe.guide, preview: null,
+    key: recipe.key, label: recipe.label, domain: recipe.domain, purpose: "sell", hotFor: ["Titan", "Knight", "Shaman"], heroIcon: null, guide: recipe.guide, preview: null,
     provenance, baseSpec: recipe.base, resultSpec: recipe.result, materialSpecs: [], report, gate: { ok: false, reasons: ["x"] },
     scannedAt: null, scanStale: false, lastError: null, lastErrorAt: null, evHistory: [], liveMaterials: materials,
   };
@@ -59,14 +59,14 @@ const budgetOf = (amount: number | null, unit: "div" | "chaos" = "div", onlyAffo
 });
 
 const recipes = [view(first, 50), view(second, 0.2), view(third, null), view(fourth, null, false)];
-const list = (budget: CraftBudget, open: string[] = []): string =>
+const list = (budget: CraftBudget, open: string[] = [], pickedClass: string | null = null): string =>
   markup(
     createElement(CraftMarginsProvider, {
       children: createElement(CraftQuotesProvider, {
         userId: 1,
         budget,
         children: createElement(RecipeList, {
-          recipes, budget, ex: 200, icons: {}, intervalMin: 5, domains, open: new Set(open),
+          recipes, budget, ex: 200, icons: {}, intervalMin: 5, domains, pickedClass, open: new Set(open),
           onToggle: () => undefined, onOpen: () => undefined,
         }),
       }),
@@ -113,6 +113,12 @@ function testSections(): void {
   assert.doesNotMatch(textOf(list(budgetOf(null))), /needs|hidden/, "no budget, no judgement");
 }
 
+function testHotBadge(): void {
+  assert.match(textOf(list(budgetOf(null))), /hot · Titan, Knight \+1/, "the hottest classes are named, the rest counted");
+  assert.match(textOf(list(budgetOf(null), [], "Shaman")), /hot · Shaman, Titan \+1/, "the picked class comes first");
+  assert.doesNotMatch(textOf(list(budgetOf(null))), /worn by|% of/, "no share of players is printed");
+}
+
 function testAffordableOnly(): void {
   const text = textOf(list(budgetOf(10, "div", true)));
   assert.ok(text.includes(second.label) && !text.includes(first.label) && !text.includes(fourth.label));
@@ -146,6 +152,7 @@ testWholeOrbs();
 testOwnBase();
 testUnconvertedNote();
 testSections();
+testHotBadge();
 testAffordableOnly();
 testExpandedAndControl();
 console.log("ALL PASS — craft cost UI: tier sections cheapest first, lower bounds, needs-more, dimming, affordability filter, expanded chip, budget control");

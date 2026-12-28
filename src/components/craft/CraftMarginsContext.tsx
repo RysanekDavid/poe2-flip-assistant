@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RecipeView } from "./craftView";
 import { recipePreviewsResponseSchema, type ResolvedPreview } from "../../core/itemView";
+import type { HotInfo } from "../../core/craftDemand/hot";
 import type { AuditStatus } from "../../core/craftProvenance/schema";
 import type { CraftScanner } from "../../lib/craftScannerContract";
 
@@ -17,6 +18,7 @@ export interface MarginsResp {
   chaosPerDivine: number | null;
   icons: Record<string, string>;
   audit: AuditStatus; // is the committed recipe audit built from the game data the app runs on
+  hot: HotInfo; // the classes a recipe can be hot for, and how old that is
   recipes: RecipeView[];
   rank: { picks: string[]; nearMisses: string[]; unpriced: string[] }; // recipe keys, best first (craftRank)
   error?: string;

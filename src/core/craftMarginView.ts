@@ -6,6 +6,8 @@ import { parseStoredReport, rowFreshness } from "./craftReports";
 import { materialsHeld, repriceReport } from "./craftReprice";
 import { rankGate, type RankGate, type ReportFreshness } from "./craftValuation";
 import { provenanceViews } from "./craftProvenance/view";
+import { hotClasses, hotInfo } from "./craftDemand/hot";
+import { demandFor, loadCraftDemand } from "./craftDemand/load";
 import { calibrationStats } from "./craftProvenance/samples";
 import type { ProvenanceView } from "./craftProvenance/schema";
 
@@ -21,6 +23,7 @@ function recipeMeta(r: CraftRecipe) {
     label: r.label,
     domain: r.domain,
     purpose: recipePurpose(r),
+    hotFor: hotClasses(demandFor(r)),
     heroIcon: r.heroIcon ?? null,
     guide: r.guide,
     baseSpec: { label: r.base.label, note: r.base.note },
@@ -82,5 +85,5 @@ export function craftMarginRows(league: string) {
       liveMaterials: lines,
     };
   });
-  return { recipes, audit, icons: materialIcons(matPrices) };
+  return { recipes, audit, icons: materialIcons(matPrices), hot: hotInfo(loadCraftDemand()) };
 }
