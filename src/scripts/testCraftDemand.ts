@@ -94,7 +94,7 @@ function shareCases(): void {
 function committedFile(): void {
   const file = loadCraftDemand();
   const stale = RECIPES.filter((r) => demandFor(r, file) === null).map((r) => r.key);
-  ok("every recipe was counted for its current result (else: npm run craft:demand -- <export folder>)", stale.length === 0, stale.join(", "));
+  ok("every recipe was counted for its current result (else: npm run craft:demand -- \"<export folder>\" \"<league>\")", stale.length === 0, stale.join(", "));
   const known = new Set(RECIPES.map((r) => r.key));
   ok("no share is left from a removed recipe", Object.keys(file.recipes).every((k) => known.has(k)));
   ok("every class shown has an ascendancy sample", hotInfo(file).classes.length >= 20, String(hotInfo(file).classes.length));

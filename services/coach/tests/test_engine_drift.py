@@ -62,10 +62,14 @@ def test_recipe_identity_matches_the_typescript_recipe_data() -> None:
         matches = pattern.findall(source)
         # Every recipe object must be parsed; a formatting change must not silently drop one.
         assert len(matches) == len(re.findall(r"^    key: ", source, re.MULTILINE))
+        in_blocks = 0
         for key, domain, label in matches:
             found[key] = (label, domain, _purpose(source, key))
             if "countUnknown: true" in _recipe_block(source, key):
                 unknown.add(key)
+                in_blocks += _recipe_block(source, key).count("countUnknown: true")
+        # a flag in a bill shared above the recipes would never reach the mirror
+        assert source.count("countUnknown: true") == in_blocks, name
 
     assert {key for key, m in craft_gate.RECIPES.items() if m.cost_unknown} == unknown
     mirrored = {key: (m.label, m.domain, m.purpose) for key, m in craft_gate.RECIPES.items()}

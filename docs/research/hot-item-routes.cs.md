@@ -36,7 +36,7 @@ Hranice DPS a Armour jsou spočítané ze základních hodnot v herních datech,
 - Plate Piercer 24-50, 1,8 útoku, 23% attack speed, jedna Greater Iron Rune (jednoruční zbraň má jeden socket): 322+ s hybridem od 55 %, 370+ s flat Physical, 268 bez obojího. Storm Dagger má 346 už tak. Hranice 320.
 - Warlord Cuirass 496: asi 1214 bez druhého Armour prefixu, 1410+ s flat Armour, jeho hybridem nebo Life hybridem od 33 %. Abyssal Cuirass (570) má bez něj asi 1395. Hranice 1400.
 - Vaal Greaves 268: asi 379 bez Armour prefixu, 540+ s ním. Hranice 500.
-- Tasalian Focus 91: asi 109 bez Energy Shield prefixu, s ním 133-210 podle tieru; je potřeba 56 %+ nebo +48. Hranice 150.
+- Tasalian Focus 91: asi 109 bez Energy Shield prefixu, s ním 133-210 podle tieru; stačí 38 %+ nebo +34 (Sacred Focus 81: 55 %+ nebo +44). Hranice 150.
 
 ## Otevřené body
 

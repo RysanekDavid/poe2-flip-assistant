@@ -81,7 +81,8 @@ export function craftMarginRows(league: string) {
       // a transient trade2 failure since that scan — the report above is the last GOOD one
       lastError: row?.last_error ?? null,
       lastErrorAt: row?.last_error_at ?? null,
-      evHistory: getMarginHistory(league, r.key).map((h) => h.ev_div),
+      // EVs stored before the recipe was marked were computed against a floor: no trend either
+      evHistory: r.materials.some((m) => m.countUnknown) ? [] : getMarginHistory(league, r.key).map((h) => h.ev_div),
       liveMaterials: lines,
     };
   });

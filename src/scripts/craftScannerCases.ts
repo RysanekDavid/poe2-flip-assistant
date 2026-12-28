@@ -100,10 +100,21 @@ function materialsNeedNoScan(ok: Check): void {
   getDb().prepare("DELETE FROM price_snapshots WHERE league = ?").run(league);
 }
 
+/** EVs stored before a recipe lost its material count were computed against a floor: no trend from them. */
+function uncountedShowsNoTrend(ok: Check): void {
+  const league = `scanner-test-trend-${Date.now()}`;
+  const add = getDb().prepare("INSERT INTO craft_margin_history (league, recipe_key, ev_div, margin_pct) VALUES (?, ?, 9, 90)");
+  for (const key of ["gloves_projectile_plus2", "bow_amanamu"]) add.run(league, key);
+  const trend = (key: string): number => craftMarginRows(league).recipes.find((r) => r.key === key)!.evHistory.length;
+  ok("a recipe with an unknown material count shows no old EV trend, others keep theirs", trend("gloves_projectile_plus2") === 0 && trend("bow_amanamu") === 1);
+  getDb().prepare("DELETE FROM craft_margin_history WHERE league = ?").run(league);
+}
+
 export async function runScannerCases(ok: Check): Promise<void> {
   await noCredIsRecorded(ok);
   await authFailureStopsTheScan(ok);
   staleAndRecovery(ok);
   materialsNeedNoScan(ok);
+  uncountedShowsNoTrend(ok);
   clearHeartbeats();
 }

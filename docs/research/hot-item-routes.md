@@ -36,7 +36,7 @@ Weapon DPS and Armour floors were computed from base values in the game data, lo
 - Plate Piercer 24-50, 1.8 attacks, 23% attack speed, one Greater Iron Rune (one-handed weapons take one socket): 322+ with a 55%+ hybrid, 370+ with flat Physical, 268 without either. A Storm Dagger is at 346 already. Floor 320.
 - Warlord Cuirass 496: about 1214 without a second Armour prefix, 1410+ with flat Armour, its hybrid or 33%+ of the Life hybrid. Abyssal Cuirass (570) is at about 1395 without one. Floor 1400.
 - Vaal Greaves 268: about 379 without an Armour prefix, 540+ with one. Floor 500.
-- Tasalian Focus 91: about 109 without an Energy Shield prefix, 133-210 with one depending on its tier; 56%+ or +48 is needed. Floor 150.
+- Tasalian Focus 91: about 109 without an Energy Shield prefix, 133-210 with one depending on its tier; 38%+ or +34 is enough (Sacred Focus 81: 55%+ or +44). Floor 150.
 
 ## Open points
 

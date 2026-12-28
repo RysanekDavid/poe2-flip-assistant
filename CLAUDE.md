@@ -41,7 +41,7 @@ Rozpracované:
     může lišit od Craft tabu; přepočítat i tam.
   - Další: D2 rychlost prodeje (rozšířit `src/core/snipeOutcomes` na hotové itemy; mění i ranking v Coachi).
   - D3 + D4 (hot itemy, 2026-12-28): PR `feat/build-demand`, obsahuje PR #159 i #158. Data dodal owner
-    (10 871 postav, level 95+). `npm run craft:demand -- "<složka>" "<liga>"` z nich udělá anonymní
+    (10 868 postav, level 95+). `npm run craft:demand -- "<složka>" "<liga>"` z nich udělá anonymní
     `src/data/poe2/builds/craft-demand.json`; spustit po každé změně result legu (hlídá `testCraftDemand.ts`).
   - **Rozhodnuto 2026-12-28:** v UI žádná procenta, jen „hot“ pro třídu a výběr třídy; hlavní je craft recept.
     Hot = aspoň 15 % postav ascendancy nosí ten druh itemu (`HOT_SHARE`).

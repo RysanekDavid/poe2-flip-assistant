@@ -124,7 +124,7 @@ export const GUIDES_13: Record<string, CraftGuide> = {
             do: "Omen of Sinistral Necromancy, then a Preserved Rib; reveal at the Well of Souls.",
             why: "Puts one desecrated modifier on an open prefix and lets you choose from three.",
             mats: [MATS.omenSinistralNecromancy, MATS.preservedRib],
-            pick: ["56% or more increased Energy Shield", "+48 or more maximum Energy Shield"],
+            pick: ["% increased Energy Shield: 38% or more on a Tasalian Focus, 55% or more on a Sacred Focus", "flat maximum Energy Shield: +34 or more on a Tasalian Focus, +44 or more on a Sacred Focus"],
             onFail: `No Energy Shield, or a low roll: sell it as it is, or reset. ${RESET}`,
             retryFrom: { phase: "Energy Shield" },
           },

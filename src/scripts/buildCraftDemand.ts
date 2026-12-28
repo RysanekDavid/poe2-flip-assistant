@@ -1,4 +1,4 @@
-/* `npm run craft:demand -- <folder>` — writes src/data/poe2/builds/craft-demand.json from the owner's
+/* `npm run craft:demand -- "<folder>" "<league>"` — writes src/data/poe2/builds/craft-demand.json from the owner's
  * build export (character-*.json + meta.json). Only the ascendancy and the gear are read; account and
  * character names never leave the parsed file. Offline: it fetches nothing. */
 import { readdirSync, writeFileSync } from "node:fs";
@@ -95,6 +95,8 @@ async function main(folder: string | undefined, league: string | undefined): Pro
   for (const [key, d] of Object.entries(file.recipes).sort((a, b) => b[1].share - a[1].share)) console.log(`${d.share.toFixed(2).padStart(6)}%  ${String(d.n).padStart(5)}  ${key}`);
 }
 
+// a league typed without quotes arrives as several arguments: refuse it instead of storing its first word
+if (process.argv.length > 4) throw new Error('quote the folder and the league: npm run craft:demand -- "<folder>" "<league>"');
 main(process.argv[2], process.argv[3]).catch((e: unknown) => {
   console.error(e);
   process.exit(1);
