@@ -445,7 +445,7 @@
  - Materials: Greater Essence of Seeking, an "additional crafted modifier" orb, Transcendent Alloy, Sinistral/Dextral Prefix Crystallisation omen, Essence of the Abyss + Jawbone (or raw Exalted slam) for the mana-blocker, Greater Omen of Exaltation + Exalted Orb.
  - Why it prints: Explicitly the budget/low-capital variant of a documented flip loop — ~10-30 div craft cost against a typical ~80-100 div sale, with a lucky-hit example selling 30 div craft cost for 400 div; caster wands are perennial-demand items and this is a fully mechanically specified, repeatable recipe distinct from the high-end 2-socket version (which needs ~100+ div capital and is a worse fit for an automated low-budget suggestion engine). [S8]
 
-4. **`amulet_giga_spirit`** — Expert Spirit/global-defense/resistance amulet (Genesis-style multi-omen craft)
+4. **`amulet_giga_spirit`** (removed from the app 2026-12-25; `amulet_plus3_spirit_loop` replaces it) — Expert Spirit/global-defense/resistance amulet (Genesis-style multi-omen craft)
  - Base search: Gold amulet base, RARE (Spirit is chaos-spammed on the rare; corrected 2026-09-30).
  - Result search: rare amulet with Spirit (T1/T2) + global Armour/Evasion/ES + Fire Resistance + a rarity/life/ES filler roll.
  - Materials: ~200-300 Chaos Orbs for the Spirit hunt, Perfect Essence of Enhancement, Omen of Dextral Crystallisation, Omen(s) of Dextral/Greater Exaltation, Fire/Lightning Catalysts (never Cold — see mechanics notes), Omen of Catalysing Exaltation, Perfect Exalted Orb(s).

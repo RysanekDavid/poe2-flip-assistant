@@ -64,18 +64,20 @@ const armourPutrefaction: RecipePreview = {
 
 const glovesProjectile: RecipePreview = {
   base: "Polished Bracers",
-  ilvl: 82,
-  start: { rarity: "Rare", lines: [junkP("p1"), junkP("p2"), junkS("s1")] },
+  ilvl: 80,
+  start: { rarity: "Normal", lines: [] },
   steps: [
     { step: 1, sockets: 1, augments: ["kolrs-hunt"] },
-    { step: 2, add: [runeMod("MarksmanInfluenceProjectileSkills2")] },
+    { step: 2, rarity: "Rare", add: [junkP("p1"), junkP("p2"), junkS("s1"), junkS("s2")] },
+    { step: 3, remove: ["s2"], add: [runeMod("MarksmanInfluenceProjectileSkills2")] },
+    { step: 4, fracture: "MarksmanInfluenceProjectileSkills2", miss: { fracture: "p1" } },
+    { step: 5, remove: ["s1"], add: [target("IncreasedAttackSpeed4")] },
+    { step: 6, add: [target("AddedLightningDamage9")] },
     {
-      step: 3,
-      fracture: "MarksmanInfluenceProjectileSkills2",
-      miss: { fracture: "p1" },
+      step: 7,
+      add: [desecrated("AbyssModArmourJewelleryUlamanSuffixLightningChaosResistance")],
+      miss: { add: [desecrated("AbyssModArmourJewelleryUlamanSuffixStrengthAndDexterity", { target: false })] },
     },
-    { step: 4, remove: ["p1"], add: [desecrated("AddedColdDamage9")] },
-    { step: 5, remove: ["s1"], add: [target("AddedPhysicalDamage9"), essence("CriticalMultiplier4"), junkS("s2")] },
   ],
 };
 

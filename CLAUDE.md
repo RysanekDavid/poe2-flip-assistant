@@ -26,6 +26,11 @@ Rozpracované:
   - Na později (M2): art zbraňových a armour bází (15) stáhne vlastník `npm run sync:base-art`
     (potřebuje `DATA_SOURCE_CONTACT`); otevřené body
     v `docs/plans/craft-item-window.md`.
+  - Deadeye recepty (PR `feat/deadeye-recipes`, 36 receptů): luk + amulet se Spirit smyčkou (nahrazuje
+    `amulet_giga_spirit`), rukavice +2 přepsány; ring/quiver vynechány (bez základu pro hit rate / neověřené).
+    Po review: rukavice jsou `unknown-cost` (počet Chaosů nikdo neuvádí; bez EV a alertů), flaky 403
+    test opraven. Na později: UI neukazuje „at least“ u součtu materiálů (jen v chybové hlášce karty);
+    `docs/kb/manifest.json` bude v konfliktu s `feat/craft-tiers-owned-item` (PR #157).
 
 - **Craft podle zisku, rychlosti prodeje a poptávky (schváleno 2026-12-25)** — plán D1–D4 v
   `docs/plans/craft-demand.md`.

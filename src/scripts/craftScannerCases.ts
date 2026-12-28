@@ -39,7 +39,16 @@ async function noCredIsRecorded(ok: Check): Promise<void> {
   ok("disabled wins over everything", status({ enabled: false, hasOwnerCred: false }).state === "disabled");
 }
 
+/** The rate governor keeps its request log in the DB, so a run started within the search pace of the
+ *  previous one waited locally instead of reaching the stubbed 403. */
+function forgetEarlierRunsRequests(): void {
+  const db = getDb();
+  if (!/tmp-craft-test\.db$/.test(db.name)) throw new Error(`refusing to clear the trade request log of ${db.name}: not the craft test DB`);
+  db.exec("DELETE FROM trade_rate_hits");
+}
+
 async function authFailureStopsTheScan(ok: Check): Promise<void> {
+  forgetEarlierRunsRequests();
   const thrown = await tryLeg(forbidden).then(() => null, (e: unknown) => e);
   ok("403 is not classified as a temporary leg failure", thrown instanceof TradeAuthError);
 

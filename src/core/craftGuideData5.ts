@@ -131,7 +131,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
   },
 
   amulet_plus3_spirit_chaos: {
-    goal: "Rare amulet: FRACTURED +3 Projectile Skills + T1/T2 Spirit + global defences + two resistances + a desecrated prefix.",
+    goal: "Rare amulet: FRACTURED +3 Projectile Skills + T1/T2 Spirit + global defences + two resistances + a desecrated prefix. Pick this when a fractured +3 costs little more than a plain one — it is shorter and needs no Forgemarks; otherwise pick the +3 Spirit desecration loop.",
     shopping:
       "Rare amulet with a FRACTURED +3 Projectile Skills, ilvl 75+ (+3 is modifier level 75; RePoE). The compilation prefers ilvl 80+ and a Solar Amulet for the 60-Spirit breakpoint (its implicit adds 10–15 Spirit).",
     marketCheck: "Price fractured +3 Projectile amulets with 43+ Spirit and resistances. The Spirit chaos loop is the variable cost.",

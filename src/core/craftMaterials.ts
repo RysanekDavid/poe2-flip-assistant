@@ -59,7 +59,7 @@ export const MATS = {
   adaptiveCatalyst: { id: "adaptive-catalyst", label: "Adaptive Catalyst", group: "catalyst" },
   refinedAdaptiveCatalyst: { id: "refined-adaptive-catalyst", label: "Refined Adaptive Catalyst", group: "catalyst" },
   tulsCatalyst: { id: "tuls-catalyst", label: "Tul's Catalyst", group: "catalyst" },
-  // Fire (Xoph's) / Lightning (Esh's) — the giga-spirit amulet biases toward these res rolls (never Cold).
+  // Fire (Xoph's) / Lightning (Esh's) — bias an exalt toward these resistance rolls.
   xophsCatalyst: { id: "xophs-catalyst", label: "Xoph's Catalyst", group: "catalyst" },
   eshsCatalyst: { id: "eshs-catalyst", label: "Esh's Catalyst", group: "catalyst" },
   // Caster tag — RePoE gives "+# to Level of all Spell Skills" the implicit tags caster + gem.
@@ -99,6 +99,8 @@ export const MATS = {
   greaterEssenceSorcery: { id: "greater-essence-of-sorcery", label: "Greater Essence of Sorcery", group: "essence" },
   // Corrupted essence, rare items: on boots "60% increased effect of Socketed Augment Items" (suffix, poe2db).
   essenceOfHorror: { id: "essence-of-horror", label: "Essence of Horror", group: "essence" },
+  // Rare items; bows: "+2 to Level of all Attack Skills" suffix (RePoE EssenceAttackSkillLevel1H1).
+  perfectEssenceBattle: { id: "perfect-essence-of-battle", label: "Perfect Essence of Battle", group: "essence" },
 
   // --- currency (ninja category "Currency") ---
   divine: { id: "divine", label: "Divine Orb", group: "currency" },
@@ -143,6 +145,10 @@ export const MATS = {
   runicAlloy: { id: "runic-alloy", label: "Runic Alloy", group: "currency" },
   protectiveAlloy: { id: "protective-alloy", label: "Protective Alloy", group: "currency" },
   sovereignAlloy: { id: "sovereign-alloy", label: "Sovereign Alloy", group: "currency" },
+  // Forgemarks (1.0.0): the Reforging Bench turns each into a random Fractured modifier of level 35+
+  // (item text). Auric Gold marks an amulet or ring, Sanguine Iron a weapon or quiver.
+  auricGold: { id: "auric-gold", label: "Auric Gold", group: "currency" },
+  sanguineIron: { id: "sanguine-iron", label: "Sanguine Iron", group: "currency" },
   chillingFlux: { id: "chilling-flux", label: "Chilling Flux", group: "currency" },
   etcher: { id: "etcher", label: "Arcanist's Etcher", group: "currency" },
   // "exceeding maximum quality by up to 10% with a chance of Corrupting it … Can only be used on items
@@ -173,6 +179,7 @@ export const MATS = {
   // Gloves only: "Can roll Marksman modifiers" (RePoE RuneWarpingMarksmanInfluence); cannot be retrieved or replaced.
   kolrsHunt: { id: "kolrs-hunt", label: "Kolr's Hunt", group: "rune" },
   ironRune: { id: "iron-rune", label: "Iron Rune", group: "rune" },
+  greaterIronRune: { id: "greater-iron-rune", label: "Greater Iron Rune", group: "rune" },
   perfectIronRune: { id: "perfect-iron-rune", label: "Perfect Iron Rune", group: "rune" },
   // "Place into an Augment Socket containing any tiered Rune to upgrade that Rune" (item text).
   masterworkRune: { id: "masterwork-rune", label: "Masterwork Rune", group: "rune" },

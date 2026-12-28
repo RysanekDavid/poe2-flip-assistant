@@ -18,6 +18,9 @@ export interface RuleCtx {
   itemClass: string;
 }
 
+const FORGEMARKS: ReadonlySet<string> = new Set(["auric-gold", "sanguine-iron"]);
+// A Fracturing Orb is not here: it locks a modifier that is already on the item, it never adds one.
+const FRACTURED_LINE_SOURCES: ReadonlySet<string> = new Set([...FORGEMARKS, "essence-of-the-breach"]);
 const RANK = { Normal: 0, Magic: 1, Rare: 2 } as const;
 const inPools = (pools: readonly Record<string, Record<string, number>>[], id: string): boolean =>
   pools.some((p) => Object.values(p).some((tiers) => id in tiers));
@@ -85,7 +88,9 @@ export function limitProblems(ctx: RuleCtx, state: ItemState): string[] {
   if (crafted > (state.augments.includes("astrids-creativity") ? 2 : 1)) out.push(`${crafted} crafted modifiers`);
   // the Omen of Putrefaction is the one way to hold more than one desecrated modifier
   if (!state.corrupted && state.lines.filter(isDesecrated).length > 1) out.push("more than one desecrated modifier");
-  if (state.lines.filter((l) => l.fractured).length > 1) out.push("more than one fractured modifier");
+  // Forgemarks are placed in any number and revealed by one reforge; a Fracturing Orb locks just one
+  const fracturedCap = ctx.recipe.materials.some((m) => FORGEMARKS.has(m.material.id)) ? 2 : 1;
+  if (state.lines.filter((l) => l.fractured).length > fracturedCap) out.push(`more than ${fracturedCap} fractured modifier(s)`);
   const groups = state.lines.flatMap((l) => ("mod" in l.line ? ctx.cat.mods[l.line.mod]!.groups : []));
   const twice = groups.filter((g, i) => groups.indexOf(g) !== i);
   if (twice.length > 0) out.push(`two modifiers of the group ${twice.join(", ")}`);
@@ -113,6 +118,8 @@ export function stepProblems(step: GuideStep, delta: PreviewStep, before: ItemSt
   const byEssence = essenceFractures(delta, mats);
   if (delta.fracture && !byEssence && !has(/fracturing-orb/)) out.push("fractures without a Fracturing Orb");
   if (delta.fracture && !byEssence && before.lines.length + (delta.add?.length ?? 0) < 4) out.push("fractures an item with fewer than 4 modifiers");
+  const addsFractured = (delta.add ?? []).some((line) => "origin" in line && line.origin === "fractured");
+  if (addsFractured && !mats.some((m) => FRACTURED_LINE_SOURCES.has(m))) out.push("adds a fractured modifier with no currency that can create one");
   if (delta.corrupt && !has(/putrefaction|vaal/)) out.push("corrupts without a corrupting material");
   if (delta.catalyst && !mats.includes(delta.catalyst) && !named) out.push(`quality from ${delta.catalyst}, which the step does not use`);
   if (delta.quality !== undefined && !has(QUALITY_MATS) && !named) out.push("changes quality without a quality material");
