@@ -6,7 +6,7 @@ import { Toggle } from "../../ui/Toggle";
 import { InfoTip } from "../../ui/Tooltip";
 import { findFamily, genericText, tierOf, type CarriedPick, type PlannerInput, type SlotPick, type StartInput, type StartMode } from "./plannerModel";
 import { poolReady } from "./plannerModel";
-import { carriedLabel } from "./plannerStartModel";
+import { carriedLabel, NO_ASK } from "./plannerStartModel";
 
 /**
  * "Start from": let the planner compare a clean base with a bought one (the default), only a clean
@@ -94,7 +94,7 @@ function CarriedChips({ input, pool, onChange }: Props) {
         const on = s.carried.some((x) => sameCarried(x, c));
         return (
           <li key={`${c.kind}-${c.side}-${c.kind === "slot" ? c.slot : "pool"}`}>
-            <button type="button" aria-pressed={on} onClick={() => onChange({ carried: toggled(s, c) })} className={`rounded border px-1.5 py-0.5 text-xs ${on ? "border-amber-400/70 bg-amber-950/40 text-amber-200" : "border-neutral-700 text-neutral-300 hover:border-amber-500/60"}`}>
+            <button type="button" aria-pressed={on} onClick={() => onChange({ carried: toggled(s, c), ...NO_ASK })} className={`rounded border px-1.5 py-0.5 text-xs ${on ? "border-amber-400/70 bg-amber-950/40 text-amber-200" : "border-neutral-700 text-neutral-300 hover:border-amber-500/60"}`}>
               {carriedLabel(input.slots, input.pools, c, text)}
             </button>
           </li>
@@ -115,13 +115,15 @@ function BoughtFields(props: Props) {
         </p>
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Toggle checked={s.fractured} onChange={(v) => props.onChange({ fractured: v, carried: v ? s.carried.slice(0, 1) : s.carried })} label="fractured" />
-        <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
-          base price <AskField value={s.askDiv} onChange={(v) => props.onChange({ askDiv: v })} label="your price for the bought base" />
-        </span>
+        <Toggle checked={s.fractured} onChange={(v) => props.onChange({ fractured: v, carried: v ? s.carried.slice(0, 1) : s.carried, ...NO_ASK })} label="fractured" />
+        {s.carried.length > 0 && (
+          <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
+            base price <AskField value={s.askDiv} onChange={(v) => props.onChange({ askDiv: v })} label="your price for the bought base" />
+          </span>
+        )}
       </div>
       {/* the note already says what an empty pick means: the hint below would repeat it */}
-      {!s.note && <p className="text-xs text-neutral-400">{s.carried.length === 0 ? "No mod picked: the planner chooses the base, magic with one or two wanted mods or a rare with one fractured." : s.fractured ? "A rare base with this mod fractured." : "A magic base with just these mods (one prefix, one suffix)."}</p>}
+      {!s.note && <p className="text-xs text-neutral-400">{s.carried.length === 0 ? "No mod picked: the planner chooses the base, magic with one or two wanted mods or a rare with one fractured. You enter its price on the plan." : s.fractured ? "A rare base with this mod fractured." : "A magic base with just these mods (one prefix, one suffix)."}</p>}
     </div>
   );
 }
@@ -134,7 +136,7 @@ export function StartChooser(props: Props) {
       <div role="radiogroup" aria-label="start from" className="flex flex-wrap gap-1.5">
         {MODES.map((m) => (
           <span key={m.mode} className="inline-flex items-center gap-1">
-            <button type="button" role="radio" aria-checked={s.mode === m.mode} onClick={() => props.onChange({ mode: m.mode })} className={`rounded-md border px-2 py-1 text-sm ${s.mode === m.mode ? "border-amber-400/70 bg-amber-950/40 text-amber-200" : "border-neutral-700 text-neutral-300 hover:border-amber-500/60"}`}>
+            <button type="button" role="radio" aria-checked={s.mode === m.mode} onClick={() => props.onChange({ mode: m.mode, ...NO_ASK })} className={`rounded-md border px-2 py-1 text-sm ${s.mode === m.mode ? "border-amber-400/70 bg-amber-950/40 text-amber-200" : "border-neutral-700 text-neutral-300 hover:border-amber-500/60"}`}>
               {m.label}
             </button>
             <InfoTip tip={m.tip} label={`about: ${m.label}`} />
@@ -142,12 +144,6 @@ export function StartChooser(props: Props) {
         ))}
       </div>
       {s.mode === "bought" && <BoughtFields {...props} />}
-      {s.mode === "compare" && (
-        <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
-          bought base price <AskField value={s.askDiv} onChange={(v) => props.onChange({ askDiv: v })} label="your price for the bought base" />
-          <InfoTip tip="The price of the base the planner picked — check the trade link on the bought plan. Without it, the bought plan's total waits for the price." />
-        </span>
-      )}
     </fieldset>
   );
 }

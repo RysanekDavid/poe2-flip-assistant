@@ -18,6 +18,7 @@ import { PlanResult } from "./PlanResult";
 import { TooltipSkeleton } from "./PlanTimeline";
 import { StartCompare } from "./StartCompare";
 import { useBuilder, type BuilderState } from "./useBuilder";
+import { askPatch } from "./plannerStartModel";
 import { PLANNER_EXAMPLES } from "./usePlannerInput";
 
 /**
@@ -144,7 +145,8 @@ function Picker({ b }: { b: BuilderState }) {
 }
 
 function Results({ b }: { b: BuilderState }) {
-  const ask = { value: b.input.start.askDiv, onChange: (v: number | null) => b.setStart({ askDiv: v }) };
+  const card = b.plans.bought.kind === "idle" ? b.plans.primary : b.plans.bought;
+  const ask = { value: b.input.start.askDiv, onChange: (v: number | null) => b.setStart(askPatch(b.input, card.kind === "plan" ? card.data : null, v)) };
   return (
     <div className="space-y-3">
       <StartCompare primary={b.plans.primary} bought={b.plans.bought} view={b.plans.view} onView={b.plans.setView} askDiv={ask.value} onAsk={ask.onChange} />

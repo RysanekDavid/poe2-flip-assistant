@@ -122,6 +122,12 @@ function boughtMagic(ctx: PlanCtx, ts: readonly ResolvedTarget[]): Move | null {
 }
 
 /**
+ * Six wanted mods end on a fractured base anyway, and magic starts there cost four to five times the
+ * search states (7,330 against 1,542 on six top-tier glove mods), past the server's time budget.
+ */
+const MAGIC_START_MAX_TARGETS = 5;
+
+/**
  * The planner's own pick; the search keeps the cheapest. Magic bases with one wanted mod or a prefix
  * and a suffix (how most 1.0 creator crafts start), and one rare per wanted mod with it fractured (a
  * pool once). While another target must end up fractured, buying this one fractured would take the
@@ -133,7 +139,7 @@ function boughtAuto(ctx: PlanCtx): Move[] {
   const singles = ctx.targets.filter((t) => t.group == null && t.source === "natural");
   const pairs = singles.filter((t) => t.side === "prefix").flatMap((p) => singles.filter((t) => t.side === "suffix").map((s) => [p, s]));
   // a base that already carries everything is the finished item, not a base to craft on
-  const magic = [...singles.map((t) => [t]), ...pairs].filter((ts) => ts.length < ctx.targets.length);
+  const magic = ctx.targets.length > MAGIC_START_MAX_TARGETS ? [] : [...singles.map((t) => [t]), ...pairs].filter((ts) => ts.length < ctx.targets.length);
   return [...firsts.map((t) => boughtRare(ctx, t)), ...magic.map((ts) => boughtMagic(ctx, ts))].filter((m): m is Move => m != null);
 }
 

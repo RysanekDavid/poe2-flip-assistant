@@ -66,7 +66,8 @@ Rozpracované:
 
 - **Planner plánuje jako craftič** (PR `feat/planner-pro-routes`, na `feat/build-demand`): sám kupuje magic
   báze s jedním nebo dvěma chtěnými mody a při nepovedeném kroku bere další (`purchaseRank.ts`; plán ukáže
-  předpokládanou cenu báze `assumedDiv`, do součtu nejde), druhý crafted mod přes Artificer's Orb + Astrid's
+  předpokládanou cenu báze `assumedDiv`; zadaná cena patří jen té bázi, u které ji hráč napsal; magic báze
+  jen do 5 modů kvůli limitu 4 s), druhý crafted mod přes Artificer's Orb + Astrid's
   Creativity (`second-crafted-slot`), alloye na zbraně, off-handy a armour (`alloyOutcomesGear.ts`), Essence
   of Horror. `npm run test:tools:planner-recipes` hlídá, že planner umí naplánovat hotový item každého receptu.
   Swift Alloy na opasek v 1.0 neexistuje (opraveno i v Coachovi a KB).

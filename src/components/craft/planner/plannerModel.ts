@@ -119,6 +119,8 @@ export interface StartInput {
   fractured: boolean;
   /** The player's price for the bought base (Divine); null = not entered yet. */
   askDiv: number | null;
+  /** The base the planner picked that `askDiv` was typed for (null: the player's own chips, or no price): the price must never land on another base. */
+  priced: { carried: readonly CarriedPick[]; fractured: boolean } | null;
   /** Why the carried picks just changed without the player touching them (a slot they named emptied); null = nothing to say. */
   note: string | null;
 }

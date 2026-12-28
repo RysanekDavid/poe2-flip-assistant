@@ -29,6 +29,39 @@ const POE2DB_SIDE: Record<string, "prefix" | "suffix"> = {
   AlloyRunicWardRechargeRate1: "prefix",
   AlloyRecoverRunicWardOnCharmUse1: "prefix",
   AlloyEffectOfResistanceMods1: "prefix",
+  AlloyAttackSpeedIfMissingWardRecently1: "suffix",
+  AlloyReducedSlowPotency1: "suffix",
+  AlloySkillEffectDuration1: "suffix",
+  AlloyDamagingAilmentDuration1: "suffix",
+  AlloyArchonDuration1: "suffix",
+  AlloyRemnantPickupRange1: "suffix",
+  AlloyPresenceAreaOfEffect1: "suffix",
+  AlloyTemporaryMinionSkillLimit1: "suffix",
+  AlloySpellAreaOfEffect1: "suffix",
+  AlloyAttackAreaOfEffect1: "suffix",
+  AlloySpiritOnBoots1: "suffix",
+  AlloyChanceToChain1: "suffix",
+  AlloyMaximumElementalInfusions1: "suffix",
+  AlloyAilmentMagnitude1: "suffix",
+  AlloyExposureEffect1: "suffix",
+  AlloyMinionDamagingAilmentMagnitude1: "suffix",
+  AlloyMaximumRunicWardWeapon1: "suffix",
+  AlloyRunicWardOnBlock1: "suffix",
+  AlloyEffectOfSocketedAugments1: "suffix",
+  AlloyCastSpeedGloves1: "suffix",
+  AlloyTotemPlacementSpeed1: "suffix",
+  AlloyNaturesArchon1: "suffix",
+  AlloyElementalSkillLimit1: "suffix",
+  AlloyPuppeteerStacks1: "suffix",
+  AlloyBallistaLimit1: "suffix",
+  AlloyMarkEffect: "suffix",
+  AlloyRetainGlory1: "suffix",
+  AlloyBellLimit1: "suffix",
+  AlloyMeleeStrikeRange1: "suffix",
+  AlloyLightningDamageIgnites1: "suffix",
+  AlloyCastSpeedDamageAsExtraColdHybrid1: "suffix",
+  AlloyCastSpeedDamageAsExtraColdHybridOneHand1: "suffix",
+  AlloyAttributeIncreasedLocalPhysicalDamageHybrid1: "suffix",
   AlloyDamageAsExtraFireTwoHandWhileMissingRunicWard1: "prefix",
   AlloyDamageAsExtraFireWhileMissingRunicWard1: "prefix",
   AlloyPuppetMasterChance1: "prefix",
@@ -46,8 +79,7 @@ function testAlloyTable(cat: CraftCatalog): void {
     const mod = cat.mods[r.modId];
     assert.ok(mod, `${r.essenceId} → ${r.modId} exists in the catalog`);
     assert.equal(mod.craftedOnly, true, `${r.modId} is crafted-only`);
-    // weapons and armour: every alloy mod not listed above as a prefix is a suffix on its page
-    assert.equal(mod.side, POE2DB_SIDE[r.modId] ?? "suffix", `${r.modId} side vs poe2db`);
+    assert.equal(mod.side, POE2DB_SIDE[r.modId], `${r.modId} side vs poe2db`);
     assert.equal(mod.text, r.poe2dbText, `${r.essenceId} ${r.itemClass}: catalog text = poe2db text`);
     assert.equal(r.tier, "alloy");
     assert.match(r.source, /^https:\/\/poe2db\.tw\/us\/[A-Za-z_]+_Alloy$/);

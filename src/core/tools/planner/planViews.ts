@@ -1,4 +1,4 @@
-import { purchaseRankDiv } from "./purchaseRank";
+import { assumedPurchaseDiv } from "./purchaseRank";
 import type { PlanResponse } from "../../../lib/tools/craftPlannerContract";
 import { addBand, scaleBand } from "./expectation";
 import { targetText } from "./methodKit";
@@ -33,7 +33,7 @@ export function startView(ctx: PlanCtx, moves: readonly Move[], buys: Band): Pla
       return { ref: c.ref, fractured: c.fractured, modIds: t.alts.length > 0 ? t.alts.map((a) => a.modId) : [t.modId], text: targetText(t.text) };
     }),
     askDiv: ctx.start.askDiv,
-    assumedDiv: ctx.start.askDiv == null && ctx.start.carried == null ? purchaseRankDiv(ctx, first.bought) : null,
+    assumedDiv: ctx.start.carried == null ? assumedPurchaseDiv(ctx, first.bought) : null,
     buys: { ...buys },
   };
 }

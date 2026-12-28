@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { liveCheck, NO_POOLS, type PlannerInput, type SlotPick } from "../../components/craft/planner/plannerModel";
 import { withAlternative } from "../../components/craft/planner/alternativesModel";
-import {
+import { askPatch, NO_ASK,
   baseLinkRequest,
   CARRIED_CLEARED_NOTE,
   carriedRef,
@@ -61,7 +61,7 @@ function testRequests(): void {
   assert.deepEqual(cmp.bought?.start, { kind: "bought", carried: null, askDiv: null }, "…and the bought one lets the planner pick (no price typed yet)");
   assert.equal(requestsFor({ ...input, start: { ...DEFAULT_START, mode: "clean" } }).bought, null);
   assert.equal(poolSlot0(input.slots, input.pools, "prefix"), 1, "pool slots come after the single targets");
-  const bought = { ...input, start: { mode: "bought" as const, carried: [{ kind: "pool" as const, side: "prefix" as const }], fractured: true, askDiv: 70, note: null } };
+  const bought = { ...input, start: { mode: "bought" as const, carried: [{ kind: "pool" as const, side: "prefix" as const }], fractured: true, askDiv: 70, priced: null, note: null } };
   assert.deepEqual(requestsFor(bought).primary.start, { kind: "bought", carried: [{ ref: 1, fractured: true }], askDiv: 70 }, "a carried pool = its first slot; the price goes along, it decides whether a miss is worth repairing");
   assert.equal(carriedRef(input.slots, input.pools, { kind: "slot", side: "suffix", slot: 1 }), null, "an empty slot carries nothing");
 }
@@ -121,7 +121,26 @@ function testCheaperBadge(): void {
   assert.equal(cheaperPlan(bought(30), bought(5), null), null, "no price: neither total is whole");
 }
 
+/** A price typed on a card stays with the base that card shows: the next plan must not charge it to another one. */
+function testAskBelongsToItsBase(): void {
+  const input = ring();
+  const card = (modIds: string[], fractured: boolean) => ({ start: { kind: "bought" as const, rarity: "Magic" as const, carried: [{ ref: 0, fractured, modIds, text: "…" }], askDiv: null, assumedDiv: 1, buys: { point: 9, low: 9, high: 9 } } });
+  const priced = { ...input, start: { ...input.start, ...askPatch(input, card([FIRE.minModId], false), 2) } };
+  assert.deepEqual(requestsFor(priced).bought?.start, { kind: "bought", carried: [{ ref: 1, fractured: false }], askDiv: 2 }, "comparing: the re-plan starts from the priced base, not from a new pick");
+  const cleared = { ...priced, start: { ...priced.start, ...askPatch(priced, card([FIRE.minModId], false), null) } };
+  assert.deepEqual(requestsFor(cleared).bought?.start, { kind: "bought", carried: null, askDiv: null }, "price cleared: the planner picks again");
+  assert.deepEqual(askPatch(input, card(["GoneMod1"], false), 2), NO_ASK, "a card of another item prices nothing");
+  const tier = withSlots(priced, { ...priced.slots, prefix: [COLD, { ...FIRE, minModId: "AddedFireDamage6" }, null] });
+  assert.deepEqual([tier.start.askDiv, tier.start.priced], [null, null], "another tier is another base: its price goes");
+  const other = withSlots(priced, { ...priced.slots, prefix: [null, FIRE, null] });
+  assert.equal(other.start.askDiv, 2, "a change elsewhere on the item keeps it");
+  assert.equal(withPool(priced, "suffix", null, 3).start.askDiv, null, "moving mods between slots and pools drops it");
+  const stray = { ...input, start: { ...DEFAULT_START, mode: "bought" as const, askDiv: 5 } };
+  assert.deepEqual(requestsFor(stray).primary.start, { kind: "bought", carried: null, askDiv: null }, "a price with no base named never reaches the server");
+}
+
 export function runStartUiCases(): void {
+  testAskBelongsToItsBase();
   testStaleCarried();
   testCheaperBadge();
   testNames();

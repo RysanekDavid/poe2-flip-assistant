@@ -125,12 +125,13 @@ function WhiteBases({ plan }: Pick<Props, "plan">) {
 /** A bought plan: the base line (its price is the player's) and the total with it, or the prompt for the price. */
 function WithBase({ plan, ask }: Pick<Props, "plan" | "ask">) {
   const total = totalWithBase(plan, ask.value);
+  const guess = total || plan.start.kind !== "bought" ? null : totalWithBase(plan, plan.start.assumedDiv);
   const ex = plan.exaltPerDivine ?? 0;
   return (
     <div className="space-y-1 rounded-md border border-neutral-800 p-2">
       <BoughtLines plan={plan} askDiv={ask.value} onAsk={ask.onChange} />
       <p className="text-sm tabular-nums text-neutral-200">
-        {total ? `with the base ≈ ${fmtDivOrEx(total.point, ex)} (${fmtDivOrExRange(total.low, total.high, ex)})` : "enter the base price — the total is incomplete without it"}
+        {total ? `with the base ≈ ${fmtDivOrEx(total.point, ex)} (${fmtDivOrExRange(total.low, total.high, ex)})` : guess ? `with the base roughly ${fmtDivOrEx(guess.point, ex)}, at our guess of its price` : "enter the base price — the total is incomplete without it"}
       </p>
     </div>
   );

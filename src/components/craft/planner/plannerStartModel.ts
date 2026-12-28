@@ -25,9 +25,12 @@ import {
  * doesn't. Typing a price never re-plans by itself; it marks the plan as out of date.
  */
 
-export const DEFAULT_START: StartInput = { mode: "compare", carried: [], fractured: true, askDiv: null, note: null };
+export const DEFAULT_START: StartInput = { mode: "compare", carried: [], fractured: true, askDiv: null, priced: null, note: null };
 
 export const CARRIED_CLEARED_NOTE = "The mod you picked for the bought base is no longer on your item: pick another, or leave none and the planner chooses.";
+
+/** Forget the typed price: it was for a base this item no longer asks for. */
+export const NO_ASK = { askDiv: null, priced: null } as const;
 
 /** The same wanted mod in a slot: a tier change keeps it, another family (or source) is another mod. */
 const sameMod = (a: SlotPick | null | undefined, b: SlotPick | null | undefined): boolean => a != null && b != null && a.family === b.family && a.side === b.side && a.source === b.source;
@@ -40,7 +43,9 @@ const sameMod = (a: SlotPick | null | undefined, b: SlotPick | null | undefined)
 export function withSlots(input: PlannerInput, slots: Slots): PlannerInput {
   const kept = input.start.carried.filter((c) => c.kind === "pool" || sameMod(input.slots[c.side][c.slot], slots[c.side][c.slot]));
   const dropped = kept.length < input.start.carried.length;
-  return { ...input, slots, start: dropped ? { ...input.start, carried: kept, note: CARRIED_CLEARED_NOTE } : input.start };
+  const samePriced = input.start.priced?.carried.every((c) => c.kind === "pool" || (sameMod(input.slots[c.side][c.slot], slots[c.side][c.slot]) && input.slots[c.side][c.slot]?.minModId === slots[c.side][c.slot]?.minModId)) ?? true;
+  const start = dropped || !samePriced ? { ...input.start, ...NO_ASK } : input.start;
+  return { ...input, slots, start: dropped ? { ...start, carried: kept, note: CARRIED_CLEARED_NOTE } : start };
 }
 
 /**
@@ -53,7 +58,7 @@ export function withPool(input: PlannerInput, side: Side, pool: SidePool | null,
   const next = pool ? { ...pool, need } : null;
   const kept = input.slots[side].filter((x): x is SlotPick => x != null && !next?.candidates.some((c) => c.family === x.family)).slice(0, cap - need);
   const list = [...kept, ...Array.from({ length: cap - need - kept.length }, () => null)];
-  return { ...input, slots: { ...input.slots, [side]: list }, pools: { ...input.pools, [side]: next }, start: { ...input.start, carried: [] } };
+  return { ...input, slots: { ...input.slots, [side]: list }, pools: { ...input.pools, [side]: next }, start: { ...input.start, carried: [], ...NO_ASK } };
 }
 
 /** Pool mode on: the side's ordinary picks become the first candidates ("any of these"), needing as many as there were. */
@@ -81,7 +86,7 @@ export function requestsFor(input: PlannerInput): { primary: PlanRequest; bought
   const s = input.start;
   if (s.mode === "clean") return { primary: base, bought: null };
   if (s.mode === "bought") return { primary: { ...base, start: boughtStart(input.slots, input.pools, s) }, bought: null };
-  return { primary: base, bought: { ...base, start: { kind: "bought", carried: null, askDiv: s.askDiv } } };
+  return { primary: base, bought: { ...base, start: boughtStart(input.slots, input.pools, { ...s, carried: [] }) } };
 }
 
 /** The request index of a pool's first slot: single targets come first, then the prefix pool's slots, then the suffix pool's. */
@@ -96,10 +101,36 @@ export function carriedRef(slots: Slots, pools: Pools, c: CarriedPick): number |
   return poolReady(pools[c.side]) ? poolSlot0(slots, pools, c.side) : null;
 }
 
-/** The bought start as the server takes it: the player's chips, or the planner's own pick when none are set. */
+/**
+ * The bought start as the server takes it: the player's chips, else the picked base the price was typed
+ * for, else the planner's own pick, which goes without a price (nobody priced that base yet).
+ */
 export function boughtStart(slots: Slots, pools: Pools, s: StartInput): NonNullable<PlanRequest["start"]> {
-  const refs = s.carried.map((c) => carriedRef(slots, pools, c)).filter((r): r is number => r != null);
-  return { kind: "bought", carried: refs.length === 0 ? null : refs.map((ref) => ({ ref, fractured: s.fractured })), askDiv: s.askDiv };
+  const from = s.carried.length > 0 ? s : s.askDiv != null ? s.priced : null;
+  const refs = (from?.carried ?? []).map((c) => carriedRef(slots, pools, c)).filter((r): r is number => r != null);
+  if (!from || refs.length === 0) return { kind: "bought", carried: null, askDiv: null };
+  return { kind: "bought", carried: refs.map((ref) => ({ ref, fractured: from.fractured })), askDiv: s.askDiv };
+}
+
+/** The pick on the item a plan's carried mod stands for, by its exact mod; null when the item changed since. */
+function pickOf(input: PlannerInput, modIds: readonly string[]): CarriedPick | null {
+  for (const side of ["prefix", "suffix"] as const) {
+    const slot = input.slots[side].findIndex((p) => p != null && modIds.includes(p.minModId));
+    if (slot >= 0) return { kind: "slot", side, slot };
+    if (input.pools[side]?.candidates.some((p) => modIds.includes(p.minModId))) return { kind: "pool", side };
+  }
+  return null;
+}
+
+/** A price typed on a result card: it belongs to the base that card shows, so the next plan starts from that one. */
+export function askPatch(input: PlannerInput, plan: Pick<PlanResponse, "start"> | null, askDiv: number | null): Partial<StartInput> {
+  if (askDiv == null) return NO_ASK;
+  if (input.start.mode === "bought" && input.start.carried.length > 0) return { askDiv };
+  if (plan?.start.kind !== "bought") return NO_ASK;
+  const picks = plan.start.carried.map((c) => pickOf(input, c.modIds)).filter((c): c is CarriedPick => c != null);
+  // the item changed under the card: its base is no longer the one a new plan would start from
+  if (picks.length !== plan.start.carried.length) return NO_ASK;
+  return { askDiv, priced: { carried: picks, fractured: plan.start.carried.some((c) => c.fractured) } };
 }
 
 /** Materials + the bases bought at the player's price; null until both are known. */

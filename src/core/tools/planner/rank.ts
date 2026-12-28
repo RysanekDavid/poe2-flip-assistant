@@ -23,7 +23,7 @@ export const WHITE_BASE_RANK_DIV = 0.02;
  */
 export const WHITE_BASE_LIMIT = 400;
 const EXCESS_BASE_RANK_DIV = 0.5;
-export const excessBaseCost = (bases: number): number => Math.max(0, bases - WHITE_BASE_LIMIT) * EXCESS_BASE_RANK_DIV;
+export const excessBaseCost = (bases: number, limit: number = WHITE_BASE_LIMIT): number => Math.max(0, bases - limit) * EXCESS_BASE_RANK_DIV;
 
 /** One unit of a material as rankCost prices it. */
 export const rankPrice = (ctx: PlanCtx, id: string): number => ctx.priceOf(id) ?? UNPRICED_RANK_DIV;

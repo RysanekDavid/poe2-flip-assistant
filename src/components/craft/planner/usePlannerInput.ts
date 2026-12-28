@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PlannerCatalog, PlannerPool } from "../../../lib/tools/craftPlannerContract";
 import { carryQuality, emptySlots, findFamily, NO_POOLS, refitSlots, type ItemClass, type PlannerInput, type Pools, type Side, type SidePool, type SlotPick, type StartInput } from "./plannerModel";
-import { DEFAULT_START, poolFromSide, withPool, withSlots } from "./plannerStartModel";
+import { DEFAULT_START, NO_ASK, poolFromSide, withPool, withSlots } from "./plannerStartModel";
 
 /** The input item's state: base, item level, the slot picks, the mod pools and the plan options. */
 
@@ -97,8 +97,9 @@ export function usePlannerInput(catalog: PlannerCatalog) {
       setInput((cur) => {
         const b = baseOf(catalog, itemClass, base);
         // another class rolls other families: start clean; the same class keeps what still fits
-        if (cur.itemClass !== itemClass) return { ...cur, itemClass, base, slots: emptySlots(b.caps), pools: NO_POOLS, quality: null, start: { ...cur.start, carried: [] } };
-        return { ...rebase(cur, b.caps), itemClass, base, quality: carryQuality(cur.quality, b.qualityCap) };
+        if (cur.itemClass !== itemClass) return { ...cur, itemClass, base, slots: emptySlots(b.caps), pools: NO_POOLS, quality: null, start: { ...cur.start, carried: [], ...NO_ASK } };
+        const next = rebase(cur, b.caps);
+        return { ...next, itemClass, base, quality: carryQuality(cur.quality, b.qualityCap), start: { ...next.start, ...NO_ASK } };
       }),
     [catalog],
   );
@@ -120,7 +121,7 @@ export function usePlannerInput(catalog: PlannerCatalog) {
     (ex: PlannerExample) =>
       setInput((cur) => {
         const pools = ex.pools ?? NO_POOLS;
-        return { ...cur, itemClass: ex.itemClass, base: ex.base, ilvl: ex.ilvl, quality: null, pools, start: { ...cur.start, carried: [] }, slots: withPicks(capsOf(catalog, ex.itemClass, ex.base), ex.picks, pools) };
+        return { ...cur, itemClass: ex.itemClass, base: ex.base, ilvl: ex.ilvl, quality: null, pools, start: { ...cur.start, carried: [], ...NO_ASK }, slots: withPicks(capsOf(catalog, ex.itemClass, ex.base), ex.picks, pools) };
       }),
     [catalog],
   );

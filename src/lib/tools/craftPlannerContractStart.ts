@@ -55,6 +55,12 @@ export type PlanStartInput = z.infer<typeof planStartSchema>;
 
 const bandSchema = z.object({ point: z.number().nonnegative(), low: z.number().nonnegative(), high: z.number().nonnegative() });
 
+/**
+ * Bought bases one plan may use before it stops being advice: each is a separate trade for the same rare
+ * mods (our judgement, no source counts them). Past it the search charges extra and the UI warns.
+ */
+export const BOUGHT_BASE_LIMIT = 20;
+
 /** The start the plan uses, as the response reports it. */
 export const startViewSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -68,9 +74,9 @@ export const startViewSchema = z.discriminatedUnion("kind", [
     /** The mods on the bought base: the slot they fill, fractured or not, and the text to buy. */
     carried: z.array(z.object({ ref: z.number().int().nonnegative(), fractured: z.boolean(), modIds: z.array(z.string()).min(1), text: z.string() })),
     askDiv: z.number().positive().nullable(),
-    /** Bases bought on average (a later step that restarts on a new base buys more). */
-    /** What the planner reckoned the base costs while no price is typed (its own pick only); not in any total. */
+    /** What the planner reckoned its own pick costs (rank stand-in); null = the player described the base, or a material price it needs is missing. Not in any total. */
     assumedDiv: z.number().nonnegative().nullable(),
+    /** Bases bought on average (a later step that restarts on a new base buys more). */
     buys: bandSchema,
   }),
 ]);

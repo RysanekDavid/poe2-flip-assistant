@@ -79,6 +79,23 @@ function testLazyEqualsEager(cat: CraftCatalog): void {
   }
 }
 
+/** Six wanted mods: only fractured rares, or the search leaves the server's time budget (7,330 states with magic bases). */
+function testSixTargetsStayFast(cat: CraftCatalog): void {
+  const six = ["IncreasedLife7", "IncreasedMana7", "IncreasedAccuracy7", "FireResist6", "ColdResist6", "LightningResist6"];
+  const { ctx } = buildCtx(request(cat, "Gloves", "Stocky Mitts", six, AUTO), deps(cat));
+  const r = searchPlan(ctx);
+  assert.equal(r.moves[0]!.bought?.rarity, "Rare");
+  assert.ok(r.expanded < 2500, `${r.expanded} states`);
+}
+
+/** The guessed base price rests on live prices only: with one missing the plan says nothing instead of a made-up figure. */
+function testNoGuessWithoutPrices(cat: CraftCatalog): void {
+  const d = deps(cat);
+  for (const id of [...d.prices.keys()]) if (/transmutation|augmentation|^transmute$|^aug$/.test(id)) d.prices.delete(id);
+  const p = planCraft(request(cat, "Two Hand Swords", "Greatsword", SWORD, AUTO), d);
+  assert.ok(p.start.kind === "bought" && p.start.assumedDiv === null, "no invented 10 div per orb");
+}
+
 /** Craft moves reads the same rule off a pasted item. */
 function testPastedItem(cat: CraftCatalog): void {
   const paste = (rune: string): string =>
@@ -96,5 +113,7 @@ export function runProRouteCases(cat: CraftCatalog): void {
   testCraftedLimits(cat);
   testTwoCraftedRoutes(cat);
   testLazyEqualsEager(cat);
+  testSixTargetsStayFast(cat);
+  testNoGuessWithoutPrices(cat);
   testPastedItem(cat);
 }

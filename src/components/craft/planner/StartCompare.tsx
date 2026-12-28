@@ -5,6 +5,7 @@ import type { BandView, PlanResponse, PlanRequest } from "../../../lib/tools/cra
 import { fmtDivOrEx, fmtDivOrExRange } from "../../../lib/format";
 import { BuyLink } from "./BuyLink";
 import { usePlan, type PlanState } from "./plannerClient";
+import { BOUGHT_BASE_LIMIT } from "../../../lib/tools/craftPlannerContractStart";
 import { carriedText, cheaperPlan, totalWithBase } from "./plannerStartModel";
 import { AskField } from "./StartChooser";
 
@@ -68,11 +69,12 @@ function BoughtLines({ plan, askDiv, onAsk }: { plan: PlanResponse; askDiv: numb
       <p className="flex flex-wrap items-center gap-1.5">
         materials {plan.totals.div ? `≈ ${fmtDivOrEx(plan.totals.div.point, ex)}` : "not priced yet"} + base
         <AskField value={askDiv} onChange={onAsk} label="your price for the bought base" />
-        {buys > 1.0001 && <span className="text-neutral-400">× {buys.toFixed(1)} bases</span>}
+        {buys > 1.0001 && <span className="text-neutral-400">× {buys.toFixed(1)} bases (a miss means buying the next one)</span>}
+        {buys > BOUGHT_BASE_LIMIT && <span className="text-amber-200">that many matching bases may not be on sale</span>}
       </p>
       {askDiv == null && plan.start.assumedDiv != null && (
         <p className="text-neutral-400">
-          Planned as if this base costs about {fmtDivOrEx(plan.start.assumedDiv, ex)}{buys > 1.0001 ? " and a miss means buying the next one" : ""}. Yours costs more? Enter the price and the plan is worked out again.
+          Our guess for this base: {fmtDivOrEx(plan.start.assumedDiv, ex)} each{buys > 1.0001 ? `, about ${fmtDivOrEx(plan.start.assumedDiv * buys, ex)} for all of them` : ""}. Check the trade link, enter the real price and press Plan it again.
         </p>
       )}
       <BuyLink plan={plan} />
