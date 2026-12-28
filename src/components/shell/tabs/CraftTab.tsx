@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { CraftPnlPanel } from "../../CraftPnlPanel";
 import { MaterialsPanel } from "../../MaterialsPanel";
+import { PlannerNotice } from "../../craft/PlannerNotice";
 import { RecipeGuideList } from "../../craft/RecipeGuideList";
 import { RecipeGuidesProvider, useRecipeGuides } from "../../craft/RecipeGuidesContext";
 import { MOD_POOL_LEGEND } from "../../../lib/tools/modPoolContract";
@@ -30,10 +31,6 @@ const ModPoolTool = dynamic(() => import("../../craft/modpool/ModPoolTool").then
 const RECIPES_LEGEND =
   "Each recipe is a guide: the item from base to finished, every step, the materials at today's exchange price for one, " +
   "and where the method came from. “Hot” marks items a large share of one class wears. Read-only — you craft by hand.";
-
-const PlannerTool = dynamic(() => import("../../craft/planner/PlannerTool").then((m) => m.PlannerTool), {
-  loading: PanelLoading,
-});
 
 const MOVES_LEGEND =
   "Moves are legal by the verified 0.5.x rules. No odds: PoE2 mod weights are not public, so cards rank by what the move does " +
@@ -110,15 +107,14 @@ function RecipesView() {
 
 /**
  * Craft tab: recipe guides (tool=recipes), an item's next best move (tool=moves), a base's
- * mod pool (tool=modpool), a plan for the item you want (tool=planner) or items worth rolling for
- * one mod and selling (tool=rollsell).
+ * mod pool (tool=modpool), items worth rolling for one mod and selling (tool=rollsell), or the
+ * notice that stands where the planner was (tool=planner).
  */
 export function CraftTab() {
   const { tool } = useTabRoute();
   if (tool === "moves") return <MovesView />;
   if (tool === "modpool") return <ModPoolView />;
-  // the planner owns its header: its "Try:" examples fill the item it builds
-  if (tool === "planner") return <PlannerTool />;
+  if (tool === "planner") return <PlannerNotice />;
   if (tool === "rollsell") return <RollSellTool />;
   return <RecipesView />;
 }
