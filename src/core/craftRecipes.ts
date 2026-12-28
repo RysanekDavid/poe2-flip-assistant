@@ -228,6 +228,8 @@ import { RECIPES_7 } from "./craftRecipeData7";
 import { RECIPES_8 } from "./craftRecipeData8";
 import { RECIPES_9 } from "./craftRecipeData9";
 import { RECIPES_10 } from "./craftRecipeData10";
+import { RECIPES_11 } from "./craftRecipeData11";
+import { RECIPES_12 } from "./craftRecipeData12";
 import { assertGuideRetryRefs } from "./craftRetry";
 
 /** All curated recipes — the original batch (craftRecipeData), the creator-video batch
@@ -246,6 +248,8 @@ export const RECIPES: CraftRecipe[] = [
   ...RECIPES_8,
   ...RECIPES_9,
   ...RECIPES_10,
+  ...RECIPES_11,
+  ...RECIPES_12,
 ];
 
 export function recipePurpose(r: Pick<CraftRecipe, "purpose">): CraftPurpose {

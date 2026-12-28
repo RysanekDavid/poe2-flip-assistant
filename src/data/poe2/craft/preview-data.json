@@ -36,6 +36,15 @@
       "dropLevel": 40,
       "properties": []
     },
+    "Chiming Staff": {
+      "dropLevel": 25,
+      "properties": [
+        {
+          "label": "Requires",
+          "value": "Level 25, 46 Int"
+        }
+      ]
+    },
     "Drakeskin Boots": {
       "dropLevel": 80,
       "properties": [
@@ -91,6 +100,27 @@
         }
       ]
     },
+    "Greatsword": {
+      "dropLevel": 73,
+      "properties": [
+        {
+          "label": "Physical Damage",
+          "value": "81-190"
+        },
+        {
+          "label": "Critical Hit Chance",
+          "value": "7.50%"
+        },
+        {
+          "label": "Attacks per Second",
+          "value": "1.00"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 73, 114 Str, 41 Dex"
+        }
+      ]
+    },
     "Heavy Belt": {
       "dropLevel": 50,
       "properties": []
@@ -105,6 +135,44 @@
         {
           "label": "Requires",
           "value": "Level 70, 93 Int"
+        }
+      ]
+    },
+    "Massive Mitts": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Armour",
+          "value": "187"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 101 Str"
+        }
+      ]
+    },
+    "Pearl Ring": {
+      "dropLevel": 32,
+      "properties": []
+    },
+    "Plate Piercer": {
+      "dropLevel": 75,
+      "properties": [
+        {
+          "label": "Physical Damage",
+          "value": "24-50"
+        },
+        {
+          "label": "Critical Hit Chance",
+          "value": "15.00%"
+        },
+        {
+          "label": "Attacks per Second",
+          "value": "1.80"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 75, 94 Dex, 74 Int"
         }
       ]
     },
@@ -127,6 +195,10 @@
     },
     "Prismatic Ring": {
       "dropLevel": 35,
+      "properties": []
+    },
+    "Rattling Sceptre": {
+      "dropLevel": 1,
       "properties": []
     },
     "Razor Quarterstaff": {
@@ -213,6 +285,32 @@
       "dropLevel": 25,
       "properties": []
     },
+    "Tasalian Focus": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Energy Shield",
+          "value": "91"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 115 Int"
+        }
+      ]
+    },
+    "Tasalian Greaves": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Armour",
+          "value": "280"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 108 Str"
+        }
+      ]
+    },
     "Tawhoan Tower Shield": {
       "dropLevel": 80,
       "properties": [
@@ -244,6 +342,19 @@
         {
           "label": "Requires",
           "value": "Level 65, 121 Int"
+        }
+      ]
+    },
+    "Warlord Cuirass": {
+      "dropLevel": 80,
+      "properties": [
+        {
+          "label": "Armour",
+          "value": "496"
+        },
+        {
+          "label": "Requires",
+          "value": "Level 80, 121 Str"
         }
       ]
     },

@@ -4183,6 +4183,1221 @@
           ]
         }
       ]
+    },
+    "sword_2h_phys_attack_levels": {
+      "entityRefs": [
+        "ancient-jawbone",
+        "artificers",
+        "astrids-creativity",
+        "aug",
+        "greater-essence-of-abrasion",
+        "greater-exalted-orb",
+        "greater-iron-rune",
+        "masterwork-rune",
+        "omen-of-dextral-crystallisation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "perfect-essence-of-battle",
+        "whetstone"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "ancient-jawbone": "6ad9a9be2503a0ee",
+        "artificers": "96f0053ac8b95eef",
+        "astrids-creativity": "e122b841422c843b",
+        "aug": "37753cbef6c5be36",
+        "greater-essence-of-abrasion": "72c427783ad14edf",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "greater-iron-rune": "7b9d8f65038be3a8",
+        "masterwork-rune": "b4b0655ef9d42a2a",
+        "omen-of-dextral-crystallisation": "50014286bc98afa1",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "perfect-essence-of-battle": "d397ba977540a2fa",
+        "whetstone": "6b24806d175dac82"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Dextral Crystallisation pairing matches verified rule omen-dextral-crystallisation",
+              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §7"
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Jawbone cannot roll tiers below modifier level 40; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 4,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 5,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        }
+      ]
+    },
+    "crossbow_phys_attack_levels": {
+      "entityRefs": [
+        "ancient-jawbone",
+        "artificers",
+        "astrids-creativity",
+        "aug",
+        "greater-essence-of-abrasion",
+        "greater-exalted-orb",
+        "greater-iron-rune",
+        "masterwork-rune",
+        "omen-of-dextral-crystallisation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "perfect-essence-of-battle",
+        "whetstone"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "ancient-jawbone": "6ad9a9be2503a0ee",
+        "artificers": "96f0053ac8b95eef",
+        "astrids-creativity": "e122b841422c843b",
+        "aug": "37753cbef6c5be36",
+        "greater-essence-of-abrasion": "72c427783ad14edf",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "greater-iron-rune": "7b9d8f65038be3a8",
+        "masterwork-rune": "b4b0655ef9d42a2a",
+        "omen-of-dextral-crystallisation": "50014286bc98afa1",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "perfect-essence-of-battle": "d397ba977540a2fa",
+        "whetstone": "6b24806d175dac82"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Dextral Crystallisation pairing matches verified rule omen-dextral-crystallisation",
+              "source": "poe2-crafting-knowledge.md §4; poe2-crafting-knowledge.md §7"
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Jawbone cannot roll tiers below modifier level 40; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 4,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 5,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        }
+      ]
+    },
+    "dagger_phys_haste": {
+      "entityRefs": [
+        "ancient-jawbone",
+        "artificers",
+        "greater-essence-of-haste",
+        "greater-exalted-orb",
+        "greater-iron-rune",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "whetstone"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "ancient-jawbone": "6ad9a9be2503a0ee",
+        "artificers": "96f0053ac8b95eef",
+        "greater-essence-of-haste": "cdd687592acb9118",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "greater-iron-rune": "7b9d8f65038be3a8",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "whetstone": "6b24806d175dac82"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Jawbone cannot roll tiers below modifier level 40; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        }
+      ]
+    },
+    "staff_spell_transcendent": {
+      "entityRefs": [
+        "artificers",
+        "astrids-creativity",
+        "aug",
+        "greater-essence-of-sorcery",
+        "greater-exalted-orb",
+        "omen-of-dextral-crystallisation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "preserved-jawbone",
+        "transcendent-alloy"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "artificers": "96f0053ac8b95eef",
+        "astrids-creativity": "e122b841422c843b",
+        "aug": "37753cbef6c5be36",
+        "greater-essence-of-sorcery": "76b2892e16a687a0",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "omen-of-dextral-crystallisation": "50014286bc98afa1",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "preserved-jawbone": "d6dc5065e20fc30e",
+        "transcendent-alloy": "bc0a47847a40026a"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "unknown",
+              "detail": "Omen of Dextral Crystallisation is not paired here as any rule expects (omen-dextral-crystallisation)",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 4,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 78+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        }
+      ]
+    },
+    "sceptre_minion_allies_spirit": {
+      "entityRefs": [
+        "ancient-jawbone",
+        "greater-essence-of-command",
+        "greater-exalted-orb",
+        "omen-of-abyssal-echoes",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "ancient-jawbone": "6ad9a9be2503a0ee",
+        "greater-essence-of-command": "4a9852fc102df565",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "omen-of-abyssal-echoes": "ade6ae704af55982",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Jawbone cannot roll tiers below modifier level 40; base ilvl 78+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Abyssal Echoes pairing matches verified rule omen-abyssal-echoes",
+              "source": "poe2-crafting-knowledge.md §4"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 78+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        }
+      ]
+    },
+    "gloves_melee_plus2_life": {
+      "entityRefs": [
+        "greater-essence-of-the-body",
+        "greater-exalted-orb",
+        "omen-of-dextral-exaltation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "preserved-rib"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "greater-essence-of-the-body": "a24623eb6c0fd4a5",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "omen-of-dextral-exaltation": "aa8fa2c01e4de1ae",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "preserved-rib": "a9abfc1318aab64f"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 65+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Dextral Exaltation pairing matches verified rule omen-dextral-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        }
+      ]
+    },
+    "amulet_melee_plus3_life": {
+      "entityRefs": [
+        "greater-essence-of-the-body",
+        "greater-exalted-orb",
+        "omen-of-dextral-exaltation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "preserved-collarbone"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "greater-essence-of-the-body": "a24623eb6c0fd4a5",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "omen-of-dextral-exaltation": "aa8fa2c01e4de1ae",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "preserved-collarbone": "ba212d890ee28451"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Dextral Exaltation pairing matches verified rule omen-dextral-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        }
+      ]
+    },
+    "focus_spell_transcendent": {
+      "entityRefs": [
+        "aug",
+        "greater-exalted-orb",
+        "greater-regal-orb",
+        "omen-of-dextral-crystallisation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "preserved-rib",
+        "scrap",
+        "transcendent-alloy"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "aug": "37753cbef6c5be36",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "greater-regal-orb": "4031c4f2a8191bb7",
+        "omen-of-dextral-crystallisation": "50014286bc98afa1",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "preserved-rib": "a9abfc1318aab64f",
+        "scrap": "7ed163a8694f87b6",
+        "transcendent-alloy": "bc0a47847a40026a"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "unknown",
+              "detail": "Omen of Dextral Crystallisation is not paired here as any rule expects (omen-dextral-crystallisation)",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 4,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        }
+      ]
+    },
+    "ring_mana_cast_speed": {
+      "entityRefs": [
+        "greater-essence-of-opulence",
+        "greater-exalted-orb",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "preserved-collarbone"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "greater-essence-of-opulence": "6c652dc3eac67ad6",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "preserved-collarbone": "ba212d890ee28451"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 70+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        }
+      ]
+    },
+    "armour_ar_life": {
+      "entityRefs": [
+        "ancient-rib",
+        "artificers",
+        "greater-essence-of-enhancement",
+        "greater-exalted-orb",
+        "greater-iron-rune",
+        "omen-of-dextral-exaltation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "scrap"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "ancient-rib": "cd2b1d74782082e9",
+        "artificers": "96f0053ac8b95eef",
+        "greater-essence-of-enhancement": "29bb622c326d7510",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "greater-iron-rune": "7b9d8f65038be3a8",
+        "omen-of-dextral-exaltation": "aa8fa2c01e4de1ae",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "scrap": "7ed163a8694f87b6"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Rib cannot roll tiers below modifier level 40; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 75+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Dextral Exaltation pairing matches verified rule omen-dextral-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        }
+      ]
+    },
+    "boots_ar_ms35": {
+      "entityRefs": [
+        "ancient-rib",
+        "artificers",
+        "greater-essence-of-the-body",
+        "greater-exalted-orb",
+        "greater-iron-rune",
+        "omen-of-dextral-exaltation",
+        "omen-of-greater-exaltation",
+        "omen-of-sinistral-necromancy",
+        "scrap"
+      ],
+      "baselinePatch": "1.0.1",
+      "baselineDigests": {
+        "ancient-rib": "cd2b1d74782082e9",
+        "artificers": "96f0053ac8b95eef",
+        "greater-essence-of-the-body": "a24623eb6c0fd4a5",
+        "greater-exalted-orb": "b1138c83a9985478",
+        "greater-iron-rune": "7b9d8f65038be3a8",
+        "omen-of-dextral-exaltation": "aa8fa2c01e4de1ae",
+        "omen-of-greater-exaltation": "b3a56bc362a5d642",
+        "omen-of-sinistral-necromancy": "a5006ae4b94c5e41",
+        "scrap": "7ed163a8694f87b6"
+      },
+      "repoeChanged": [],
+      "verdict": "unknown",
+      "steps": [
+        {
+          "idx": 0,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Ancient Rib cannot roll tiers below modifier level 40; base ilvl 82+ clears it",
+              "source": "poe2-crafting-knowledge.md §5"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Sinistral Necromancy pairing matches verified rule omen-sinistral-necromancy",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "verdict": "unknown",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            },
+            {
+              "kind": "floor",
+              "verdict": "ok",
+              "detail": "Greater Exalted cannot roll tiers below modifier level 35; base ilvl 82+ clears it",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "rarity",
+              "verdict": "unknown",
+              "detail": "Greater Exalted needs a rare item; the item's rarity after earlier steps is not simulated",
+              "source": "poe2-crafting-knowledge.md §1"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Greater Exaltation pairing matches verified rule omen-greater-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            },
+            {
+              "kind": "pairing",
+              "verdict": "ok",
+              "detail": "Omen of Dextral Exaltation pairing matches verified rule omen-dextral-exaltation",
+              "source": "poe2-crafting-knowledge.md §4"
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "verdict": "ok",
+          "checks": [
+            {
+              "kind": "catalog",
+              "verdict": "ok",
+              "detail": "every material exists in the 1.0.1 game data",
+              "source": "entity catalog"
+            }
+          ]
+        }
+      ]
     }
   }
 }

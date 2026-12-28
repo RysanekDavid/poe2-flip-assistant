@@ -97,6 +97,8 @@ export const MATS = {
   essenceOfTheBreach: { id: "essence-of-the-breach", label: "Essence of the Breach", group: "essence" },
   // Caster essence: magic → rare plus increased Spell Damage on wands (prefix).
   greaterEssenceSorcery: { id: "greater-essence-of-sorcery", label: "Greater Essence of Sorcery", group: "essence" },
+  // Sceptres: "Allies in your Presence deal (75-89)% increased Damage" prefix.
+  greaterEssenceCommand: { id: "greater-essence-of-command", label: "Greater Essence of Command", group: "essence" },
   // Corrupted essence, rare items: on boots "60% increased effect of Socketed Augment Items" (suffix, poe2db).
   essenceOfHorror: { id: "essence-of-horror", label: "Essence of Horror", group: "essence" },
   // Rare items; bows: "+2 to Level of all Attack Skills" suffix (RePoE EssenceAttackSkillLevel1H1).

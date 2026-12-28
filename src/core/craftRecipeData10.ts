@@ -26,7 +26,7 @@ export const RECIPES_10: CraftRecipe[] = [
   {
     key: "bow_phys_abrasion_amanamu",
     domain: "weapon",
-    label: "Bow · phys + +2 Attack Skills (Deadeye)",
+    label: "Bow · phys + +2 Attack Skills",
     base: {
       label: "Magic bow · 155%+ Physical Damage",
       category: "weapon.bow",

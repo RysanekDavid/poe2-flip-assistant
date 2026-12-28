@@ -2,6 +2,7 @@ import { recipeProvenanceSchema, type RecipeProvenance, type RecipeSource } from
 import { COMPILATION, EXPANSION_PROVENANCE } from "./craftProvenanceData2";
 import { WAVE3_PROVENANCE } from "./craftProvenanceData3";
 import { DEADEYE_PROVENANCE } from "./craftProvenanceData4";
+import { HOT_PROVENANCE } from "./craftProvenanceData5";
 
 /**
  * Structured provenance for every curated recipe, migrated from the free-text `source` strings the
@@ -127,6 +128,7 @@ const DATA: Record<string, RecipeProvenance> = {
   ...EXPANSION_PROVENANCE,
   ...WAVE3_PROVENANCE,
   ...DEADEYE_PROVENANCE,
+  ...HOT_PROVENANCE,
 };
 
 /** Validated once at import: a malformed entry is a data bug and must stop the process. */

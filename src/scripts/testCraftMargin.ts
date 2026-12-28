@@ -243,9 +243,9 @@ async function noRatesIsTransient(): Promise<void> {
   ok("a stat's max reaches the trade filter", counter?.id === "pseudo.suffixes" && counter.max === 1 && counter.min === undefined);
 }
 
-// --- recipe integrity: 36 recipes, valid hitRate, every material has a positive expected qty ---
+// --- recipe integrity: 47 recipes, valid hitRate, every material has a positive expected qty ---
 {
-  ok("36 curated recipes", RECIPES.length === 36, String(RECIPES.length));
+  ok("47 curated recipes", RECIPES.length === 47, String(RECIPES.length));
   const badRate = RECIPES.filter((r) => !(r.hitRate > 0 && r.hitRate <= 1));
   ok("all hitRates in (0,1]", badRate.length === 0, badRate.map((r) => r.key).join(","));
   const badQty = RECIPES.flatMap((r) => r.materials).filter((m) => !(m.qtyPerAttempt > 0));
