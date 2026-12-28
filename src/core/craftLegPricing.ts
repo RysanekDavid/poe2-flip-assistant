@@ -193,6 +193,7 @@ export function priceMaterials(
       totalDiv: unitDiv != null ? unitDiv * m.qtyPerAttempt : null,
       source,
       ageMin,
+      ...(m.countUnknown ? { countUnknown: true as const } : {}),
     });
   }
   return { lines, missing };

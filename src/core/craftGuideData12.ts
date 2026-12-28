@@ -8,16 +8,17 @@ import type { CraftGuide, GuidePhase, GuideStep } from "./craftRecipes";
 
 const RESET = "Omen of Light + an Orb of Annulment removes only the desecrated modifier; then a new omen and bone.";
 
-const twoSuffixes = (wanted: string): GuideStep => ({
+const twoSuffixes = (wanted: string, check = "Three prefixes, three suffixes."): GuideStep => ({
   do: "Omen of Greater Exaltation, then a Greater Exalted Orb.",
   why: `Adds two modifiers with one orb. The three prefixes are full, so both land as suffixes. Wanted: ${wanted}.`,
   mats: [MATS.omenGreaterExaltation, MATS.greaterExalted],
-  check: "Three prefixes, three suffixes.",
+  check,
 });
 
 /** Abrasion + Battle on a bought % Physical base: the same route on every two-handed attack weapon. */
 interface AttackLevelsText {
   item: string;
+  blocked: string; // the suffix that shares a modifier group with +3 Attack Skills
   goal: string;
   shopping: string;
   marketCheck: string;
@@ -26,13 +27,14 @@ interface AttackLevelsText {
   brick: string;
 }
 
-const flatPhysical = (item: string): GuidePhase => ({
+const flatPhysical = (item: string, blocked: string): GuidePhase => ({
   title: "Flat physical",
   steps: [
     {
       do: `No suffix on the ${item}? Use an Orb of Augmentation first. Then a Greater Essence of Abrasion.`,
       why: "The essence makes it Rare, keeps both modifiers and adds 'Adds (21-32) to (36-54) Physical Damage'. The one junk suffix is needed two steps later.",
       mats: [MATS.aug, MATS.greaterEssenceAbrasion],
+      warning: `If the Augmentation adds ${blocked}, stop before the essence and use another base: it can block +3 Attack Skills.`,
       check: "Two prefixes (% Physical, flat Physical) and exactly one suffix.",
     },
   ],
@@ -83,17 +85,18 @@ const weaponFinish = (suffixes: string): GuidePhase => ({
   ],
 });
 
-const attackLevels = ({ item, pick, suffixes, ...text }: AttackLevelsText): CraftGuide => ({
+const attackLevels = ({ item, blocked, pick, suffixes, ...text }: AttackLevelsText): CraftGuide => ({
   ...text,
-  phases: [flatPhysical(item), PLUS_THREE, thirdPrefix(pick), weaponFinish(suffixes)],
+  phases: [flatPhysical(item, blocked), PLUS_THREE, thirdPrefix(pick), weaponFinish(suffixes)],
 });
 
 export const GUIDES_12: Record<string, CraftGuide> = {
   sword_2h_phys_attack_levels: attackLevels({
     item: "sword",
+    blocked: "+ to Level of all Melee Skills",
     goal: "Rare two-hand sword: 155%+ increased Physical Damage, crafted flat Physical and +3 to Level of all Attack Skills, 500+ physical DPS.",
     shopping:
-      "MAGIC Greatsword, ilvl 75+, with (155–169)% increased Physical Damage. Any suffix is fine, it gets replaced. Not corrupted. The 170-179% tier needs ilvl 82 and costs more.",
+      "MAGIC Greatsword, ilvl 75+, with (155–169)% increased Physical Damage. Any suffix except + to Level of all Melee Skills is fine, it gets replaced. Not corrupted. The 170-179% tier needs ilvl 82 and costs more.",
     marketCheck: "Price rare two-hand swords with 500+ physical DPS and +3 Attack Skills first. The base and Astrid's Creativity are the big costs.",
     pick: ["% increased Physical Damage with Accuracy", "Added Cold, Fire or Lightning Damage"],
     suffixes: "attack speed, then critical hit chance",
@@ -102,9 +105,10 @@ export const GUIDES_12: Record<string, CraftGuide> = {
 
   crossbow_phys_attack_levels: attackLevels({
     item: "crossbow",
+    blocked: "+ to Level of all Projectile Skills",
     goal: "Rare physical crossbow: 155%+ increased Physical Damage, crafted flat Physical and +3 to Level of all Attack Skills, 480+ physical DPS.",
     shopping:
-      "MAGIC Siege Crossbow (grenades: its implicit fires one more) or Gemini Crossbow (higher base damage), ilvl 75+, with (155–169)% increased Physical Damage. Any suffix is fine, it gets replaced. Not corrupted.",
+      "MAGIC Siege Crossbow (grenades: its implicit fires one more) or Gemini Crossbow (higher base damage), ilvl 75+, with (155–169)% increased Physical Damage. Any suffix except + to Level of all Projectile Skills is fine, it gets replaced. Not corrupted.",
     marketCheck: "Price rare crossbows with 480+ physical DPS and +3 Attack Skills first. The base and Astrid's Creativity are the big costs.",
     pick: ["Added Fire Damage", "% increased Physical Damage with Accuracy", "% increased Elemental Damage with Attacks"],
     suffixes: "attack speed, then critical hit chance",
@@ -112,10 +116,10 @@ export const GUIDES_12: Record<string, CraftGuide> = {
   }),
 
   dagger_phys_haste: {
-    goal: "Rare physical dagger: 155%+ increased Physical Damage, crafted attack speed and a second physical prefix, 340+ physical DPS.",
+    goal: "Rare physical dagger: 155%+ increased Physical Damage, crafted attack speed and a second physical prefix, 320+ physical DPS.",
     shopping:
-      "MAGIC dagger, ilvl 75+, with (155–169)% increased Physical Damage and no attack speed. Plate Piercer, Storm Dagger and Cinquedea are the ones people wear. A critical hit chance suffix on it is a bonus worth paying for.",
-    marketCheck: "Price rare daggers with 23%+ attack speed and 340+ physical DPS first, then the base.",
+      "MAGIC dagger, ilvl 75+, with (155–169)% increased Physical Damage and no attack speed. Plate Piercer or Storm Dagger: weaker bases miss the DPS. A critical hit chance suffix on it is a bonus worth paying for.",
+    marketCheck: "Price rare daggers with 23%+ attack speed and 320+ physical DPS first, then the base.",
     phases: [
       {
         title: "Attack speed",
@@ -136,7 +140,7 @@ export const GUIDES_12: Record<string, CraftGuide> = {
             do: "Omen of Sinistral Necromancy, then an Ancient Jawbone; reveal at the Well of Souls.",
             why: "The reveal lets you choose one of three prefixes. This decides what the dagger is worth.",
             mats: [MATS.omenSinistralNecromancy, MATS.ancientJawbone],
-            pick: ["Adds flat Physical Damage", "% increased Physical Damage with Accuracy"],
+            pick: ["Adds flat Physical Damage", "55% or more increased Physical Damage with Accuracy"],
             onFail: `Neither one offered: sell it as it is, or reset. ${RESET}`,
             retryFrom: { phase: "Second physical prefix" },
           },
@@ -151,13 +155,13 @@ export const GUIDES_12: Record<string, CraftGuide> = {
             mats: [MATS.omenGreaterExaltation, MATS.greaterExalted],
           },
           {
-            do: "Blacksmith's Whetstones to 20% quality, two Artificer's Orbs and two Greater Iron Runes.",
+            do: "Blacksmith's Whetstones to 20% quality, an Artificer's Orb and a Greater Iron Rune.",
             mats: [MATS.whetstone, MATS.artificers, MATS.greaterIronRune],
           },
         ],
       },
     ],
-    brick: "Without a second physical prefix it falls below 340 physical DPS. List it for its attack speed and critical suffixes, or reset the reveal while that costs less than a new base.",
+    brick: "Without a second physical prefix a Plate Piercer stays around 270 physical DPS, a Storm Dagger around 350. List it for its attack speed and critical suffixes, or reset the reveal while that costs less than a new base.",
   },
 
   staff_spell_transcendent: {
@@ -173,6 +177,7 @@ export const GUIDES_12: Record<string, CraftGuide> = {
             do: "No suffix on the staff? Use an Orb of Augmentation first. Then a Greater Essence of Sorcery.",
             why: "The essence makes it Rare, keeps both modifiers and adds '(67-76)% more Spell Damage'. The one junk suffix is needed two steps later.",
             mats: [MATS.aug, MATS.greaterEssenceSorcery],
+            warning: "If the Augmentation adds cast speed, stop before the essence and use another base: it can block the alloy's cast speed.",
             check: "+4 Spell Skills, more Spell Damage and exactly one suffix.",
           },
         ],
@@ -210,7 +215,7 @@ export const GUIDES_12: Record<string, CraftGuide> = {
       },
       { title: "Finish", steps: [twoSuffixes("critical hit chance for spells, Critical Spell Damage Bonus")] },
     ],
-    brick: "All four wanted modifiers are certain. Only the third prefix and the last two suffixes are luck, so there is always something to sell.",
+    brick: "All three wanted modifiers are certain. Only the third prefix and the last two suffixes are luck, so there is always something to sell.",
   },
 
   sceptre_minion_allies_spirit: {
@@ -243,7 +248,7 @@ export const GUIDES_12: Record<string, CraftGuide> = {
           },
         ],
       },
-      { title: "Finish", steps: [twoSuffixes("attack or cast speed, critical hit chance or Elemental Resistances for allies")] },
+      { title: "Finish", steps: [twoSuffixes("attack or cast speed, critical hit chance or Elemental Resistances for allies", "Three prefixes. Three suffixes if the base came with one, otherwise two.")] },
     ],
     brick: "Without Spirit it is still a +4 sceptre with ally damage. Sell it, unless a reset costs clearly less than the Spirit adds.",
   },

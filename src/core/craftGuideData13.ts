@@ -101,7 +101,7 @@ export const GUIDES_13: Record<string, CraftGuide> = {
             do: "No suffix on the focus? Use an Orb of Augmentation first. Then a Greater Regal Orb.",
             why: "Makes it Rare and adds one random modifier.",
             mats: [MATS.aug, MATS.greaterRegal],
-            warning: "If the new modifier is cast speed, stop here: the alloy cannot add a second one. Sell it or start a new base.",
+            warning: "If either orb adds cast speed, stop there and use another base: it can block the alloy's cast speed. After the Augmentation, look before you use the Regal.",
             check: "+1 Spell Skills and at least one suffix without cast speed.",
           },
         ],
@@ -124,8 +124,8 @@ export const GUIDES_13: Record<string, CraftGuide> = {
             do: "Omen of Sinistral Necromancy, then a Preserved Rib; reveal at the Well of Souls.",
             why: "Puts one desecrated modifier on an open prefix and lets you choose from three.",
             mats: [MATS.omenSinistralNecromancy, MATS.preservedRib],
-            pick: ["% increased Energy Shield", "flat maximum Energy Shield", "% increased Energy Shield with maximum Mana"],
-            onFail: `No Energy Shield: sell it as it is, or reset. ${RESET}`,
+            pick: ["56% or more increased Energy Shield", "+48 or more maximum Energy Shield"],
+            onFail: `No Energy Shield, or a low roll: sell it as it is, or reset. ${RESET}`,
             retryFrom: { phase: "Energy Shield" },
           },
         ],
@@ -148,7 +148,7 @@ export const GUIDES_13: Record<string, CraftGuide> = {
   ring_mana_cast_speed: {
     goal: "Rare caster ring: 150+ maximum Mana, 17%+ cast speed and 15%+ rarity. All three are certain.",
     shopping:
-      "MAGIC ring, ilvl 70+, with BOTH 150+ maximum Mana (modifier level 70) and 17%+ cast speed. The base type is your choice: Gold, Pearl, Mnemonic and Prismatic Rings are the ones people wear.",
+      "MAGIC ring, ilvl 70+, with BOTH 150+ maximum Mana (modifier level 70) and 17%+ cast speed. The base type is your choice: Gold, Pearl, Mnemonic and Prismatic Rings are the ones people wear. Skip Dusk, Gloam, Penumbra and Tenebrous Rings (they do not have 3 + 3 slots).",
     marketCheck: "Check that magic rings with both modifiers are on sale at all, then price the finished ring. The base carries most of the cost.",
     phases: [
       {
@@ -169,7 +169,7 @@ export const GUIDES_13: Record<string, CraftGuide> = {
             do: "Omen of Sinistral Necromancy, then a Preserved Collarbone; reveal at the Well of Souls.",
             why: "Puts one desecrated modifier on an open prefix and lets you choose from three.",
             mats: [MATS.omenSinistralNecromancy, MATS.preservedCollarbone],
-            pick: ["% increased Rarity of Items found", "maximum Life", "maximum Energy Shield"],
+            pick: ["% increased Rarity of Items found", "maximum Life", "% increased Fire, Cold, Lightning or Chaos Damage"],
             onFail: `Nothing useful: keep it, or reset. ${RESET}`,
             retryFrom: { phase: "Second prefix" },
           },
@@ -214,7 +214,7 @@ export const GUIDES_13: Record<string, CraftGuide> = {
             do: "Omen of Sinistral Necromancy, then an Ancient Rib; reveal at the Well of Souls.",
             why: "Puts one desecrated modifier on the last prefix. Ancient bones offer no modifier below level 40.",
             mats: [MATS.omenSinistralNecromancy, MATS.ancientRib],
-            pick: ["flat Armour", "% increased Armour with flat Armour", "Spirit"],
+            pick: ["flat Armour", "% increased Armour with flat Armour", "33% or more increased Armour with maximum Life", "Spirit (sells on its own, but stays under 1400 Armour)"],
             onFail: `No Armour and no Spirit: sell it as it is, or reset. ${RESET}`,
             retryFrom: { phase: "Second Armour prefix" },
           },
@@ -232,7 +232,7 @@ export const GUIDES_13: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Without a second Armour prefix it stays around 1200 Armour with Life. List it for its Life and resistances.",
+    brick: "Without a second Armour prefix it stays around 1200 Armour with Life (an Abyssal Cuirass around 1400). List it for its Life and resistances.",
   },
 
   boots_ar_ms35: {

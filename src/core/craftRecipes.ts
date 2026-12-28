@@ -153,6 +153,8 @@ export const MaterialReportLineSchema = z.object({
   totalDiv: z.number().nullable(),
   source: z.enum(["ninja", "manual"]),
   ageMin: z.number().nullable(),
+  // no source states how many it takes (RecipeMaterialLine.countUnknown): qty and total are only a floor
+  countUnknown: z.literal(true).optional(),
 });
 export type MaterialReportLine = z.infer<typeof MaterialReportLineSchema>;
 

@@ -34,13 +34,21 @@ export interface RecipeView {
 }
 
 /**
- * Materials total in Div at today's exchange prices; null while a line has no price. The Craft tab
+ * Materials total in Div at today's exchange prices; null while a line has no price or no known count. The Craft tab
  * never shows the scan's own material prices: they can be hours older than the ones beside them.
  */
 export function materialsTotal(r: Pick<RecipeView, "liveMaterials">): number | null {
   const lines = r.liveMaterials;
-  if (lines.some((l) => l.totalDiv == null)) return null;
+  if (lines.some((l) => l.totalDiv == null || l.countUnknown)) return null;
   return lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
+}
+
+/** The total as text: "at least X" when a count is unknown, "—" while something has no price. */
+export function materialsTotalLabel(r: Pick<RecipeView, "liveMaterials">, exPerDiv: number | null): string {
+  const lines = r.liveMaterials;
+  if (lines.some((l) => l.totalDiv == null)) return "—";
+  const floor = priceLabel(lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0), exPerDiv);
+  return lines.some((l) => l.countUnknown) ? `at least ${floor}` : floor;
 }
 
 /** Per-material display info (live price label + item art) resolved by the parent panel. */

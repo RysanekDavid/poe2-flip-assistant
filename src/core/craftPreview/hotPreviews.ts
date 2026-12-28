@@ -27,7 +27,7 @@ const dagger: RecipePreview = {
     { step: 1, rarity: "Rare", add: [essence("LocalIncreasedAttackSpeed7")] },
     { step: 2, add: [desecrated("LocalAddedPhysicalDamage8")], miss: { add: [junkP("p-miss")] } },
     { step: 3, add: [target("LocalIncreasedCriticalStrikeChance5"), junkP("p3")] },
-    { step: 4, quality: 20, sockets: 2, augments: ["greater-iron-rune", "greater-iron-rune"] },
+    { step: 4, quality: 20, sockets: 1, augments: ["greater-iron-rune"] },
   ],
 };
 

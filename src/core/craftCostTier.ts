@@ -24,29 +24,35 @@ export interface CostPart {
   div: number | null;
   /** Expected spend over many tries, when it differs (an orb used on only some of them). */
   averageDiv?: number | null;
+  /** Priced, but nobody states how many it takes: the price counts as a floor only. */
+  countUnknown?: boolean;
 }
 
 export interface KnownCost {
   /** Sum of the priced parts; null when nothing at all is priced. */
   knownDiv: number | null;
-  /** False when a part is missing, so `knownDiv` is only "at least". */
+  /** False when a part has no price or no known count, so `knownDiv` is only "at least". */
   complete: boolean;
   missing: string[];
+  /** Priced parts of unknown count. */
+  uncounted: string[];
 }
 
 export function sumCost(parts: readonly CostPart[]): KnownCost {
   let sum = 0;
   let priced = 0;
   const missing: string[] = [];
+  const uncounted: string[] = [];
   for (const part of parts) {
     // a zero or negative price means the source did not price it, never "free"
     if (part.div == null || !Number.isFinite(part.div) || part.div <= 0) missing.push(part.label);
     else {
       sum += part.div;
       priced += 1;
+      if (part.countUnknown) uncounted.push(part.label);
     }
   }
-  return { knownDiv: priced > 0 ? sum : null, complete: missing.length === 0 && priced > 0, missing };
+  return { knownDiv: priced > 0 ? sum : null, complete: missing.length === 0 && uncounted.length === 0 && priced > 0, missing, uncounted };
 }
 
 export function tierOfCost({ knownDiv, complete }: Pick<KnownCost, "knownDiv" | "complete">): TierKey {

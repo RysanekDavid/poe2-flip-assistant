@@ -157,13 +157,10 @@ export function CraftMarginPanel() {
   const cards = useOpenCards();
   const { budget, quotes } = useCraftQuotes();
   const [pickedClass, pickClass] = useHotClass(data?.hot ?? null);
-  const clearFilters = (): void => {
-    setFilter("all");
-    pickClass(null);
-  };
-  useOpenRequest(filter === "all" && pickedClass === null, clearFilters, cards);
+  useOpenRequest(filter === "all", () => setFilter("all"), cards);
   const quoteOf = new Map(quotes.map((q) => [q.key, q]));
-  const hot = (data?.recipes ?? []).filter((r) => pickedClass === null || r.hotFor.includes(pickedClass));
+  // an open card holds the player's craft session: no class filter may hide it
+  const hot = (data?.recipes ?? []).filter((r) => pickedClass === null || r.hotFor.includes(pickedClass) || cards.open.has(r.key));
   const all = hot.sort((a, b) => evRank(quoteOf.get(b.key)) - evRank(quoteOf.get(a.key)));
   const counts = Object.fromEntries(RECIPE_FILTERS.map((f) => [f, all.filter((r) => matchesFilter(r, quoteOf.get(r.key), f)).length])) as Record<RecipeFilter, number>;
   const recipes = all.filter((r) => matchesFilter(r, quoteOf.get(r.key), filter));

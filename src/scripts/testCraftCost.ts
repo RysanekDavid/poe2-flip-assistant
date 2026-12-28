@@ -33,7 +33,7 @@ function testTierBoundaries(): void {
 
 function testLowerBoundsAndUnpriced(): void {
   const whole = sumCost([part("a", 2), part("b", 0.5)]);
-  assert.deepEqual(whole, { knownDiv: 2.5, complete: true, missing: [] });
+  assert.deepEqual(whole, { knownDiv: 2.5, complete: true, missing: [], uncounted: [] });
   const noBase = entryCost([part("the base", null), part("Orb", 12)], 0.5);
   assert.deepEqual([noBase.knownDiv, noBase.complete, noBase.missing, noBase.tier], [12, false, ["the base"], "incomplete"], "an unknown base never looks cheap");
   assert.equal(cost(5, null).tier, "incomplete", "the same for a missing material");

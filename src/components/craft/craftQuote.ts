@@ -1,7 +1,7 @@
 import { z } from "zod/v3";
 import { evOf, MONEY_UNITS, moneyToDiv, type MoneyRates, type TryQuote } from "../../core/craftBudgetPick";
 import { computeMargin, GATE_FLAGGED_MIN_RESULT_TOTAL, legGateReasons, RETURN_FLAG_MULTIPLE } from "../../core/craftValuation";
-import { materialsHeld } from "../../core/craftReprice";
+import { materialsHeld, uncounted } from "../../core/craftReprice";
 import type { EntryCost } from "../../core/craftCostTier";
 import { recipeCost } from "./cost/recipeCost";
 import { materialsTotal, type RecipeView } from "./craftView";
@@ -70,7 +70,8 @@ export function quoteRecipe(r: RecipeView, manual: ManualPrices = {}, rates: Mon
   const hitRate = r.report?.hitRate ?? r.provenance.hitRate.effective;
   const missing = [
     ...(baseDiv == null ? ["base"] : []),
-    ...(materialsDiv == null ? ["materials"] : []),
+    ...(r.liveMaterials.some((l) => l.totalDiv == null) ? ["materials"] : []),
+    ...uncounted(r.liveMaterials).map((label) => `known count of ${label}`),
     ...(saleDiv == null ? ["sale price"] : []),
     ...(hitRate > 0 ? [] : ["hit rate"]),
   ];

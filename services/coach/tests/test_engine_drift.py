@@ -33,11 +33,15 @@ def _const(source: str, name: str) -> str:
     return match.group(1).strip()
 
 
-def _purpose(source: str, key: str) -> str:
-    """A recipe's `purpose` line inside its own object literal; unset means "sell"."""
+def _recipe_block(source: str, key: str) -> str:
     start = source.index(f'    key: "{key}",')
     following = source.find("\n    key: ", start + 1)
-    block = source[start : following if following != -1 else len(source)]
+    return source[start : following if following != -1 else len(source)]
+
+
+def _purpose(source: str, key: str) -> str:
+    """A recipe's `purpose` line inside its own object literal; unset means "sell"."""
+    block = _recipe_block(source, key)
     match = re.search(r'^    purpose: "(sell|use)",$', block, re.MULTILINE)
     return match.group(1) if match else "sell"
 
@@ -49,24 +53,21 @@ def test_recipe_identity_matches_the_typescript_recipe_data() -> None:
         re.MULTILINE,
     )
     found: dict[str, tuple[str, str, str]] = {}
-    for name in (
-        "craftRecipeData.ts",
-        "craftRecipeData2.ts",
-        "craftRecipeData4.ts",
-        "craftRecipeData5.ts",
-        "craftRecipeData6.ts",
-        "craftRecipeData7.ts",
-        "craftRecipeData8.ts",
-        "craftRecipeData9.ts",
-        "craftRecipeData10.ts",
-    ):
+    unknown: set[str] = set()
+    # globbed: a new data file must not be left out of the mirror unnoticed
+    names = sorted(path.name for path in (APP_ROOT / "src/core").glob("craftRecipeData*.ts"))
+    assert len(names) >= 11
+    for name in names:
         source = _ts(f"src/core/{name}")
         matches = pattern.findall(source)
         # Every recipe object must be parsed; a formatting change must not silently drop one.
         assert len(matches) == len(re.findall(r"^    key: ", source, re.MULTILINE))
         for key, domain, label in matches:
             found[key] = (label, domain, _purpose(source, key))
+            if "countUnknown: true" in _recipe_block(source, key):
+                unknown.add(key)
 
+    assert {key for key, m in craft_gate.RECIPES.items() if m.cost_unknown} == unknown
     mirrored = {key: (m.label, m.domain, m.purpose) for key, m in craft_gate.RECIPES.items()}
     assert mirrored == found
 

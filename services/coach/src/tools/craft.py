@@ -27,6 +27,7 @@ from src.tools.craft_gate import (
     LegReport,
     MarginReport,
     NearMiss,
+    Verdict,
     gate_reasons,
     rank_key,
     report_max_age_minutes,
@@ -192,7 +193,13 @@ def _entry(
         "label": meta.label if meta else key,
         "domain": meta.domain if meta else None,
     }
-    if report.status == "ok" and report.base is not None and report.result is not None:
+    floor_only = meta is not None and meta.cost_unknown and report.status == "ok"
+    if floor_only:
+        verdict: Verdict = "unpriced"
+        entry["verdict"] = verdict
+        entry["status"] = "unknown-cost"
+        entry["error"] = "no source states how many of one material it takes, so there is no EV"
+    elif report.status == "ok" and report.base is not None and report.result is not None:
         verdict = _priced_fields(entry, report, report.base, report.result)
     else:
         verdict = "unpriced"

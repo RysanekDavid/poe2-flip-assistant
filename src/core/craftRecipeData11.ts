@@ -26,6 +26,7 @@ const ATTACK_LEVELS_BILL: RecipeMaterialLine[] = [
   one(MATS.ancientJawbone, ONE_REVEAL),
   one(MATS.omenGreaterExaltation),
   one(MATS.greaterExalted, "Two suffixes under the omen."),
+  { material: MATS.whetstone, qtyPerAttempt: 20, note: "20% quality, worst-case count." },
   one(MATS.greaterIronRune),
   one(MATS.masterworkRune),
 ];
@@ -41,7 +42,7 @@ export const RECIPES_11: CraftRecipe[] = [
       rarity: "magic",
       ilvlMin: 75,
       stats: [{ text: "#% increased Physical Damage", min: 155 }],
-      note: "MAGIC Greatsword, ilvl 75+. The search cannot filter the base type here: check it on the listing.",
+      note: "MAGIC Greatsword, ilvl 75+, without + to Level of all Melee Skills. The search cannot filter the base type here: check it on the listing.",
     },
     result: {
       label: "Rare two-hand sword · 500+ pdps, +3 Attack Skills",
@@ -70,7 +71,7 @@ export const RECIPES_11: CraftRecipe[] = [
       rarity: "magic",
       ilvlMin: 75,
       stats: [{ text: "#% increased Physical Damage", min: 155 }],
-      note: "MAGIC Siege or Gemini Crossbow, ilvl 75+. The search cannot filter the base type here: check it on the listing.",
+      note: "MAGIC Siege or Gemini Crossbow, ilvl 75+, without + to Level of all Projectile Skills. The search cannot filter the base type here: check it on the listing.",
     },
     result: {
       label: "Rare crossbow · 480+ pdps, +3 Attack Skills",
@@ -99,19 +100,19 @@ export const RECIPES_11: CraftRecipe[] = [
       rarity: "magic",
       ilvlMin: 75,
       stats: [{ text: "#% increased Physical Damage", min: 155 }],
-      note: "MAGIC Plate Piercer, Storm Dagger or Cinquedea, ilvl 75+, without attack speed. The search cannot filter the base type or the missing attack speed: check both on the listing.",
+      note: "MAGIC Plate Piercer or Storm Dagger, ilvl 75+, without attack speed. The search cannot filter the base type or the missing attack speed: check both on the listing.",
     },
     result: {
-      label: "Rare dagger · 340+ pdps with attack speed",
+      label: "Rare dagger · 320+ pdps with attack speed",
       category: "weapon.dagger",
       rarity: "rare",
       ilvlMin: 75,
-      pdpsMin: 340,
+      pdpsMin: 320,
       stats: [
         { text: "#% increased Physical Damage", min: 155, tier: 2 }, // the pdps floor already implies it
         { text: "#% increased Attack Speed (Local)", min: 23, tier: 1 },
       ],
-      note: "Valued from rare daggers with 155%+ Physical Damage, 23%+ attack speed and 340+ physical DPS (quality and two runes included).",
+      note: "Valued from rare daggers with 155%+ Physical Damage, 23%+ attack speed and 320+ physical DPS (quality and a rune included).",
     },
     materials: [
       one(MATS.greaterEssenceHaste, "Crafted (23-25)% increased Attack Speed."),
@@ -119,8 +120,9 @@ export const RECIPES_11: CraftRecipe[] = [
       one(MATS.ancientJawbone, ONE_REVEAL),
       one(MATS.omenGreaterExaltation),
       one(MATS.greaterExalted, "Two modifiers under the omen."),
-      { material: MATS.artificers, qtyPerAttempt: 2, note: "Two sockets." },
-      { material: MATS.greaterIronRune, qtyPerAttempt: 2 },
+      { material: MATS.whetstone, qtyPerAttempt: 20, note: "20% quality, worst-case count." },
+      one(MATS.artificers, "A one-handed weapon takes one socket."),
+      one(MATS.greaterIronRune),
     ],
     hitRate: 0.5,
     guide: GUIDES_12.dagger_phys_haste!,

@@ -1,6 +1,6 @@
 "use client";
 
-import { materialsTotal, MatIcon, priceLabel, type RecipeView } from "./craftView";
+import { materialsTotalLabel, MatIcon, priceLabel, type RecipeView } from "./craftView";
 
 function ageLabel(min: number | null): string {
   if (min == null) return "manual";
@@ -52,7 +52,7 @@ export function MaterialsTable({ r, ex, icons }: { r: RecipeView; ex: number | n
                   {m.label}
                 </span>
               </td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-neutral-400">{m.qty}</td>
+              <td className="px-3 py-1.5 text-right tabular-nums text-neutral-400">{m.countUnknown ? `${m.qty}+` : m.qty}</td>
               <td className="px-3 py-1.5 text-right tabular-nums">{priceLabel(m.unitDiv, ex)}</td>
               <td className="px-3 py-1.5 text-right tabular-nums">{priceLabel(m.totalDiv, ex)}</td>
               <td className={`px-3 py-1.5 text-right text-xs ${m.source === "manual" ? "text-amber-500" : "text-neutral-500"}`}>
@@ -64,7 +64,7 @@ export function MaterialsTable({ r, ex, icons }: { r: RecipeView; ex: number | n
             <td className="px-3 py-1.5" colSpan={4}>
               materials total
             </td>
-            <td className="px-3 py-1.5 text-right tabular-nums">{priceLabel(materialsTotal(r), ex)}</td>
+            <td className="px-3 py-1.5 text-right tabular-nums">{materialsTotalLabel(r, ex)}</td>
             <td />
           </tr>
         </tbody>

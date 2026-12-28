@@ -59,7 +59,7 @@ the snapshot it comes from, it holds no spawn weights the tool could turn into p
 ## Derived artifact: craft demand
 
 `builds/craft-demand.json` counts, per ascendancy, how many sampled characters wear the kind of item each
-craft recipe makes. `npm run craft:demand -- "<folder with the build export>"` writes it. The export comes
+craft recipe makes. `npm run craft:demand -- "<folder with the build export>" "<league>"` writes it. The export comes
 from the owner, holds account names and never enters the repo; the artifact holds counts only.
 `testCraftDemand.ts` fails when a recipe's result leg changed since the count, so re-run it then.
 

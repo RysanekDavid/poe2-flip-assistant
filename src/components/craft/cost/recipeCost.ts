@@ -18,6 +18,7 @@ export function recipeCost(r: Pick<RecipeView, "report" | "provenance" | "liveMa
       label: line.label,
       div: line.unitDiv == null ? null : line.unitDiv * wholeOrbs(line.qty),
       averageDiv: line.totalDiv,
+      countUnknown: line.countUnknown,
     })),
   ];
   return entryCost(parts, recipeHitRate(r).effective);

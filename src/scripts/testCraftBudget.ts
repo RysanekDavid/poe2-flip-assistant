@@ -127,6 +127,14 @@ const q = (over: Partial<TryQuote> = {}): TryQuote => {
   ok("cheaper materials can push a return over 10x: the few-listings gate sees it", thinSale.returnFlagged && !rankGate(thinSale).ok);
   const lost = repriceReport(scan, [line(null)]);
   ok("a material with no price today takes the report out of the ranking", lost.status === "missing-materials" && lost.evDiv === 0 && /no price today for: m/.test(lost.error ?? "") && !rankGate(lost).ok);
+  // nobody states how many Chaos Orbs the +2 gloves take: one priced orb is a floor, never the bill
+  const chaos = { ...line(1), label: "Chaos Orb", countUnknown: true as const };
+  const stored = repriceReport(scan, [chaos]);
+  ok("a report stored before its recipe lost the count stops ranking", stored.status === "unknown-cost" && stored.evDiv === 0 && stored.nearMiss === null && !rankGate(stored).ok);
+  const floor = quoteRecipe(recipe({ report: stored, liveMaterials: [chaos] }), own, rates, NOW);
+  ok("an unknown count: no EV, no offer, no cost level", floor.quote === null && floor.evDiv === null && !isCraftable(floor) && !floor.cost.complete && floor.cost.tier === "incomplete");
+  ok("its floor is still shown, with the reason", near(floor.cost.knownDiv, 6) && floor.missing.join(",") === "known count of Chaos Orb");
+  ok("own prices cannot complete it either", !isCraftable(quoteRecipe(recipe({ liveMaterials: [chaos] }), own, rates, NOW)));
   const failed = report({ status: "leg-failed", result: null });
   ok("a failed scan is left as it was", repriceReport(failed, [line(9)]) === failed);
   ok("day-old material prices do not rank", materialsHeld([{ ...line(1), ageMin: 3000 }]).length === 1 && materialsHeld([line(1)]).length === 0);

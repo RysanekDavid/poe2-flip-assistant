@@ -18,7 +18,7 @@ import { ALL_MATERIALS } from "./craftMaterials";
 import { getDefaultLeague } from "./leagueState";
 import { resolveRates } from "./rates";
 import { storedReport } from "./craftReports";
-import { materialsHeld } from "./craftReprice";
+import { materialsHeld, withoutMargin } from "./craftReprice";
 import { BASE_PERCENTILE, computeMargin, computeNearMiss, RETURN_FLAG_MULTIPLE, rankGate } from "./craftValuation";
 import { RECIPES, SCANNED_RECIPES, type CraftRecipe, type LegReport, type RecipeMarginReport } from "./craftRecipes";
 import type { ExchangeRates } from "./priceEngine";
@@ -64,15 +64,10 @@ export function assembleReport(shell: RecipeMarginReport, base: LegReport, resul
   }
 }
 
-/** A material whose count no source states makes the bill a floor, and a margin computed against a
- *  floor only ever overstates the profit: keep the priced legs, publish no EV. */
+/** The scan's side of withoutMargin: a recipe with an unstated material count never gets an EV. */
 export function blockUnknownCost(recipe: CraftRecipe, outcome: ScanOutcome): ScanOutcome {
-  const unknown = recipe.materials.filter((m) => m.countUnknown).map((m) => m.material.label);
-  const { report } = outcome;
-  if (unknown.length === 0 || report.status !== "ok" || !report.base) return outcome;
-  const floor = (report.base.priceDiv + report.materialsDiv).toFixed(1);
-  const error = `cost is at least ${floor} div (base + materials): no source states the count of ${unknown.join(", ")}, so no EV is computed and it is not ranked`;
-  return { report: { ...report, status: "unknown-cost", evDiv: 0, marginPct: 0, returnFlagged: false, nearMiss: null, error }, transient: false };
+  const report = withoutMargin(outcome.report, recipe.materials.filter((m) => m.countUnknown).map((m) => m.material.label));
+  return report === outcome.report ? outcome : { report, transient: false };
 }
 
 /** Build a full report for one recipe: materials (free) → rates → both legs (live) → EV +

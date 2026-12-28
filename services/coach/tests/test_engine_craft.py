@@ -289,3 +289,14 @@ def _state(league: str) -> dict[str, object]:
         "league": league,
         "messages": [AIMessage(content="", tool_calls=[call])],
     }
+
+
+def test_an_old_priced_report_of_an_uncounted_recipe_is_not_a_pick(
+    craft_db: Path, market_league: str
+) -> None:
+    key = "gloves_projectile_plus2"
+    add_craft(craft_db, market_league, key, craft_report(key, 9.0))
+    entry = _invoke(market_league, "armour")["recipes"][0]
+    assert entry["key"] == key
+    assert entry["verdict"] == "unpriced" and entry["status"] == "unknown-cost"
+    assert "ev_div" not in entry

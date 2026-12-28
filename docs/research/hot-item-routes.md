@@ -10,7 +10,7 @@ Eleven items many level 95+ characters wear had no recipe. This file says where 
 |---|---|---|---|
 | `sword_2h_phys_attack_levels` | Arkk, 2026-12-21: Abrasion, Jawbone, Astrid's, Battle | junk suffix first, bone after Battle | 153 with both crafted modifiers |
 | `crossbow_phys_attack_levels` | [PoExile](https://poexile.com/crafting/items/crossbows/): Abrasion, then Battle (its first method omits Astrid's, which the one-crafted-modifier rule needs) | order as on the sword | 33 with both crafted modifiers |
-| `dagger_phys_haste` | [PoExile](https://poexile.com/crafting/items/one-hand-physical/): Haste, then a desecration | aiming the reveal at physical | 67 with crafted attack speed and a desecrated physical prefix |
+| `dagger_phys_haste` | [PoExile](https://poexile.com/crafting/items/one-hand-physical/): Haste as a fallback on one-hand weapons, no dagger route | whole order | 67 with crafted attack speed and a desecrated physical prefix |
 | `staff_spell_transcendent` | anime princess, 2026-12-16, and [exilesbase](https://exilesbase.com/blog/poe2-caster-crafting-1-0) | alloy before the other suffixes, with the omen | 256 with both crafted modifiers |
 | `sceptre_minion_allies_spirit` | MinionCasualMaster, 2026-12-16 (essence and bone not named) | Greater Essence of Command, Ancient Jawbone | 223 with crafted ally damage and desecrated Spirit |
 | `gloves_melee_plus2_life` | Arkk, 2026-12-17: same item from white bases | buying the magic pair, then Body | 98 with crafted Life and + Melee Skills |
@@ -33,14 +33,15 @@ Weapon DPS and Armour floors were computed from base values in the game data, lo
 
 - Greatsword 81-190, 1.0 attacks: 155%, lowest flat roll, Perfect Iron Rune = about 541. Floor 500.
 - Siege Crossbow 24-114, 1.55 attacks: about 499. Floor 480.
-- Plate Piercer 24-50, 1.8 attacks, 23% attack speed, two Greater Iron Runes: about 340 with the hybrid, 456+ with flat Physical, 286 without either. Floor 340.
-- Warlord Cuirass 496: about 1214 without a second Armour prefix, 1410+ with one. Floor 1400.
+- Plate Piercer 24-50, 1.8 attacks, 23% attack speed, one Greater Iron Rune (one-handed weapons take one socket): 322+ with a 55%+ hybrid, 370+ with flat Physical, 268 without either. A Storm Dagger is at 346 already. Floor 320.
+- Warlord Cuirass 496: about 1214 without a second Armour prefix, 1410+ with flat Armour, its hybrid or 33%+ of the Life hybrid. Abyssal Cuirass (570) is at about 1395 without one. Floor 1400.
 - Vaal Greaves 268: about 379 without an Armour prefix, 540+ with one. Floor 500.
-- Tasalian Focus 91: about 109 without an Energy Shield prefix, 180+ with one. Floor 150.
+- Tasalian Focus 91: about 109 without an Energy Shield prefix, 133-210 with one depending on its tier; 56%+ or +48 is needed. Floor 150.
 
 ## Open points
 
 - No route has measured odds. Hit rates are guesses and say so in the app.
+- Whether a suffix from the same modifier group (+ Melee or Projectile Skills, cast speed) blocks the essence or alloy even when the omen removes it first. The recipes avoid that case.
 - Supply and price of the magic bases were not checked, above all the ring with Mana and cast speed.
 - The sceptre stops before Perfect Essence of Command (aura magnitude). Four worn sceptres carry it next to crafted ally damage, so it is possible, but no source shows the step.
 - The new trade stat texts were not resolved against the live trade catalog: `npm run craft:check-stats` needs `DATA_SOURCE_CONTACT`.

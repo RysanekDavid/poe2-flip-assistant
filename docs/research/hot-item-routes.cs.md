@@ -10,7 +10,7 @@ Jedenáct itemů, které postavy na levelu 95+ hodně nosí, nemělo recept. Tad
 |---|---|---|---|
 | `sword_2h_phys_attack_levels` | Arkk, 2026-12-21: Abrasion, Jawbone, Astrid's, Battle | nejdřív junk suffix, kost až po Battle | 153 s oběma crafted mody |
 | `crossbow_phys_attack_levels` | [PoExile](https://poexile.com/crafting/items/crossbows/): Abrasion, pak Battle (první metoda vynechává Astrid's, bez které to pravidlo jednoho crafted modu nedovolí) | pořadí jako u meče | 33 s oběma crafted mody |
-| `dagger_phys_haste` | [PoExile](https://poexile.com/crafting/items/one-hand-physical/): Haste, pak desecrate | cílit reveal na physical | 67 s crafted attack speed a desecrated physical prefixem |
+| `dagger_phys_haste` | [PoExile](https://poexile.com/crafting/items/one-hand-physical/): Haste jako záloha u jednoručních zbraní, žádný postup na dýku | celé pořadí | 67 s crafted attack speed a desecrated physical prefixem |
 | `staff_spell_transcendent` | anime princess, 2026-12-16, a [exilesbase](https://exilesbase.com/blog/poe2-caster-crafting-1-0) | alloy před ostatními suffixy, s omenem | 256 s oběma crafted mody |
 | `sceptre_minion_allies_spirit` | MinionCasualMaster, 2026-12-16 (essence a kost nejmenuje) | Greater Essence of Command, Ancient Jawbone | 223 s crafted ally damage a desecrated Spiritem |
 | `gloves_melee_plus2_life` | Arkk, 2026-12-17: stejný item z bílých základů | koupit magic dvojici, pak Body | 98 s crafted Life a + Melee Skills |
@@ -33,14 +33,15 @@ Hranice DPS a Armour jsou spočítané ze základních hodnot v herních datech,
 
 - Greatsword 81-190, 1,0 útoku: 155 %, nejnižší flat, Perfect Iron Rune = asi 541. Hranice 500.
 - Siege Crossbow 24-114, 1,55 útoku: asi 499. Hranice 480.
-- Plate Piercer 24-50, 1,8 útoku, 23% attack speed, dvě Greater Iron Rune: asi 340 s hybridem, 456+ s flat Physical, 286 bez obojího. Hranice 340.
-- Warlord Cuirass 496: asi 1214 bez druhého Armour prefixu, 1410+ s ním. Hranice 1400.
+- Plate Piercer 24-50, 1,8 útoku, 23% attack speed, jedna Greater Iron Rune (jednoruční zbraň má jeden socket): 322+ s hybridem od 55 %, 370+ s flat Physical, 268 bez obojího. Storm Dagger má 346 už tak. Hranice 320.
+- Warlord Cuirass 496: asi 1214 bez druhého Armour prefixu, 1410+ s flat Armour, jeho hybridem nebo Life hybridem od 33 %. Abyssal Cuirass (570) má bez něj asi 1395. Hranice 1400.
 - Vaal Greaves 268: asi 379 bez Armour prefixu, 540+ s ním. Hranice 500.
-- Tasalian Focus 91: asi 109 bez Energy Shield prefixu, 180+ s ním. Hranice 150.
+- Tasalian Focus 91: asi 109 bez Energy Shield prefixu, s ním 133-210 podle tieru; je potřeba 56 %+ nebo +48. Hranice 150.
 
 ## Otevřené body
 
 - Žádný postup nemá změřené šance. Hit rate jsou odhady a appka to říká.
+- Jestli suffix ze stejné skupiny modů (+ Melee nebo Projectile Skills, cast speed) blokuje essence nebo alloy, i když ho omen nejdřív odstraní. Recepty se tomu vyhýbají.
 - Nabídka a cena magic základů není ověřená, hlavně u prstenu s manou a cast speed.
 - Sceptre končí před Perfect Essence of Command (aura magnitude). Čtyři nošené sceptry ji mají vedle crafted ally damage, takže to jde, ale žádný zdroj ten krok neukazuje.
 - Názvy nových statů nejsou ověřené proti živému trade katalogu: `npm run craft:check-stats` potřebuje `DATA_SOURCE_CONTACT`.
