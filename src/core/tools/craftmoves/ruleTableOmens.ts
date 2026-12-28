@@ -238,7 +238,7 @@ const CRAFTED_SIDE_UNKNOWN = `the item already has a crafted mod (one per item, 
 function crystallise(side: "prefix" | "suffix") {
   return (s: ItemState): Verdict => {
     if (!isRare(s)) return null;
-    const unverifiedBecause = s.jewel ? JEWEL_ESSENCE : s.slots.crafted > 0 ? CRAFTED_SIDE_UNKNOWN : undefined;
+    const unverifiedBecause = s.jewel ? JEWEL_ESSENCE : s.slots.crafted >= s.craftedCap ? CRAFTED_SIDE_UNKNOWN : undefined;
     return all([needRemovable(s, 1, side)], { pass: true, unverifiedBecause });
   };
 }

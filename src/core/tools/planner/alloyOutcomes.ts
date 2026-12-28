@@ -1,3 +1,4 @@
+import { GEAR_ALLOY_OUTCOMES } from "./alloyOutcomesGear";
 import { rows, type EssenceOutcomeRow } from "./essenceRows";
 
 /**
@@ -8,9 +9,8 @@ import { rows, type EssenceOutcomeRow } from "./essenceRows";
  * write. Every row cites the poe2db page its text was read from (accessed 2026-10-07; em-dash ranges
  * normalised to "-") and the RePoE Alloy* mod whose catalog text matches it exactly.
  *
- * Deliberately NOT here: the alloys with no Ring/Amulet/Belt mod (Adaptive, Expansive, Cyclonic,
- * Prismatic, Mystic, Celestial, Transcendent, Runebinder's, Runefather's), and the other classes of
- * the alloys below (Swift gloves/shields, Protective weapons/shields, Sovereign weapons/armour).
+ * Weapons, off-hands and armour are in alloyOutcomesGear.ts. Swift Alloy wrote a flask mod on belts in
+ * 0.5; the 1.0 page has no belt line (re-read 2026-12-28), so that row is gone.
  * poe2db's "Required Level" is the character requirement, not the RePoE mod level the planner reads.
  * Class rows independently fact-checked vs poe2db 2026-10-07 (Swift_Alloy, Runic_Alloy,
  * Protective_Alloy, Sovereign_Alloy): text, side and class; the mod ids are matched by catalog text.
@@ -19,9 +19,9 @@ import { rows, type EssenceOutcomeRow } from "./essenceRows";
 const SOVEREIGN_TEXT = "(20-30)% increased Explicit Resistance Modifier magnitudes";
 
 export const ALLOY_OUTCOMES: readonly EssenceOutcomeRow[] = [
+  ...GEAR_ALLOY_OUTCOMES,
   ...rows("swift-alloy", "Swift Alloy", "alloy", "Swift_Alloy", [
     ["Rings", "AlloyAttackSpeedRing1", "(7-9)% increased Attack Speed"],
-    ["Belts", "AlloyFlaskChargesPerSecond1", "Flasks gain (0.75-1) charges per Second"],
   ]),
   ...rows("runic-alloy", "Runic Alloy", "alloy", "Runic_Alloy", [
     ["Rings", "AlloyMaximumRunicWard1", "+(37-49) to maximum Runic Ward"],

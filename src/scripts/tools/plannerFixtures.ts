@@ -65,6 +65,16 @@ const ALLOY_PRICE: Record<string, number> = {
   "runic-alloy": 0.14,
   "protective-alloy": 0.09,
   "sovereign-alloy": 0.24,
+  // test-only round numbers, not market prices
+  "adaptive-alloy": 0.5,
+  "celestial-alloy": 0.5,
+  "cyclonic-alloy": 0.5,
+  "expansive-alloy": 0.5,
+  "mystic-alloy": 0.5,
+  "prismatic-alloy": 0.5,
+  "the-runebinders-alloy": 0.5,
+  "the-runefathers-alloy": 0.5,
+  "transcendent-alloy": 0.5,
 };
 
 export function fixturePrices(): Map<string, number> {

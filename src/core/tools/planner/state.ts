@@ -46,7 +46,7 @@ export function stateKey(state: PlanState): string {
 
 function computeKey(state: PlanState): string {
   const mods = state.affixes.map((a) => `${a.side[0]}${a.kind[0]}${a.target ?? "j"}${a.alt != null ? `.${a.alt}` : ""}${a.unrevealed ? "u" : ""}${a.special ? `:${a.special}` : ""}`);
-  return `${state.rarity[0]}|q${state.quality}${state.catalyst ? `:${state.catalyst}` : ""}|${mods.join(",")}`;
+  return `${state.rarity[0]}${state.extraCrafted ? "+" : ""}|q${state.quality}${state.catalyst ? `:${state.catalyst}` : ""}|${mods.join(",")}`;
 }
 
 export const junk = (side: PlanSide, kind: PlanAffix["kind"] = "explicit", special: PlanAffix["special"] = null): PlanAffix => ({
@@ -156,7 +156,10 @@ export const isJunk = (a: PlanAffix): boolean => a.target == null;
 export const hasKind = (state: PlanState, kind: PlanAffix["kind"]): boolean => state.affixes.some((a) => a.kind === kind);
 /** Every special mod was crafted, and a fractured crafted mod still holds the crafted slot (theory-gaps round 2 (4)). */
 const holdsCraftedSlot = (a: PlanAffix): boolean => a.kind === "crafted" || a.special != null;
-export const craftedSlotUsed = (state: PlanState): boolean => state.affixes.some(holdsCraftedSlot);
+export const craftedCount = (state: PlanState): number => state.affixes.filter(holdsCraftedSlot).length;
+export const craftedCap = (state: PlanState): number => (state.extraCrafted ? 2 : 1);
+/** No room for another crafted mod. */
+export const craftedSlotUsed = (state: PlanState): boolean => craftedCount(state) >= craftedCap(state);
 
 /** "The hard cap on item quality is now 50%" — it applies to quality on the item itself (1.0.0 notes, poe2db Version_1.0.0). */
 export const QUALITY_HARD_CAP = 50;
@@ -245,11 +248,12 @@ export function projectToItemState(ctx: PlanCtx, state: PlanState): ItemState {
     openSuffixes: openS,
     openTotal: openP + openS,
     slots: {
-      crafted: state.affixes.filter(holdsCraftedSlot).length,
+      crafted: craftedCount(state),
       desecrated: affixes.filter((a) => a.kind === "desecrated").length,
       fractured: affixes.filter((a) => a.kind === "fractured").length,
       unrevealed: affixes.filter((a) => a.unrevealed).length,
     },
+    craftedCap: craftedCap(state),
     unmatched: [],
     flags: [],
   };

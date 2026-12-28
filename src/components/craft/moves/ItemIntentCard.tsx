@@ -135,7 +135,7 @@ function Tags({ s }: { s: ItemStateView }) {
   if (s.corrupted) tags.push(["corrupted", "text-red-400 border-red-900", TAG_HINTS.corrupted]);
   if (s.mirrored) tags.push(["mirrored", "text-sky-300 border-sky-900", TAG_HINTS.mirrored]);
   if (s.slots.fractured > 0) tags.push(["fractured", `${MOD_TONE.fractured} border-[#4d4430]`, TAG_HINTS.fractured]);
-  if (s.slots.crafted > 0) tags.push([`crafted ${s.slots.crafted}/1`, `${MOD_TONE.crafted} border-indigo-900`, TAG_HINTS.crafted]);
+  if (s.slots.crafted > 0) tags.push([`crafted ${s.slots.crafted}/${s.craftedCap}`, `${MOD_TONE.crafted} border-indigo-900`, TAG_HINTS.crafted]);
   if (s.slots.desecrated > 0) tags.push([`desecrated ${s.slots.desecrated}/1`, `${MOD_TONE.desecrated} border-purple-900`, TAG_HINTS.desecrated]);
   if (s.slots.unrevealed > 0) tags.push(["unrevealed", `${MOD_TONE.desecrated} border-purple-900`, TAG_HINTS.unrevealed]);
   if (s.timeLost) tags.push(["Time-Lost", "text-neutral-300 border-neutral-700", TAG_HINTS.timeLost]);

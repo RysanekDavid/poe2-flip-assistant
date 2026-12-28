@@ -147,6 +147,13 @@ export const MATS = {
   runicAlloy: { id: "runic-alloy", label: "Runic Alloy", group: "currency" },
   protectiveAlloy: { id: "protective-alloy", label: "Protective Alloy", group: "currency" },
   sovereignAlloy: { id: "sovereign-alloy", label: "Sovereign Alloy", group: "currency" },
+  // Weapon, off-hand and armour alloys (planner/alloyOutcomesGear.ts has what each writes per class).
+  adaptiveAlloy: { id: "adaptive-alloy", label: "Adaptive Alloy", group: "currency" },
+  cyclonicAlloy: { id: "cyclonic-alloy", label: "Cyclonic Alloy", group: "currency" },
+  expansiveAlloy: { id: "expansive-alloy", label: "Expansive Alloy", group: "currency" },
+  prismaticAlloy: { id: "prismatic-alloy", label: "Prismatic Alloy", group: "currency" },
+  runebindersAlloy: { id: "the-runebinders-alloy", label: "The Runebinder's Alloy", group: "currency" },
+  runefathersAlloy: { id: "the-runefathers-alloy", label: "The Runefather's Alloy", group: "currency" },
   // Forgemarks (1.0.0): the Reforging Bench turns each into a random Fractured modifier of level 35+
   // (item text). Auric Gold marks an amulet or ring, Sanguine Iron a weapon or quiver.
   auricGold: { id: "auric-gold", label: "Auric Gold", group: "currency" },

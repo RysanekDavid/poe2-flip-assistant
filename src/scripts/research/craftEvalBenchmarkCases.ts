@@ -47,7 +47,7 @@ type Compared = Pick<PlanResponse, "totals" | "start">;
 const clean = (div: number | null): Compared => ({ totals: { div: div == null ? null : b(div), exalt: null, basis: "estimate" }, start: { kind: "clean" } });
 const bought = (div: number | null, buys = 1): Compared => ({
   totals: { div: div == null ? null : b(div), exalt: null, basis: "estimate" },
-  start: { kind: "bought", rarity: "Rare", carried: [], askDiv: null, buys: b(buys) },
+  start: { kind: "bought", rarity: "Rare", carried: [], askDiv: null, assumedDiv: null, buys: b(buys) },
 });
 
 function testPickCompared(): void {

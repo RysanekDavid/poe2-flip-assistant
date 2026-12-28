@@ -58,6 +58,8 @@ export interface PlanState {
   quality: number;
   /** Catalyst id the quality belongs to (catalystTags.ts), or null with quality 0. */
   catalyst: string | null;
+  /** Astrid's Creativity is socketed: the item may hold a second crafted mod. Socket-bound, so it never leaves. */
+  extraCrafted?: true;
 }
 
 export type TargetSource = "natural" | "essence" | "desecrated";

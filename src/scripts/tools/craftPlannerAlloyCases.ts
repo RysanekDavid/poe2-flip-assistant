@@ -24,12 +24,19 @@ const methods = (p: PlanResponse): string => p.steps.map((s) => s.method).join("
 /** poe2db prints each alloy mod's side; the catalog (RePoE Alloy*) must agree. */
 const POE2DB_SIDE: Record<string, "prefix" | "suffix"> = {
   AlloyAttackSpeedRing1: "suffix",
-  AlloyFlaskChargesPerSecond1: "suffix",
   AlloyMaximumRunicWard1: "prefix",
   AlloyMaximumRunicWardPercent1: "prefix",
   AlloyRunicWardRechargeRate1: "prefix",
   AlloyRecoverRunicWardOnCharmUse1: "prefix",
   AlloyEffectOfResistanceMods1: "prefix",
+  AlloyDamageAsExtraFireTwoHandWhileMissingRunicWard1: "prefix",
+  AlloyDamageAsExtraFireWhileMissingRunicWard1: "prefix",
+  AlloyPuppetMasterChance1: "prefix",
+  AlloySpellLevelManaHybrid1: "prefix",
+  AlloyAccuracyCritChanceHybrid1: "prefix",
+  AlloyManaCostEfficiency1: "prefix",
+  AlloyElementalPenetration1: "prefix",
+  AlloyLocalWardIncreasePercent1: "prefix",
 };
 
 const SWIFT_RING = target("IncreasedAttackSpeedNoCastSpeed", "suffix", "AlloyAttackSpeedRing1");
@@ -39,10 +46,11 @@ function testAlloyTable(cat: CraftCatalog): void {
     const mod = cat.mods[r.modId];
     assert.ok(mod, `${r.essenceId} → ${r.modId} exists in the catalog`);
     assert.equal(mod.craftedOnly, true, `${r.modId} is crafted-only`);
-    assert.equal(mod.side, POE2DB_SIDE[r.modId], `${r.modId} side vs poe2db`);
+    // weapons and armour: every alloy mod not listed above as a prefix is a suffix on its page
+    assert.equal(mod.side, POE2DB_SIDE[r.modId] ?? "suffix", `${r.modId} side vs poe2db`);
     assert.equal(mod.text, r.poe2dbText, `${r.essenceId} ${r.itemClass}: catalog text = poe2db text`);
     assert.equal(r.tier, "alloy");
-    assert.match(r.source, /^https:\/\/poe2db\.tw\/us\/[A-Za-z]+_Alloy$/);
+    assert.match(r.source, /^https:\/\/poe2db\.tw\/us\/[A-Za-z_]+_Alloy$/);
     assert.equal(isRmtUrl(r.source), false);
     assert.ok(ALL_MATERIALS.some((m) => m.id === r.essenceId && m.group === "currency"), `${r.essenceId} is a priced currency material`);
   }

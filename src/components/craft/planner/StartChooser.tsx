@@ -15,7 +15,7 @@ import { carriedLabel } from "./plannerStartModel";
  */
 
 const MODES: ReadonlyArray<{ mode: StartMode; label: string; tip: string }> = [
-  { mode: "compare", label: "let the planner compare", tip: "Two plans side by side: from a clean base, and from a base you buy with one wanted mod already fractured (the planner picks which)." },
+  { mode: "compare", label: "let the planner compare", tip: "Two plans side by side: from a clean base, and from a base you buy with wanted mods already on it: a magic base with one or two, or a rare with one fractured (the planner picks which)." },
   { mode: "clean", label: "a clean base", tip: "Only plans that start from a plain base you craft everything on." },
   { mode: "bought", label: "a base I buy with…", tip: "You buy a base that already has the mods you pick below; the plan crafts the rest." },
 ];
@@ -121,7 +121,7 @@ function BoughtFields(props: Props) {
         </span>
       </div>
       {/* the note already says what an empty pick means: the hint below would repeat it */}
-      {!s.note && <p className="text-xs text-neutral-400">{s.carried.length === 0 ? "No mod picked: the planner chooses which wanted mod the base carries fractured." : s.fractured ? "A rare base with this mod fractured." : "A magic base with just these mods (one prefix, one suffix)."}</p>}
+      {!s.note && <p className="text-xs text-neutral-400">{s.carried.length === 0 ? "No mod picked: the planner chooses the base, magic with one or two wanted mods or a rare with one fractured." : s.fractured ? "A rare base with this mod fractured." : "A magic base with just these mods (one prefix, one suffix)."}</p>}
     </div>
   );
 }
@@ -145,7 +145,7 @@ export function StartChooser(props: Props) {
       {s.mode === "compare" && (
         <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
           bought base price <AskField value={s.askDiv} onChange={(v) => props.onChange({ askDiv: v })} label="your price for the bought base" />
-          <InfoTip tip="The price of a base with the planner's pick already fractured — check the trade link on the bought plan. Without it, the bought plan's total waits for the price." />
+          <InfoTip tip="The price of the base the planner picked — check the trade link on the bought plan. Without it, the bought plan's total waits for the price." />
         </span>
       )}
     </fieldset>

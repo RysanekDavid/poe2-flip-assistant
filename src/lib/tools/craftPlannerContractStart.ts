@@ -69,6 +69,8 @@ export const startViewSchema = z.discriminatedUnion("kind", [
     carried: z.array(z.object({ ref: z.number().int().nonnegative(), fractured: z.boolean(), modIds: z.array(z.string()).min(1), text: z.string() })),
     askDiv: z.number().positive().nullable(),
     /** Bases bought on average (a later step that restarts on a new base buys more). */
+    /** What the planner reckoned the base costs while no price is typed (its own pick only); not in any total. */
+    assumedDiv: z.number().nonnegative().nullable(),
     buys: bandSchema,
   }),
 ]);

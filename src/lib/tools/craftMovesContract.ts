@@ -63,6 +63,7 @@ export const itemStateSchema = z.object({
   openSuffixes: z.number().nullable(),
   openTotal: z.number().nullable(),
   slots: z.object({ crafted: z.number(), desecrated: z.number(), fractured: z.number(), unrevealed: z.number() }),
+  craftedCap: z.number().int().positive(),
   unmatched: z.array(z.string()),
   flags: z.array(z.object({ code: z.string(), message: z.string() })),
 });

@@ -69,7 +69,7 @@ function testRequests(): void {
 function testTotals(): void {
   const plan = {
     totals: { div: { point: 40, low: 20, high: 90 }, exalt: null, basis: "estimate" as const },
-    start: { kind: "bought" as const, rarity: "Rare" as const, carried: [{ ref: 0, fractured: true, modIds: ["AddedColdDamage7", "AddedFireDamage7"], text: "any of: …" }], askDiv: null, buys: { point: 1, low: 1, high: 1 } },
+    start: { kind: "bought" as const, rarity: "Rare" as const, carried: [{ ref: 0, fractured: true, modIds: ["AddedColdDamage7", "AddedFireDamage7"], text: "any of: …" }], askDiv: null, assumedDiv: null, buys: { point: 1, low: 1, high: 1 } },
     base: { name: "Breach Ring", itemClass: "Rings" as const, ilvl: 82 },
   };
   assert.deepEqual(totalWithBase(plan, 65), { point: 105, low: 85, high: 155 });
@@ -110,7 +110,7 @@ function testStaleCarried(): void {
 /** The "cheaper" badge compares whole totals; a clean total without its base can only lose to a bought one under it. */
 function testCheaperBadge(): void {
   const totals = (point: number) => ({ div: { point, low: point, high: point }, exalt: null, basis: "estimate" as const });
-  const bought = (point: number) => ({ totals: totals(point), start: { kind: "bought" as const, rarity: "Rare" as const, carried: [], askDiv: null, buys: { point: 1, low: 1, high: 1 } } });
+  const bought = (point: number) => ({ totals: totals(point), start: { kind: "bought" as const, rarity: "Rare" as const, carried: [], askDiv: null, assumedDiv: null, buys: { point: 1, low: 1, high: 1 } } });
   const clean = { totals: totals(10), start: { kind: "clean" as const } };
   assert.equal(cheaperPlan(clean, bought(5), 100), null, "a bought total over the clean one: the clean base's price could still tip it");
   assert.equal(cheaperPlan(clean, bought(5), 3), "bought", "a bought total under the clean one before its base: cheaper whatever that base costs");

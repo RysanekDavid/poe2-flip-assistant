@@ -45,6 +45,8 @@ export const METHOD_TAGS: Readonly<Record<MacroMethodId, readonly GoldenTag[]>> 
   "breach-quality": ["essence"],
   "catalyse-finish": ["catalyse"],
   "essence-greater": ["essence"],
+  // a socket and a rune: no golden tag names them, the essence or alloy after it says the route
+  "second-crafted-slot": [],
   "essence-perfect": ["essence"],
   alloy: ["alloy"],
   desecrate: ["desecrate"],
@@ -83,6 +85,7 @@ export const STEP_PATTERNS: ReadonlyArray<readonly [RegExp, MacroMethodId]> = [
   [/^breach-quality(?::(?:prefix|suffix))?$/, "breach-quality"],
   [/^catalyse-finish$/, "catalyse-finish"],
   [/^essence-greater:[a-z0-9-]+$/, "essence-greater"],
+  [/^second-crafted-slot$/, "second-crafted-slot"],
   [/^essence-perfect:[a-z0-9-]+(?::(?:prefix|suffix))?$/, "essence-perfect"],
   [/^alloy:[a-z0-9-]+(?::(?:prefix|suffix))?$/, "alloy"],
   [/^desecrate(?:-(?:liege|sovereign|blackblooded)|-(?:preserved|ancient)(?:-echoes)?)?(?:-once)?$/, "desecrate"],
@@ -120,6 +123,12 @@ export const MATERIAL_TAGS: Readonly<Record<string, GoldenTag>> = {
   "runic-alloy": "alloy",
   "protective-alloy": "alloy",
   "sovereign-alloy": "alloy",
+  "adaptive-alloy": "alloy",
+  "cyclonic-alloy": "alloy",
+  "expansive-alloy": "alloy",
+  "prismatic-alloy": "alloy",
+  "the-runebinders-alloy": "alloy",
+  "the-runefathers-alloy": "alloy",
 };
 
 /** Whole material groups that name a tag (planMaterialSchema group). */

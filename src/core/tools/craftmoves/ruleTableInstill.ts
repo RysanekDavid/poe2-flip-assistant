@@ -12,7 +12,8 @@ const S8 = `${KB} §8`;
 const ANY_ESSENCE: UnlistedMaterial = { key: "essence-of-choice", label: "Essence of your choice" };
 const ANY_CATALYST: UnlistedMaterial = { key: "catalyst-of-choice", label: "Catalyst (pick by tag)" };
 
-const ONE_CRAFTED = `already has a crafted mod — max ONE crafted mod per item in 0.5.x (${S7})`;
+const ONE_CRAFTED = `already has a crafted mod — one per item, a second only with Astrid's Creativity socketed (${S7})`;
+const craftedFull = (s: ItemState): boolean => s.slots.crafted >= s.craftedCap;
 
 const ESSENCE_NOTES = [
   "pick the essence whose guaranteed mod you want — read its actual mod first (Essence of Insulation = FIRE resistance)",
@@ -28,7 +29,7 @@ export const JEWEL_ESSENCE = "the KB does not say which essences, if any, apply 
 
 function magicEssenceCheck(s: ItemState): Verdict {
   if (!isMagic(s)) return null;
-  if (s.slots.crafted > 0) return { block: ONE_CRAFTED };
+  if (craftedFull(s)) return { block: ONE_CRAFTED };
   return { pass: true, unverifiedBecause: s.jewel ? JEWEL_ESSENCE : undefined };
 }
 
@@ -59,7 +60,7 @@ const ESSENCES: MoveRule[] = [
     effect: "removes a random mod, then writes the essence's guaranteed mod into the single crafted slot",
     notes: [
       ...ESSENCE_NOTES,
-      "Greater-then-Perfect essence stacking is dead in 0.5.x",
+      "a second crafted mod after a Greater Essence needs Astrid's Creativity socketed",
       `the corrupted essences (Delirium, Horror, Hysteria, Insanity) and Abyss/Breach essences also replace a mod on a rare (${CC4})`,
       `Essence of the Breach's "+20% to Maximum Quality" is Fractured since 1.0.0: it can't be stripped later (${KB} §8)`,
     ],
@@ -76,13 +77,13 @@ const ESSENCES: MoveRule[] = [
  * Abyss (forum 3960848) — for alloys and Perfect essences it is inferred, so the block is unverified.
  */
 const CRAFTED_SLOT_TAKEN: Verdict = {
-  block: `This item already has a crafted mod — one crafted mod per item; strip it first (${S7}; forums 3967316, 3960848, 3932540)`,
+  block: `This item already has a crafted mod — one crafted mod per item (a second only with Astrid's Creativity socketed); strip it first (${S7}; forums 3967316, 3960848, 3932540)`,
   unverifiedBecause: "the refusal is player-observed for liquids and essences; for alloys and Perfect essences it is inferred",
 };
 
 function perfectEssenceCheck(s: ItemState): Verdict {
   if (!isRare(s)) return null;
-  if (s.slots.crafted > 0) return CRAFTED_SLOT_TAKEN;
+  if (craftedFull(s)) return CRAFTED_SLOT_TAKEN;
   return all([needRemovable(s, 1)], { pass: true, unverifiedBecause: s.jewel ? JEWEL_ESSENCE : undefined });
 }
 
@@ -91,7 +92,7 @@ const ANY_ALLOY: UnlistedMaterial = { key: "alloy-of-choice", label: "Alloy of y
 
 function alloyCheck(s: ItemState): Verdict {
   if (!isRare(s) || s.jewel) return null;
-  if (s.slots.crafted > 0) return CRAFTED_SLOT_TAKEN;
+  if (craftedFull(s)) return CRAFTED_SLOT_TAKEN;
   return all([needRemovable(s, 1)]);
 }
 
@@ -158,7 +159,8 @@ function liquidCheck(tier: "potent" | "ancient") {
     if (!s.jewel || !isRare(s)) return null;
     if (tier === "potent" && s.timeLost) return { block: `non-Ancient liquids don't work on Time-Lost jewels (${S6})` };
     if (tier === "ancient" && !s.timeLost) return { block: `Ancient liquids work ONLY on rare Time-Lost jewels (${S6})` };
-    if (s.slots.crafted > 0) return { block: `${ONE_CRAFTED}; presumed (${S6} c, untested) — strip it first` };
+    // a jewel takes no rune, so Astrid's Creativity can't help here
+    if (s.slots.crafted > 0) return { block: `already has its ONE crafted mod (${S7}); presumed (${S6} c, untested) — strip it first` };
     // Time-Lost mods the catalog cannot read could be an existing crafted mod: do not stack a second one
     if (tier === "ancient" && s.unmatched.length > 0) return { block: "an unreadable line may be the crafted mod — cannot prove the crafted slot is free" };
     return { pass: true };

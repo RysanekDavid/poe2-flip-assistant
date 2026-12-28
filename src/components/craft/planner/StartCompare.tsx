@@ -70,6 +70,11 @@ function BoughtLines({ plan, askDiv, onAsk }: { plan: PlanResponse; askDiv: numb
         <AskField value={askDiv} onChange={onAsk} label="your price for the bought base" />
         {buys > 1.0001 && <span className="text-neutral-400">× {buys.toFixed(1)} bases</span>}
       </p>
+      {askDiv == null && plan.start.assumedDiv != null && (
+        <p className="text-neutral-400">
+          Planned as if this base costs about {fmtDivOrEx(plan.start.assumedDiv, ex)}{buys > 1.0001 ? " and a miss means buying the next one" : ""}. Yours costs more? Enter the price and the plan is worked out again.
+        </p>
+      )}
       <BuyLink plan={plan} />
     </div>
   );

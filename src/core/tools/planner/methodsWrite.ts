@@ -1,9 +1,10 @@
+import { takesSocket } from "../../../lib/tools/plannerClasses";
 import { ALL_MATERIALS, type CraftMaterial } from "../../craftMaterials";
 import type { AffixSide } from "../craftmoves/catalog";
 import { makeMove, mat, once, sideOmen, step, targetText } from "./methodKit";
 import { linkSource, sources, type SourceId, type SourceRef } from "./sources";
 import { exact } from "./odds";
-import { aimable, anyJunkCount, craftedSlotUsed, eligibleAlts, isJunk, modOf, openOf, removable, removableOn, SIDES, targetAffix, withAffixes, without } from "./state";
+import { aimable, anyJunkCount, craftedCount, craftedSlotUsed, eligibleAlts, isJunk, modOf, openOf, removable, removableOn, SIDES, targetAffix, withAffixes, without } from "./state";
 import type { EssenceWrite, Method, Move, PlanAffix, PlanCtx, PlanState, ResolvedTarget } from "./types";
 
 /**
@@ -102,8 +103,8 @@ function writeMat(w: EssenceWrite): CraftMaterial {
 }
 
 function perfectWhy(alloy: boolean, where: string, steered: boolean): string {
-  const removal = `The ${alloy ? "alloy" : "essence"} removes a random ${where ? `${where} ` : ""}mod — the only removable one${where ? ` on that side` : ""} is a throwaway, so nothing you want goes — then writes its guaranteed mod into the crafted slot.`;
-  if (alloy) return `${removal} An item that already has a crafted mod refuses it ("This item already has a crafted mod").${steered ? " Activate the Crystallisation omen right before the alloy — any essence used in between consumes it." : ""}`;
+  const removal = `The ${alloy ? "alloy" : "essence"} removes a random ${where ? `${where} ` : ""}mod — the only removable one${where ? ` on that side` : ""} is a throwaway, so nothing you want goes — then writes its guaranteed mod into a free crafted slot.`;
+  if (alloy) return `${removal} An item with no crafted slot left refuses it ("This item already has a crafted mod").${steered ? " Activate the Crystallisation omen right before the alloy — any essence used in between consumes it." : ""}`;
   return `${removal}${steered ? " A Crystallisation omen is used up by ANY essence (one source says so) — activate it right before this one." : ""}`;
 }
 
@@ -144,8 +145,39 @@ function essenceSources(w: EssenceWrite, steered: boolean): SourceRef[] {
   return [...sources("kb-essences", ...omen), linkSource(`poe2db — ${w.label}`, w.source)];
 }
 
+/**
+ * Room for a second crafted mod: a socket and Astrid's Creativity, once one crafted mod is on the item
+ * and a missing one can only or also be written by a Perfect essence or an alloy. Never offered earlier,
+ * because on its own it changes nothing and it costs more than most other steps.
+ */
+function secondCraftedSlot(state: PlanState, ctx: PlanCtx): Move[] {
+  if (state.rarity !== "Rare" || state.extraCrafted || craftedCount(state) !== 1 || !takesSocket(ctx.base.itemClass)) return [];
+  if (!writes(ctx, state).some((w) => w.mod.essences.some((e) => e.tier !== "greater"))) return [];
+  const mats = [mat("artificers"), mat("astridsCreativity")];
+  const move = makeMove(ctx, {
+    methodId: "second-crafted-slot",
+    title: "Room for a second crafted mod",
+    next: { ...state, extraCrafted: true },
+    steps: [
+      step({
+        do: "Artificer's Orb for a socket (skip it if one is open), then Astrid's Creativity in it.",
+        why: "An item holds one crafted mod. Astrid's Creativity reads \"Can have 1 additional Crafted Modifiers\", so the next essence or alloy can add a second one. It is Socket-bound: it can never be taken out or replaced, so that socket holds no other rune.",
+        sources: sources("kb-essences", "poe2db"),
+        mats,
+        check: "The item shows \"Can have 1 additional Crafted Modifiers\".",
+      }),
+    ],
+    uses: mats.map(once),
+    odds: exact(1, "socketing is not a gamble"),
+    grade: "vp",
+    checks: [],
+  });
+  return move ? [move] : [];
+}
+
 export const WRITE_METHODS: readonly Method[] = [
   { id: "essence-greater", order: 15, moves: essenceGreater },
+  { id: "second-crafted-slot", order: 49, moves: secondCraftedSlot },
   { id: "essence-perfect", order: 50, moves: rareWrites(false) },
   // its own method so craft:eval and the creator-footage vocabulary can name an alloy step
   { id: "alloy", order: 51, moves: rareWrites(true) },

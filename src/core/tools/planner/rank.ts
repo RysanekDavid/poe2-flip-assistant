@@ -50,9 +50,13 @@ export function moveSpend(move: { uses: readonly MaterialUse[]; bases?: Band }, 
 /** Expected Divine (point) + λ·(dear end − point) of a macro's material uses. */
 export const rankCost = (move: { uses: readonly MaterialUse[]; bases?: Band }, ctx: PlanCtx): number => blend(moveSpend(move, ctx));
 
-/** A start's spend counts its base too, at the player's price when known: every later restart buys it again. */
-export function startSpend(move: Move, ctx: PlanCtx): RankSpend {
-  const base = ctx.start.kind === "bought" ? (ctx.start.askDiv ?? 0) : WHITE_BASE_RANK_DIV;
+/**
+ * A start's spend counts its base too, at the player's price when known: every later restart buys it
+ * again. `purchase` = the stand-in for a base the planner picked itself (purchaseRank.ts): the player's
+ * price was typed without knowing which base that is, so it never makes a harder base rank as cheap.
+ */
+export function startSpend(move: Move, ctx: PlanCtx, purchase: number): RankSpend {
+  const base = ctx.start.kind === "bought" ? Math.max(ctx.start.askDiv ?? 0, purchase) : WHITE_BASE_RANK_DIV;
   const s = moveSpend(move, ctx);
   return { point: s.point + base, high: s.high + base };
 }

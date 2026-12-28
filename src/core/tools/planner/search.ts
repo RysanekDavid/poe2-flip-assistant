@@ -1,6 +1,7 @@
 import { edgesFrom } from "./methods";
 import { startMoves } from "./methodsStart";
 import { blend, excessBaseCost, moveSpend, startSpend, type RankSpend } from "./rank";
+import { purchaseRankDiv } from "./purchaseRank";
 import { allMet, stateKey } from "./state";
 import type { LazyEdge, Move, PlanCtx, PlanState } from "./types";
 
@@ -172,8 +173,11 @@ function unwind(link: PathLink): Move[] {
   return out.reverse();
 }
 
+/** Only a base the planner chose needs the stand-in: one the player described is the only candidate. */
+const purchaseOf = (move: Move, ctx: PlanCtx): number => (move.bought && ctx.start.kind === "bought" && ctx.start.carried == null ? purchaseRankDiv(ctx, move.bought) : 0);
+
 function child(parent: Exact | null, move: Move, order: number, rank: Omit<Rank, "g">, ctx: PlanCtx): Exact {
-  const at = parent ? advance(parent, move, ctx) : progress(startSpend(move, ctx), ctx.start.kind === "clean" ? 1 : 0);
+  const at = parent ? advance(parent, move, ctx) : progress(startSpend(move, ctx, purchaseOf(move, ctx)), ctx.start.kind === "clean" ? 1 : 0);
   return { kind: "exact", state: move.next, key: stateKey(move.next), ...at, sig: rank.sig, born: rank.born, slot: rank.slot, path: { move, order, prev: parent?.path ?? null } };
 }
 

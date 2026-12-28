@@ -29,6 +29,7 @@ import { runReviewCases } from "./craftPlannerReviewCases";
 import { runFractureCases } from "./craftPlannerFractureCases";
 import { KB2_FACTS, testKbFracture } from "./craftPlannerKbFacts";
 import { runAlloyCases } from "./craftPlannerAlloyCases";
+import { runProRouteCases } from "./craftPlannerProRouteCases";
 import { runLazyCases } from "./craftPlannerLazyCases";
 import { runCatalysingCases } from "./craftPlannerCatalysingCases";
 import { runRepairCases } from "./craftPlannerRepairCases";
@@ -265,6 +266,7 @@ runReviewCases(cat);
 runFractureCases(cat);
 testKbFracture();
 runAlloyCases(cat);
+runProRouteCases(cat);
 runLazyCases(cat);
 runCatalysingCases(cat);
 console.log(
