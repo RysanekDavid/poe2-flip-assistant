@@ -4,7 +4,9 @@
 import assert from "node:assert/strict";
 import { liveCheck, NO_POOLS, type PlannerInput, type SlotPick } from "../../components/craft/planner/plannerModel";
 import { withAlternative } from "../../components/craft/planner/alternativesModel";
-import { askPatch, NO_ASK,
+import {
+  askPatch,
+  keepAsk,
   baseLinkRequest,
   CARRIED_CLEARED_NOTE,
   carriedRef,
@@ -121,26 +123,56 @@ function testCheaperBadge(): void {
   assert.equal(cheaperPlan(bought(30), bought(5), null), null, "no price: neither total is whole");
 }
 
-/** A price typed on a card stays with the base that card shows: the next plan must not charge it to another one. */
+/** A price typed for one base must never reach the server as the price of another. */
 function testAskBelongsToItsBase(): void {
   const input = ring();
-  const card = (modIds: string[], fractured: boolean) => ({ start: { kind: "bought" as const, rarity: "Magic" as const, carried: [{ ref: 0, fractured, modIds, text: "…" }], askDiv: null, assumedDiv: 1, buys: { point: 9, low: 9, high: 9 } } });
-  const priced = { ...input, start: { ...input.start, ...askPatch(input, card([FIRE.minModId], false), 2) } };
+  const base = { name: input.base, itemClass: input.itemClass, ilvl: input.ilvl };
+  const card = (modIds: string[], fractured: boolean, on = base) => ({ base: on, start: { kind: "bought" as const, rarity: "Magic" as const, carried: [{ ref: 0, fractured, modIds, text: "…" }], askDiv: null, assumedDiv: 1, buys: { point: 9, low: 9, high: 9 } } });
+  const fire = card([FIRE.minModId], false);
+  const edit = (cur: PlannerInput, patch: Partial<PlannerInput>): PlannerInput => keepAsk(cur, { ...cur, ...patch });
+  const type = (cur: PlannerInput, on: ReturnType<typeof card>, v: number | null): PlannerInput => edit(cur, { start: { ...cur.start, ...askPatch(cur, on, v) } });
+  const ask = (x: PlannerInput) => [x.start.askDiv, x.start.priced];
+
+  const priced = type(input, fire, 2);
   assert.deepEqual(requestsFor(priced).bought?.start, { kind: "bought", carried: [{ ref: 1, fractured: false }], askDiv: 2 }, "comparing: the re-plan starts from the priced base, not from a new pick");
-  const cleared = { ...priced, start: { ...priced.start, ...askPatch(priced, card([FIRE.minModId], false), null) } };
-  assert.deepEqual(requestsFor(cleared).bought?.start, { kind: "bought", carried: null, askDiv: null }, "price cleared: the planner picks again");
-  assert.deepEqual(askPatch(input, card(["GoneMod1"], false), 2), NO_ASK, "a card of another item prices nothing");
-  const tier = withSlots(priced, { ...priced.slots, prefix: [COLD, { ...FIRE, minModId: "AddedFireDamage6" }, null] });
-  assert.deepEqual([tier.start.askDiv, tier.start.priced], [null, null], "another tier is another base: its price goes");
-  const other = withSlots(priced, { ...priced.slots, prefix: [null, FIRE, null] });
-  assert.equal(other.start.askDiv, 2, "a change elsewhere on the item keeps it");
-  assert.equal(withPool(priced, "suffix", null, 3).start.askDiv, null, "moving mods between slots and pools drops it");
+  assert.deepEqual(requestsFor(type(priced, fire, null)).bought?.start, { kind: "bought", carried: null, askDiv: null }, "price cleared: the planner picks again");
+  assert.equal(type(priced, fire, 4).start.askDiv, 4, "a corrected price stays");
+  assert.equal(keepAsk(priced, withSlots(priced, { ...priced.slots, prefix: [null, FIRE, null] })).start.askDiv, 2, "a change elsewhere on the item keeps it");
+
+  const prefixes = (list: PlannerInput["slots"]["prefix"]) => ({ slots: { ...priced.slots, prefix: list } });
+  const others: Array<[string, Partial<PlannerInput>]> = [
+    ["another tier", prefixes([COLD, { ...FIRE, minModId: "AddedFireDamage6" }, null])],
+    ["another mod", prefixes([COLD, LIGHT, null])],
+    ["another item level", { ilvl: input.ilvl - 10 }],
+    ["another base", { base: "Gold Ring" }],
+    ["a mod that must be fractured", prefixes([{ ...COLD, fractured: true }, FIRE, null])],
+    ["another start mode", { start: { ...priced.start, mode: "bought" } }],
+  ];
+  for (const [what, patch] of others) assert.deepEqual(ask(edit(priced, patch)), [null, null], `${what}: its price goes`);
+
+  const stale = [card(["GoneMod1"], false), card([FIRE.minModId], false, { ...base, name: "Gold Ring" }), card([FIRE.minModId], false, { ...base, ilvl: 70 })];
+  for (const c of stale) assert.equal(askPatch(input, c, 2), null, "a card of another item can't be priced");
+}
+
+/** The same with the player's own chips. */
+function testAskWithChips(): void {
+  const chip = (side: "prefix" | "suffix", slot: number) => ({ kind: "slot" as const, side, slot });
+  const input = ring({ start: { ...DEFAULT_START, mode: "bought", fractured: true, carried: [chip("prefix", 1)], askDiv: 3 } });
+  const card = { base: { name: input.base, itemClass: input.itemClass, ilvl: input.ilvl }, start: { kind: "bought" as const, rarity: "Rare" as const, carried: [{ ref: 1, fractured: true, modIds: [FIRE.minModId], text: "…" }], askDiv: 3, assumedDiv: null, buys: { point: 1, low: 1, high: 1 } } };
+  assert.deepEqual(askPatch(input, card, 5), { askDiv: 5 }, "the card shows the chips' base");
+  const switched = keepAsk(input, { ...input, start: { ...input.start, carried: [chip("prefix", 0)] } });
+  assert.equal(switched.start.askDiv, null, "another chip is another base");
+  assert.equal(askPatch(switched, card, 5), null, "and the old card can't price it");
+  assert.equal(askPatch({ ...input, start: { ...input.start, fractured: false } }, card, 5), null, "nor a base without the fracture");
+  const tier = keepAsk(input, withSlots(input, { ...input.slots, prefix: [COLD, { ...FIRE, minModId: "AddedFireDamage6" }, null] }));
+  assert.deepEqual([tier.start.carried.length, tier.start.askDiv], [1, null], "a tier change keeps the chip and drops the price");
   const stray = { ...input, start: { ...DEFAULT_START, mode: "bought" as const, askDiv: 5 } };
   assert.deepEqual(requestsFor(stray).primary.start, { kind: "bought", carried: null, askDiv: null }, "a price with no base named never reaches the server");
 }
 
 export function runStartUiCases(): void {
   testAskBelongsToItsBase();
+  testAskWithChips();
   testStaleCarried();
   testCheaperBadge();
   testNames();

@@ -146,7 +146,13 @@ function Picker({ b }: { b: BuilderState }) {
 
 function Results({ b }: { b: BuilderState }) {
   const card = b.plans.bought.kind === "idle" ? b.plans.primary : b.plans.bought;
-  const ask = { value: b.input.start.askDiv, onChange: (v: number | null) => b.setStart(askPatch(b.input, card.kind === "plan" ? card.data : null, v)) };
+  const plan = card.kind === "plan" ? card.data : null;
+  const askable = askPatch(b.input, plan, null) != null;
+  const onAsk = (v: number | null) => {
+    const patch = askPatch(b.input, plan, v);
+    if (patch) b.setStart(patch);
+  };
+  const ask = { value: askable ? b.input.start.askDiv : null, onChange: askable ? onAsk : null };
   return (
     <div className="space-y-3">
       <StartCompare primary={b.plans.primary} bought={b.plans.bought} view={b.plans.view} onView={b.plans.setView} askDiv={ask.value} onAsk={ask.onChange} />

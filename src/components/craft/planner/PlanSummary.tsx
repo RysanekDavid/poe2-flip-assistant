@@ -112,7 +112,7 @@ interface Props {
   /** Apply a cheaper target set and re-plan; null while the item differs from this plan's request. */
   onAlternative: ((alt: AlternativeView) => void) | null;
   /** The player's price for a bought base (a bought plan's total adds it). */
-  ask: { value: number | null; onChange: (v: number | null) => void };
+  ask: { value: number | null; onChange: ((v: number | null) => void) | null };
 }
 
 /** A clean plan that rolls or restarts on white bases: how many it uses up (no price source covers them). */
