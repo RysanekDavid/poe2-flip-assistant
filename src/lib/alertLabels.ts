@@ -1,9 +1,8 @@
 import type { Channel, NotifyType } from "../core/notify/prefs";
 
-/** Human names for alert types — the stored codes (CRAFT_MARGIN, SNIPE) never reach the UI. */
+/** Human names for alert types — the stored codes (SNIPE, SPREAD) never reach the UI. */
 export const ALERT_TYPE_LABEL: Record<NotifyType, string> = {
   SNIPE: "Snipe",
-  CRAFT_MARGIN: "Craft margin",
   SPREAD: "Exchange spread",
   LEAGUE: "League",
   PATCH: "Patch notes",

@@ -30,7 +30,7 @@ import type { DivRates } from "./listingPrice";
  *      instant-buyout comparables, candidate excluded).
  *   4. Alert only what passes the shared snipe gate — once per listing, ever.
  *
- * Trade2 spend is capped per scan (scan-local search budget + archetype rotation) so craft margins
+ * Trade2 spend is capped per scan (scan-local search budget + archetype rotation) so unique prices
  * keep their cadence. Read-only throughout: it alerts, the human buys.
  */
 export interface SnipeFinding {

@@ -5,7 +5,9 @@
 import { config } from "../config/env";
 import { getDb } from "../db/database";
 import { fireAlert } from "../core/alertEngine";
-import { browserPrefs, getPrefs, readWebhook, setPref, setWebhook, tickerMutedTypes, setDigestEnabled, getDigestEnabled } from "../db/notifyQueries";
+import { browserPrefs, getPrefs, readWebhook, setPref, setWebhook, tickerMutedTypes, setDigestEnabled, getDigestEnabled, digestData, dueRows } from "../db/notifyQueries";
+import { getAlertCounts, getAlertFeed, markVisibleSeen } from "../db/alertQueries";
+import { dropRetiredDeliveries } from "../db/retiredMigrations";
 import { maskWebhook, redactWebhook, WebhookUrlSchema } from "../core/notify/webhookUrl";
 import { alertBatchMessage, messageChars, type NotifyAlert } from "../core/notify/discordMessage";
 import { defaultPrefs, NOTIFY_TYPES, resolvePrefs } from "../core/notify/prefs";
@@ -43,6 +45,7 @@ testEnqueue();
 testMessageLimits();
 testCardEmbed();
 testDeliverySummary();
+testRetiredType();
 
 console.log(fail === 0 ? "\nALL PASS" : `\n${fail} FAILED`);
 process.exit(fail === 0 ? 0 : 1);
@@ -103,7 +106,7 @@ function testPrefDefaults(): void {
   const prefs = getPrefs(2);
   const by = new Map(prefs.map((p) => [p.type, p]));
   ok("every notify type listed", prefs.length === NOTIFY_TYPES.length);
-  ok("Discord ON by default: SNIPE, CRAFT_MARGIN, SPREAD", ["SNIPE", "CRAFT_MARGIN", "SPREAD"].every((t) => by.get(t as "SNIPE")?.discord === true));
+  ok("Discord ON by default: SNIPE, SPREAD", by.get("SNIPE")?.discord === true && by.get("SPREAD")?.discord === true);
   ok("Discord OFF by default: TREND, SPIKE", by.get("TREND")?.discord === false && by.get("SPIKE")?.discord === false);
   ok("ticker ON by default for every type", prefs.every((p) => p.ticker));
   ok("sound + popup ON by default for SNIPE only", by.get("SNIPE")?.sound === true && by.get("SNIPE")?.popup === true && prefs.filter((p) => p.type !== "SNIPE").every((p) => !p.sound && !p.popup));
@@ -199,6 +202,25 @@ function testCardEmbed(): void {
 }
 
 /** The one-line delivery status the Alerts disclosure and the Settings card both render. */
+/** Stored alerts and saved preferences of a removed type stay in the DB and surface nowhere. */
+function testRetiredType(): void {
+  db.exec("DELETE FROM notify_queue; DELETE FROM alerts; DELETE FROM notify_prefs;");
+  db.prepare("INSERT INTO notify_prefs (user_id, type, ticker, discord) VALUES (1, 'CRAFT_MARGIN', 1, 1)").run();
+  const id = db
+    .prepare("INSERT INTO alerts (user_id, league, type, item_id, item_name, message, value) VALUES (1, 'L', 'CRAFT_MARGIN', 'r', 'Boots', 'EV 45 div', 90)")
+    .run().lastInsertRowid;
+  db.prepare("DELETE FROM notify_queue").run();
+  db.prepare("INSERT INTO notify_queue (user_id, kind, alert_id) VALUES (1, 'alert', ?)").run(id);
+
+  ok("retired type: saved preference is ignored, settings still load", getPrefs(1).length === NOTIFY_TYPES.length);
+  ok("retired type: not in the feed or the counts", getAlertFeed(1, "L").length === 0 && getAlertCounts(1, "L").length === 0);
+  ok("retired type: mark-all-seen leaves the stored row alone", markVisibleSeen(1, "L", null) === 0);
+  const digest = digestData(1, 0, Date.now() + 60_000, ["SNIPE", "SPREAD"]);
+  ok("retired type: not in the Discord digest", digest.counts.length === 0 && digest.top.length === 0);
+  ok("retired type: its unsent delivery is dropped once", dropRetiredDeliveries(db) === 1 && dropRetiredDeliveries(db) === 0 && dueRows(1, Date.now() + 60_000, 10).length === 0);
+  ok("retired type: the stored alert itself stays", (db.prepare("SELECT COUNT(*) c FROM alerts").get() as { c: number }).c === 1);
+}
+
 function testDeliverySummary(): void {
   const prefs = resolvePrefs([]);
   const base: NotifySettings = {

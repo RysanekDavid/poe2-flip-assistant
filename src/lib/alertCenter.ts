@@ -93,7 +93,7 @@ export function unmutedUnseen(groups: readonly AlertGroup[]): number {
  * switch already has its own banner, and a patch has its own tab plus Discord; the bell stays a
  * count of money you can make right now.
  */
-export const ACTIONABLE_ALERT_TYPES: readonly NotifyType[] = ["SNIPE", "CRAFT_MARGIN", "SPREAD"];
+export const ACTIONABLE_ALERT_TYPES: readonly NotifyType[] = ["SNIPE", "SPREAD"];
 
 /** Bell badge: unseen, unmuted alerts of actionable types only. */
 export function actionableUnseen(groups: readonly AlertGroup[]): number {

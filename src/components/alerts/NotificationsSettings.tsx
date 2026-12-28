@@ -84,7 +84,7 @@ function DiscordBlock({ view, busy, run }: { view: NotifySettings; busy: boolean
       </h3>
       <WebhookForm view={view} busy={busy} run={run} />
       {view.webhook.state !== "none" && <DeliveryStatus view={view} />}
-      <label className="flex items-center gap-2 text-sm text-neutral-300" title="one Discord message a day: counts per type + the best snipes, craft margins and spreads">
+      <label className="flex items-center gap-2 text-sm text-neutral-300" title="one Discord message a day: counts per type + the best snipes and spreads">
         <input type="checkbox" checked={view.digest} disabled={busy} onChange={(e) => void run({ action: "digest", enabled: e.target.checked })} />
         Daily digest
       </label>

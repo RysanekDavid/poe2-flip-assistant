@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * "computed in {league}" header chip. Shared-pipeline panels (craft margins, demand board, net
+ * "computed in {league}" header chip. Shared-pipeline panels (craft prices, demand board, net
  * worth) are priced in the app default league, which can differ from the league the viewer picked
  * — the chip keeps a number from being silently read as belonging to the viewer's economy.
  */

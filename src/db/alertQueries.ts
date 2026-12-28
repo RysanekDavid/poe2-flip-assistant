@@ -1,3 +1,4 @@
+import { RETIRED_ALERT_TYPES } from "../core/notify/prefs";
 import type Database from "better-sqlite3";
 import { z } from "zod/v3";
 import { getDb } from "./database";
@@ -129,14 +130,14 @@ export function recentSnipeAlerts(userId: number, withinMinutes: number): SnipeA
 }
 
 /**
- * Alert types produced by the shared trade2 pipelines (autosnipe, craft margins), which
+ * Alert types produced by the shared trade2 pipelines (autosnipe), which
  * only ever run in the app DEFAULT league on the owner's/user's creds. They are the user's own
  * watches — hiding them because the user is viewing another league would silently swallow a
  * snipe — so they show in every view, labeled with their league (`foreign_league`). LEAGUE news
  * ("a new league started") likewise matters most to someone still viewing the old one, and PATCH
  * notes apply to every league at once.
  */
-export const EVERY_VIEW_ALERT_TYPES = ["LEAGUE", "PATCH", "SNIPE", "CRAFT_MARGIN"] as const;
+export const EVERY_VIEW_ALERT_TYPES = ["LEAGUE", "PATCH", "SNIPE"] as const;
 
 export interface AlertFeedRow extends AlertRow {
   foreign_league: string | null; // the alert's league when it differs from the viewed one
@@ -144,13 +145,16 @@ export interface AlertFeedRow extends AlertRow {
   details_error: string | null; // set when a stored card no longer parses — shown, never hidden
 }
 
+/** Compile-time type names as an SQL list. */
+const sqlList = (types: readonly string[]): string => types.map((t) => `'${t}'`).join(", ");
+
 /**
  * What a user's feed shows for the league they view — shared by the feed, counts and mark-seen.
  * Market alerts (spreads, trends, spikes) from another economy are noise at best and a wrong
  * trade at worst, so those are filtered; pre-league-scoping rows (league NULL) can't be
  * attributed and stay visible rather than vanish.
  */
-const VISIBLE_SQL = `user_id = @userId AND (league = @league COLLATE NOCASE OR league IS NULL OR type IN (${EVERY_VIEW_ALERT_TYPES.map((t) => `'${t}'`).join(", ")}))`;
+const VISIBLE_SQL = `user_id = @userId AND type NOT IN (${sqlList(RETIRED_ALERT_TYPES)}) AND (league = @league COLLATE NOCASE OR league IS NULL OR type IN (${sqlList(EVERY_VIEW_ALERT_TYPES)}))`;
 const FOREIGN_LEAGUE_SQL = "CASE WHEN league IS NOT NULL AND league != @league COLLATE NOCASE THEN league END";
 const FEED_COLUMNS =
   "id, league, type, item_id, item_name, message, value, threshold, whisper, link, details, seen, created_at, foreign_league";

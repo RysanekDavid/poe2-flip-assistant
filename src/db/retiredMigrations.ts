@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { RETIRED_ALERT_TYPES } from "../core/notify/prefs";
 
 /** Alert types only the removed Hunt feature produced (its CRAFT_BASE / RESELL hunt modes). */
 export const RETIRED_HUNT_ALERT_TYPES = ["CRAFT_BASE", "RESELL"] as const;
@@ -49,4 +50,18 @@ export function dropRetiredFarmSpeed(conn: Database.Database): boolean {
   conn.exec("DROP TABLE IF EXISTS farm_user_speed");
   console.warn("[db] removed the retired farm_user_speed table (manual Farm pace input)");
   return true;
+}
+
+/**
+ * Deliveries of a retired alert type still waiting for Discord when it was retired: their text
+ * carries figures the app no longer stands behind. The alerts themselves stay; only the queued
+ * send goes. The SELECT keeps every later boot read-only.
+ */
+export function dropRetiredDeliveries(conn: Database.Database): number {
+  const types = RETIRED_ALERT_TYPES.map(() => "?").join(", ");
+  const where = `status = 'pending' AND alert_id IN (SELECT id FROM alerts WHERE type IN (${types}))`;
+  if (conn.prepare(`SELECT 1 FROM notify_queue WHERE ${where} LIMIT 1`).get(...RETIRED_ALERT_TYPES) == null) return 0;
+  const dropped = conn.prepare(`DELETE FROM notify_queue WHERE ${where}`).run(...RETIRED_ALERT_TYPES).changes;
+  console.warn(`[db] dropped ${dropped} unsent Discord deliveries of a retired alert type`);
+  return dropped;
 }

@@ -10,7 +10,6 @@ export type AlertType =
   | "VOLUME"
   | "TREND"
   | "SNIPE"
-  | "CRAFT_MARGIN"
   | "LEAGUE" // new league detected / league switched — fired by leagueAlerts, not this engine
   | "PATCH"; // official patch notes + AI summary — fired by the patch-summary worker, not this engine
 
@@ -46,7 +45,7 @@ function isDuplicate(userId: number, league: string, a: AlertInput): boolean {
  * (components/alerts/browserNotify), which honours each user's per-type popup switches.
  *
  * `league` is the market the DETECTING pipeline ran in, passed by the caller — the multi-league
- * poller alerts per league, while the shared trade2 scanners (autosnipe, craft margins)
+ * poller alerts per league, while the shared trade2 scanners (autosnipe)
  * only ever run in the app default. Reading the recipient's current view here would file a
  * default-league snipe under whatever league they happened to be looking at.
  *

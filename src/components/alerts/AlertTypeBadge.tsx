@@ -3,7 +3,6 @@
 import { Activity, ArrowLeftRight, Crosshair, Globe, ScrollText, TrendingUp, Zap, type LucideIcon } from "lucide-react";
 import type { Alert } from "../../lib/alertCenter";
 import { alertTypeLabel } from "../../lib/alertLabels";
-import { CURRENCY_ART } from "../../lib/currencyArt";
 import { cardIcon } from "../../lib/snipeCard";
 import { LeagueEmblem } from "../LeagueEmblem";
 import { ItemArt } from "../ui/ItemArt";
@@ -25,12 +24,11 @@ export function TypeGlyph({ type, className = "h-4 w-4" }: { type: string; class
 }
 
 /**
- * The row's leading art: the snipe's own item, an Exalted Orb for craft margins (the craft
- * currency), the league emblem for league news; everything else its type glyph in the type colour.
+ * The row's leading art: the snipe's own item, the league emblem for league news; everything
+ * else its type glyph in the type colour.
  */
 export function AlertArt({ alert }: { alert: Alert }) {
   if (alert.type === "SNIPE" && alert.details) return <ItemArt src={cardIcon(alert.details.icon)} size={6} />;
-  if (alert.type === "CRAFT_MARGIN") return <ItemArt src={CURRENCY_ART.ex} size={6} />;
   if (alert.type === "LEAGUE" && alert.item_name) {
     return (
       <span className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center">
@@ -45,7 +43,7 @@ export function AlertArt({ alert }: { alert: Alert }) {
   );
 }
 
-/** Type label chip, coloured per type so a craft margin never reads like a trend. */
+/** Type label chip, coloured per type so a spread never reads like a trend. */
 export function TypeChip({ type }: { type: string }) {
   const chip = typeChip(type);
   return (

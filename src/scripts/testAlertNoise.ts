@@ -55,13 +55,13 @@ function testFireAlertGate(): void {
   const age = (hours: number): void => {
     db.prepare("UPDATE alerts SET created_at = datetime('now', ?) WHERE item_id = 'recipe'").run(`-${hours} hours`);
   };
-  const craft = { type: "CRAFT_MARGIN" as const, itemId: "recipe", itemName: "Boots", message: "m", value: 45, threshold: 40 };
+  const craft = { type: "SPREAD" as const, itemId: "recipe", itemName: "Boots", message: "m", value: 45, threshold: 40 };
   ok("fireAlert reports a stored alert", fireAlert(1, "L", craft) === true);
   age(2);
-  ok("still profitable 2h later → suppressed", fireAlert(1, "L", craft) === false && count() === 1);
-  ok("margin 45%→70% → re-alerts", fireAlert(1, "L", { ...craft, value: 70 }) === true && count() === 2);
+  ok("still over the threshold 2h later → suppressed", fireAlert(1, "L", craft) === false && count() === 1);
+  ok("value 45→70 → re-alerts", fireAlert(1, "L", { ...craft, value: 70 }) === true && count() === 2);
   age(25);
-  ok("a day later the same margin reminds once", fireAlert(1, "L", { ...craft, value: 70 }) === true && count() === 3);
+  ok("a day later the same value reminds once", fireAlert(1, "L", { ...craft, value: 70 }) === true && count() === 3);
   ok("other users are gated separately", fireAlert(2, "L", craft) === true);
   ok("an alert in the old league does not suppress the first one in a new league", fireAlert(1, "New League", craft) === true);
   db.prepare("INSERT INTO alerts (user_id, league, type, item_id, item_name, message, value) VALUES (1, NULL, 'SPREAD', 'legacy-x', 'x', 'm', 99)").run();

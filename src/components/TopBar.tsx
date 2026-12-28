@@ -59,7 +59,7 @@ const POPOVER =
 export function TopBar() {
   const [open, setOpen] = useState(false);
   const { tab } = useTabRoute();
-  // badge = unseen alerts you can act on (snipe, craft margin, spread) — info types stay in the feed
+  // badge = unseen alerts you can act on (snipe, spread) — info types stay in the feed
   const { actionable } = useAlertCenter();
   const bellRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);

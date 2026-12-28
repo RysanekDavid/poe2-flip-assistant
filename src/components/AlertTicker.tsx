@@ -40,7 +40,7 @@ export function AlertTicker() {
         )}
       </span>
       {recent.length === 0 ? (
-        <span className="truncate text-neutral-400">Nothing yet — snipes, craft margins and watched spreads that clear their threshold land here.</span>
+        <span className="truncate text-neutral-400">Nothing yet — snipes and watched spreads that clear their threshold land here.</span>
       ) : (
         <span className="flex min-w-0 flex-1 items-center gap-4 overflow-hidden">
           {recent.map((a) => <TickerItem key={a.id} a={a} />)}

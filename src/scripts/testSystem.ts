@@ -96,7 +96,6 @@ function testHeartbeatTable(): void {
 const CFG: SubsystemConfig = {
   pollIntervalMin: 5,
   autoSnipe: { ...config.autoSnipe, enabled: false },
-  craftMargin: { ...config.craftMargin, enabled: true, intervalMin: 10 },
   balanceIntervalMin: 0,
   patchNotes: { ...config.patchNotes, enabled: true, intervalMin: 30 },
   gameData: { ...config.gameData, enabled: true },
@@ -122,7 +121,7 @@ function testStaleDerivation(): void {
   assert.equal(status("ninja-sweep", "Old League", 99_999, null), "idle", "league nobody polls");
   assert.equal(status("autosnipe", "", 99_999, 5), "disabled", "config off wins");
   assert.equal(status("league-watch", "", null, null), "never");
-  assert.equal(status("craft-sweep", "", 999_999, null), "ok", "on-demand loops never go stale");
+  assert.equal(status("reprice", "", 999_999, null), "ok", "on-demand loops never go stale");
   assert.equal(specs.balance.enabled, false, "BALANCE_INTERVAL_MIN=0 disables balance");
 
   const views = buildHeartbeatViews([], specs, ["Rise", "Standard"], now);
@@ -131,7 +130,11 @@ function testStaleDerivation(): void {
   assert.ok(!names.some((n) => n.startsWith("autosnipe|") || n.startsWith("balance|")), "disabled loops are not synthesized");
   assert.ok(views.every((v) => v.status === "never"), "synthesized rows read 'never'");
   assert.equal(names[0], "ninja-sweep|Rise", "registry order, then league");
-  assert.ok(!names.some((n) => n.startsWith("craft-sweep|")), "on-demand loops get no 'no run yet' row");
+  assert.ok(!names.some((n) => n.startsWith("reprice|")), "on-demand loops get no 'no run yet' row");
+  const retired = ["craft-margin", "craft-sweep"].map((name) => ({
+    name, league: "", last_ok_at: ago(999_999), last_error_at: ago(5), last_error: "old", duration_ms: 1, runs: 3,
+  }));
+  assert.ok(!buildHeartbeatViews(retired, specs, ["Rise"], now).some((v) => v.name.startsWith("craft-")), "a removed loop's last row never shows");
   console.log("PASS  stale / failing / idle / disabled / never derivation + synthesized rows");
 }
 

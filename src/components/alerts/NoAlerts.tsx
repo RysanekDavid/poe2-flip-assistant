@@ -10,7 +10,7 @@ export function NoAlerts({ onNavigate }: { onNavigate?: () => void }) {
   const { go } = useTabRoute();
   return (
     <p className="py-6 text-center text-sm text-neutral-400">
-      No alerts yet. They arrive when a watched price spikes, a craft starts paying or a snipe appears —{" "}
+      No alerts yet. They arrive when a watched price spikes or a snipe appears —{" "}
       <button
         type="button"
         onClick={() => {

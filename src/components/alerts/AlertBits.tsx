@@ -12,13 +12,12 @@ interface TypeChipStyle {
 }
 
 /**
- * One colour per type from the semantic tokens (good/info/warn/bad) plus orange, so types stop
+ * One colour per type from the semantic tokens (good/info/warn/bad), so types stop
  * blurring together. Amber is left to primary actions and the unseen highlight; information-only
  * types (league, patch, legacy rows) stay neutral.
  */
 const TYPE_CHIP: Record<string, TypeChipStyle> = {
   SNIPE: { text: "text-good", border: "border-good/40" },
-  CRAFT_MARGIN: { text: "text-orange-300", border: "border-orange-400/40" },
   SPREAD: { text: "text-info", border: "border-info/40" },
   TREND: { text: "text-warn", border: "border-warn/40" },
   SPIKE: { text: "text-bad", border: "border-bad/40" },
