@@ -11,6 +11,17 @@
 
 ## Stav projektu
 
+Přestavba craft enginu (návrh schválen 2026-12-29, leží mimo repo v `Documents\poe2-craft-research`).
+Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
+
+- **M0** (větev `fix/craft-prices-and-bases`): špatná čísla v Craftu jsou vypnutá. Recepty jsou jen návody
+  (bez EV, marže a pravděpodobností), dva špatné recepty zmizely z výpisu, scan a alerty `CRAFT_MARGIN`
+  skončily, Planner nahradilo oznámení o přestavbě, Coach nemá `get_craft_margins`.
+- **Další je M1:** nový engine na jednom fyzickém luku včetně forgemarků a skutečných cen. Nejdřív ukázat
+  majiteli, teprve potom stavět cokoli dalšího.
+- Otevřené: bude aplikace někdy placená? (kvůli svolení použít tabulku vah).
+- Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
+
 Rozpracované:
 
 - **Craft rework (schváleno 2026-12-19)** — herní okno itemu, ekonomika na pokus, výběr podle
@@ -37,8 +48,6 @@ Rozpracované:
   - D1 (= M3 + M4 craft reworku, výběr podle rozpočtu + vlastní ceny): PR `feat/craft-budget-tiers`, spojené
     s cenovými úrovněmi a „Mám tenhle item“ (nahrazuje PR #156 a #157). Jeden rozpočet pro celý Craft tab.
     EV, pořadí i brána se počítají s dnešními cenami materiálů (`src/core/craftReprice.ts`).
-  - Na později (D1): Coach (`services/coach/src/tools/craft.py`) pořád řadí podle cen z doby scanu, takže se
-    může lišit od Craft tabu; přepočítat i tam.
   - Další: D2 rychlost prodeje (rozšířit `src/core/snipeOutcomes` na hotové itemy; mění i ranking v Coachi).
   - D3 + D4 (hot itemy, 2026-12-28): PR `feat/build-demand`, obsahuje PR #159 i #158. Data dodal owner
     (10 868 postav, level 95+). `npm run craft:demand -- "<složka>" "<liga>"` z nich udělá anonymní
