@@ -17,7 +17,7 @@ const DEXTRAL_GREATER =
 const BALLISTA_POOL =
   "The compilation and the Codex summary say this guarantees the Ballista Totem. RePoE lists TWO Ulaman prefixes a crossbow can roll (AbyssModCrossbowUlamanPrefixMaximumRangedAttackTotems and AbyssModGenWeaponUlamanPrefixLightningPenetration). If the reveal shows three Ulaman options, as the sources imply, the ballista is almost always among them — but neither the three-Ulaman-options behaviour nor Sovereign + Necromancy stacking (the Liege triple in KB §4) is verified.";
 const PUTREFY_COUNT =
-  "Mod count conflict: the compilation wants the quiver pre-filled to 6 mods; the omen text says 'up to 6 Unrevealed modifiers', and docs/kb/creator-videos.md (S10) says all 3 prefixes + 3 suffixes regardless of the starting count. A 6-mod base costs the same, so buy one.";
+  "Mod count conflict: the compilation wants the quiver pre-filled to 6 mods; the omen text says 'up to 6 Unrevealed modifiers', and docs/kb/creator-videos.md (S10) says all 3 prefixes + 3 suffixes regardless of the starting count. A 6-mod base satisfies both readings.";
 const VAAL_NO_BRICK =
   "The compilation says the helmet 'CANNOT brick' under Vaal Infusers; the infuser's item text says it can corrupt the item, and the KB has no corruption outcome table (KB §10).";
 
@@ -133,7 +133,7 @@ export const GUIDES_4: Record<string, CraftGuide> = {
             why: "Same floor-70 logic on the second affix. A magic item holds one prefix + one suffix.",
             mats: [MATS.perfectAug],
             onFail:
-              "Still no flat ES → next base. Rolled T1 %ES instead → the compilation's triple-T1 variant uses a resistance or rarity essence there, not Enhancement; this recipe's costs assume flat ES.",
+              "Still no flat ES → next base. Rolled T1 %ES instead → the compilation's triple-T1 variant uses a resistance or rarity essence there, not Enhancement; this recipe assumes flat ES.",
           },
         ],
       },

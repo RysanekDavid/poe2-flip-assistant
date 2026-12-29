@@ -74,7 +74,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Elemental catalyst (Xoph's / Tul's / Esh's) to 40% quality, then Omen of Catalysing Exaltation + a Perfect Exalted Orb. Re-catalyse to 40% and repeat for the second suffix.",
-            why: "Catalysing consumes ALL catalyst quality for a 7.5× tag weight at 40% (KB §4) — a bias, not a guarantee. Prefixes are full, so each slam lands a suffix.",
+            why: "Catalysing consumes ALL catalyst quality for a tag-weight bias (KB §4) — not a guarantee. Prefixes are full, so each slam lands a suffix.",
             mats: [MATS.xophsCatalyst, MATS.omenCatalysingExaltation, MATS.perfectExalted],
             unverified: RING_UNSOURCED,
           },
@@ -127,7 +127,7 @@ export const GUIDES_5: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Three out of four bases miss the fracture and resell below cost. A locked radius is never bricked — chaos just keeps swapping.",
+    brick: "Three out of four bases miss the fracture and are sold on unfinished. A locked radius is never bricked — chaos just keeps swapping.",
   },
 
   amulet_plus3_spirit_chaos: {

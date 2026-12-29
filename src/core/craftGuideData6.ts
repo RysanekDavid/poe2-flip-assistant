@@ -115,7 +115,7 @@ function bowGuide(variant: BowVariant): CraftGuide {
 const glovesGuide: CraftGuide = {
   goal: "Corrupted rare gloves carrying Katla's Gloom and Decay modifiers (ailment magnitude, faster damaging ailments). Martial Artist 'explode' gloves: the creator's description says the Decay modifiers 'can convert into Explode on Gloves when using Way of the Stonefist'.",
   shopping:
-    "RARE gloves, ilvl 75+ (the higher Decay tiers are modifier level 75; RePoE), 20% quality already on, 6 mods, not corrupted, not desecrated — ~8–10 chaos per the compilation. Its 'Gold Gloves' is not a 0.5.5b base name: a gold-named (rare) pair is our reading. It says 'ilvl 75 exactly' without a reason.",
+    "RARE gloves, ilvl 75+ (the higher Decay tiers are modifier level 75; RePoE), 20% quality already on, 6 mods, not corrupted, not desecrated. Its 'Gold Gloves' is not a 0.5.5b base name: a gold-named (rare) pair is our reading. It says 'ilvl 75 exactly' without a reason.",
   marketCheck: "~40 ex all-in per the compilation (Katla's Gloom 5–25 ex, the omen ~8 ex). Price corrupted gloves with a Decay line before buying the rune.",
   phases: [
     {
@@ -216,7 +216,7 @@ const quarterstaffGuide: CraftGuide = {
       ],
     },
   ],
-  brick: "Cheap at every step: the essence and bone cost a few ex, and a weak reveal still leaves a usable staff.",
+  brick: "A weak reveal still leaves a usable staff.",
 };
 
 const bootsGuide: CraftGuide = {

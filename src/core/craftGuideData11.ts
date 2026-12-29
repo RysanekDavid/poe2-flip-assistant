@@ -41,7 +41,7 @@ export const GUIDES_11: Record<string, CraftGuide> = {
             do: "Optional, only with no suffix worth keeping: a Perfect Exalted Orb on the last prefix.",
             why: "Accuracy and % elemental damage are both dead on a pure physical bow. Not in the material bill.",
             mats: [MATS.perfectExalted],
-            unverified: "The creator's 'about 1 in 9' for a bad result has no modifier weights behind it.",
+            unverified: "No odds are given for a bad result: the modifier weights are not known.",
           },
         ],
       },

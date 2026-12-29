@@ -80,7 +80,7 @@ export const GUIDES_13: Record<string, CraftGuide> = {
             why: "Puts one desecrated modifier on an open prefix and lets you choose from three. Spirit is the jackpot.",
             mats: [MATS.omenSinistralNecromancy, MATS.preservedCollarbone],
             pick: ["Spirit", "% increased maximum Life", "% increased Rarity of Items found"],
-            onFail: "No Spirit is the normal result. Take the best of the three and sell: chasing Spirit with resets usually costs more than it returns.",
+            onFail: "No Spirit is the normal result. Take the best of the three and sell: every reset is a fresh gamble.",
           },
         ],
       },

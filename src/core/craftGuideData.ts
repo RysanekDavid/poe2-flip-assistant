@@ -94,12 +94,12 @@ export const GUIDES: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Tul's Catalysts to 20% quality.",
-            why: "Via Omen of Catalysing Exaltation, 20% quality = 5× weight for cold-tag mods on the slam (40% = 7.5×). Cold pool has no brick mods; Tul's are ~6× cheaper than Reaver.",
+            why: "Omen of Catalysing Exaltation turns the quality into a bias toward cold-tag mods on the slam; more quality, more bias (its size has not been measured). Cold pool has no brick mods.",
             mats: [MATS.tulsCatalyst],
           },
           {
             do: "Omen of Catalysing Exaltation + Omen of Greater Exaltation → one Greater Exalted Orb.",
-            why: "Catalyst bias (5× at 20% quality) applies to the FIRST of the two added mods only — the second is unbiased (player-confirmed; the wiki's 'both' claim is disputed). Budget accordingly.",
+            why: "Count on the catalyst bias for the FIRST of the two added mods only: whether it also covers the second is disputed and untested.",
             mats: [MATS.omenCatalysingExaltation, MATS.omenGreaterExaltation, MATS.greaterExalted],
             onFail: "T1/T2 mana instead of cold (happens a lot) → skip the desecration, sell the ring, next base.",
           },
@@ -171,7 +171,7 @@ export const GUIDES: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Fracturing Orb.",
-            why: "1-in-4 at exactly 4 fracturable mods (the minimum) to lock the +3 forever → unbrickable craft base worth 40+ div bare.",
+            why: "1-in-4 at exactly 4 fracturable mods (the minimum) to lock the +3 forever → a craft base that cannot lose it.",
             mats: [MATS.fracturing],
             warning: "Needs at least 4 fracturable mods. The orb can't be used on an item that already has a fractured mod. No re-rolls.",
             onFail: "Wrong mod fractured → sell as a normal +3, only the orb is lost.",
@@ -194,7 +194,7 @@ export const GUIDES: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Miss = sell the +3 unfractured, most of the base comes back.",
+    brick: "Miss = sell the +3 unfractured.",
   },
 
 
@@ -250,7 +250,7 @@ export const GUIDES: Record<string, CraftGuide> = {
           },
           {
             do: "Keep 1–2 Omens of Abyssal Echoes in reserve — activate ONE only when a good item hits a junk option set.",
-            why: "Echoes rerolls the three offered options once. Worth it late, when the item already carries 35% MS + good mods; a waste on a fresh base. Never blanket every reveal — that triples the attempt cost.",
+            why: "Echoes rerolls the three offered options once. Worth it late, when the item already carries 35% MS + good mods; a waste on a fresh base. Do not arm it on every reveal.",
             mats: [MATS.omenAbyssalEchoes],
           },
           {

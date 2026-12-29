@@ -167,7 +167,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
           {
             // KB §1: Perfect Exalted Orb = min modifier level 50 — the step's odds assume that floor
             do: "Omen of Greater Exaltation + a Perfect Exalted Orb on the last prefix, targeting T1 spell damage / elemental-gain.",
-            why: "At the Perfect Exalt's mod-level-50 floor with mana blocked, the T1 'gain' mod is ~1-in-3 to 1-in-4.",
+            why: "The Perfect Exalt's mod-level-50 floor removes the low tiers, and with mana blocked the maximum-mana prefix cannot roll.",
             mats: [MATS.omenGreaterExaltation, MATS.perfectExalted],
             onFail: "Off-element/bad hit → Annulment (Sinistral/Dextral) to recover, then re-slam.",
             retryFrom: { phase: "Perfect-exalt the finish", step: 1 },
@@ -178,7 +178,7 @@ export const GUIDES_2: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "A missed 'gain' mod still leaves a sellable cast-speed/crit wand — list it cheap. Distinct from the ~100+ div 2-socket high-end version.",
+    brick: "A missed 'gain' mod still leaves a sellable cast-speed/crit wand — list it low. Distinct from the 2-socket high-end version.",
   },
 
   quarterstaff_desecrate_crit: {

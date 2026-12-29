@@ -53,7 +53,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Tul's Catalysts to 20% quality, then Omen of Catalysing Exaltation + Omen of Greater Exaltation + a Greater Exalted Orb.",
-            why: "Catalysing turns the Cold-tag quality into a 5× weight at 20% (KB §4, §8); Greater Exaltation adds two mods, both prefixes because the suffixes are full. The creator aimed at flat or % Cold damage (video 4:10–5:32).",
+            why: "Catalysing turns the Cold-tag quality into a bias toward Cold mods (KB §4, §8); Greater Exaltation adds two mods, both prefixes because the suffixes are full. The creator aimed at flat or % Cold damage (video 4:10–5:32).",
             mats: [MATS.tulsCatalyst, MATS.omenCatalysingExaltation, MATS.omenGreaterExaltation, MATS.greaterExalted],
             unverified: CATALYSING_GREATER,
           },
@@ -203,7 +203,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "A lost 50/50 leaves a 3-good-mod jewel worth about what you paid for the base.",
+    brick: "A lost 50/50 leaves a jewel with three good mods.",
   },
 
   boots_es_ms_spirit_fracture: {
