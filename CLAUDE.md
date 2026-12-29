@@ -15,12 +15,15 @@ Přestavba craft enginu (návrh schválen 2026-12-29, leží mimo repo v `Docume
 Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
 
 - **M0** (větev `fix/craft-prices-and-bases`): špatná čísla v Craftu jsou vypnutá. Recepty jsou jen návody
-  (bez EV, marže a pravděpodobností), dva špatné recepty zmizely z výpisu, scan a alerty `CRAFT_MARGIN`
-  skončily, Planner nahradilo oznámení o přestavbě, Coach nemá `get_craft_margins`.
+  (bez EV a marže; šance zůstaly v textu jen tam, kde mají uvedený zdroj nebo plynou přímo z pravidel), dva
+  špatné recepty zmizely z výpisu, scan a alerty `CRAFT_MARGIN` skončily, Planner nahradilo oznámení
+  o přestavbě, Coach nemá `get_craft_margins` a z knowledge base nenačítá ceny a zisky od tvůrců
+  (řádky „Economics“, „Creator claims“ a sekci „Recipe candidates“).
 - **Další je M1:** nový engine na jednom fyzickém luku včetně forgemarků a skutečných cen. Nejdřív ukázat
   majiteli, teprve potom stavět cokoli dalšího.
 - Otevřené: bude aplikace někdy placená? (kvůli svolení použít tabulku vah).
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
+- Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).
 
 Rozpracované:
 
