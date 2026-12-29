@@ -21,12 +21,20 @@ const RECIPE_KEYS = LISTED_RECIPES.map((r) => r.key) as [string, ...string[]];
 const divAmount = z.number().finite().nonnegative().max(1_000_000);
 const attemptId = z.number().int().positive();
 
-const PostBody = z.object({
-  recipeKey: z.enum(RECIPE_KEYS),
-  baseCostDiv: divAmount,
-  matsCostDiv: divAmount,
-  note: z.string().max(500).nullish(),
-});
+/** The attempt and, when it is already over, its result in one write: a retry cannot log it twice. */
+const PostBody = z
+  .object({
+    recipeKey: z.enum(RECIPE_KEYS),
+    baseCostDiv: divAmount,
+    matsCostDiv: divAmount,
+    note: z.string().max(500).nullish(),
+    outcome: z.enum(["open", "hit", "brick"]).optional(),
+    soldDiv: divAmount.nullish(),
+  })
+  .refine((b) => b.soldDiv == null || (b.outcome != null && b.outcome !== "open"), {
+    message: "a sale price needs a hit or brick result",
+    path: ["soldDiv"],
+  });
 const PatchBody = z.object({
   id: attemptId,
   outcome: z.enum(["hit", "brick"]),
@@ -75,6 +83,9 @@ export async function GET(): Promise<Response> {
     icons: recipeIcons(league),
     computedLeague: league,
     exaltPerDivine: resolveRates(league)?.rates.exaltPerDivine ?? null,
+    // Tabs opened before the deploy read `hitRates[recipeKey]` unguarded and would crash without it.
+    // Kept for one release only; M1 removes it.
+    hitRates: {},
   });
 }
 
@@ -84,8 +95,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const body = await parseBody(req, PostBody);
   if ("error" in body) return body.error;
-  const { recipeKey, baseCostDiv, matsCostDiv, note } = body.data;
-  const id = addCraftAttempt(user.id, { recipeKey, baseCostDiv, matsCostDiv, note: note ?? null });
+  const id = addCraftAttempt(user.id, body.data);
   return NextResponse.json({ id });
 }
 

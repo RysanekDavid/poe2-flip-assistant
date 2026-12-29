@@ -37,6 +37,10 @@ export function loadSavedSession(): Saved | null {
   }
 }
 
+export function clearSavedSession(): void {
+  localStorage.removeItem(LS_KEY);
+}
+
 /** The session's screen, shopping ticks and, for an old saved one, its already-logged attempt. */
 function useCraftSession(r: RecipeView) {
   const restored = useMemo(() => {
@@ -57,7 +61,7 @@ function useCraftSession(r: RecipeView) {
 
   // inline: a finished/abandoned session resets to the shopping list
   const reset = (): void => {
-    localStorage.removeItem(LS_KEY);
+    clearSavedSession();
     setAttemptId(null);
     setBought(new Set());
     setScreen({ kind: "shop" });

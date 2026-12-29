@@ -3,6 +3,8 @@ import { ALL_MATERIALS, type MaterialGroup } from "./craftMaterials";
 import { priceMaterials } from "./craftLegPricing";
 import {
   LISTED_RECIPES,
+  RECIPES,
+  WITHDRAWN_RECIPE_KEYS,
   recipePurpose,
   type CraftDomain,
   type CraftGuide,
@@ -54,6 +56,8 @@ export interface RecipeGuides {
   audit: AuditStatus;
   icons: Record<string, string>;
   hot: HotInfo;
+  /** Recipes no longer listed, so a craft session saved on one can still be named. */
+  withdrawn: Array<{ key: string; label: string }>;
 }
 
 function materialsOf(recipe: CraftRecipe, prices: Map<string, MaterialPrice>): GuideMaterial[] {
@@ -105,5 +109,6 @@ export function craftGuides(league: string): RecipeGuides {
       materials: materialsOf(r, prices),
     };
   });
-  return { recipes, audit, icons: materialIcons(prices), hot: hotInfo(loadCraftDemand()) };
+  const withdrawn = RECIPES.filter((r) => WITHDRAWN_RECIPE_KEYS.has(r.key)).map(({ key, label }) => ({ key, label }));
+  return { recipes, audit, icons: materialIcons(prices), hot: hotInfo(loadCraftDemand()), withdrawn };
 }

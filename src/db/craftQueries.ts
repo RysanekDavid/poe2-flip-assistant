@@ -100,16 +100,24 @@ export interface CraftAttempt {
   closed_at: string | null;
 }
 
-export function addCraftAttempt(
-  userId: number,
-  a: { recipeKey: string; baseCostDiv: number; matsCostDiv: number; note?: string | null },
-): number {
+export interface NewCraftAttempt {
+  recipeKey: string;
+  baseCostDiv: number;
+  matsCostDiv: number;
+  note?: string | null;
+  /** Defaults to open; a finished attempt is written closed, with its sale if it had one. */
+  outcome?: AttemptOutcome;
+  soldDiv?: number | null;
+}
+
+export function addCraftAttempt(userId: number, a: NewCraftAttempt): number {
+  const outcome = a.outcome ?? "open";
   const info = getDb()
     .prepare(
-      `INSERT INTO craft_attempts (user_id, recipe_key, base_cost_div, mats_cost_div, note)
-       VALUES (?, ?, ?, ?, ?)`,
+      `INSERT INTO craft_attempts (user_id, recipe_key, base_cost_div, mats_cost_div, note, outcome, sold_div, closed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'open' THEN NULL ELSE CURRENT_TIMESTAMP END)`,
     )
-    .run(userId, a.recipeKey, a.baseCostDiv, a.matsCostDiv, a.note ?? null);
+    .run(userId, a.recipeKey, a.baseCostDiv, a.matsCostDiv, a.note ?? null, outcome, a.soldDiv ?? null, outcome);
   return Number(info.lastInsertRowid);
 }
 

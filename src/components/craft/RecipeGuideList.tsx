@@ -5,10 +5,11 @@ import { Flame } from "lucide-react";
 import type { CraftDomain } from "../../core/craftRecipes";
 import { useNavMode } from "../shell/NavModeProvider";
 import { Panel } from "../ui/Panel";
-import { loadSavedSession } from "./CraftSessionWizard";
+import { clearSavedSession, loadSavedSession } from "./CraftSessionWizard";
 import { HotClassPicker, useHotClass } from "./HotClassPicker";
 import { RecipeGuideRow } from "./RecipeGuideRow";
 import { useRecipeGuides } from "./RecipeGuidesContext";
+import { WithdrawnSessionNotice } from "./WithdrawnSessionNotice";
 import { DOMAIN_ORDER, DOMAIN_TITLE, recipeSections } from "./recipeOrder";
 
 type TypeFilter = "all" | CraftDomain;
@@ -38,10 +39,16 @@ function FilterChips({ filter, onFilter }: { filter: TypeFilter; onFilter: (f: T
 /** Expanded-card set; a craft session in progress re-expands its card after a refresh/alt-tab. */
 function useOpenCards() {
   const [open, setOpen] = useState<Set<string>>(new Set());
+  const [session, setSession] = useState<ReturnType<typeof loadSavedSession>>(null);
   useEffect(() => {
     const saved = loadSavedSession();
+    setSession(saved);
     if (saved) setOpen((prev) => new Set(prev).add(saved.recipeKey));
   }, []);
+  const dropSession = (): void => {
+    clearSavedSession();
+    setSession(null);
+  };
   const toggle = (key: string): void =>
     setOpen((prev) => {
       const next = new Set(prev);
@@ -49,7 +56,7 @@ function useOpenCards() {
       else next.add(key);
       return next;
     });
-  return { open, toggle };
+  return { open, toggle, session, dropSession };
 }
 
 /** The recipe checks predate the current game data; the operator step lives in the owner's tooltip only. */
@@ -74,6 +81,7 @@ export function RecipeGuideList() {
   const shown = (data?.recipes ?? []).filter(
     (r) => cards.open.has(r.key) || ((filter === "all" || r.domain === filter) && (pickedClass === null || r.hotFor.includes(pickedClass))),
   );
+  const withdrawn = data?.withdrawn.find((r) => r.key === cards.session?.recipeKey);
   return (
     <Panel title="Recipes">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -82,6 +90,7 @@ export function RecipeGuideList() {
       </div>
       {error && <p role="alert" className="mb-3 text-sm text-bad">error: {error}</p>}
       {data && !data.audit.current && <StaleAuditNotice patch={data.audit.gameDataPatch} />}
+      {withdrawn && <WithdrawnSessionNotice label={withdrawn.label} logged={cards.session?.attemptId != null} onDismiss={cards.dropSession} />}
       {recipeSections(shown).map((section) => (
         <section key={section.id} className="mb-4">
           <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-neutral-300">

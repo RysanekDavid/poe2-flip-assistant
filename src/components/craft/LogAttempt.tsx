@@ -35,16 +35,19 @@ async function send(method: "POST" | "PATCH", body: unknown): Promise<{ id?: num
 /** Write the attempt (and its result); rejects with the reason the player has to fix. */
 export async function saveAttempt(entry: AttemptEntry): Promise<void> {
   const soldDiv = amount(entry.sold);
-  let id = entry.attemptId;
-  if (id == null) {
+  const { attemptId, result: outcome } = entry;
+  if (outcome === "open" && soldDiv != null) throw new Error("an open attempt has no sale yet: press hit or brick to record the price, or clear it");
+  if (attemptId == null) {
     const baseCostDiv = amount(entry.base);
     const matsCostDiv = amount(entry.mats);
     if (baseCostDiv == null || matsCostDiv == null) throw new Error("enter what you paid for the base and the materials (0 is allowed)");
-    const created = await send("POST", { recipeKey: entry.recipeKey, baseCostDiv, matsCostDiv });
+    // one request: two would leave a half-saved attempt behind that the retry then logs again
+    const created = await send("POST", { recipeKey: entry.recipeKey, baseCostDiv, matsCostDiv, outcome, soldDiv });
     if (created.id == null) throw new Error("the server returned no attempt id");
-    id = created.id;
+  } else {
+    if (outcome === "open") throw new Error("this attempt is already logged as open");
+    await send("PATCH", { id: attemptId, outcome, soldDiv });
   }
-  if (entry.result !== "open") await send("PATCH", { id, outcome: entry.result, soldDiv });
   window.dispatchEvent(new Event(PNL_CHANGED_EVENT));
 }
 
