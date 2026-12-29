@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { RETIRED_ALERT_TYPES } from "../core/notify/prefs";
 
 /** Alert types only the removed Hunt feature produced (its CRAFT_BASE / RESELL hunt modes). */
 export const RETIRED_HUNT_ALERT_TYPES = ["CRAFT_BASE", "RESELL"] as const;
@@ -49,4 +50,23 @@ export function dropRetiredFarmSpeed(conn: Database.Database): boolean {
   conn.exec("DROP TABLE IF EXISTS farm_user_speed");
   console.warn("[db] removed the retired farm_user_speed table (manual Farm pace input)");
   return true;
+}
+
+/**
+ * Deliveries still waiting for Discord that carry figures of a retired alert type: the alert's
+ * own send, and a digest built before the retirement with a "Top <type>" list of its values. A
+ * digest that only counts the type shows no figure and is still sent. The alerts themselves stay.
+ * The SELECT keeps every later boot read-only.
+ */
+export function dropRetiredDeliveries(conn: Database.Database): number {
+  const types = RETIRED_ALERT_TYPES.map(() => "?").join(", ");
+  const where = `status = 'pending' AND (
+    alert_id IN (SELECT id FROM alerts WHERE type IN (${types}))
+    OR (kind = 'digest' AND EXISTS (
+      SELECT 1 FROM json_each(payload_json, '$.embeds[0].fields') AS f WHERE json_extract(f.value, '$.name') IN (${types}))))`;
+  const args = [...RETIRED_ALERT_TYPES, ...RETIRED_ALERT_TYPES.map((t) => `Top ${t}`)];
+  if (conn.prepare(`SELECT 1 FROM notify_queue WHERE ${where} LIMIT 1`).get(...args) == null) return 0;
+  const dropped = conn.prepare(`DELETE FROM notify_queue WHERE ${where}`).run(...args).changes;
+  console.warn(`[db] dropped ${dropped} unsent Discord deliveries of a retired alert type`);
+  return dropped;
 }

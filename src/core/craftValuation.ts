@@ -129,9 +129,8 @@ export function legGateReasons(name: string, leg: LegReport): string[] {
 }
 
 /**
- * May this report drive a CRAFT_MARGIN alert or a "craft right now" top pick? A report that is
- * shown but fails this gate is still visible in the recipe list — it just can't be broadcast.
- * A kept report (newer scans failing transiently) stops ranking once `freshness` says it's stale.
+ * Is this report sound enough to be ranked? A kept report (newer scans failing transiently) stops
+ * ranking once `freshness` says it's stale.
  */
 export function rankGate(report: RecipeMarginReport, freshness?: ReportFreshness): RankGate {
   const reasons: string[] = [];

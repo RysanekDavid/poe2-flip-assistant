@@ -7,11 +7,11 @@ import type { NotifyType } from "./prefs";
 /**
  * Daily Discord digest: one message per user per 24 h summarising what their feed surfaced —
  * counts per type (including the types routed away from Discord, which is the point: TREND
- * noise becomes one line) and the best three snipes / craft margins / spreads by value.
+ * noise becomes one line) and the best three snipes / spreads by value.
  * Built from the alerts table alone, so it costs one grouped query per user per day.
  */
 export const DIGEST_PERIOD_MS = 24 * 3600_000;
-const TOP_TYPES: readonly NotifyType[] = ["SNIPE", "CRAFT_MARGIN", "SPREAD"];
+const TOP_TYPES: readonly NotifyType[] = ["SNIPE", "SPREAD"];
 const DIGEST_COLOR = 0xa3a3a3;
 
 function fmt(n: number): string {

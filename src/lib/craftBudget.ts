@@ -1,10 +1,9 @@
 import { z } from "zod/v3";
-import { moneyToDiv } from "../core/craftBudgetPick";
 import { budgetFromNetWorth } from "../core/opportunities/budget";
 
 /**
- * The player's craft budget: a number in Divine or Chaos kept in the browser, shared by the recipe
- * list and "My item, what now?". Until one is typed it defaults to the same share of net worth the
+ * The player's craft budget for "My item, what now?": a number in Divine or Chaos kept in the
+ * browser. Until one is typed it defaults to the same share of net worth the
  * Opportunities board spends from. Pure and client-safe.
  */
 
@@ -16,7 +15,6 @@ export const storedBudgetSchema = z.object({
   unit: z.enum(BUDGET_UNITS),
   /** Absent: never set (the net-worth default applies). null: cleared, meaning no budget. */
   amount: z.number().finite().nonnegative().nullable().optional(),
-  onlyAffordable: z.boolean().optional(),
   /** The typed number changed currency without a rate, so it no longer means what was typed. */
   unconverted: z.boolean().optional(),
 });
@@ -40,7 +38,8 @@ export interface ResolvedBudget {
 const usableRate = (chaosPerDivine: number | null): chaosPerDivine is number => chaosPerDivine != null && chaosPerDivine > 0;
 
 export function toDiv(amount: number, unit: BudgetUnit, chaosPerDivine: number | null): number | null {
-  return moneyToDiv({ amount, unit }, { chaosPerDivine, exaltPerDivine: null });
+  if (unit === "div") return amount;
+  return usableRate(chaosPerDivine) ? amount / chaosPerDivine : null;
 }
 
 export function fromDiv(div: number, unit: BudgetUnit, chaosPerDivine: number | null): number | null {

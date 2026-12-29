@@ -4,8 +4,7 @@
  * base price), then score the chosen plan against the entry's benchmark (goldenScore.ts). Planner refusals and timeouts are scoreboard results; any other
  * throw is a bug or a data defect and propagates with the entry id.
  */
-import { cheaperPlan } from "../../components/craft/planner/plannerStartModel";
-import type { PlanRequest, PlanResponse } from "../../lib/tools/craftPlannerContract";
+import type { BandView, PlanRequest, PlanResponse } from "../../lib/tools/craftPlannerContract";
 import type { GoldenBand, GoldenEntry } from "../../core/research/craftMining/goldenSchema";
 import { benchmarkDiv, creatorCost, jaccard, passes, plannerCost, ratioOf, topDriver, type CompareRule, type ScoreEntry } from "../../core/research/craftMining/goldenScore";
 import { planTags } from "../../core/research/craftMining/goldenTags";
@@ -43,6 +42,27 @@ function costOf(outcome: Outcome, baseDiv: GoldenEntry["creator"]["baseDiv"]): G
 }
 
 type Compared = Pick<PlanResponse, "totals" | "start">;
+
+/** Materials + the bases bought at the player's price; null until both are known. */
+function totalWithBase(plan: Pick<PlanResponse, "totals" | "start">, askDiv: number | null): BandView | null {
+  const t = plan.totals.div;
+  if (plan.start.kind !== "bought" || !t || askDiv == null) return null;
+  const b = plan.start.buys;
+  return { point: t.point + b.point * askDiv, low: t.low + b.low * askDiv, high: t.high + b.high * askDiv };
+}
+
+/**
+ * Which of two planned starts is the cheaper one. Both totals counting the base: the lower wins. A
+ * clean total still lacks its base, which can only add to it, so a bought total (base included)
+ * under it is cheaper whatever that base costs; the clean plan never wins on an incomplete total.
+ */
+function cheaperPlan(primary: Pick<PlanResponse, "totals" | "start"> | null, bought: Pick<PlanResponse, "totals" | "start"> | null, askDiv: number | null): "primary" | "bought" | null {
+  const tb = bought ? totalWithBase(bought, askDiv) : null;
+  if (!primary || !tb) return null;
+  const withBase = totalWithBase(primary, askDiv);
+  if (!withBase) return primary.start.kind === "clean" && primary.totals.div && tb.point < primary.totals.div.point ? "bought" : null;
+  return withBase.point < tb.point ? "primary" : tb.point < withBase.point ? "bought" : null;
+}
 
 /**
  * Which of two planned starts a compare entry scores. With the creator's base price: the UI's badge

@@ -52,12 +52,12 @@ export const GUIDES: Record<string, CraftGuide> = {
           {
             do: "Omen of Greater Exaltation + one Greater Exalted Orb (applies twice) — fishing the open prefixes for flat Physical (best) or high flat Fire/Cold/Lightning.",
             // flat-damage advice lives here: it's a PREFIX target (poe2-bow-crafting-0.5.md §2), not a reveal pick
-            why: "Perfect exalts trim one tier for ~3 div more — not worth it under mirror tier.",
+            why: "Perfect exalts only trim one tier — skip them below mirror tier.",
             mats: [MATS.omenGreaterExaltation, MATS.greaterExalted],
           },
           {
             do: "Artificer sockets + Greater Iron Runes.",
-            why: "Flat phys from runes scales your %phys. Runes ~1 ex each.",
+            why: "Flat phys from runes scales your %phys.",
             mats: [MATS.artificers],
             check: "360+ pdps tooltip → list it.",
           },
@@ -68,9 +68,9 @@ export const GUIDES: Record<string, CraftGuide> = {
   },
 
   ring_catalysing_exalt: {
-    goal: "Double-flat ele + rarity/res ring. Comparables sold 10–80 div by roll.",
+    goal: "Double-flat ele + rarity/res ring.",
     shopping:
-      "MAGIC rings, ITEM LEVEL 75+ (Alt tooltip / trade ilvl filter — non-negotiable), T1 flat FIRE or LIGHTNING (never cold — you slam for cold; not phys — dilutes pool). Open suffix ~1 div. Buy 3–5, it's a numbers game.",
+      "MAGIC rings, ITEM LEVEL 75+ (Alt tooltip / trade ilvl filter — non-negotiable), T1 flat FIRE or LIGHTNING (never cold — you slam for cold; not phys — dilutes pool). Prefer an open suffix. Buy 3–5, it's a numbers game.",
     marketCheck: "Weighted-sum filter on finished rings (flat total + rarity), cheapest ask = your sale price minus a div or two.",
     phases: [
       {
@@ -94,12 +94,12 @@ export const GUIDES: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Tul's Catalysts to 20% quality.",
-            why: "Via Omen of Catalysing Exaltation, 20% quality = 5× weight for cold-tag mods on the slam (40% = 7.5×). Cold pool has no brick mods; Tul's are ~6× cheaper than Reaver.",
+            why: "Omen of Catalysing Exaltation turns the quality into a bias toward cold-tag mods on the slam; more quality, more bias (its size has not been measured). Cold pool has no brick mods.",
             mats: [MATS.tulsCatalyst],
           },
           {
             do: "Omen of Catalysing Exaltation + Omen of Greater Exaltation → one Greater Exalted Orb.",
-            why: "Catalyst bias (5× at 20% quality) applies to the FIRST of the two added mods only — the second is unbiased (player-confirmed; the wiki's 'both' claim is disputed). Budget accordingly.",
+            why: "Count on the catalyst bias for the FIRST of the two added mods only: whether it also covers the second is disputed and untested.",
             mats: [MATS.omenCatalysingExaltation, MATS.omenGreaterExaltation, MATS.greaterExalted],
             onFail: "T1/T2 mana instead of cold (happens a lot) → skip the desecration, sell the ring, next base.",
           },
@@ -131,13 +131,13 @@ export const GUIDES: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "~2 in 3 miss is priced in. Mana-slammed rings still sell 2–4 div — list them, don't vendor.",
+    brick: "Most slams miss. A mana-slammed ring still has buyers — list it, don't vendor.",
   },
 
   amulet_fracture_plus3: {
-    goal: "FRACTURED +3 skills amulet = permanent craft base, ~40–60 div on hit.",
+    goal: "FRACTURED +3 skills amulet = permanent craft base.",
     shopping:
-      "MAGIC amulet ITEM LEVEL 75+ that already rolled the +levels mod (the essence step needs it magic). Stellar/gold base sells best; open prefix worth ~1 div extra. Low ilvl guts the pool for Perfect currency (Perfect Aug floor = mod level 70, Perfect Exalt = 50).",
+      "MAGIC amulet ITEM LEVEL 75+ that already rolled the +levels mod (the essence step needs it magic). Stellar/gold base sells best; an open prefix is a plus. Low ilvl guts the pool for Perfect currency (Perfect Aug floor = mod level 70, Perfect Exalt = 50).",
     marketCheck: "Check fractured +3 asks NOW. Under ~30 div → fracture EV collapses (1-in-4 hit must cover orb + base ×4).",
     phases: [
       {
@@ -171,15 +171,15 @@ export const GUIDES: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Fracturing Orb.",
-            why: "1-in-4 at exactly 4 fracturable mods (the minimum) to lock the +3 forever → unbrickable craft base worth 40+ div bare.",
+            why: "1-in-4 at exactly 4 fracturable mods (the minimum) to lock the +3 forever → a craft base that cannot lose it.",
             mats: [MATS.fracturing],
-            warning: "Needs at least 4 fracturable mods. One fracture per item, ever. No re-rolls.",
+            warning: "Needs at least 4 fracturable mods. The orb can't be used on an item that already has a fractured mod. No re-rolls.",
             onFail: "Wrong mod fractured → sell as a normal +3, only the orb is lost.",
           },
         ],
       },
       {
-        title: "Finish (paid from profit)",
+        title: "Finish (only after the fracture lands)",
         steps: [
           {
             do: "Fire/Lightning catalysts + Catalysing & Greater Exaltation omens + Perfect Exalted Orb.",
@@ -194,7 +194,7 @@ export const GUIDES: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "Miss = sell the +3 unfractured, most of the base comes back.",
+    brick: "Miss = sell the +3 unfractured.",
   },
 
 
@@ -250,7 +250,7 @@ export const GUIDES: Record<string, CraftGuide> = {
           },
           {
             do: "Keep 1–2 Omens of Abyssal Echoes in reserve — activate ONE only when a good item hits a junk option set.",
-            why: "Echoes rerolls the three offered options once (~0.25 div). Worth it late, when the item already carries 35% MS + good mods; a waste on a fresh 1-ex base. Never blanket every reveal — that triples the attempt cost.",
+            why: "Echoes rerolls the three offered options once. Worth it late, when the item already carries 35% MS + good mods; a waste on a fresh base. Do not arm it on every reveal.",
             mats: [MATS.omenAbyssalEchoes],
           },
           {
@@ -259,14 +259,14 @@ export const GUIDES: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "~1 in 3 hits 35% MS. Misses with 30% + res still sell 1–2 div. Same slot machine works on gloves/helmets/bodies.",
+    brick: "35% MS is not a given. A miss with 30% + res is still usable. Same slot machine works on gloves/helmets/bodies.",
   },
 
   // Attack-build variant of the boots slot machine — same process, EV base + EV prefix targets.
   boots_putrefaction_ev: {
     goal: "35% Movement Speed + evasion/res boots for attack builds (Deadeye/Amazon meta). 30% MS is the floor.",
     shopping:
-      "Cheap RARE boots ilvl 82+ on an EVASION or EV-hybrid base — desecrated prefixes follow the base's defence type. Not corrupted (trade filters that), not desecrated (eyeball). Existing mods are irrelevant — they all get wiped.",
+      "Cheap RARE boots ilvl 82+ on an EVASION or Evasion-hybrid base — desecrated prefixes follow the base's defence type. Not corrupted (trade filters that), not desecrated (eyeball). Existing mods are irrelevant — they all get wiped.",
     marketCheck: "~0.6 div all-in per try. Attack meta is the bigger ladder share — confirm this week's asks for 35% MS evasion boots first.",
     phases: [
       {
@@ -315,7 +315,7 @@ export const GUIDES: Record<string, CraftGuide> = {
           },
           {
             do: "Keep 1–2 Omens of Abyssal Echoes in reserve — activate ONE only when a good item hits a junk option set.",
-            why: "Echoes rerolls the three offered options once (~0.25 div). Worth it late on an already-good item; a waste on a fresh 1-ex base.",
+            why: "Echoes rerolls the three offered options once. Worth it late on an already-good item; a waste on a fresh base.",
             mats: [MATS.omenAbyssalEchoes],
           },
           {
@@ -324,6 +324,6 @@ export const GUIDES: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "~1 in 3 hits 35% MS. Misses with 30% + res still sell 1–2 div to leveling attack builds.",
+    brick: "35% MS is not a given. A miss with 30% + res still suits leveling attack builds.",
   },
 };

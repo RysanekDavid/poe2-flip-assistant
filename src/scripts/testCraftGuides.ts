@@ -178,7 +178,7 @@ const recipe = (key: string): CraftRecipe => {
   ok("the putrefaction gloves' Decay-pool claim is flagged", /Decay/.test(gloves.find((s) => uses(s, MATS.omenPutrefaction.id))?.unverified ?? ""));
   ok("the gloves' 2-socket claim is flagged against the KB cap", /1 socket/.test(gloves.find((s) => uses(s, MATS.artificers.id))?.unverified ?? ""));
   const bossSteps = ["belt_life_res_desecrated_hybrid", "ring_prismatic_catalyst_attack"].map((k) => allSteps(recipe(k)).find((s) => uses(s, MATS.omenTheSovereign.id)));
-  ok("the boss-omen hybrid reveals are flagged (K6 / all-boss options)", bossSteps.every((s) => /3\/4/.test(s?.unverified ?? "")));
+  ok("the boss-omen hybrid reveals are flagged (K6 / all-boss options)", bossSteps.every((s) => /all three reveal options come from the chosen boss/.test(s?.unverified ?? "") && !/\d\/\d/.test(s?.unverified ?? "")));
   const fireSlam = allSteps(recipe("ring_prismatic_catalyst_attack")).find((s) => uses(s, MATS.xophsCatalyst.id));
   ok("an omen-less catalyst slam is flagged against KB §8", /KB §8/.test(fireSlam?.unverified ?? "") && !uses(fireSlam!, MATS.omenCatalysingExaltation.id));
   // entity catalog: Scraps improve "an armour", Whetstones "a martial weapon"

@@ -1,5 +1,5 @@
 /* Craft valuation rework (temp DB via runWithTestEnv): floor-and-percentile leg pricing, the
- * confidence gate behind alerts + top picks, prefill refusal, and the
+ * confidence gate, and the
  * P&L rule that an unsold hit is pending — not a loss. No network. */
 import "../config/env";
 import {
@@ -18,10 +18,8 @@ import {
   confidenceOf,
 } from "../core/craftValuation";
 import { referenceValue } from "../core/priceBook";
-import { shouldAlert, keepPreviousReport, pickStalest } from "../core/craftMargin";
 import { listingDiv } from "../core/craftLegPricing";
 import { RECIPES } from "../core/craftRecipes";
-import { prefillCosts } from "../core/craftPrefill";
 import { parseStoredReport } from "../core/craftReports";
 import { addCraftAttempt, closeCraftAttempt, craftPnlByRecipe } from "../db/craftQueries";
 import { getDb } from "../db/database";
@@ -116,15 +114,11 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
   ok("unknown currency → NaN (dropped, never 0)", Number.isNaN(listingDiv(1, "mirror-shard", rates, ccy)));
 }
 
-// --- confidence gate: alerts + top picks ---
+// --- confidence gate ---
 {
   ok("healthy report passes the gate", rankGate(report()).ok, rankGate(report()).reasons.join("; "));
-  ok("healthy high-EV report alerts", shouldAlert(report()));
-  const oldPrice = { id: "m", label: "m", qty: 1, unitDiv: 1, totalDiv: 1, source: "ninja" as const, ageMin: 25 * 60 };
-  ok("day-old material prices: NO alert", !shouldAlert(report({ materials: [oldPrice] })));
   const whale = report({ result: leg({ priceDiv: 500, samples: 3, total: 5 }), evDiv: 83, marginPct: 502 });
   ok("3-of-5 whale cluster: gate fails", !rankGate(whale).ok, rankGate(whale).reasons.join("; "));
-  ok("3-of-5 whale cluster: NO alert", !shouldAlert(whale));
   const baity = report({ result: leg({ samples: 6, outliersDropped: 9 }) });
   ok("more bait dropped than kept → suppressed", !rankGate(baity).ok);
   ok("legacy (pre-floor) report never ranks", !rankGate(report({ valuation: "legacy-cheapest" })).ok);
@@ -143,7 +137,6 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
     returnFlagged: true,
   });
   ok("flagged cheap-base report still ranks (flag is not a gate)", rankGate(armourReport).ok, rankGate(armourReport).reasons.join("; "));
-  ok("flagged cheap-base report still alerts", shouldAlert(armourReport));
 
   // boundary: a 5-of-8 whale cluster (asks 200–800 Div) clears the base gate but is flagged →
   // needs ≥20 result listings, so it must neither rank nor alert
@@ -157,7 +150,6 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
   });
   ok("5-of-8 whale cluster is flagged", whaleEv.returnFlagged, String(whaleEv.evDiv));
   ok(`flagged 5-of-8 whale: not a top pick (needs ≥${GATE_FLAGGED_MIN_RESULT_TOTAL} result listings)`, !rankGate(whale5of8).ok, rankGate(whale5of8).reasons.join("; "));
-  ok("flagged 5-of-8 whale: no alert", !shouldAlert(whale5of8));
 
   // a kept report stops ranking once its last good scan is stale
   ok("fresh report ranks", rankGate(report(), { ageMs: 3_600_000, maxAgeMs: 7 * 3_600_000 }).ok);
@@ -182,55 +174,6 @@ function report(over: Partial<RecipeMarginReport> = {}): RecipeMarginReport {
     parsed?.nearMiss === null && parsed.result?.method === "floor-percentile" && parsed.result.band === null &&
       parsed.result.relaxed === false && parsed.result.unrated === 0,
   );
-}
-
-// --- prefill refusal ---
-{
-  const mats = { totalDiv: 1.5, missing: [] as string[], unknownCount: [] };
-  const good = prefillCosts(report(), {}, mats);
-  ok("prefill from a floor-validated base", good.ok && near(good.baseCostDiv, 2) && near(good.matsCostDiv, 1.5));
-  const failedBase = prefillCosts(report({ status: "leg-failed", base: null }), {}, mats);
-  ok("base leg failed the floor → prefill refused, asks for baseCostDiv", !failedBase.ok && failedBase.needs.includes("baseCostDiv"));
-  const legacy = prefillCosts(report({ valuation: "legacy-cheapest" }), {}, mats);
-  ok("legacy junk-floor base → prefill refused", !legacy.ok);
-  const p30 = prefillCosts(report({ valuation: "floor-percentile" }), {}, mats);
-  ok("floor-percentile base still prefills (only the result method changed)", p30.ok && near(p30.baseCostDiv, 2));
-  const manual = prefillCosts(null, { baseCostDiv: 3 }, mats);
-  ok("manual base price accepted without any report", manual.ok && near(manual.baseCostDiv, 3));
-  const missingMats = prefillCosts(report(), {}, { totalDiv: 0.2, missing: ["omen-of-light"], unknownCount: [] });
-  ok("unpriced material → refused, asks for matsCostDiv", !missingMats.ok && missingMats.needs.includes("matsCostDiv"));
-}
-
-// --- round-robin: a recipe that keeps failing transiently must not starve the others ---
-{
-  const keys = ["a", "b", "c"];
-  const rows = [
-    { recipe_key: "a", scanned_at: "2026-09-01 00:00:00", last_error_at: null as string | null },
-    { recipe_key: "b", scanned_at: "2026-09-01 00:10:00", last_error_at: null as string | null },
-    { recipe_key: "c", scanned_at: "2026-09-01 00:20:00", last_error_at: null as string | null },
-  ];
-  ok("never-scanned recipe goes first", pickStalest([...keys, "d"], rows) === "d");
-  const picked: string[] = [];
-  for (let tick = 0; tick < 6; tick++) {
-    const key = pickStalest(keys, rows)!;
-    picked.push(key);
-    const row = rows.find((r) => r.recipe_key === key)!;
-    const now = `2026-09-02 00:${String(tick).padStart(2, "0")}:00`;
-    // "a" has a PERSISTENT transient error: its scanned_at never moves, only last_error_at does
-    if (key === "a") row.last_error_at = now;
-    else row.scanned_at = now;
-  }
-  ok("persistent-error recipe does not starve the round-robin", picked.join("") === "abcabc", picked.join(""));
-}
-
-// --- transient scan failures never overwrite a good report ---
-{
-  const good = report();
-  const failed = report({ status: "leg-failed", base: null, result: null, error: "trade2 rate-limited (429)" });
-  ok("transient failure keeps the previous good report", keepPreviousReport(good, { report: failed, transient: true }));
-  ok("floor failure (a market verdict) replaces it", !keepPreviousReport(good, { report: failed, transient: false }));
-  ok("transient failure with no good report is stored", !keepPreviousReport(null, { report: failed, transient: true }));
-  ok("transient failure over a failed report is stored", !keepPreviousReport(failed, { report: failed, transient: true }));
 }
 
 // --- P&L: an unsold hit is pending, not a loss ---

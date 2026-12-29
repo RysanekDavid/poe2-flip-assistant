@@ -140,7 +140,7 @@ const CHAOS: MoveRule[] = tiers(
 
 function fractureCheck(s: ItemState): Verdict {
   if (!isRare(s)) return null;
-  if (s.slots.fractured > 0) return { block: `already fractured — one fracture per item, ever (${S2})` };
+  if (s.slots.fractured > 0) return { block: `already has a fractured mod — a Fracturing Orb can't be used on it, though a reforge can leave several (${S2})` };
   const fracturable = s.affixes.length - s.slots.desecrated;
   if (fracturable < 4) {
     const why = s.unmatched.length > 0 ? " readable (an unreadable line might be the 4th)" : "";
@@ -212,7 +212,7 @@ const SINGLES: MoveRule[] = [
     materials: ["fracturing"],
     requires: "rare, at least 4 fracturable mods (desecrated ones don't count), none fractured yet",
     effect: "permanently locks one random existing mod; its values become Divine-proof",
-    warnings: ["one fracture per item, ever"],
+    warnings: ["the orb can't be used on an item that already has a fractured mod"],
     source: S2,
     verified: true,
     check: fractureCheck,

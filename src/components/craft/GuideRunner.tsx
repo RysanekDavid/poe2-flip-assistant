@@ -10,16 +10,15 @@ import type { StepItemsFn } from "./recipeStates";
 import { StepScreen, type Screen } from "./SessionStep";
 
 /**
- * The guide runner shared by recipe sessions and generated plans: a phase stepper, one big step at
- * a time with done / failed / retry branching, and slots for the caller's shopping and result
- * screens. The caller owns the screen state (and where it is stored), so a recipe session that
- * logs attempts and a plan session that logs nothing reuse the same runner.
+ * The guide runner of a recipe session: a phase stepper, one big step at a time with done /
+ * failed / retry branching, and slots for the caller's shopping and result screens. The caller
+ * owns the screen state (and where it is stored).
  */
 
 const PILL = "rounded-full px-2 py-0.5 text-xs";
 
 /** Phase stepper — shopping first, guide phases with ✓ once passed, result last. */
-function SessionStepper({ guide, screen, curPhase, onReset }: { guide: CraftGuide; screen: Screen; curPhase: string | null; onReset: (() => void) | null }) {
+function SessionStepper({ guide, screen, curPhase, onReset }: { guide: Pick<CraftGuide, "phases">; screen: Screen; curPhase: string | null; onReset: (() => void) | null }) {
   const curIdx = screen.kind === "outcome" ? guide.phases.length : curPhase ? guide.phases.findIndex((p) => p.title === curPhase) : -1;
   return (
     <div className="flex flex-wrap items-center gap-1 rounded-t-md border-b border-neutral-800/70 bg-neutral-950/40 px-3 py-2">
@@ -55,7 +54,7 @@ function SessionStepper({ guide, screen, curPhase, onReset }: { guide: CraftGuid
 /** Broken retryFrom refs already stop the server at RECIPES import and the planner at generation
  *  (testCraftRetry / assertGuideRetryRefs), so one can't reach a guide served here; if it somehow
  *  does, log it and keep the craft usable without the button rather than crash mid-craft. */
-function retryTargetFor(guide: CraftGuide, idx: number): RetryTarget | null {
+function retryTargetFor(guide: Pick<CraftGuide, "phases">, idx: number): RetryTarget | null {
   const resolved = resolveRetry(guide, idx);
   if (!resolved) return null;
   if (resolved.ok) return resolved.target;
@@ -64,7 +63,7 @@ function retryTargetFor(guide: CraftGuide, idx: number): RetryTarget | null {
 }
 
 export interface GuideRunnerProps {
-  guide: CraftGuide;
+  guide: Pick<CraftGuide, "phases">;
   screen: Screen;
   go: (s: Screen) => void;
   matInfo: MatInfoFn;

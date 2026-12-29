@@ -11,8 +11,6 @@ export const SUBSYSTEM_NAMES = [
   "cx-start-backfill",
   "prune",
   "autosnipe",
-  "craft-margin",
-  "craft-sweep",
   "balance",
   "unique-values",
   "lineage-values",
@@ -41,7 +39,7 @@ export interface SubsystemSpec {
 /** The slice of config the registry reads — injectable so tests can flip loops on and off. */
 export type SubsystemConfig = Pick<
   typeof config,
-  "pollIntervalMin" | "autoSnipe" | "craftMargin" | "balanceIntervalMin" | "patchNotes" | "patchMirror" | "gameData" | "snipeOutcomes" | "leagueStart" | "uniqueTradeValues"
+  "pollIntervalMin" | "autoSnipe" | "balanceIntervalMin" | "patchNotes" | "patchMirror" | "gameData" | "snipeOutcomes" | "leagueStart" | "uniqueTradeValues"
 >;
 
 /** Mirrors the league watcher's fixed 6h check; kept here so the registry has no poller import. */
@@ -67,10 +65,8 @@ export function subsystemSpecs(cfg: SubsystemConfig = config): Record<SubsystemN
     "cx-history": { label: "Exchange history", hint: "Backfill missing hours of GGG exchange history for Top Flips.", perLeague: false, expectedSec: cycle, enabled: true },
     "cx-price-shadow": { label: "Exchange price shadow", hint: "Shadow mode: prices each stored exchange-history hour in Divine from GGG's digest (the Divine/Exalted/Chaos leg with the most units filled, else the last traded hour carried ≤7 days) for comparison with poe.ninja — npm run cx:shadow-report or /api/system/cx-shadow. Nothing user-facing reads it yet. Red = a DB or entity-catalog error.", perLeague: false, expectedSec: cycle, enabled: true },
     "cx-start-backfill": { label: "League-start curves", hint: `Dates each challenge league's start from GGG's exchange archive and folds its first ${cfg.leagueStart.days + 14} days (the ${cfg.leagueStart.days}-day window + a full 14-day follow-up; 6 sampled hours/day, ≤12 digests per cycle); the live league records as its days complete. A league that cannot be dated is reported once, then the row turns green again.`, perLeague: false, expectedSec: cycle, enabled: cfg.leagueStart.backfillEnabled },
-    prune: { label: "Retention prune", hint: "Age out old snapshots, observations, craft EV history and exchange hours.", perLeague: false, expectedSec: cycle, enabled: true },
+    prune: { label: "Retention prune", hint: "Age out old snapshots, observations, old craft history and exchange hours.", perLeague: false, expectedSec: cycle, enabled: true },
     autosnipe: { label: "Auto-snipe", hint: "Autonomous rare-snipe scan under the owner's POESESSID.", perLeague: false, expectedSec: cfg.autoSnipe.intervalMin * 60, enabled: cfg.autoSnipe.enabled },
-    "craft-margin": { label: "Craft margin tick", hint: "Refresh the stalest craft recipe's EV from trade2.", perLeague: false, expectedSec: cfg.craftMargin.intervalMin * 60, enabled: cfg.craftMargin.enabled },
-    "craft-sweep": { label: "Craft refresh-all", hint: "Owner-requested sweep of every recipe (on demand).", perLeague: false, expectedSec: null, enabled: cfg.craftMargin.enabled },
     balance: { label: "Balance auto-read", hint: "Per-user net-worth snapshot from public stash listings.", perLeague: false, expectedSec: balance, enabled: balance != null },
     "unique-values": { label: "Unique prices", hint: "poe2scout unique-price cache (item_values), refreshed at most every 6h per polled league — values showcase gear and Farm boss uniques.", perLeague: true, expectedSec: SCOUT_VALUES_INTERVAL_SEC, enabled: true },
     "lineage-values": { label: "Lineage gem prices", hint: "poe2scout lineage-support-gem prices (item_values), refreshed at most every 6h per polled league on their own age — Farm boss lineage drops.", perLeague: true, expectedSec: SCOUT_VALUES_INTERVAL_SEC, enabled: true },
@@ -125,7 +121,7 @@ function emptyRow(name: string, league: string): HeartbeatRow {
 
 /**
  * Stored rows plus a synthetic "never" row for every enabled SCHEDULED loop that has not reported
- * yet. On-demand loops (expectedSec null, e.g. craft refresh-all) not having run is normal, so
+ * yet. On-demand loops (expectedSec null, e.g. reprice checks) not having run is normal, so
  * they only appear once they have a real row.
  */
 function withMissingRows(
@@ -148,6 +144,9 @@ function withMissingRows(
 
 const ORDER = new Map<string, number>(SUBSYSTEM_NAMES.map((n, i) => [n, i]));
 
+/** Loops removed on purpose: their last heartbeat stays in the database and must not read as broken. */
+const RETIRED_SUBSYSTEMS: ReadonlySet<string> = new Set(["craft-margin", "craft-sweep"]);
+
 /** The panel's rows: registry order, then league; unknown names last. */
 export function buildHeartbeatViews(
   rows: readonly HeartbeatRow[],
@@ -155,7 +154,7 @@ export function buildHeartbeatViews(
   polledLeagues: readonly string[],
   nowMs: number,
 ): HeartbeatView[] {
-  return withMissingRows(rows, specs, polledLeagues)
+  return withMissingRows(rows.filter((r) => !RETIRED_SUBSYSTEMS.has(r.name)), specs, polledLeagues)
     .map((row): HeartbeatView => {
       const spec = isSubsystem(row.name) ? specs[row.name] : null;
       return {

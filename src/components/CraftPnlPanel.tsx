@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { NotebookPen, Trash2 } from "lucide-react";
-import { priceLabel, evLabel, MatIcon } from "./craft/craftView";
-import { CALIBRATION_K } from "../core/craftProvenance/calibration";
+import { priceLabel, signedLabel, MatIcon } from "./craft/craftView";
 
 /** Other components dispatch this after logging an attempt so the panel refreshes instantly. */
 export const PNL_CHANGED_EVENT = "craft-pnl-changed";
@@ -35,8 +34,6 @@ interface Resp {
   attempts: Attempt[];
   byRecipe: RecipePnl[];
   labels: Record<string, string>;
-  // model = curated; measured pools every user's closed attempts; effective is what the EV uses
-  hitRates: Record<string, { model: number; measured: number | null; n: number; effective: number }>;
   icons: Record<string, string>;
   computedLeague: string;
   exaltPerDivine: number | null;
@@ -86,27 +83,10 @@ function CloseControls({ onClose }: { onClose: (outcome: "hit" | "brick", soldDi
   );
 }
 
-const pctOf = (x: number): string => `${(x * 100).toFixed(0)}%`;
-
-/** Curated model vs the pooled all-players rate, and the blend the EV uses. */
-function HitRateCompare({ rates }: { rates: Resp["hitRates"][string] }) {
-  const measured = rates.measured === null ? "not pooled yet" : `pooled ${pctOf(rates.measured)} n=${rates.n}`;
-  return (
-    <span
-      className="text-neutral-500"
-      title={`Pooled = closed attempts of 2+ players since the verified patch, no player over half, zero-cost attempts skipped. The EV uses (hits + ${CALIBRATION_K}·model) ÷ (n + ${CALIBRATION_K}).`}
-    >
-      {" "}
-      (model {pctOf(rates.model)} · {measured} · EV uses {pctOf(rates.effective)})
-    </span>
-  );
-}
-
-/** Per-recipe reality check: real hit rate vs model and measured, realized net, pending attempts. */
+/** Your own results per recipe: hits, realized net, pending attempts. */
 function RecipeSummary({ r, data }: { r: RecipePnl; data: Resp }) {
   const net = r.sold_div - r.spent_div;
   const realHit = r.closed > 0 ? (r.hits / r.closed) * 100 : null;
-  const rates = data.hitRates[r.recipe_key];
   const ex = data.exaltPerDivine;
   return (
     <div className="rounded-md border border-neutral-800 bg-neutral-950/40 px-2.5 py-1.5 text-xs">
@@ -116,8 +96,8 @@ function RecipeSummary({ r, data }: { r: RecipePnl; data: Resp }) {
       </div>
       <div className="text-neutral-500">
         {r.attempts} attempts · your hit {realHit != null ? `${realHit.toFixed(0)}%` : "—"}
-        {rates && <HitRateCompare rates={rates} />} · realized{" "}
-        <span className={net >= 0 ? "text-emerald-400" : "text-bad"}>{evLabel(net, ex)}</span>
+{" "}· realized{" "}
+        <span className={net >= 0 ? "text-emerald-400" : "text-bad"}>{signedLabel(net, ex)}</span>
         {r.pending > 0 && (
           <span className="text-sky-400" title="open attempts and hits you kept / haven't sold — not counted as profit or loss yet">
             {" "}· {r.pending} kept/pending ({priceLabel(r.pending_cost_div, ex)} in)
@@ -161,7 +141,7 @@ function AttemptRow({ a, data, onClose, onRemove }: { a: Attempt; data: Resp; on
       </td>
       <td className="px-2 py-1.5 text-right tabular-nums">{a.sold_div != null ? priceLabel(a.sold_div, ex) : "—"}</td>
       <td className={`px-2 py-1.5 text-right font-medium tabular-nums ${net == null ? "text-neutral-500" : net >= 0 ? "text-emerald-400" : "text-bad"}`}>
-        {net == null ? "pending" : evLabel(net, ex)}
+        {net == null ? "pending" : signedLabel(net, ex)}
       </td>
       <td className="px-2 py-1.5 text-right text-xs text-neutral-500">{ageOf(a.created_at)}</td>
       <td className="px-2 py-1.5 text-right">
@@ -201,10 +181,7 @@ function usePnl() {
 
 const HEADERS = ["recipe", "cost", "outcome", "sold", "net", "when"] as const;
 
-/**
- * Craft P&L — the user's logged attempts per recipe. Real hit rate and realized net close the loop
- * on the model's EV estimates: when they diverge, the recipe's hitRate/qty data needs tuning.
- */
+/** The attempts you logged, per recipe: your hits, your costs, your sales. */
 export function CraftPnlPanel() {
   const { data, err, act } = usePnl();
   const attempts = data?.attempts ?? [];
@@ -213,7 +190,7 @@ export function CraftPnlPanel() {
       <div className="mb-1 flex flex-wrap items-center gap-2">
         <NotebookPen className="h-4 w-4 text-neutral-500" />
         <h2 className="text-base font-semibold text-neutral-100">Craft P&L — your attempts</h2>
-        <span className="text-xs text-neutral-500">· craft sessions log here automatically · unsold hits stay pending</span>
+        <span className="text-xs text-neutral-500">· log attempts from a recipe card · unsold hits stay pending</span>
       </div>
       {err && <p className="mb-2 text-sm text-bad">⚠ {err}</p>}
       {data && data.byRecipe.length > 0 && (

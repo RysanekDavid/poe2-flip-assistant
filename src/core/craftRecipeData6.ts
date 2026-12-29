@@ -211,7 +211,7 @@ export const RECIPES_6: CraftRecipe[] = [
     domain: "armour",
     label: "Body Armour · budget Evasion/ES + Body essence",
     base: {
-      label: "Magic Evasion/ES chest · 92%+ EV/ES (ilvl 70+)",
+      label: "Magic Evasion/ES chest · 92%+ Evasion/ES (ilvl 70+)",
       minAskEx: CHEAP_BASE_FLOOR_EX, // the compilation prices the base at ~1 ex
       category: "armour.chest",
       rarity: "magic",

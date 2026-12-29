@@ -8,32 +8,33 @@ import {
   listCraftAttempts,
   craftPnlByRecipe,
   getCraftMargins,
-  getMaterialPrices,
 } from "../../../../db/craftQueries";
-import { RECIPES } from "../../../../core/craftRecipes";
-import { parseStoredReport, actionableReport } from "../../../../core/craftReports";
-import { priceMaterials } from "../../../../core/craftLegPricing";
-import { prefillCosts } from "../../../../core/craftPrefill";
+import { LISTED_RECIPES, RECIPES } from "../../../../core/craftRecipes";
+import { parseStoredReport } from "../../../../core/craftReports";
 import { getDefaultLeague } from "../../../../core/leagueState";
 import { resolveRates } from "../../../../core/rates";
-import { provenanceFor } from "../../../../core/craftProvenanceData";
-import { effectiveHitRate } from "../../../../core/craftProvenance/calibration";
-import { calibrationStats } from "../../../../core/craftProvenance/samples";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const RECIPE_KEYS = RECIPES.map((r) => r.key) as [string, ...string[]];
+const RECIPE_KEYS = LISTED_RECIPES.map((r) => r.key) as [string, ...string[]];
 const divAmount = z.number().finite().nonnegative().max(1_000_000);
 const attemptId = z.number().int().positive();
 
-const PostBody = z.object({
-  recipeKey: z.enum(RECIPE_KEYS),
-  prefill: z.boolean().optional(),
-  baseCostDiv: divAmount.optional(),
-  matsCostDiv: divAmount.optional(),
-  note: z.string().max(500).nullish(),
-});
+/** The attempt and, when it is already over, its result in one write: a retry cannot log it twice. */
+const PostBody = z
+  .object({
+    recipeKey: z.enum(RECIPE_KEYS),
+    baseCostDiv: divAmount,
+    matsCostDiv: divAmount,
+    note: z.string().max(500).nullish(),
+    outcome: z.enum(["open", "hit", "brick"]).optional(),
+    soldDiv: divAmount.nullish(),
+  })
+  .refine((b) => b.soldDiv == null || (b.outcome != null && b.outcome !== "open"), {
+    message: "a sale price needs a hit or brick result",
+    path: ["soldDiv"],
+  });
 const PatchBody = z.object({
   id: attemptId,
   outcome: z.enum(["hit", "brick"]),
@@ -57,7 +58,7 @@ async function parseBody<T>(req: Request, schema: z.ZodType<T>): Promise<{ data:
   return { data: parsed.data };
 }
 
-/** Recipe hero art (the crafted item) from the stored margin reports, for the attempt rows. */
+/** Recipe hero art (the crafted item) from the stored scan reports, for the attempt rows. */
 function recipeIcons(league: string): Record<string, string> {
   const icons: Record<string, string> = {};
   for (const row of getCraftMargins(league)) {
@@ -68,60 +69,34 @@ function recipeIcons(league: string): Record<string, string> {
   return icons;
 }
 
-/** Curated vs measured hit rate per recipe; the measured sample pools every user's closed attempts. */
-function hitRates(): Record<string, { model: number; measured: number | null; n: number; effective: number }> {
-  const stats = calibrationStats(RECIPES);
-  return Object.fromEntries(
-    RECIPES.map((r) => {
-      const { model, measured, n, effective } = effectiveHitRate(r, provenanceFor(r.key), stats.get(r.key));
-      return [r.key, { model, measured, n, effective }];
-    }),
-  );
-}
-
-/** GET /api/craft/attempts → the caller's attempt log + per-recipe P&L aggregates. */
+/** GET /api/craft/attempts → the caller's attempt log + per-recipe P&L aggregates. Labels cover every
+ *  recipe ever defined, so attempts on a withdrawn one stay readable. */
 export async function GET(): Promise<Response> {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  // Margin reports exist for the app default league only (one shared POESESSID scans them).
+  // Stored art and rates are those of the app default league.
   const league = getDefaultLeague();
   return NextResponse.json({
     attempts: listCraftAttempts(user.id),
     byRecipe: craftPnlByRecipe(user.id),
     labels: Object.fromEntries(RECIPES.map((r) => [r.key, r.label])),
-    hitRates: hitRates(),
     icons: recipeIcons(league),
     computedLeague: league,
     exaltPerDivine: resolveRates(league)?.rates.exaltPerDivine ?? null,
+    // Tabs opened before the deploy read `hitRates[recipeKey]` unguarded and would crash without it.
+    // Kept for one release only; M1 removes it.
+    hitRates: {},
   });
 }
 
-/**
- * POST /api/craft/attempts → log a new attempt. Explicit baseCostDiv/matsCostDiv win. With
- * `prefill: true` the base comes ONLY from a base leg that cleared the ask floor and the materials
- * from today's snapshot prices; when either is unknown the request is refused (409 + `needs`) so
- * the UI asks the user instead of recording a junk-floor cost.
- */
+/** POST /api/craft/attempts → log a new attempt at the costs the player paid. Nothing is prefilled. */
 export async function POST(req: Request): Promise<Response> {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const body = await parseBody(req, PostBody);
   if ("error" in body) return body.error;
-  const b = body.data;
-  if (!b.prefill && (b.baseCostDiv == null || b.matsCostDiv == null)) {
-    return NextResponse.json({ error: "baseCostDiv and matsCostDiv are required without prefill" }, { status: 400 });
-  }
-
-  const league = getDefaultLeague();
-  const recipe = RECIPES.find((r) => r.key === b.recipeKey)!;
-  const { lines, missing } = priceMaterials(recipe, getMaterialPrices(league, recipe.materials.map((m) => m.material.id)));
-  const totalDiv = lines.reduce((s, l) => s + (l.totalDiv ?? 0), 0);
-  const unknownCount = recipe.materials.filter((m) => m.countUnknown).map((m) => m.material.label);
-  const costs = prefillCosts(actionableReport(league, recipe.key), b, { totalDiv, missing, unknownCount });
-  if (!costs.ok) return NextResponse.json({ error: costs.error, needs: costs.needs }, { status: 409 });
-
-  const id = addCraftAttempt(user.id, { recipeKey: b.recipeKey, ...costs, note: b.note ?? null });
-  return NextResponse.json({ id, baseCostDiv: costs.baseCostDiv, matsCostDiv: costs.matsCostDiv });
+  const id = addCraftAttempt(user.id, body.data);
+  return NextResponse.json({ id });
 }
 
 /** PATCH /api/craft/attempts → close an attempt (outcome hit/brick + realized sale in Div). */

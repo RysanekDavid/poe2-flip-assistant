@@ -15,7 +15,7 @@ export function AlertsTab() {
       <PageHeader
         title="Alerts"
         purpose="See everything the scanners flagged for you, and choose where each kind of alert is delivered."
-        legend="The bell counts only alerts you can act on — snipes, craft margins and exchange spreads. League, trend and spike alerts stay in this feed."
+        legend="The bell counts only alerts you can act on — snipes and exchange spreads. League, trend and spike alerts stay in this feed."
         art={TAB_ICONS.alerts.src}
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">

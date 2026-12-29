@@ -176,7 +176,7 @@ const OTHERS: Record<string, RecipeProvenance> = {
     kbRuleRefs: ["§6"],
     durability: {
       why_it_works:
-        "A 4-mod jewel with one junk mod sells like a 3-mod jewel. Concentrated Liquid Fear adds a crafted Critical Damage Bonus suffix and — on the creator's footage — removes one of the two suffixes 50/50, so about half the attempts turn the junk into a fourth good mod.",
+        "A 4-mod jewel with one junk mod is still a jewel with three good mods. Concentrated Liquid Fear adds a crafted Critical Damage Bonus suffix and — on the creator's footage — removes one of the two suffixes 50/50, so about half the attempts turn the junk into a fourth good mod.",
       breaks_when: [
         "The liquid costs more than half the uplift from a 3-mod to a 4-mod jewel.",
         "A patch changes which mod a Liquid Emotion removes (KB §6 (a) is still unverified).",

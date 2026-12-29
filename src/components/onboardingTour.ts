@@ -52,7 +52,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     element: '[data-tour="alerts"]',
     title: "Live alerts",
     description:
-      "The bell counts alerts you can act on: a snipe, a craft that starts paying, a watched spread. Its 'All alerts & delivery' link sets sound, desktop popups and Discord.",
+      "The bell counts alerts you can act on: a snipe, a watched spread. Its 'All alerts & delivery' link sets sound, desktop popups and Discord.",
   },
   {
     tab: null,

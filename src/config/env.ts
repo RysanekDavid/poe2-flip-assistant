@@ -70,7 +70,7 @@ export const config = {
     threadSecret: process.env.COACH_THREAD_SECRET ?? process.env.AUTH_SECRET ?? "",
     proxySecret: process.env.COACH_PROXY_SECRET ?? "",
   },
-  // --- trade2 credentials (read-only price checks: autosnipe, craft margins, balance) ---
+  // --- trade2 credentials (read-only price checks: autosnipe, unique prices, balance) ---
   poesessid: process.env.POESESSID ?? "", // session cookie for your own account; empty disables live search
   poeContact: process.env.POE_CONTACT ?? "", // your email — GGG asks third-party tools to identify themselves
   // `||` not `??`: an empty DATA_SOURCE_CONTACT= line copied from the example must not hide POE_CONTACT
@@ -153,22 +153,11 @@ export const config = {
     minCandidateDiv: num("AUTOSNIPE_MIN_CANDIDATE_DIV", 2),
     minCandidateScore: num("AUTOSNIPE_MIN_SCORE", 1), // skip listings whose mods don't resolve to anything valuable
     // Search-budget share. GGG allows 600 searches per 6h per IP (≈100/h) across EVERY consumer;
-    // 6 searches per 10-min scan = 36/h for autosnipe, leaving the rest for craft margins + interactive lookups.
+    // 6 searches per 10-min scan = 36/h for autosnipe, leaving the rest for unique prices + interactive lookups.
     archetypesPerScan: pos("AUTOSNIPE_ARCHETYPES_PER_SCAN", 2),
     maxSearchesPerScan: pos("AUTOSNIPE_MAX_SEARCHES", 6),
   },
 
-  // craft-margin engine: rank curated craft recipes by live EV per attempt
-  // (hitRate × result median − base cost − materials). Legs run under the owner's cred through
-  // the shared trade2 limiter, one recipe per tick (the stalest), so the rate budget is safe.
-  craftMargin: {
-    enabled: (process.env.CRAFT_MARGIN_ENABLED ?? "true").toLowerCase() === "true",
-    // 6 min: ≤3 searches + 8 fetches per tick ≈ 30 searches/h beside autosnipe's ~36, inside
-    // trade2's 600 searches / 6 h; a full cycle over 16 recipes ≈ 96 min
-    intervalMin: num("CRAFT_MARGIN_INTERVAL_MIN", 6), // cadence; paced further by the trade2 limiter
-    alertMarginPct: num("CRAFT_MARGIN_ALERT_PCT", 40), // fire when EV margin ≥ this %
-    alertMinEvDiv: num("CRAFT_MARGIN_ALERT_MIN_EV_DIV", 1), // …and EV ≥ this many Divine (skip trivial edges)
-  },
 
   // Top Flips on GGG's own currency-exchange history (core/cx). Tunables, not facts: each one
   // is an assumption the owner can move without a deploy.
@@ -211,8 +200,8 @@ export const config = {
   // Shared market scan under the owner's cookie, default league only (trade2 searches search it).
   uniqueTradeValues: {
     enabled: flag("UNIQUE_TRADE_VALUES_ENABLED", true),
-    // Search-budget share of trade2's ~100/h (600 per 6 h per IP): autosnipe ~36 + craft ~30 +
-    // snipe outcomes ≤6 + reprice ≤4 + this 6 ≈ 82/h, leaving room for interactive lookups.
+    // Search-budget share of trade2's ~100/h (600 per 6 h per IP): autosnipe ~36 +
+    // snipe outcomes ≤6 + reprice ≤4 + this 6 ≈ 52/h, leaving room for interactive lookups.
     maxSearchesPerHour: pos("UNIQUE_TRADE_MAX_SEARCHES_PER_HOUR", 6, 12),
     // each unique is re-searched at most this often; ~50 candidates at 6/h are covered in ~8-9 h.
     // Floored at 2 h: the rolling-hour search ledger keeps one spend per unique, exact only while
@@ -237,7 +226,7 @@ export const config = {
   minVolume: num("MIN_VOLUME", 50), // below this = illiquid (orders won't fill fast)
   flips: { maxMidDiv: pos("FLIP_MAX_MID_DIV", 500) }, // above = whale tier (Mirror): nobody flips it, so it never ranks
   alertCooldownMin: num("ALERT_COOLDOWN_MIN", 60), // same item+type alerts at most once per this window
-  // A condition that keeps holding (spread still open, craft still profitable) used to re-alert
+  // A condition that keeps holding (spread still open, item still spiking) used to re-alert
   // every cooldown — ~24/day per item. Past the cooldown it now re-alerts only when the value rose
   // by risePct over the last alerted value, or once quietHours have passed since that alert.
   alertRefire: {

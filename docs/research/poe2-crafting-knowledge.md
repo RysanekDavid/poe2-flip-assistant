@@ -156,7 +156,8 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
   text: "Fracture a random modifier on a rare item with at least 4 modifiers" [verified-primary —
   entity catalog, game data 0.5.5b]. A uniform pick among the eligible (non-desecrated) mods is the
   standard community assumption, never tested [unverified]; 1-in-4-style odds rest on it.
-- **One fracture per item, ever.**
+- **A Fracturing Orb refuses an item that already has a fractured mod.** An item can still carry
+  several: since 1.0 a reforge can leave more than one [owner note 2026-12-29; not in this KB's sources].
 - **Crafted mods can be fractured** [single-source — creator-only: a Fracturing Orb landed on a
   crafted alloy mod (cast speed) on Belton's +4 wand, docs/kb/sources/transcripts/25 at 1:54–2:47
   and 15:30–15:43]. No item text says so either way; budget a crafted-mod fracture as possible.
@@ -614,7 +615,8 @@ Source: creator league review (single-source, practitioner-grade — the "zero t
 6. **Putrefaction corrupts** — quality + sockets FIRST; base's existing mods are irrelevant
    (buy the cheapest correct-defence-type rare).
 7. **Fracturing needs 4 fracturable mods** (1.0.0): desecrated mods neither count nor get picked,
-   so the old blocker trick is dead. One fracture per item, ever; fractured values are Divine-proof.
+   so the old blocker trick is dead. The orb refuses an already-fractured item (a reforge can leave
+   several fractured mods); fractured values are Divine-proof.
 8. **PoE2 Chaos ≠ reroll** — it eats one random EXISTING mod. Filling empty slots = Exalts;
    removals under Sinistral/Dextral Erasure omens only.
 9. **One crafted mod + one desecrated mod per item** — plan the whole sequence around those

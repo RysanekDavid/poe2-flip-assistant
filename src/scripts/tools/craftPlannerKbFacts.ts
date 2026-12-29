@@ -11,7 +11,7 @@ import { KB } from "../../core/tools/craftmoves/ruleTypes";
 export const KB2_FACTS: ReadonlyArray<{ rule: string; text: string }> = [
   { rule: "fracture requirements", text: "Fracture a random modifier on a rare item with at least 4 modifiers" },
   { rule: "uniform pick (assumption)", text: "A uniform pick among the eligible (non-desecrated) mods is the standard community assumption, never tested [unverified]" },
-  { rule: "one fracture", text: "**One fracture per item, ever.**" },
+  { rule: "one fracture", text: "**A Fracturing Orb refuses an item that already has a fractured mod.**" },
   { rule: "crafted fracturable", text: "**Crafted mods can be fractured** [single-source" },
   { rule: "desecrated don't count", text: "**Desecrated mods can't be fractured and do NOT count toward the 4-mod minimum**" },
   { rule: "self-fracture source", text: "Alohaa, docs/kb/sources/transcripts/32 (kPBToE_G5t8) at 0:51–1:46" },

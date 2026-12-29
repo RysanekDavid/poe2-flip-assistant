@@ -20,10 +20,7 @@ import {
 import {
   getCraftMargins,
   getCurrencyDivMap,
-  getMarginHistory,
   getMaterialPrices,
-  insertMarginHistory,
-  upsertCraftMargin,
 } from "../db/craftQueries";
 import type { PricedItem } from "../api/types";
 
@@ -129,23 +126,14 @@ function testPriceBookIsScoped(): void {
 }
 
 function testCraftTablesAreScoped(): void {
-  upsertCraftMargin(A, "recipe-1", '{"a":1}', 10, 50);
-  upsertCraftMargin(B, "recipe-1", '{"b":1}', 99, 1);
-  insertMarginHistory(A, "recipe-1", 10, 50);
-  insertMarginHistory(B, "recipe-1", 99, 1);
+  const store = db.prepare("INSERT INTO craft_margin_reports (league, recipe_key, report_json, ev_div, margin_pct) VALUES (?, 'recipe-1', ?, ?, ?)");
+  store.run(A, '{"a":1}', 10, 50);
+  store.run(B, '{"b":1}', 99, 1);
 
   assert.equal(getCraftMargins(A).length, 1);
   assert.equal(getCraftMargins(A)[0]?.ev_div, 10);
   assert.equal(getCraftMargins(B)[0]?.ev_div, 99);
   assert.equal(getCraftMargins("No Such League").length, 0);
-  assert.deepEqual(
-    getMarginHistory(A, "recipe-1").map((h) => h.ev_div),
-    [10],
-  );
-  assert.deepEqual(
-    getMarginHistory(B, "recipe-1").map((h) => h.ev_div),
-    [99],
-  );
 
   // Material/currency price maps read price_snapshots, so they are scoped the same way.
   assert.equal(getCurrencyDivMap(A).get("exalted"), 0.002);

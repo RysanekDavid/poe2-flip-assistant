@@ -57,7 +57,7 @@ for (const [i, card] of [rare, unique].entries()) {
 insertAlert(OWNER, league, { type: "SNIPE", itemId: "demo-legacy", itemName: "Old Snipe", message: "40% under — pre-card alert", value: 40, threshold: 35 });
 insertAlert(OWNER, league, { type: "SPREAD", itemId: "demo-spread", itemName: "Greater Rune of Alacrity", message: "REAL spread 18% ≥ 15%", value: 18, threshold: 15 });
 insertAlert(OWNER, league, { type: "TREND", itemId: "demo-trend", itemName: "Masterwork Rune", message: "7d +78% · trend → rising", value: 78, threshold: 50 });
-insertAlert(OWNER, league, { type: "CRAFT_MARGIN", itemId: "demo-craft", itemName: "Boots · putrefaction ES", message: "EV +42% per attempt", value: 42, threshold: 30 });
+insertAlert(OWNER, league, { type: "SPREAD", itemId: "demo-spread", itemName: "Masterwork Rune", message: "spread 18% over the threshold", value: 18, threshold: 15 });
 insertAlert(OWNER, league, { type: "SPIKE", itemId: "demo-spike", itemName: "Omen of Light", message: "+120% 7d — spiking, watch for a flip window", value: 120, threshold: 50 });
 insertAlert(OWNER, league, { type: "LEAGUE", itemId: "league", itemName: league, message: `Default league is now ${league}`, value: 0, threshold: 0 });
 insertAlert(OWNER, league, { type: "PATCH", itemId: "patch:demo", itemName: "0.5.1 — Hotfix", message: "Synthetic patch notes", value: 0, threshold: 0 });

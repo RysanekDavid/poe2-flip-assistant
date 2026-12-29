@@ -30,9 +30,9 @@ const ESSENCE_KEEPS = "The magic mods stay, like a Regal Orb (KB §7).";
  *              …KurgalSuffixRecoverPercentMaxManaOnKill, AbyssModRingKurgalSuffixManaLeechAmount
  */
 const BELT_BOSS =
-  "Two open questions. KB conflict K6: the boss omens act on 'your next Weapon or Jewellery Desecration' (item text). A belt probably counts — by internal id (poe2db; RePoE Metadata/Items/Currency/…) the Preserved Collarbone is AbyssalBenchTicketJewellery ('Desecrates a Rare Amulet, Ring or Belt'), so a belt desecration is internally a Jewellery one — but that is still an inference. And the compilation's '3/4 chance' matches RePoE only if all three reveal options come from the chosen boss and assumes equal spawn weights: each boss has exactly four belt suffixes (its elemental + chaos hybrid, an attribute pair, a reduced-ailment-duration line and one more), so three options of four. That all-boss reading is the same unverified one the Sovereign crossbow rests on.";
+  "Two open questions. KB conflict K6: the boss omens act on 'your next Weapon or Jewellery Desecration' (item text). A belt probably counts — by internal id (poe2db; RePoE Metadata/Items/Currency/…) the Preserved Collarbone is AbyssalBenchTicketJewellery ('Desecrates a Rare Amulet, Ring or Belt'), so a belt desecration is internally a Jewellery one — but that is still an inference. Also unverified: that all three reveal options come from the chosen boss (the same reading the Sovereign crossbow rests on). No odds are given: the modifier weights are not known.";
 const RING_BOSS =
-  "The compilation copies the belt's '3/4 chance'. RePoE gives rings four Ulaman suffixes but five Amanamu and six Kurgal ones, so even if all three reveal options come from the chosen boss (unverified — the Sovereign crossbow's reading) and assuming equal spawn weights, the odds are 3/4 for Lightning (Sovereign), 3/5 for Fire (Liege) and 1/2 for Cold (Blackblooded).";
+  "Unverified: that all three reveal options come from the chosen boss (the Sovereign crossbow's reading). No odds are given: the modifier weights are not known. RePoE gives rings four Ulaman suffixes, five Amanamu and six Kurgal ones.";
 const FIRE_SLAM =
   "The compilation's second slam uses a Fire catalyst with no Catalysing omen. KB §8: catalyst quality alone only scales mod magnitude, never roll weights — the bias needs Omen of Catalysing Exaltation (KB §4), and the first slam consumed it with all the quality. As written this is an unbiased exalt onto the last prefix; a second Catalysing omen (not in the compilation's bill) is what KB §8 says would bias it.";
 
@@ -106,7 +106,7 @@ export const GUIDES_7: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Uul-Netol's Catalysts to 20% quality, then Omen of Catalysing Exaltation + a Greater Exalted Orb.",
-            why: "The omen consumes all the quality into a tag-weight bias: 5× at 20% on a ring (KB §4, §8) — toward Physical mods, i.e. flat Physical to Attacks. A weight, not a guarantee. The suffixes are full, so the exalt lands on a prefix.",
+            why: "The omen consumes all the quality into a tag-weight bias (KB §4, §8) — toward Physical mods, i.e. flat Physical to Attacks. A weight, not a guarantee. The suffixes are full, so the exalt lands on a prefix.",
             mats: [MATS.uulNetolsCatalyst, MATS.omenCatalysingExaltation, MATS.greaterExalted],
             check: "Flat Physical to Attacks on the ring (top tier Adds (12–19) to (22–32), modifier level 75).",
           },

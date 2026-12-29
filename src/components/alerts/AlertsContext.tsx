@@ -12,7 +12,7 @@ interface AlertCenterState {
   error: string | null;
   groups: AlertGroup[];
   unseen: number; // unseen alerts of unmuted types — the feed/ticker count
-  actionable: number; // unseen, unmuted SNIPE/CRAFT_MARGIN/SPREAD — the bell badge
+  actionable: number; // unseen, unmuted SNIPE/SPREAD — the bell badge
   markSeen: (target: { type: string } | { all: true }) => Promise<void>;
   setMuted: (type: string, muted: boolean) => Promise<void>;
 }

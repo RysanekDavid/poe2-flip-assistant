@@ -1,6 +1,6 @@
 "use client";
 
-import { materialsTotalLabel, MatIcon, priceLabel, type RecipeView } from "./craftView";
+import { MatIcon, priceLabel, type RecipeView } from "./craftView";
 
 function ageLabel(min: number | null): string {
   if (min == null) return "manual";
@@ -24,27 +24,24 @@ function usageOrder(r: RecipeView): Map<string, number> {
   return useOrder;
 }
 
-/** Itemized materials in the order the craft uses them, with live unit/total prices. */
+/** The materials in the order the craft uses them, each at today's price for one. */
 export function MaterialsTable({ r, ex, icons }: { r: RecipeView; ex: number | null; icons: Record<string, string> }) {
   const useOrder = usageOrder(r);
-  const noteFor = (id: string): string | null => r.materialSpecs.find((m) => m.id === id)?.note ?? null;
-  const rows = [...r.liveMaterials].sort((a, b) => (useOrder.get(a.id) ?? 99) - (useOrder.get(b.id) ?? 99));
+  const rows = [...r.materials].sort((a, b) => (useOrder.get(a.id) ?? 99) - (useOrder.get(b.id) ?? 99));
   return (
-    <div className="overflow-hidden rounded-md border border-neutral-800">
+    <div className="overflow-x-auto rounded-md border border-neutral-800">
       <table className="w-full text-sm">
-        <thead className="bg-neutral-950/60 text-neutral-500">
+        <thead className="bg-neutral-950/60 text-neutral-400">
           <tr className="text-left">
-            <th className="px-3 py-1.5 font-medium" title="which step of the craft uses it first">#</th>
+            <th className="px-3 py-1.5 font-medium" title="which step of the craft uses it first">step</th>
             <th className="px-3 py-1.5 font-medium">material</th>
-            <th className="px-3 py-1.5 text-right font-medium">qty</th>
-            <th className="px-3 py-1.5 text-right font-medium">unit</th>
-            <th className="px-3 py-1.5 text-right font-medium">total</th>
+            <th className="px-3 py-1.5 text-right font-medium">price of one</th>
             <th className="px-3 py-1.5 text-right font-medium">source</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-neutral-800/60 text-neutral-300">
           {rows.map((m) => (
-            <tr key={m.id} title={noteFor(m.id) ?? undefined}>
+            <tr key={m.id}>
               <td className="px-3 py-1.5 tabular-nums text-neutral-500">{useOrder.get(m.id) ?? "—"}</td>
               <td className="px-3 py-1.5">
                 <span className="inline-flex items-center gap-1.5">
@@ -52,21 +49,12 @@ export function MaterialsTable({ r, ex, icons }: { r: RecipeView; ex: number | n
                   {m.label}
                 </span>
               </td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-neutral-400">{m.countUnknown ? `${m.qty}+` : m.qty}</td>
               <td className="px-3 py-1.5 text-right tabular-nums">{priceLabel(m.unitDiv, ex)}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums">{priceLabel(m.totalDiv, ex)}</td>
               <td className={`px-3 py-1.5 text-right text-xs ${m.source === "manual" ? "text-amber-500" : "text-neutral-500"}`}>
                 {m.source} · {ageLabel(m.ageMin)}
               </td>
             </tr>
           ))}
-          <tr className="bg-neutral-950/40 font-medium text-neutral-200">
-            <td className="px-3 py-1.5" colSpan={4}>
-              materials total
-            </td>
-            <td className="px-3 py-1.5 text-right tabular-nums">{materialsTotalLabel(r, ex)}</td>
-            <td />
-          </tr>
         </tbody>
       </table>
     </div>

@@ -6,9 +6,8 @@ import type { GuideStep } from "../../core/craftRecipes";
 import type { ResolvedPreview } from "../../core/itemView";
 import { flattenGuide } from "../../core/craftRetry";
 import { ItemWindow } from "../ui/item/ItemWindow";
-import { useCraftMargins } from "./CraftMarginsContext";
+import { useRecipeGuides } from "./RecipeGuidesContext";
 import { MatIcon, type RecipeView } from "./craftView";
-import { RecipeFacts } from "./RecipeFacts";
 import { showcaseStage, type Stage } from "./recipeStates";
 import { LabelledItem } from "./StepItemsPanel";
 
@@ -62,51 +61,36 @@ function Stepper({ steps, stage, onPick, icons }: StepperProps) {
   );
 }
 
-interface ShowcaseProps {
-  r: RecipeView;
-  ex: number | null;
-  icons: Record<string, string>;
-}
-
-/** The windows need the previews request; the facts beside them are prices and never wait for it. */
-function Windows({ r, preview, stage, children }: { r: RecipeView; preview: ResolvedPreview; stage: Stage; children: React.ReactNode }) {
+function Windows({ r, preview, stage }: { r: RecipeView; preview: ResolvedPreview; stage: Stage }) {
   const { base, exampleBase } = preview;
   const { shown, previous, label } = showcaseStage(preview, stage);
-  const liveIcon = r.report?.result?.icon ?? r.heroIcon;
   return (
-    <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_auto_minmax(0,22rem)_minmax(13rem,1fr)]">
+    <div className="grid items-start justify-center gap-3 md:grid-cols-[minmax(0,22rem)_auto_minmax(0,22rem)]">
       <LabelledItem label={exampleBase ? "base you buy (example)" : "base you buy"}>
-        <ItemWindow item={base} liveIcon={r.report?.base?.icon ?? liveIcon} />
+        <ItemWindow item={base} liveIcon={r.heroIcon} />
       </LabelledItem>
       <ArrowRight aria-hidden className="h-6 w-6 rotate-90 self-center justify-self-center text-amber-500/70 md:rotate-0" />
       <LabelledItem label={label} tone="text-emerald-300">
-        <ItemWindow item={shown} previous={previous} liveIcon={liveIcon} />
+        <ItemWindow item={shown} previous={previous} liveIcon={r.heroIcon} />
       </LabelledItem>
-      <div className="md:col-span-3 xl:col-span-1 xl:max-w-xs">{children}</div>
     </div>
   );
 }
 
-export function RecipeShowcase({ r, ex, icons }: ShowcaseProps) {
+export function RecipeShowcase({ r, icons }: { r: RecipeView; icons: Record<string, string> }) {
   const [stage, setStage] = useState<Stage>("finished");
-  const { previewError } = useCraftMargins();
+  const { previewError } = useRecipeGuides();
   const steps = flattenGuide(r.guide);
-  const facts = <RecipeFacts r={r} ex={ex} />;
   if (!r.preview) {
     return (
-      <section aria-label="the item, from base to finished" className="space-y-3">
-        <p role="status" className={`text-center text-sm ${previewError ? "text-red-300" : "text-neutral-400"}`}>
-          {previewError ? `item preview unavailable: ${previewError}` : "loading the item preview…"}
-        </p>
-        {facts}
-      </section>
+      <p role="status" className={`text-center text-sm ${previewError ? "text-red-300" : "text-neutral-400"}`}>
+        {previewError ? `item preview unavailable: ${previewError}` : "loading the item preview…"}
+      </p>
     );
   }
   return (
     <section aria-label="the item, from base to finished" className="space-y-3">
-      <Windows r={r} preview={r.preview} stage={stage}>
-        {facts}
-      </Windows>
+      <Windows r={r} preview={r.preview} stage={stage} />
       <Stepper steps={steps} stage={stage} onPick={setStage} icons={icons} />
       {typeof stage === "number" && stage > 0 && <p className="text-center text-sm text-neutral-300">{steps[stage - 1]?.step.do}</p>}
     </section>

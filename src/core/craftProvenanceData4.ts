@@ -48,7 +48,7 @@ export const DEADEYE_PROVENANCE: Record<string, RecipeProvenance> = {
       claim: {
         v: "ss",
         src: ["https://youtu.be/21Sd4V1YLns", `${POE2DB}Greater_Essence_of_Abrasion`, `${POE2DB}Perfect_Essence_of_Battle`],
-        note: "Item texts and RePoE pools checked; the route is Fubgun's alone. His 2026-12-19 figures: about 11-12 div all in, a 571 DPS result he estimates at 40-45 div.",
+        note: "Item texts and RePoE pools checked; the route is Fubgun's alone.",
       },
     },
   },
@@ -74,7 +74,7 @@ export const DEADEYE_PROVENANCE: Record<string, RecipeProvenance> = {
       claim: {
         v: "ss",
         src: ["https://youtu.be/laE4-h21Fg4", `${POE2DB}Auric_Gold`],
-        note: "SINGLE SOURCE for the loop and its odds; a Japanese summary of the same video reports no second creator. His 2026-12-21 figures: about 35 div of costs for a 50 div amulet, about 10 div of it for Spirit.",
+        note: "SINGLE SOURCE for the loop and its odds; a Japanese summary of the same video reports no second creator.",
       },
     },
   },

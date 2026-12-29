@@ -206,7 +206,7 @@ export const RECIPES: CraftRecipe[] = [
   {
     key: "boots_putrefaction_ev",
     domain: "armour",
-    label: "Boots · putrefaction EV (attack)",
+    label: "Boots · putrefaction Evasion (attack)",
     base: {
       label: "Cheap rare evasion boots (not desecrated)",
       minAskEx: CHEAP_BASE_FLOOR_EX, // honest price ~1 ex — the default 0.05 floor would reject every real ask

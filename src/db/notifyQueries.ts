@@ -1,7 +1,7 @@
 import type Database from "better-sqlite3";
 import { getDb } from "./database";
 import { encryptSecret, decryptSecret } from "../auth/secretbox";
-import { resolvePrefs, typesWith, type ChannelPrefs, type NotifyType, type PrefRow, type StoredPref, defaultPrefs } from "../core/notify/prefs";
+import { resolvePrefs, typesWith, type ChannelPrefs, type NotifyType, type PrefRow, type StoredPref, defaultPrefs, RETIRED_ALERT_TYPES } from "../core/notify/prefs";
 import type { NotifyAlert } from "../core/notify/discordMessage";
 
 /**
@@ -157,6 +157,9 @@ export function lastAttemptAt(userId: number, db: Database.Database = getDb()): 
   return row.t;
 }
 
+// compile-time type names, so safe to inline
+const RETIRED_SQL = RETIRED_ALERT_TYPES.map((t) => `'${t}'`).join(", ");
+
 /** Oldest due deliveries for one user, alert columns joined in. */
 export function dueRows(userId: number, now: number, limit: number, db: Database.Database = getDb()): QueueRow[] {
   const rows = db
@@ -306,7 +309,8 @@ export function digestData(
   const counts = db
     .prepare(
       `SELECT type, COUNT(*) AS n FROM alerts
-       WHERE user_id = @userId AND created_at > @from AND created_at <= @to GROUP BY type ORDER BY n DESC`,
+       WHERE user_id = @userId AND created_at > @from AND created_at <= @to AND type NOT IN (${RETIRED_SQL})
+       GROUP BY type ORDER BY n DESC`,
     )
     .all(range) as Array<{ type: string; n: number }>;
   // NotifyType values are compile-time identifiers (asserted in prefs.defaultDiscordSql's shape)

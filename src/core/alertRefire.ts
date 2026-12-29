@@ -1,5 +1,5 @@
 /**
- * When may a level-condition alert (SPREAD, CRAFT_MARGIN, TREND, SPIKE) fire again for the same
+ * When may a level-condition alert (SPREAD, TREND, SPIKE) fire again for the same
  * user + item + type? Pure, so the policy is testable without a database.
  *
  * The old rule was "once per cooldown": a spread that stayed open, or a recipe that stayed

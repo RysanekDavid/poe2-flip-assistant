@@ -22,7 +22,7 @@ export interface RetryTarget {
 
 export type RetryResolution = { ok: true; target: RetryTarget } | { ok: false; reason: string };
 
-export function flattenGuide(guide: CraftGuide): FlatGuideStep[] {
+export function flattenGuide(guide: Pick<CraftGuide, "phases">): FlatGuideStep[] {
   return guide.phases.flatMap((p) => p.steps.map((step, i) => ({ phase: p.title, stepInPhase: i + 1, phaseSteps: p.steps.length, step })));
 }
 
@@ -36,7 +36,7 @@ function refLabel(ref: RetryRef): string {
  * bug — reported, never guessed around (assertGuideRetryRefs throws at RECIPES import;
  * testCraftRetry fails on it).
  */
-export function resolveRetry(guide: CraftGuide, fromIdx: number): RetryResolution | null {
+export function resolveRetry(guide: Pick<CraftGuide, "phases">, fromIdx: number): RetryResolution | null {
   const flat = flattenGuide(guide);
   const from = flat[fromIdx];
   if (!from) return { ok: false, reason: `step index ${fromIdx} is outside the guide (${flat.length} steps)` };

@@ -11,7 +11,7 @@ const ESSENCE_KEEPS = "The magic mods stay, like a Regal Orb (KB §7).";
 const OPULENCE_PREFIX =
   "Creator-only (Gold Ring video 6:20–6:35): with the rarity on a SUFFIX the essence 'will not work'. What an essence does when its mod shares a family with an existing one is open in KB §7.";
 const CATALYSING_GREATER = "Disputed (KB §4): with Greater Exaltation the Catalysing bias may apply to the FIRST added mod only — budget it that way.";
-const SHIELD_INFUSER_ODDS = "Creator's estimate: 30% is about 1 in 8–9, so he stops at 24–26% when crafting for profit (shield video 0:59–1:33).";
+const SHIELD_INFUSER_ODDS = "Creator's estimate: 30% is about 1 in 8–9, so he stops at 24–26% when crafting to sell (shield video 0:59–1:33).";
 const CHAOS_ON_FRACTURED = "Creator-only: Chaos Orbs on a rare whose only mod is fractured (shield video 5:44–6:00); KB §1 doesn't describe that case.";
 const FEAR_REMOVAL =
   "Unverified: that the liquid removes one of the two SUFFIXES 50/50 is the creator's footage (Emerald video 3:08–3:25) and the likeliest model in KB §6 (a); GGG's notes say only that it replaces 'a random existing mod'.";
@@ -53,7 +53,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         steps: [
           {
             do: "Tul's Catalysts to 20% quality, then Omen of Catalysing Exaltation + Omen of Greater Exaltation + a Greater Exalted Orb.",
-            why: "Catalysing turns the Cold-tag quality into a 5× weight at 20% (KB §4, §8); Greater Exaltation adds two mods, both prefixes because the suffixes are full. The creator aimed at flat or % Cold damage (video 4:10–5:32).",
+            why: "Catalysing turns the Cold-tag quality into a bias toward Cold mods (KB §4, §8); Greater Exaltation adds two mods, both prefixes because the suffixes are full. The creator aimed at flat or % Cold damage (video 4:10–5:32).",
             mats: [MATS.tulsCatalyst, MATS.omenCatalysingExaltation, MATS.omenGreaterExaltation, MATS.greaterExalted],
             unverified: CATALYSING_GREATER,
           },
@@ -203,7 +203,7 @@ export const GUIDES_10: Record<string, CraftGuide> = {
         ],
       },
     ],
-    brick: "A lost 50/50 leaves a 3-good-mod jewel worth about what you paid for the base.",
+    brick: "A lost 50/50 leaves a jewel with three good mods.",
   },
 
   boots_es_ms_spirit_fracture: {

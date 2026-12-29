@@ -26,7 +26,7 @@ function logOutcome(o: UniqueTradeOutcome): void {
 }
 
 /**
- * No owner cookie is a setup state, not a failure: like autosnipe and craft-margin the job stays
+ * No owner cookie is a setup state, not a failure: like autosnipe the job stays
  * silently off (no heartbeat write, so the row keeps reading "never") with one warning — at boot,
  * and again only if a saved cookie is later removed. Unlike them it re-arms by itself once a
  * cookie is saved, because the owner is resolved every tick. Returns whether the tick may run.

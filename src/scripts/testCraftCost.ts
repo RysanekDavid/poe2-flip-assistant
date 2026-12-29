@@ -1,6 +1,8 @@
 /* Cost levels of the recipe list: tier boundaries, lower bounds, unpriced, budget fit and ordering,
- * and the budget's Chaos/Divine conversion and net-worth default. Pure — no DB, no network. */
+ * and the budget's Chaos/Divine conversion, net-worth default and field. No DB, no network. */
 import assert from "node:assert/strict";
+import { createElement } from "react";
+import { markup, textOf } from "./markupKit";
 import {
   budgetFit,
   entryCost,
@@ -12,6 +14,8 @@ import {
   type EntryCost,
 } from "../core/craftCostTier";
 import { fromDiv, needAmount, resolveBudget, storedBudgetSchema, switchUnit, toDiv, type StoredBudget } from "../lib/craftBudget";
+
+const { BudgetControl } = require("../components/craft/cost/BudgetControl") as typeof import("../components/craft/cost/BudgetControl");
 
 const part = (label: string, div: number | null): CostPart => ({ label, div });
 const cost = (base: number | null, mats: number | null = 0.1, hitRate = 0.25): EntryCost =>
@@ -128,6 +132,19 @@ function testBudget(): void {
   assert.equal(needAmount(2, "chaos", null), "2 div");
 }
 
+/** The budget field of Craft moves: what it shows, and what it says when a number could not be converted. */
+function testBudgetControl(): void {
+  const budgetOf = (stored: StoredBudget, chaosPerDivine: number | null) => ({
+    ...resolveBudget(stored, null, chaosPerDivine), chaosPerDivine, setAmount: () => undefined, setUnit: () => undefined, resetToNetWorth: null,
+  });
+  const control = markup(createElement(BudgetControl, { budget: budgetOf({ unit: "chaos", amount: 80 }, 40) }));
+  assert.ok(control.includes('value="80"') && control.includes('aria-label="Chaos Orb"') && control.includes('aria-pressed="true"'));
+  assert.match(textOf(control), /^Budget/);
+  const unconverted = budgetOf({ unit: "div", amount: 80, unconverted: true }, null);
+  assert.match(textOf(markup(createElement(BudgetControl, { budget: unconverted }))), /not converted \(no Chaos rate\): it now means 80 Divine/);
+}
+
+testBudgetControl();
 testTierBoundaries();
 testLowerBoundsAndUnpriced();
 testWholeOrbsVsAverage();
@@ -135,4 +152,4 @@ testSwitchUnit();
 testBudgetFit();
 testGroupingOrder();
 testBudget();
-console.log("ALL PASS — craft cost: tier boundaries, lower bounds, price incomplete, budget fit, grouping order, Chaos/Divine conversion, net-worth default");
+console.log("ALL PASS — craft cost: tier boundaries, lower bounds, price incomplete, budget fit, grouping order, Chaos/Divine conversion, net-worth default, budget field");

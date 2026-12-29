@@ -1,41 +1,18 @@
-import type { TradeCred } from "../api/tradeClient";
-import { fetchTradeMeta } from "../api/tradeMeta";
-import { buildStatIndex } from "./statResolver";
-import { fireAlert } from "./alertEngine";
-import { config } from "../config/env";
-import { listUsers } from "../db/userQueries";
-import {
-  upsertCraftMargin,
-  recordCraftScanError,
-  insertMarginHistory,
-  getCraftMargins,
-  getMaterialPrices,
-  getCurrencyDivMap,
-  type MaterialPrice,
-  type CraftMarginRow,
-} from "../db/craftQueries";
-import { ALL_MATERIALS } from "./craftMaterials";
-import { getDefaultLeague } from "./leagueState";
-import { resolveRates } from "./rates";
-import { storedReport } from "./craftReports";
-import { materialsHeld, withoutMargin } from "./craftReprice";
-import { BASE_PERCENTILE, computeMargin, computeNearMiss, RETURN_FLAG_MULTIPLE, rankGate } from "./craftValuation";
-import { RECIPES, SCANNED_RECIPES, type CraftRecipe, type LegReport, type RecipeMarginReport } from "./craftRecipes";
+import { BASE_PERCENTILE, computeMargin, computeNearMiss } from "./craftValuation";
+import { withoutMargin } from "./craftReprice";
+import type { CraftRecipe, LegReport, RecipeMarginReport } from "./craftRecipes";
+import type { MaterialPrice } from "../db/craftQueries";
 import type { ExchangeRates } from "./priceEngine";
 import { priceLeg, priceMaterials, tryLeg, isFailure, type LegContext } from "./craftLegPricing";
 import { priceResultLeg } from "./craftResultValuation";
 import { provenanceFor } from "./craftProvenanceData";
 import { effectiveHitRate, type AttemptStats } from "./craftProvenance/calibration";
-import { calibrationStats } from "./craftProvenance/samples";
 
 /**
- * Craft-margin engine. Prices each recipe's base leg live (floor-and-percentile over up to
- * LEG_SAMPLE asks), its result leg from finished-item comparables (trimmed median, see
- * craftResultValuation), its materials free from the ninja snapshot pipeline, and computes EV
- * per attempt:
- *   EV = hitRate × result median − base − materials  (flagged when the return is > 10× cost).
- * Read-only: it ranks and alerts; the human crafts. Legs share the trade2 Bottleneck, so the
- * poller runs ONE recipe per tick (the stalest) to stay well inside the rate budget.
+ * Craft-margin maths: one recipe's legs priced and turned into EV per attempt
+ *   EV = hitRate × result median − base − materials.
+ * NOTHING SCHEDULES OR SHOWS THIS. The curated hit rates mix different meanings and a miss is
+ * valued at 0, so its figures were wrong; the module stays until the rebuilt engine replaces it.
  */
 
 /** A scan outcome: the report plus whether its failure was only transient. */
@@ -123,142 +100,5 @@ export async function buildReport(recipe: CraftRecipe, scan: ScanContext, prices
   return blockUnknownCost(recipe, assembleReport(shell, base, result));
 }
 
-/** Pure: keep the stored report instead of the new one? Only when the new scan failed for a
- *  transient reason AND what we already have is a good report — a 429, a rate-governor timeout
- *  or a rates outage must not wipe a valid EV (and its rank / prefill) until the next clean scan.
- *  With nothing good stored (e.g. a never-scanned recipe) the transient failure IS stored: a
- *  rates outage then leaves a leg-failed report with base null, replaced by the next clean scan. */
-export function keepPreviousReport(previous: RecipeMarginReport | null, outcome: ScanOutcome): boolean {
-  return outcome.transient && (previous?.status === "ok" || previous?.status === "unknown-cost");
-}
-
-/** Pure: does this report warrant a CRAFT_MARGIN alert? EV + margin thresholds AND the confidence
- *  gate (≥8 listed, ≥5 usable asks per leg, bait not dominating, no widened search). */
-export function shouldAlert(report: RecipeMarginReport): boolean {
-  const { alertMarginPct, alertMinEvDiv } = config.craftMargin;
-  return rankGate(report).ok && materialsHeld(report.materials).length === 0 && report.marginPct >= alertMarginPct && report.evDiv >= alertMinEvDiv;
-}
-
-/** " · sells 8.0–14.0 div · high confidence" for the alert text; empty without a near-miss. */
-function bandText(report: RecipeMarginReport): string {
-  const nm = report.nearMiss;
-  if (!nm) return "";
-  return ` · sells ${nm.resultBandDiv.lo.toFixed(1)}–${nm.resultBandDiv.hi.toFixed(1)} div · ${nm.confidence} confidence`;
-}
-
-/** Alert every user when a recipe passes shouldAlert (throttled by fireAlert). */
-function maybeAlert(recipe: CraftRecipe, report: RecipeMarginReport): void {
-  if (!shouldAlert(report) || !report.result) return;
-  const { alertMarginPct } = config.craftMargin;
-  // Recipes are scanned under the owner's cred in the app default league — tag the finding there.
-  const league = getDefaultLeague();
-  for (const u of listUsers()) {
-    fireAlert(u.id, league, {
-      type: "CRAFT_MARGIN",
-      itemId: recipe.key,
-      itemName: recipe.label,
-      message:
-        `EV ~${report.evDiv.toFixed(1)} div/attempt · ${report.marginPct.toFixed(0)}% margin (hit ${(report.hitRate * 100).toFixed(0)}%, median of ${report.result.samples} of the ${report.result.sampled ?? report.result.samples} cheapest of ${report.result.total} listed)` +
-        bandText(report) +
-        (report.returnFlagged ? ` · ⚠ return >${RETURN_FLAG_MULTIPLE}× cost — check the result asks` : ""),
-      value: report.marginPct,
-      threshold: alertMarginPct,
-      link: report.result.searchUrl,
-    });
-  }
-}
-
-/** What a scan did to the stored state — logged by the poller as the real outcome. */
-export interface PersistResult {
-  key: string;
-  kept: boolean; // transient failure: the previous good report was kept, `error` recorded beside it
-  report: RecipeMarginReport; // the report now stored (the kept one when `kept`)
-  error: string | null; // the scan's error (transient when kept)
-}
-
-function persist(league: string, recipe: CraftRecipe, outcome: ScanOutcome): PersistResult {
-  const report = outcome.report;
-  const previous = storedReport(league, recipe.key);
-  if (previous && keepPreviousReport(previous, outcome)) {
-    const error = report.error ?? "transient scan failure";
-    recordCraftScanError(league, recipe.key, error);
-    return { key: recipe.key, kept: true, report: previous, error };
-  }
-  upsertCraftMargin(league, report.key, JSON.stringify(report), report.evDiv, report.marginPct);
-  // Only successful scans feed the EV history — a failed/missing report's evDiv 0 would render as
-  // a fake sparkline dip, misrepresenting the trend.
-  if (report.status === "ok") insertMarginHistory(league, report.key, report.evDiv, report.marginPct);
-  maybeAlert(recipe, report);
-  return { key: recipe.key, kept: false, report, error: report.error };
-}
-
-/** When a recipe was last ATTEMPTED: the later of its last stored scan and its last transient
- *  failure. sqlite "YYYY-MM-DD HH:MM:SS" stamps sort lexicographically. */
-function lastAttempt(row: Pick<CraftMarginRow, "scanned_at" | "last_error_at">): string {
-  return row.last_error_at != null && row.last_error_at > row.scanned_at ? row.last_error_at : row.scanned_at;
-}
-
-/**
- * Pure round-robin pick: the recipe attempted longest ago (never-scanned first). Ordering on the
- * last ATTEMPT, not the last good scan — a recipe whose rescans keep failing transiently keeps an
- * old scanned_at forever and would otherwise be picked on every tick, starving all the others.
- */
-export function pickStalest(
-  keys: readonly string[],
-  rows: ReadonlyArray<Pick<CraftMarginRow, "recipe_key" | "scanned_at" | "last_error_at">>,
-): string | null {
-  const attempted = new Map(rows.map((r) => [r.recipe_key, lastAttempt(r)]));
-  let best: string | null = null;
-  let bestAt: string | null = null;
-  for (const key of keys) {
-    const at = attempted.get(key) ?? null;
-    if (at === null) return key; // never scanned beats everything
-    if (best === null || (bestAt !== null && at < bestAt)) {
-      best = key;
-      bestAt = at;
-    }
-  }
-  return best;
-}
-
-function stalestRecipe(league: string): CraftRecipe | null {
-  const key = pickStalest(SCANNED_RECIPES.map((r) => r.key), getCraftMargins(league));
-  return SCANNED_RECIPES.find((r) => r.key === key) ?? null;
-}
-
 /** A LegContext before the rates check: rates may be null (no source answered). */
 export type ScanContext = Omit<LegContext, "rates"> & { rates: ExchangeRates | null; attemptStats: ReadonlyMap<string, AttemptStats> };
-
-/** Shared per-scan context. Null rates don't abort here — buildReport skips each recipe's tick as
- *  a transient failure (previous good report kept) before spending any trade2 call. */
-async function scanContext(league: string, cred: TradeCred): Promise<ScanContext> {
-  // flagged (fractured/desecrated) stats too: a fractured +3 amulet is a different product
-  const { stats, flaggedStats } = await fetchTradeMeta();
-  const rates = resolveRates(league)?.rates ?? null;
-  if (!rates) console.warn(`[craft-margin] no exchange rates for ${league} — tick skipped as transient, previous reports kept`);
-  return { idx: buildStatIndex([...stats, ...flaggedStats]), rates, cred, currencyDiv: getCurrencyDivMap(league), attemptStats: calibrationStats(RECIPES) };
-}
-
-/** Refresh the single stalest recipe (the poller's per-tick unit of work, ≤ 3 searches + 8 fetches). */
-export async function refreshStalestRecipe(cred: TradeCred): Promise<PersistResult | null> {
-  const league = getDefaultLeague();
-  const recipe = stalestRecipe(league);
-  if (!recipe) return null;
-  const ctx = await scanContext(league, cred);
-  const prices = getMaterialPrices(league, recipe.materials.map((m) => m.material.id));
-  return persist(league, recipe, await buildReport(recipe, ctx, prices));
-}
-
-/** Refresh every recipe now (manual owner trigger, ≤ 11 trade2 calls per recipe through the
- *  shared limiter). One recipe's failure never aborts the rest; a rejected cookie aborts the
- *  sweep, because every remaining search would fail the same way. */
-export async function refreshAllRecipes(cred: TradeCred): Promise<PersistResult[]> {
-  const league = getDefaultLeague();
-  const ctx = await scanContext(league, cred);
-  const prices = getMaterialPrices(league, ALL_MATERIALS.map((m) => m.id));
-  const reports: PersistResult[] = [];
-  for (const recipe of SCANNED_RECIPES) {
-    reports.push(persist(league, recipe, await buildReport(recipe, ctx, prices)));
-  }
-  return reports;
-}

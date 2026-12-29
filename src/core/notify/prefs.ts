@@ -4,8 +4,14 @@ import { z } from "zod/v3";
  * Alert types a user can route. Pure module (no node imports) — the Alerts page and the ticker
  * import it too.
  */
-export const NOTIFY_TYPES = ["SNIPE", "CRAFT_MARGIN", "SPREAD", "LEAGUE", "PATCH", "TREND", "SPIKE"] as const;
+export const NOTIFY_TYPES = ["SNIPE", "SPREAD", "LEAGUE", "PATCH", "TREND", "SPIKE"] as const;
 export type NotifyType = (typeof NOTIFY_TYPES)[number];
+
+/**
+ * Types whose stored alerts are neither shown nor delivered: CRAFT_MARGIN texts carry EV figures
+ * from a calculation that was wrong. The rows and saved preferences stay in the database.
+ */
+export const RETIRED_ALERT_TYPES = ["CRAFT_MARGIN"] as const;
 
 /** Delivery channels per alert type. `sound` and `popup` are the browser chime and desktop popup. */
 export const CHANNELS = ["ticker", "sound", "popup", "discord"] as const;
@@ -21,7 +27,6 @@ export type ChannelPrefs = Record<Channel, boolean>;
  */
 const DEFAULTS: Record<NotifyType, ChannelPrefs> = {
   SNIPE: { ticker: true, sound: true, popup: true, discord: true },
-  CRAFT_MARGIN: { ticker: true, sound: false, popup: false, discord: true },
   SPREAD: { ticker: true, sound: false, popup: false, discord: true },
   LEAGUE: { ticker: true, sound: false, popup: false, discord: true }, // rare and it invalidates every price on screen
   PATCH: { ticker: true, sound: false, popup: false, discord: true }, // a few a week; balance/loot changes move prices

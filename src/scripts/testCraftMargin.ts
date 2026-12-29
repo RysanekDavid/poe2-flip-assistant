@@ -10,10 +10,8 @@ import { buildStatIndex } from "../core/statResolver";
 import { buildTradeQuery } from "../lib/tradeLink";
 import { getDb } from "../db/database";
 import type { CraftRecipe, LegReport, RecipeMarginReport, RecipeStatSpec } from "../core/craftRecipes";
-import { assembleReport, blockUnknownCost, buildReport, shouldAlert } from "../core/craftMargin";
-import { prefillCosts } from "../core/craftPrefill";
+import { assembleReport, blockUnknownCost, buildReport } from "../core/craftMargin";
 import { rankGate } from "../core/craftValuation";
-import { runScannerCases } from "./craftScannerCases";
 import type { MaterialPrice } from "../db/craftQueries";
 import type { StatOption } from "../api/tradeMeta";
 
@@ -231,10 +229,8 @@ async function noRatesIsTransient(): Promise<void> {
   const blocked = blockUnknownCost(gloves, rich).report;
   ok("unknown count → status unknown-cost with no EV", blocked.status === "unknown-cost" && blocked.evDiv === 0 && blocked.marginPct === 0 && blocked.nearMiss === null);
   ok("…states the floor and names the material", /at least 2\.0 div/.test(blocked.error ?? "") && /Chaos Orb/.test(blocked.error ?? ""), blocked.error ?? "");
-  ok("…is neither ranked nor alerted", !rankGate(blocked).ok && !shouldAlert(blocked));
+  ok("…is not ranked", !rankGate(blocked).ok);
   ok("a fully counted recipe passes through untouched", blockUnknownCost(RECIPES[0]!, rich) === rich);
-  const prefill = prefillCosts(blocked, {}, { totalDiv: 1, missing: [], unknownCount: ["Chaos Orb"] });
-  ok("…and its materials cost is never prefilled", !prefill.ok && prefill.needs.join() === "matsCostDiv" && /no known count for: Chaos Orb/.test(prefill.error));
 
   const counter = legToQuery(
     { label: "x", stats: [{ text: "# Suffix Modifiers", max: 1, group: "pseudo" }], note: "" },
@@ -286,7 +282,6 @@ async function noRatesIsTransient(): Promise<void> {
 }
 
 noRatesIsTransient()
-  .then(() => runScannerCases(ok))
   .then(() => {
     console.log(fail === 0 ? "\nALL PASS" : `\n${fail} FAILED`);
     process.exit(fail === 0 ? 0 : 1);

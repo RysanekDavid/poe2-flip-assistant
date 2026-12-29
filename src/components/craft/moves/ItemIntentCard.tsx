@@ -123,7 +123,7 @@ function SlotRow({ side, locked, open, onToggle, choice, content }: SlotProps) {
 const TAG_HINTS = {
   corrupted: "no currency can modify it",
   mirrored: "a mirrored copy cannot be modified",
-  fractured: "one fracture per item, ever",
+  fractured: "a Fracturing Orb can't be used on this item",
   crafted: "one crafted mod per item",
   desecrated: "one desecrated mod per item",
   unrevealed: "reveal at the Well of Souls",

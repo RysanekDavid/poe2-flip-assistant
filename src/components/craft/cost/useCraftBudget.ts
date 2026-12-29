@@ -17,11 +17,9 @@ const UNSET: StoredBudget = { unit: "div" };
 
 export interface CraftBudget extends ResolvedBudget {
   chaosPerDivine: number | null;
-  onlyAffordable: boolean;
   /** null clears the budget; it does not come back to the net-worth default on its own. */
   setAmount: (amount: number | null) => void;
   setUnit: (unit: BudgetUnit) => void;
-  setOnlyAffordable: (on: boolean) => void;
   /** Offered only when a net worth is on record and the player typed something else. */
   resetToNetWorth: (() => void) | null;
 }
@@ -35,10 +33,8 @@ export function useCraftBudget(chaosPerDivine: number | null): CraftBudget {
   return {
     ...resolved,
     chaosPerDivine,
-    onlyAffordable: stored.onlyAffordable ?? false,
     setAmount: (amount) => setStored({ ...stored, amount, unconverted: false }),
     setUnit: (unit) => setStored(switchUnit(stored, unit, chaosPerDivine)),
-    setOnlyAffordable: (onlyAffordable) => setStored({ ...stored, onlyAffordable }),
-    resetToNetWorth: canReset ? () => setStored({ unit: stored.unit, onlyAffordable: stored.onlyAffordable }) : null,
+    resetToNetWorth: canReset ? () => setStored({ unit: stored.unit }) : null,
   };
 }

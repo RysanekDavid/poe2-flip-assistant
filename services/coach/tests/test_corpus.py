@@ -97,6 +97,44 @@ def test_refuted_entries_and_the_adversarial_log_are_never_ingested(tmp_path: Pa
     assert "a claim the log re-checked" not in text
 
 
+_FIXTURE_MONEY = """# Crafts
+
+## Gloves
+
+- Steps: Regal, then a Fracturing Orb.
+- Economics: comparable pair sold for 250 div.
+  A follow-up line about that sale.
+- Creator claims: 70 div spent for 245 div profit. Unverified: the price spike.
+- Creator claim: rarity went up on his character.
+
+## Recipe candidates for the app
+
+1. A wand that sells for 100 div.
+"""
+
+
+def test_creator_money_claims_are_never_ingested(tmp_path: Path) -> None:
+    kb_file = tmp_path / "docs/kb/fixture.md"
+    kb_file.parent.mkdir(parents=True)
+    kb_file.write_text(_FIXTURE_MONEY, encoding="utf-8")
+    _write_manifest(tmp_path, [_entry("docs/kb/fixture.md")], exist_ok=True)
+
+    text = "\n".join(document.page_content for document in load_corpus(tmp_path))
+
+    assert "Fracturing Orb" in text
+    assert "- Unverified: the price spike." in text
+    assert "div" not in text
+    assert "rarity went up" not in text
+
+
+def test_product_corpus_carries_no_economics_lines_or_shortlist() -> None:
+    documents = load_corpus(APP_ROOT)
+    lines = [line.lstrip() for document in documents for line in document.page_content.splitlines()]
+
+    assert not any(line.startswith(("- Economics", "- Creator claim")) for line in lines)
+    assert not any("Why it prints" in line for line in lines)
+
+
 def test_missing_manifest_listed_file_fails_loudly(tmp_path: Path) -> None:
     _write_manifest(tmp_path, [_entry("docs/kb/gone.md")])
 

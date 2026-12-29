@@ -2,8 +2,6 @@
  * What the item windows show on the hit, "it failed" and "continue anyway" paths, for every recipe
  * and for generated plans. Run: tsx src/scripts/testCraftItemStates.ts
  */
-import { parseStoredScreen, serializeScreen } from "../components/craft/guideSession";
-import { planStepItems, type PlanItemSource } from "../components/craft/planner/planItemView";
 import { recipeStepItems, showcaseStage, type StepItems } from "../components/craft/recipeStates";
 import { diffItems, sameItem } from "../components/ui/item/itemDiff";
 import { recipePreviews } from "../core/craftPreview/recipePreviews";
@@ -84,38 +82,7 @@ function everyRecipe(): void {
   ok("continue anyway keeps the missed item", dropped.length === 0, dropped.join(", "));
 }
 
-const affix = (target: number | null): PlanItemSource["steps"][number]["after"]["affixes"][number] => ({
-  side: "prefix",
-  kind: "explicit",
-  target,
-  alt: null,
-  unrevealed: false,
-});
-
-function planPaths(): void {
-  const click = { do: "click" };
-  const plan: PlanItemSource = {
-    base: { name: "Gold Ring", itemClass: "Rings", ilvl: 80 },
-    targets: [],
-    bill: [],
-    guide: { goal: "", shopping: "", marketCheck: "", brick: "", phases: [{ title: "a", steps: [click] }, { title: "b", steps: [click, click] }] },
-    steps: [
-      { after: { rarity: "Magic", quality: 0, catalyst: null, affixes: [affix(null)] } },
-      { after: { rarity: "Rare", quality: 0, catalyst: null, affixes: [affix(null), affix(null)] } },
-    ],
-  };
-  const items = planStepItems(plan);
-  const first = items({ idx: 0, failed: false, misses: [] });
-  ok("the first plan step has no item before it", first?.now === null && first.next?.rarity === "Magic");
-  const mid = items({ idx: 2, failed: false, misses: [] });
-  ok("a later click of a part says the window is the part's start", mid?.nowLabel === "before this part" && mid.nextLabel === "after this part" && mid.now?.rarity === "Magic");
-  const failed = items({ idx: 1, failed: true, misses: [] });
-  ok("a failed plan step draws no success", failed?.next === null && failed.nowLabel === "before this part");
-  const carried = items({ idx: 2, failed: false, misses: [2] });
-  ok("a carried plan miss is said, not guessed", carried?.next === null && carried.nowLabel === "before the miss at step 2" && carried.note !== null);
-}
-
-function diffAndSession(): void {
+function diffs(): void {
   const base = preview("shield_armour_fracture");
   const before = showcaseStage(base, 5).shown;
   const fractured = showcaseStage(base, 6).shown;
@@ -124,18 +91,13 @@ function diffAndSession(): void {
   const chaos = diffItems(fractured, showcaseStage(base, 7).shown);
   ok("removed and added lines are told apart", chaos.gone.length === 3 && chaos.fresh.size === 1);
   ok("sameItem sees only visible differences", sameItem(before, before) && !sameItem(before, fractured));
-  const saved = serializeScreen("k", { kind: "step", idx: 2, failed: false, misses: [2] });
-  const restored = parseStoredScreen(saved, "k", 5);
-  ok("a saved session keeps its misses", restored.ok && restored.screen?.kind === "step" && restored.screen.misses?.join() === "2");
-  ok("a session saved without misses still loads", parseStoredScreen('{"key":"k","screen":{"kind":"step","idx":1,"failed":false}}', "k", 5).ok);
 }
 
 console.log("Item states along a craft");
 helmetPaths();
 otherPaths();
 everyRecipe();
-planPaths();
-diffAndSession();
+diffs();
 
 console.log(failures === 0 ? "\nALL PASSED" : `\n${failures} FAILED`);
 process.exit(failures === 0 ? 0 : 1);
