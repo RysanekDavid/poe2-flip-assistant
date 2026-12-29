@@ -19,6 +19,9 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
   špatné recepty zmizely z výpisu, scan a alerty `CRAFT_MARGIN` skončily, Planner nahradilo oznámení
   o přestavbě, Coach nemá `get_craft_margins` a z knowledge base nenačítá ceny a zisky od tvůrců
   (řádky „Economics“, „Creator claims“ a sekci „Recipe candidates“).
+- Po M0 zmizely z výpisu ještě dva recepty na luk (`bow_abrasion_desecrated_prefix`,
+  `bow_seeking_desecrated_prefix`): craftnutý slot dávaly na flat phys nebo crit místo na +2 Attack
+  Skills, které má většina nošených luků.
 - **Další je M1:** nový engine na jednom fyzickém luku včetně forgemarků a skutečných cen. Nejdřív ukázat
   majiteli, teprve potom stavět cokoli dalšího.
 - Otevřené: bude aplikace někdy placená? (kvůli svolení použít tabulku vah).
