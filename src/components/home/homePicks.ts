@@ -4,7 +4,6 @@
  * is a field the API already returns. No React and no image imports, so src/scripts/testNavIa.ts
  * pins every rule.
  */
-import { z } from "zod/v3";
 import type { NetWorthSummary } from "../../lib/balanceSummaryContract";
 import type { DiscoverResponse } from "../../lib/discoverContract";
 import { topFlips } from "../../lib/topFlips";
@@ -21,16 +20,6 @@ export type HomePick =
   | { kind: "empty"; text: string };
 
 const pct = (n: number): string => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}%`;
-
-/** Only the fields Home reads from GET /api/craft/margins: the ranked picks and their EV. */
-export const craftPicksSchema = z.object({
-  /** The route reports a failed scan in the body; Home shows it as an error, never as "no picks". */
-  error: z.string().optional(),
-  exaltPerDivine: z.number().nullable(),
-  recipes: z.array(z.object({ key: z.string(), label: z.string(), report: z.object({ evDiv: z.number() }).nullable().optional() })),
-  rank: z.object({ picks: z.array(z.string()) }),
-});
-export type CraftPicks = z.infer<typeof craftPicksSchema>;
 
 /**
  * The farm strategy whose drops rose most this week (Roll & sell and Methods share the route but
@@ -93,15 +82,4 @@ export function pickNetWorth(data: NetWorthSummary): HomePick {
   if (data.netWorthDiv === null) return { kind: "empty", text: "No stash read yet — Read stash once to see what you own." };
   const change = data.change24hPct === null ? "" : ` · ${pct(data.change24hPct)} in 24 h`;
   return { kind: "ok", text: `Net worth ${fmtSmart(data.netWorthDiv)} Div`, detail: `from your last stash read${change}`, href: tabRouteHref({ tab: "stash", tool: "worth" }), art: null };
-}
-
-/** The top recipe craftRank already picked (gate-passing, positive EV); none → say so. */
-export function pickCraft(data: CraftPicks): HomePick {
-  if (data.error !== undefined) throw new Error(`craft data: ${data.error}`);
-  const byKey = new Map(data.recipes.map((r) => [r.key, r]));
-  const top = data.rank.picks.map((k) => byKey.get(k)).find((r) => r?.report != null);
-  if (!top?.report) return { kind: "empty", text: "No recipe pays at today's prices — the closest ones are on the page." };
-  // no rate → fmtDivOrEx keeps the amount in div rather than guessing an exalted figure
-  const ev = fmtDivOrEx(top.report.evDiv, data.exaltPerDivine ?? 0);
-  return { kind: "ok", text: top.label, detail: `modelled +${ev} per attempt`, href: tabRouteHref({ tab: "craft", tool: "recipes" }), art: null };
 }

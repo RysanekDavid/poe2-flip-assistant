@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "../../../../auth/session";
-import { RECIPES } from "../../../../core/craftRecipes";
+import { LISTED_RECIPES } from "../../../../core/craftRecipes";
 import { loadCraftCatalog } from "../../../../core/tools/craftmoves/catalog";
 import { listGameDataUpdates } from "../../../../db/gameDataQueries";
 import { dataUpdatesResponseSchema } from "../../../../lib/gameDataContract";
@@ -18,6 +18,6 @@ export async function GET(): Promise<Response> {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const bases = loadCraftCatalog().bases;
   const updates = listGameDataUpdates(LIMIT).map((update) =>
-    withRecipes(update, RECIPES, (name) => bases[name]?.itemClass ?? null));
+    withRecipes(update, LISTED_RECIPES, (name) => bases[name]?.itemClass ?? null));
   return NextResponse.json(dataUpdatesResponseSchema.parse({ updates }));
 }

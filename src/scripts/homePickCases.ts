@@ -3,7 +3,7 @@
  * same row the page would put first, and says plainly why when there is nothing to show.
  */
 import assert from "node:assert/strict";
-import { craftPicksSchema, hottestStrategy, pickCraft, pickFlip, pickNetWorth, pickOpportunity, pickPatch, pickStrategy, type HomePick } from "../components/home/homePicks";
+import { hottestStrategy, pickFlip, pickNetWorth, pickOpportunity, pickPatch, pickStrategy, type HomePick } from "../components/home/homePicks";
 import { buildStrategyViews } from "../core/strategies/board";
 import { loadStrategies } from "../core/strategies/load";
 import type { Candidate } from "../lib/discoverContract";
@@ -99,15 +99,6 @@ function testSmallPicks(): void {
   assert.equal(pickNetWorth({ netWorthDiv: null, change24hPct: null }).kind, "empty", "no read yet → say so, never 0");
   const nw = ok(pickNetWorth({ netWorthDiv: 1234.4, change24hPct: -2.25 }));
   assert.deepEqual([nw.text, nw.detail, nw.href], ["Net worth 1,234 Div", "from your last stash read · −2.3% in 24 h", "?tab=stash&tool=worth"]);
-  const craft = craftPicksSchema.parse({
-    exaltPerDivine: 400,
-    recipes: [{ key: "a", label: "Unpriced", report: null }, { key: "b", label: "Jewel slam", report: { evDiv: 0.5 } }],
-    rank: { picks: ["a", "b"] },
-  });
-  const cp = ok(pickCraft(craft));
-  assert.deepEqual([cp.text, cp.detail], ["Jewel slam", "modelled +200 ex per attempt"], "the first ranked pick that has a priced report");
-  assert.equal(pickCraft({ ...craft, rank: { picks: [] } }).kind, "empty");
-  assert.throws(() => pickCraft({ ...craft, error: "scan failed" }), /scan failed/, "a failed scan is an error, not 'nothing pays'");
 }
 
 export function runHomePickCases(): void {
@@ -115,5 +106,5 @@ export function runHomePickCases(): void {
   testFlipPick();
   testOpportunityPick();
   testSmallPicks();
-  console.log("PASS  Home picks: hottest strategy (rising only), top ranked flip, snipe/rising unique, newest patch, net worth, top craft — honest empties");
+  console.log("PASS  Home picks: hottest strategy (rising only), top ranked flip, snipe/rising unique, newest patch, net worth — honest empties");
 }

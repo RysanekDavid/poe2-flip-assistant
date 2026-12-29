@@ -40,7 +40,7 @@ export const BEGINNER_TOOLS: Partial<Record<TabId, readonly string[]>> = {
   farm: ["strategies", "bosses"],
   trade: ["price", "prices"],
   // Craft is not a beginner tab today; Roll & sell and Planner stay advanced even if it becomes one:
-  // the first ends in selling on the trade site, the second plans multi-omen crafts with estimated odds.
+  // the first ends in selling on the trade site, the second only says it is being rebuilt.
   craft: ["recipes", "moves", "modpool"],
   settings: ["account", "notify", "mode", "system"],
 };

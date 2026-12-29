@@ -173,7 +173,7 @@ export const GUIDES: Record<string, CraftGuide> = {
             do: "Fracturing Orb.",
             why: "1-in-4 at exactly 4 fracturable mods (the minimum) to lock the +3 forever → unbrickable craft base worth 40+ div bare.",
             mats: [MATS.fracturing],
-            warning: "Needs at least 4 fracturable mods. One fracture per item, ever. No re-rolls.",
+            warning: "Needs at least 4 fracturable mods. The orb can't be used on an item that already has a fractured mod. No re-rolls.",
             onFail: "Wrong mod fractured → sell as a normal +3, only the orb is lost.",
           },
         ],

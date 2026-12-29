@@ -9,8 +9,8 @@ import { TAB_ICONS } from "../tabIcons";
 
 const LEGEND =
   "Each card's Today line comes from the page it opens, at the moment you load Home: the strategy whose drops rose most in " +
-  "price over 7 days (poe.ninja), the top exchange flip that passed the rank gate, the best snipe or rising unique, the top " +
-  "craft recipe, your last stash read and the newest patch notes. Nothing is predicted; a card with nothing to show says why.";
+  "price over 7 days (poe.ninja), the top exchange flip that passed the rank gate, the best snipe or rising unique, " +
+  "your last stash read and the newest patch notes. Nothing is predicted; a card with nothing to show says why.";
 
 /** A Beginner's own tabs first, then the Advanced tools (tagged), so the first row is always usable. */
 export function goalsFor(mode: NavMode): readonly Goal[] {

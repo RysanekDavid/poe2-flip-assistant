@@ -66,6 +66,7 @@ function MovesView() {
         legend={MOVES_LEGEND}
         art={TAB_ICONS.craft.src}
       />
+      <p className="text-sm text-neutral-400">Craft moves does not know Forgemarks, Bloodmarks and reforging yet.</p>
       {shared.error && <p role="alert" className="text-sm text-bad">{shared.error}</p>}
       <CraftMovesTool initialText={shared.text} />
     </>

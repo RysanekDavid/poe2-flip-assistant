@@ -8,7 +8,7 @@ import { strategiesResponseSchema, type StrategiesResponse } from "../../lib/str
 import { strategyArt } from "../farm/strategies/strategyArt";
 import { useNetWorthSummary, type NetWorthState } from "../wealth/useNetWorthSummary";
 import type { GoalId } from "./GoalCards";
-import { craftPicksSchema, pickCraft, pickFlip, pickNetWorth, pickOpportunity, pickPatch, pickStrategy } from "./homePicks";
+import { pickFlip, pickNetWorth, pickOpportunity, pickPatch, pickStrategy } from "./homePicks";
 import { useHomePick, type HomeLine } from "./useHomePick";
 
 // Module-level so the pickers keep one identity across renders.
@@ -31,8 +31,8 @@ export function useGoalLines(mode: NavMode): Record<GoalId, HomeLine> {
   const farm = useHomePick("/api/farm/strategies", strategiesResponseSchema, pickHotStrategy, true);
   const price = useHomePick("/api/market/opportunities", opportunitiesResponseSchema, pickOpportunity, advanced);
   const flips = useHomePick("/api/discover?limit=60", DiscoverResponseSchema, pickFlip, advanced);
-  const craft = useHomePick("/api/craft/margins", craftPicksSchema, pickCraft, advanced);
   const learn = useHomePick("/api/patches?limit=1", patchesResponseSchema, pickPatch, true);
   const stash = stashLine(useNetWorthSummary(), advanced);
-  return { farm, price, flips, craft, stash, regex: { kind: "off" }, learn };
+  // no live craft line: recipe profit figures are off while the calculation is rebuilt
+  return { farm, price, flips, craft: { kind: "off" }, stash, regex: { kind: "off" }, learn };
 }

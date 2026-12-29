@@ -16,7 +16,7 @@ The tab strip is grouped by player job: **Home** · Farm, Flips, Craft (earn) ·
 bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links still land.
 
 - **Home:** "what do you want to do today?" — one card per goal, each with today's top pick from
-  the page it opens (hottest strategy, top ranked flip, best buy, top craft, net worth, newest
+  the page it opens (hottest strategy, top ranked flip, best buy, net worth, newest
   patch), or a plain sentence saying why there is none.
 - **Flips:** Currency Exchange flips — observed market history, risk-adjusted flip heuristics
   (Top Flips), alerts, manual position tracking, and the league-start panel. Item prices live in
@@ -31,14 +31,14 @@ bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links st
   scale with a cited reason each, and a drawer with the full atlas setup, a Regex › Waystone link,
   the priced loot and the risks. **Bosses** — pinnacle bosses by net per kill. No Div/hour
   anywhere: drop rates are unknown and nothing measures a player's pace.
-- **Alerts** (the header bell; its "All alerts & delivery" link opens the page): one feed for snipes (full item card, whisper, trade link), craft margins, spreads
+- **Alerts** (the header bell; its "All alerts & delivery" link opens the page): one feed for snipes (full item card, whisper, trade link), spreads
   and league news, with per-type ticker / sound / desktop-popup / Discord routing.
-- **Craft:** sixteen curated recipes with observed comparables, modelled EV, interactive steps,
-  and manual attempt/P&L tracking. Each recipe shows its sources (creator, date, link), the patch
-  it was verified on, a stale badge when newer patch notes or a RePoE refresh touch an item it
-  uses, per-step legality (floors, rarity, ilvl gates, omen pairing), and a hit rate that shrinks
-  logged attempts toward the curated estimate ((hits + 20·model) ÷ (n + 20), pooled from 2+
-  players with no player over half the sample).
+- **Craft:** curated recipes as step-by-step guides (hot items first, then by item type) with
+  today's unit price per material, and a log of your own attempts. Each recipe shows its sources
+  (creator, date, link), the patch it was verified on, a stale badge when newer patch notes or a
+  RePoE refresh touch an item it uses, and per-step legality (floors, rarity, ilvl gates, omen
+  pairing). Plus next moves for a pasted item and a mod pool with prices. Profit figures, odds,
+  the recipe scan and the Planner are off while the calculation is rebuilt.
 - **Stash** (Wealth until 2026-10-01): opt-in read-only valuation of a user's public stash tabs, and what to sell, list or hold.
 - **Learn (new players):** "What is this?" item lookup (catalog text, live price, sell route,
   pick-up rule of thumb), a claim-graded currency primer, an atlas progression checklist with
@@ -82,8 +82,8 @@ query credential columns.
 | RePoE 4.5.5.2 | Bases, modifiers, tiers and item descriptions | Compatibility data, not exact crafting probabilities. |
 | Tavily | Recent public-web evidence | Optional and lower authority than primary/game data. |
 
-Top Flip is a heuristic, FarmAdvisor is basket heat rather than Div/hour, and Craft EV uses a
-curated hit rate plus observed asks. Players must verify item state and prices in-game.
+Top Flip is a heuristic and FarmAdvisor is basket heat rather than Div/hour. Players must verify
+item state and prices in-game.
 
 ## Local setup
 
@@ -121,7 +121,7 @@ required. poe.ninja and poe2scout are not consulted for leagues.
 `LEAGUE_NAME` is only the cold-start fallback for a fresh database.
 
 Market data is league-scoped, so switching **deletes nothing**: every league keeps its own
-price history, sparks, valuations, price-book observations and craft-margin reports, and
+price history, sparks, valuations, price-book observations and stored craft reports, and
 switching back restores the full picture. On a switch the app also pulls Divine/Exalted/Chaos
 rates straight from GGG's public Currency Exchange digest, so the new league has working rates
 before the poller's first cycle. Base rates resolve `cx` (GGG, ≤2h old) → `ninja` (our own
