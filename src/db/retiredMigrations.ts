@@ -53,15 +53,20 @@ export function dropRetiredFarmSpeed(conn: Database.Database): boolean {
 }
 
 /**
- * Deliveries of a retired alert type still waiting for Discord when it was retired: their text
- * carries figures the app no longer stands behind. The alerts themselves stay; only the queued
- * send goes. The SELECT keeps every later boot read-only.
+ * Deliveries still waiting for Discord that carry figures of a retired alert type: the alert's
+ * own send, and a digest built before the retirement with a "Top <type>" list of its values. A
+ * digest that only counts the type shows no figure and is still sent. The alerts themselves stay.
+ * The SELECT keeps every later boot read-only.
  */
 export function dropRetiredDeliveries(conn: Database.Database): number {
   const types = RETIRED_ALERT_TYPES.map(() => "?").join(", ");
-  const where = `status = 'pending' AND alert_id IN (SELECT id FROM alerts WHERE type IN (${types}))`;
-  if (conn.prepare(`SELECT 1 FROM notify_queue WHERE ${where} LIMIT 1`).get(...RETIRED_ALERT_TYPES) == null) return 0;
-  const dropped = conn.prepare(`DELETE FROM notify_queue WHERE ${where}`).run(...RETIRED_ALERT_TYPES).changes;
+  const where = `status = 'pending' AND (
+    alert_id IN (SELECT id FROM alerts WHERE type IN (${types}))
+    OR (kind = 'digest' AND EXISTS (
+      SELECT 1 FROM json_each(payload_json, '$.embeds[0].fields') AS f WHERE json_extract(f.value, '$.name') IN (${types}))))`;
+  const args = [...RETIRED_ALERT_TYPES, ...RETIRED_ALERT_TYPES.map((t) => `Top ${t}`)];
+  if (conn.prepare(`SELECT 1 FROM notify_queue WHERE ${where} LIMIT 1`).get(...args) == null) return 0;
+  const dropped = conn.prepare(`DELETE FROM notify_queue WHERE ${where}`).run(...args).changes;
   console.warn(`[db] dropped ${dropped} unsent Discord deliveries of a retired alert type`);
   return dropped;
 }

@@ -5,7 +5,7 @@
 import { config } from "../config/env";
 import { getDb } from "../db/database";
 import { fireAlert } from "../core/alertEngine";
-import { browserPrefs, getPrefs, readWebhook, setPref, setWebhook, tickerMutedTypes, setDigestEnabled, getDigestEnabled, digestData, dueRows } from "../db/notifyQueries";
+import { browserPrefs, getPrefs, readWebhook, setPref, setWebhook, tickerMutedTypes, setDigestEnabled, getDigestEnabled, digestData, dueRows, enqueueDigest } from "../db/notifyQueries";
 import { getAlertCounts, getAlertFeed, markVisibleSeen } from "../db/alertQueries";
 import { dropRetiredDeliveries } from "../db/retiredMigrations";
 import { maskWebhook, redactWebhook, WebhookUrlSchema } from "../core/notify/webhookUrl";
@@ -217,7 +217,12 @@ function testRetiredType(): void {
   ok("retired type: mark-all-seen leaves the stored row alone", markVisibleSeen(1, "L", null) === 0);
   const digest = digestData(1, 0, Date.now() + 60_000, ["SNIPE", "SPREAD"]);
   ok("retired type: not in the Discord digest", digest.counts.length === 0 && digest.top.length === 0);
-  ok("retired type: its unsent delivery is dropped once", dropRetiredDeliveries(db) === 1 && dropRetiredDeliveries(db) === 0 && dueRows(1, Date.now() + 60_000, 10).length === 0);
+  const digestOf = (...names: string[]): string => JSON.stringify({ embeds: [{ fields: names.map((name) => ({ name, value: "• Boots — 90" })) }] });
+  enqueueDigest(1, digestOf("Top SNIPE", "Top CRAFT_MARGIN"), db);
+  enqueueDigest(1, digestOf("Top SNIPE"), db);
+  ok("retired type: its unsent delivery and the digest listing its values are dropped once", dropRetiredDeliveries(db) === 2 && dropRetiredDeliveries(db) === 0);
+  const left = db.prepare("SELECT payload_json AS p FROM notify_queue").all() as Array<{ p: string }>;
+  ok("retired type: a digest without its values is still sent", left.length === 1 && left[0]!.p === digestOf("Top SNIPE"));
   ok("retired type: the stored alert itself stays", (db.prepare("SELECT COUNT(*) c FROM alerts").get() as { c: number }).c === 1);
 }
 
