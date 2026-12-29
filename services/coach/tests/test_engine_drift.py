@@ -1,13 +1,11 @@
 """Pin every value the engine tools mirror from TypeScript to its TypeScript source.
 
 The engine tools read what the Node app persisted, but a few tables and constants cannot be read
-from the database (recipe labels, the craft gate, FarmAdvisor's tables, freshness windows). Each
+from the database (FarmAdvisor's tables, freshness windows). Each
 is mirrored in Python; these tests fail when either side changes alone.
 """
 
-import json
 import re
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import get_args
 
@@ -17,10 +15,9 @@ from pydantic import BaseModel
 
 from src.config import APP_ROOT, Settings
 from src.strategies import models as strategy_models
-from src.tools import craft_gate, farm_tables, flips, get_tools, snipe
-from src.tools.engine_common import age_minutes
+from src.tools import farm_tables, flips, get_tools, snipe
 
-_ENGINE_TOOLS = {"get_top_flips", "get_craft_margins", "get_snipe_report", "get_farm_advice"}
+_ENGINE_TOOLS = {"get_top_flips", "get_snipe_report", "get_farm_advice"}
 
 
 def _ts(relative: str) -> str:
@@ -31,67 +28,6 @@ def _const(source: str, name: str) -> str:
     match = re.search(rf"(?:export )?const {name} = ([^;]+);", source)
     assert match is not None, f"{name} not found"
     return match.group(1).strip()
-
-
-def _recipe_block(source: str, key: str) -> str:
-    start = source.index(f'    key: "{key}",')
-    following = source.find("\n    key: ", start + 1)
-    return source[start : following if following != -1 else len(source)]
-
-
-def _purpose(source: str, key: str) -> str:
-    """A recipe's `purpose` line inside its own object literal; unset means "sell"."""
-    block = _recipe_block(source, key)
-    match = re.search(r'^    purpose: "(sell|use)",$', block, re.MULTILINE)
-    return match.group(1) if match else "sell"
-
-
-def test_recipe_identity_matches_the_typescript_recipe_data() -> None:
-    pattern = re.compile(
-        r'^    key: "([^"]+)",\n    domain: "([^"]+)",\n(?:    (?!label:)[^\n]*\n)*?'
-        r'    label: "([^"]+)",',
-        re.MULTILINE,
-    )
-    found: dict[str, tuple[str, str, str]] = {}
-    unknown: set[str] = set()
-    # globbed: a new data file must not be left out of the mirror unnoticed
-    names = sorted(path.name for path in (APP_ROOT / "src/core").glob("craftRecipeData*.ts"))
-    assert len(names) >= 11
-    for name in names:
-        source = _ts(f"src/core/{name}")
-        matches = pattern.findall(source)
-        # Every recipe object must be parsed; a formatting change must not silently drop one.
-        assert len(matches) == len(re.findall(r"^    key: ", source, re.MULTILINE))
-        in_blocks = 0
-        for key, domain, label in matches:
-            found[key] = (label, domain, _purpose(source, key))
-            if "countUnknown: true" in _recipe_block(source, key):
-                unknown.add(key)
-                in_blocks += _recipe_block(source, key).count("countUnknown: true")
-        # a flag in a bill shared above the recipes would never reach the mirror
-        assert source.count("countUnknown: true") == in_blocks, name
-
-    assert {key for key, m in craft_gate.RECIPES.items() if m.cost_unknown} == unknown
-    mirrored = {key: (m.label, m.domain, m.purpose) for key, m in craft_gate.RECIPES.items()}
-    assert mirrored == found
-
-
-def test_craft_gate_constants_match_craft_valuation() -> None:
-    source = _ts("src/core/craftValuation.ts")
-    for name in (
-        "GATE_MIN_TOTAL",
-        "GATE_MIN_SAMPLES",
-        "GATE_FLAGGED_MIN_RESULT_TOTAL",
-        "RETURN_FLAG_MULTIPLE",
-    ):
-        assert int(_const(source, name)) == getattr(craft_gate, name), name
-    reports = _ts("src/core/craftReports.ts")
-    assert "return 3 * config.craftMargin.intervalMin * SCANNED_RECIPES.length * 60_000;" in reports
-    env = _ts("src/config/env.ts")
-    default = re.search(r'num\("CRAFT_MARGIN_INTERVAL_MIN", (\d+)\)', env)
-    assert default is not None
-    field = Settings.model_fields["craft_margin_interval_min"]
-    assert field.default == int(default.group(1))
 
 
 def test_autosnipe_interval_default_matches_the_web_app() -> None:
@@ -160,21 +96,6 @@ def _aliases(model: type[BaseModel]) -> set[str]:
 @pytest.mark.parametrize(
     ("model", "path", "opener"),
     [
-        (
-            craft_gate.LegReport,
-            "src/core/craftRecipes.ts",
-            "export const LegReportSchema = z.object({",
-        ),
-        (
-            craft_gate.MarginReport,
-            "src/core/craftRecipes.ts",
-            "export const RecipeMarginReportSchema = z.object({",
-        ),
-        (
-            craft_gate.NearMiss,
-            "src/core/craftRecipes.ts",
-            "export const NearMissSchema = z.object({",
-        ),
         (snipe.SnipeFinding, "src/core/autoSnipe.ts", "export interface SnipeFinding {"),
         (snipe.ScanReport, "src/core/autoSnipe.ts", "export interface ScanReport {"),
     ],
@@ -185,44 +106,6 @@ def test_stored_json_field_names_match_the_typescript_schemas(
     ts_keys = _ts_keys(_ts(path), opener)
 
     assert _aliases(model) <= ts_keys, _aliases(model) - ts_keys
-
-
-def _zod_enum(source: str, field: str) -> tuple[str, ...]:
-    match = re.search(rf"^  {field}: z\.enum\(\[([^\]]+)\]\)", source, re.MULTILINE)
-    assert match is not None, f"{field} enum not found"
-    return tuple(re.findall(r'"([^"]+)"', match.group(1)))
-
-
-def test_stored_enums_match_the_typescript_schemas() -> None:
-    source = _ts("src/core/craftRecipes.ts")
-    assert _zod_enum(source, "valuation") == get_args(craft_gate.Valuation)
-    assert _zod_enum(source, "confidence") == get_args(craft_gate.Confidence)
-    status = craft_gate.MarginReport.model_fields["status"].annotation
-    assert _zod_enum(source, "status") == get_args(status)
-    method = craft_gate.LegReport.model_fields["method"].annotation
-    assert _zod_enum(source, "method") == get_args(method)
-
-
-def test_rank_key_matches_typescript_golden() -> None:
-    """tests/fixtures/craft_rank_golden.json is also asserted by src/scripts/testCraftRank.ts."""
-    golden = json.loads((Path(__file__).parent / "fixtures" / "craft_rank_golden.json").read_text())
-    now = datetime.fromisoformat(golden["now"]).replace(tzinfo=UTC)
-    keyed = []
-    for case in golden["cases"]:
-        verdict = craft_gate.verdict_of(case["gateOk"], case["evDiv"], case["status"] == "ok")
-        age = age_minutes(case["scannedAt"], now)
-        rank = craft_gate.rank_key(
-            verdict, case["evDiv"], case["marginPct"], case["confidence"], age, case["key"]
-        )
-        keyed.append((rank, verdict, case["key"]))
-    ordered = sorted(keyed)
-    expected = golden["expected"]
-    tiers = {"pick": "picks", "near_miss": "nearMisses", "unpriced": "unpriced"}
-    for verdict, name in tiers.items():
-        assert [key for _, v, key in ordered if v == verdict] == expected[name], name
-    assert [key for *_, key in ordered] == (
-        expected["picks"] + expected["nearMisses"] + expected["unpriced"]
-    )
 
 
 @pytest.mark.parametrize("name", sorted(_ENGINE_TOOLS))

@@ -1,4 +1,4 @@
-"""Shared plumbing for the read-only tools over the app's own engines (flips, craft, snipe, farm).
+"""Shared plumbing for the read-only tools over the app's own engines (flips, snipe, farm).
 
 Every engine tool answers from what the Node app already computed and persisted, returns one
 compact JSON payload under a hard byte cap, and cites one market evidence source.

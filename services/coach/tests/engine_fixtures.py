@@ -23,7 +23,6 @@ def settings_for(path: Path, **extra: object) -> SimpleNamespace:
     return SimpleNamespace(
         poe_db_path=path,
         league_name=None,
-        craft_margin_interval_min=10,
         autosnipe_interval_min=10,
         **extra,
     )
@@ -116,102 +115,6 @@ def detail(persistence6: int = 5, slower: float = 420.0, **overrides: object) ->
         "fee_complete": 1,
         **overrides,
     }
-
-
-def create_craft_table(path: Path) -> None:
-    with sqlite3.connect(path) as connection:
-        connection.execute(
-            """CREATE TABLE craft_margin_reports (
-              league TEXT NOT NULL DEFAULT '', recipe_key TEXT NOT NULL, report_json TEXT NOT NULL,
-              ev_div REAL NOT NULL, margin_pct REAL NOT NULL,
-              scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP, last_error TEXT,
-              last_error_at DATETIME, PRIMARY KEY (league, recipe_key))"""
-        )
-
-
-def leg(
-    price: float = 2.0, samples: int = 12, total: int = 40, **overrides: object
-) -> dict[str, object]:
-    return {
-        "priceDiv": price,
-        "samples": samples,
-        "total": total,
-        "searchUrl": "https://www.pathofexile.com/trade2/search/poe2/x",
-        "outliersDropped": 1,
-        "unresolvedStats": [],
-        "icon": None,
-        "floorDiv": None,
-        "percentile": None,
-        "sampled": 20,
-        "method": "comparable-median",
-        "band": {"p25": price * 0.8, "p50": price, "p75": price * 1.2},
-        "relaxed": False,
-        "unrated": 0,
-        **overrides,
-    }
-
-
-def near_miss(ev: float, **overrides: object) -> dict[str, object]:
-    """A stored NearMiss for a report costing 1.5 Div with a 6 Div result median."""
-    return {
-        "costDiv": 1.5,
-        "resultMedianDiv": 6.0,
-        "resultBandDiv": {"lo": 4.8, "hi": 7.2},
-        "evDiv": ev,
-        "evLowDiv": ev - 0.4,
-        "breakEvenHitRate": 0.25,
-        "modelHitRate": 0.35,
-        "hitRateGap": -0.1,
-        "resultNeededDiv": 4.286,
-        "gapDiv": max(0.0, -ev),
-        "confidence": "high",
-        **overrides,
-    }
-
-
-def craft_report(key: str, ev: float, **overrides: object) -> dict[str, object]:
-    return {
-        "key": key,
-        "status": "ok",
-        "base": leg(1.0),
-        "result": leg(6.0),
-        "materials": [],
-        "materialsDiv": 0.5,
-        "hitRate": 0.35,
-        "evDiv": ev,
-        "marginPct": ev / 1.5 * 100,
-        "error": None,
-        "valuation": "comparable-result",
-        "returnFlagged": False,
-        "nearMiss": near_miss(ev),
-        **overrides,
-    }
-
-
-def add_craft(
-    path: Path,
-    league: str,
-    key: str,
-    report: dict[str, object] | str,
-    *,
-    age: timedelta = timedelta(minutes=5),
-    last_error_at: datetime | None = None,
-) -> None:
-    text = report if isinstance(report, str) else json.dumps(report)
-    scanned = datetime.now(UTC) - age
-    with sqlite3.connect(path) as connection:
-        connection.execute(
-            """INSERT INTO craft_margin_reports
-               (league, recipe_key, report_json, ev_div, margin_pct, scanned_at, last_error_at)
-               VALUES (?, ?, ?, 0, 0, ?, ?)""",
-            (
-                league,
-                key,
-                text,
-                sqlite_stamp(scanned),
-                None if last_error_at is None else sqlite_stamp(last_error_at),
-            ),
-        )
 
 
 def create_snipe_tables(path: Path) -> None:
