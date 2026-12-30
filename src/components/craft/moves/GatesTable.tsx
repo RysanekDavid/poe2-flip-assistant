@@ -35,7 +35,8 @@ function GateRow({ g }: { g: FamilyGateView }) {
       <td className="px-2 py-1 text-xs text-neutral-400">{g.side}</td>
       <td className="px-2 py-1 text-neutral-300" title={g.family}>
         {labelOf(g)}
-        {g.present && <span className="ml-1 text-xs text-amber-400" title="on the item now">●</span>}      </td>
+        {g.present && <span className="ml-1 text-xs text-amber-400" title="on the item now">●</span>}
+      </td>
       <td className={`px-2 py-1 text-right tabular-nums ${capped ? "text-amber-400" : "text-neutral-300"}`} title={top ? top.text : "no tier reachable"}>
         {top ? `T${top.rank}/${g.tiers}` : "—"}
       </td>

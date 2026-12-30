@@ -65,7 +65,8 @@ function StaleAuditNotice({ patch }: { patch: string }) {
   const ownerHint = me.role === "owner" ? "Owner: run npm run craft:audit-recipes and commit recipe-audit.json." : undefined;
   return (
     <p role="alert" title={ownerHint} className="mb-3 rounded-md border border-amber-400/40 bg-amber-950/20 px-3 py-2 text-sm text-amber-300">
-      The game changed since these recipes were last checked (patch {patch}). Read a recipe&apos;s steps against your game before you spend on it.
+      Our game data changed since these recipes were last checked (patch {patch}), so their &ldquo;checked on&rdquo; badges may be out of date.
+      Read a recipe&apos;s steps against your game before you spend on it.
     </p>
   );
 }

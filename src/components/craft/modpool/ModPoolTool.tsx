@@ -78,7 +78,7 @@ function CoverageLine({ pool }: { pool: ModPoolResponse }) {
   return (
     <p className="text-xs text-neutral-400" title={`${c.resolved} of ${c.families} mods can be searched on the trade site; ${pool.baseline.samples} asks recorded for this base`}>
       {c.withSamples === 0
-        ? `No asks are recorded for this base yet${pool.bookError ? "" : ": use Check live on the mod you want"}`
+        ? `No mod here has recorded asks of its own yet${pool.bookError ? "" : ": use Check live on the mod you want"}`
         : `${c.withSamples} of ${c.families} mods have recorded asks on this base`}{" "}
       · {pool.league} · game data {pool.patch.data}
       {pool.ambiguous && <span className="text-amber-300"> · two bases share this name, so this list is a best guess</span>}
