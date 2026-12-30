@@ -51,7 +51,7 @@ function watchlistTrades(userId: number, league: string, prices: readonly Priced
   const spreads = (scoreWatchlist(userId, league, prices, nowMs)?.spreads ?? [])
     .filter((r) => r.ranked)
     .slice(0, BOARD_LIMITS.routes)
-    .map((r) => ({ item: r.item, edgePct: r.edgePct, profitDiv: r.profitDiv, mode: r.mode }));
+    .map((r) => ({ item: r.item, edgePct: r.edgePct, profitDiv: r.profitDiv, mode: r.mode, source: r.source }));
   return { source: "watchlist", spreads };
 }
 
