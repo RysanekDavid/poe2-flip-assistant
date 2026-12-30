@@ -7,6 +7,7 @@ import { listingsResponseSchema, type ListingsResponse, type LiveListing } from 
 import { requestJson } from "../../craft/moves/craftMovesClient";
 import { useCountdown } from "../../ui/useCountdown";
 import { ageSince } from "./opportunityFormat";
+import { GameImg } from "../../ui/GameImg";
 
 type State =
   | { kind: "loading" }
@@ -44,8 +45,7 @@ function Price({ price }: { price: LiveListing["price"] }) {
   return (
     <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-neutral-100">
       {price.amount.toLocaleString("en", { maximumFractionDigits: 2 })}
-      {/* eslint-disable-next-line @next/next/no-img-element -- poecdn currency art */}
-      {art ? <img src={art.art} alt={art.label} title={art.label} className="h-4 w-4 object-contain" /> : <span className="text-neutral-400">{price.currency}</span>}
+      {art ? <GameImg src={art.art} alt={art.label} title={art.label} className="h-4 w-4 object-contain" /> : <span className="text-neutral-400">{price.currency}</span>}
     </span>
   );
 }

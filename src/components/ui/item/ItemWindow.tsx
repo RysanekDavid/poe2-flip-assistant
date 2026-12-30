@@ -1,10 +1,11 @@
 import type { ItemView } from "../../../core/itemView";
 import { diffItems, type ItemDiff } from "./itemDiff";
-import { ClassGlyph, itemArtSrc } from "./itemArt";
+import { ClassGlyph } from "./itemArt";
 import { ItemFrame, Separator } from "./ItemFrame";
 import { ItemLines, type ItemInteraction } from "./ItemLines";
 import { singular } from "./itemNoun";
 import { MOD_TONE } from "./itemTone";
+import { GameImg } from "../GameImg";
 
 /** One item the way the game shows it. Give `previous` to mark what a step added and removed. */
 
@@ -72,8 +73,14 @@ export function ItemWindow({ item, previous = null, liveIcon = null, note = null
       title={title}
       subtitle={subtitle}
       rarity={item.rarity}
-      art={itemArtSrc(item.baseName, liveIcon)}
-      glyph={<ClassGlyph itemClass={item.itemClass} className="h-9 w-9" />}
+      picture={
+        <GameImg
+          src={liveIcon}
+          baseName={item.baseName}
+          className="max-h-full max-w-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,.8)]"
+          fallback={<ClassGlyph itemClass={item.itemClass} className="h-9 w-9" />}
+        />
+      }
     >
       <Stats item={item} />
       <Sockets item={item} />

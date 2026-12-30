@@ -1,4 +1,5 @@
 import { getMaterialPrices, type MaterialPrice } from "../db/craftQueries";
+import { entityByExchangeId } from "./entities/load";
 import { ALL_MATERIALS, type MaterialGroup } from "./craftMaterials";
 import { priceMaterials } from "./craftLegPricing";
 import {
@@ -83,8 +84,10 @@ function playbookOf({ goal, shopping, phases, brick }: CraftGuide): PlaybookGuid
 /** Item art for every registered material — chips and checklists render the actual item icons. */
 function materialIcons(prices: ReadonlyMap<string, MaterialPrice>): Record<string, string> {
   const icons: Record<string, string> = {};
-  for (const [id, p] of prices) {
-    if (p.icon) icons[id] = p.icon;
+  for (const { id } of ALL_MATERIALS) {
+    // a material without a price row still has its picture in the entity catalog
+    const icon = prices.get(id)?.icon ?? entityByExchangeId(id)?.icon_url;
+    if (icon) icons[id] = icon;
   }
   return icons;
 }

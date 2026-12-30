@@ -16,6 +16,7 @@ import { assertOk } from "../lib/clientWarn";
 import { resetNetWorthSummary, useNetWorthSummary } from "./wealth/useNetWorthSummary";
 import { useAlertCenter } from "./alerts/AlertsContext";
 import { useDismiss } from "./ui/useDismiss";
+import { GameImg } from "./ui/GameImg";
 
 const DIVINE_ART =
   "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2986e220b3/CurrencyModValues.png";
@@ -125,8 +126,7 @@ function WealthChip() {
       title="net worth (latest Stash snapshot) · 24h change — details in Stash › Net worth"
       className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-gradient-to-b from-amber-950/50 to-neutral-900 px-2 py-1 shadow-sm"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- poecdn currency art */}
-      <img src={DIVINE_ART} alt="Divine Orb" className="h-5 w-5 object-contain" />
+      <GameImg src={DIVINE_ART} alt="Divine Orb" className="h-5 w-5 object-contain" />
       <span className="flex flex-col leading-tight">
         <span className="text-xs font-medium uppercase tracking-wider text-amber-500/80">net worth</span>
         <span className="text-xs font-semibold tabular-nums text-amber-100">

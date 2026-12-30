@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod/v3";
 import { CCY_ART, fmtMid } from "./flipTypes";
+import { GameImg } from "../ui/GameImg";
 
 const DAY_MS = 24 * 3_600_000;
 
@@ -78,7 +79,7 @@ export function FlipRange({ itemId }: { itemId: string }) {
   const { range, error } = useDayRange(itemId);
   if (error) return <p role="alert" className="mt-3 text-xs text-bad">flip range unavailable — {error}</p>;
   if (!range) return null;
-  const div = <img src={CCY_ART.DIVINE} alt="" className="h-4 w-4 shrink-0 object-contain" />;
+  const div = <GameImg src={CCY_ART.DIVINE} alt="" className="h-4 w-4 shrink-0 object-contain" />;
   return (
     <div className="mt-3" title={`24h low → high over ${range.samples} price points`}>
       <div className="mb-1.5 text-xs font-semibold text-neutral-300">24h range</div>

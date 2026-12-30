@@ -78,8 +78,8 @@ Rozpracované:
     `src/components/ui/item/`, data `src/core/craftPreview/` (modId z craft katalogu, hlídá
     `testCraftPreview.ts`; po změně RePoE/entit spustit `npm run build:preview-data`).
     Review a fact-check previews zapracované (2026-12-24).
-  - Na později (M2): art zbraňových a armour bází (15) stáhne vlastník `npm run sync:base-art`
-    (potřebuje `DATA_SOURCE_CONTACT`); otevřené body
+  - Obrázky itemů jsou v appce (`public/item-art`, PR `feat/local-item-art`): báze i celý katalog, vzdálený
+    obrázek je jen záloha. Nové stáhne `npm run sync:item-art`. Otevřené body
     v `docs/plans/craft-item-window.md`.
   - Deadeye recepty (PR `feat/deadeye-recipes`, 36 receptů): luk + amulet se Spirit smyčkou (nahrazuje
     `amulet_giga_spirit`), rukavice +2 přepsány; ring/quiver vynechány (bez základu pro hit rate / neověřené).
@@ -131,7 +131,7 @@ Na později (planner):
 - Zákaz Omen of Greater Exaltation, Greater Chaos a Perfect Chaos platí dál; pokus ukázal, že zrušení skoro
   nic nepřinese (rozhodnutí vlastníka).
 - Astrid's Creativity planner nabízí jen třídám z textu Artificer's Orb (ne sceptry, quivery, šperky).
-- Zbraně a armour: žádné runy kromě Astrid's; art bází se nestahuje (~1 700 ikon by šlo do bundlu).
+- Zbraně a armour: žádné runy kromě Astrid's. Art bází je v `public/item-art` (mimo bundle).
 - Neověřeno: cena bílé báze pro řazení (0,02 div) a limit 400 bází jsou náš odhad; váhy modů bereme jako
   stejné; Lich omeny na quiverech; rozdělení Greater Enhancement podle typu obrany.
 

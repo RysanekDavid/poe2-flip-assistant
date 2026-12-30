@@ -4,6 +4,7 @@
 // instead of hand-duplicating them (which drifts).
 import type { RecipeGuide } from "../../core/craftGuides";
 import type { ResolvedPreview } from "../../core/itemView";
+import { GameImg } from "../ui/GameImg";
 
 /** One recipe as the guides route sends it, plus its item preview. */
 export interface RecipeView extends RecipeGuide {
@@ -24,8 +25,7 @@ const ICON_SIZE = { 4: "h-4 w-4", 5: "h-5 w-5", 6: "h-6 w-6" } as const;
 /** Small item-art icon; renders nothing when the art isn't known yet. */
 export function MatIcon({ icon, size = 5 }: { icon: string | null; size?: keyof typeof ICON_SIZE }) {
   if (!icon) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- poecdn art, fixed tiny size, no optimization needed
-  return <img src={icon} alt="" className={`inline-block ${ICON_SIZE[size]} shrink-0 object-contain`} />;
+  return <GameImg src={icon} alt="" className={`inline-block ${ICON_SIZE[size]} shrink-0 object-contain`} />;
 }
 
 /** "12.3 div" primary, exalt fallback under 1 Div, "—" when absent. */

@@ -1,6 +1,7 @@
 import { CURRENCY_ART } from "../../lib/currencyArt";
 import { fmtDivOrEx } from "../../lib/format";
 import { fmtAgeMin } from "./StaleBadge";
+import { GameImg } from "./GameImg";
 
 export type PriceSource = "cx" | "ninja" | "scout" | "trade" | "manual" | "book";
 
@@ -47,7 +48,7 @@ export function PriceChip({ div, exPerDiv, source, ageMin }: PriceChipProps) {
   const inEx = div < 1 && exPerDiv !== null && exPerDiv > 0;
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm tabular-nums text-neutral-100" title={tip ?? undefined}>
-      <img src={inEx ? CURRENCY_ART.ex : CURRENCY_ART.div} alt="" className="h-4 w-4 shrink-0 object-contain" />
+      <GameImg src={inEx ? CURRENCY_ART.ex : CURRENCY_ART.div} alt="" className="h-4 w-4 shrink-0 object-contain" />
       {fmtDivOrEx(div, exPerDiv ?? 0)}
       {tip && <span className="sr-only"> ({tip})</span>}
     </span>

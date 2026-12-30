@@ -3,6 +3,7 @@ import { getCurrentUser } from "../../../../auth/session";
 import { getMaterialPrices } from "../../../../db/craftQueries";
 import { getDefaultLeague } from "../../../../core/leagueState";
 import { resolveRates } from "../../../../core/rates";
+import { entityByExchangeId } from "../../../../core/entities/load";
 import { ALL_MATERIALS } from "../../../../core/craftMaterials";
 
 export const runtime = "nodejs";
@@ -23,7 +24,7 @@ export async function GET(): Promise<Response> {
       id: m.id,
       label: m.label,
       group: m.group,
-      icon: p?.icon ?? null,
+      icon: p?.icon ?? entityByExchangeId(m.id)?.icon_url ?? null,
       priceDiv: p?.priceDiv ?? null,
       change7d: p?.change7d ?? null,
       spark7d: p?.spark7d ?? null,

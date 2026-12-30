@@ -11,6 +11,7 @@ import { Sparkline } from "../../ui/Sparkline";
 import { fmtAgeMin } from "../../ui/StaleBadge";
 import { changeTone, fmtChange } from "./pricesView";
 import { changeGapReason, valueSourceLabel } from "./uniquesView";
+import { GameImg } from "../../ui/GameImg";
 
 export interface UniquesColumnCtx {
   /** The league scout priced (the default league): trade links search there too. */
@@ -57,12 +58,12 @@ function ValueCell({ item, exPerDiv }: { item: MarketUniqueItem; exPerDiv: numbe
     <span className="inline-flex flex-col items-end leading-tight" title={valueTip(item)}>
       <span className="inline-flex items-center gap-1 text-sm tabular-nums text-neutral-100">
         {fmtAmount(item.valueDiv)}
-        <img src={CURRENCY_ART.div} alt="div" className="h-4 w-4 object-contain" />
+        <GameImg src={CURRENCY_ART.div} alt="div" className="h-4 w-4 object-contain" />
       </span>
       <span className="inline-flex items-center gap-1 text-xs tabular-nums text-neutral-400">
         {source !== null && <span className="text-neutral-400">{source} ·</span>}
         {fmtAmount(item.valueDiv * exPerDiv)}
-        <img src={CURRENCY_ART.ex} alt="ex" className="h-3.5 w-3.5 object-contain" />
+        <GameImg src={CURRENCY_ART.ex} alt="ex" className="h-3.5 w-3.5 object-contain" />
       </span>
     </span>
   );

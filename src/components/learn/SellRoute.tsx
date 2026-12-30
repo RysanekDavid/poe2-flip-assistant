@@ -7,6 +7,7 @@ import iconMarket from "../../assets/Web_market.png";
 import { CURRENCY_ART } from "../../lib/currencyArt";
 import { PICKUP_RULE_TEXT, type PickupHint, type SellRoute } from "../../lib/learnContract";
 import { Tooltip } from "../ui/Tooltip";
+import { GameImg } from "../ui/GameImg";
 
 const ROUTE: Record<SellRoute, { label: string; tip: string; art: StaticImageData | null }> = {
   cx: {
@@ -57,7 +58,7 @@ export function PickupHintBadge({ hint }: { hint: PickupHint }) {
   return (
     <Tooltip tip={PICKUP_RULE_TEXT} side="bottom" align="start">
       <span tabIndex={0} className={CHIP}>
-        <img src={CURRENCY_ART.ex} alt="" className="h-4 w-4 object-contain" />
+        <GameImg src={CURRENCY_ART.ex} alt="" className="h-4 w-4 object-contain" />
         <span className="text-xs uppercase tracking-wider text-neutral-400">Rule of thumb</span>
         <span className={meta.tone}>{meta.label}</span>
       </span>

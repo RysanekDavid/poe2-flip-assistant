@@ -38,19 +38,21 @@ and fitted into 64×64 transparent PNGs. Standard/Hardcore have no emblem; HC/SS
 the parent league's emblem with a text badge (`src/lib/leagueEmblem.ts`). A new league needs its
 emblem cut the same way, a line in `leagueEmblem.ts` and a line in `components/LeagueEmblem.tsx`.
 
-### Base art (item windows)
+### Item art (`public/item-art`)
 
-`items/bases/*.webp` holds one icon per base (63 files, 2–13 KB each: the planner's rings,
-amulets, belts, basic and Time-Lost jewels). The script also covers every base a recipe preview
-draws; the weapon and armour bases among them are not downloaded yet, so those windows show the
-comparable listing's icon or a class glyph until the script is run again. `npm run sync:base-art` (`src/scripts/syncBaseArt.ts`)
-takes each base's RePoE 0.5.5b `visual_identity.dds_file` from the committed snapshot, fetches
-`https://cdn.poe2db.tw/image/<dds path, .dds → .webp>` once (one request at a time, 400 ms apart,
-User-Agent with the operator contact), keeps the original webp, and writes the static-import map
-`src/components/ui/item/baseArtMap.ts`. Downloaded 2026-10-02. Existing files are kept, so a
-re-run fetches only new bases. Distorted Amulet and Twisted Amulet have no file on that CDN (HTTP
-403): they show a neutral box until one appears. The script needs `DATA_SOURCE_CONTACT` (or
-`POE_CONTACT`): its User-Agent carries the operator contact, like every other data request.
+One webp per game picture, stored under the game's own art path in lower case
+(`2ditems/rings/basetypes/breachring.webp`). It covers every equipment base
+(`src/data/poe2/base-art.json`, built offline from the committed RePoE snapshot by
+`npm run build:base-art`) and every item of the entity catalog: currency, omens, essences, runes,
+uniques and so on. `src/lib/gameArt.ts` finds the file for a base name or a poecdn URL, and
+`GameImg` / `ItemArt` try our file first, then the remote original, then a glyph or a neutral box.
+Draw game art only through those two components.
+
+`npm run sync:item-art` (`src/scripts/syncItemArt.ts`) downloads what is missing from
+`https://cdn.poe2db.tw/image/Art/<path>.webp`, one request at a time, 200 ms apart, and keeps the
+original webp. It needs `DATA_SOURCE_CONTACT`, which goes into the User-Agent: use the website
+address, never a personal email. Re-run it after a RePoE or entity catalog sync and commit the new
+files; `npm run test:item-art` checks the map and the file names.
 
 ## Owner-supplied art
 

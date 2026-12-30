@@ -5,6 +5,7 @@ import { Wallet } from "lucide-react";
 import { BUDGET_UNITS, type BudgetUnit } from "../../../lib/craftBudget";
 import { CURRENCY_ART } from "../../../lib/currencyArt";
 import type { CraftBudget } from "./useCraftBudget";
+import { GameImg } from "../../ui/GameImg";
 
 const UNIT_LABEL: Record<BudgetUnit, string> = { div: "Divine Orb", chaos: "Chaos Orb" };
 
@@ -53,8 +54,7 @@ function UnitSwitch({ budget }: { budget: CraftBudget }) {
             unit === budget.unit ? "border-amber-400/70 bg-amber-400/10" : "border-line opacity-70 hover:opacity-100"
           }`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- poecdn currency art */}
-          <img src={unit === "div" ? CURRENCY_ART.div : CURRENCY_ART.chaos} alt="" className="h-5 w-5 object-contain" />
+          <GameImg src={unit === "div" ? CURRENCY_ART.div : CURRENCY_ART.chaos} alt="" className="h-5 w-5 object-contain" />
         </button>
       ))}
     </span>

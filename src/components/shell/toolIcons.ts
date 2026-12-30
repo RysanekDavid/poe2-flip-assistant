@@ -11,7 +11,7 @@ import artJewel from "../../assets/items/emerald-jewel.png";
 import artGold from "../../assets/items/gold.png";
 import artBarya from "../../assets/items/djinn-barya.png";
 import artDivine from "../../assets/items/divine-orb.png";
-import artBreachRing from "../../assets/items/bases/breach-ring.webp";
+import artBreachRing from "../../assets/items/breach-ring.webp";
 import type { TabId } from "./tabRegistry";
 import type { ToolIconKey } from "./toolIconKeys";
 
