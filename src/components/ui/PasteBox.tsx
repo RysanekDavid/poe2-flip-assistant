@@ -32,10 +32,34 @@ interface PasteBoxProps {
   readLabel?: string;
 }
 
+const KEY = "rounded border border-neutral-600 bg-neutral-800 px-1.5 font-mono text-xs text-neutral-100";
+
+/** How the item text gets here, as three steps; gone once a result shows. */
+function PasteSteps() {
+  const steps = [
+    { id: "hover", body: "Hover the item in game" },
+    { id: "copy", body: <>Press <kbd className={KEY}>Ctrl+C</kbd></> },
+    { id: "paste", body: <>Paste it below with <kbd className={KEY}>Ctrl+V</kbd></> },
+  ];
+  return (
+    <ol aria-label="How to paste an item" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-neutral-300">
+      {steps.map((s, i) => (
+        <li key={s.id} className="inline-flex items-center gap-2">
+          <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full border border-line text-xs font-semibold text-neutral-200">
+            {i + 1}
+          </span>
+          <span>{s.body}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Ctrl+C item text in, one Read button out; Ctrl+Enter reads too. */
 export function PasteBox({ text, setText, busy, onRead, compact, maxLength, sample, readLabel = "Read item" }: PasteBoxProps) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      {!compact && <PasteSteps />}
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -45,7 +69,7 @@ export function PasteBox({ text, setText, busy, onRead, compact, maxLength, samp
         maxLength={maxLength}
         spellCheck={false}
         aria-label="Item text (Ctrl+C in game)"
-        placeholder="Hover an item in game, press Ctrl+C (Ctrl+Alt+C adds exact affix headers) and paste here — it reads itself."
+        placeholder="The item text goes here and is read by itself. Ctrl+Alt+C in game also copies which mods are prefixes and suffixes."
         className={`${compact ? "h-24" : "h-40"} w-full resize-y rounded-md border border-line bg-neutral-950 p-2 font-mono text-xs text-neutral-100 placeholder:text-neutral-500`}
       />
       <div className="flex flex-wrap items-center gap-2">
