@@ -1,5 +1,6 @@
 "use client";
 
+import { POESESSID_IS, POESESSID_STORED, POESESSID_USE } from "../../lib/poesessidWording";
 import { ConnectTradeButton } from "../settings/ConnectTradeButton";
 import { Panel } from "../ui/Panel";
 import { StepList, type Step } from "../ui/StepList";
@@ -18,8 +19,7 @@ export function ConnectStash() {
         <StepList label="How to connect your stash" steps={STEPS} />
         <ConnectTradeButton />
         <p className="text-sm text-neutral-400">
-          POESESSID is your pathofexile.com login cookie. It is stored encrypted and used only for your own searches; the app never lists, buys or
-          whispers. It can read only tabs you made public.
+          {POESESSID_IS} {POESESSID_STORED} {POESESSID_USE}
         </p>
       </div>
     </Panel>

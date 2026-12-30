@@ -47,7 +47,7 @@ export function CredBanner() {
     >
       <KeyRound aria-hidden className="h-4 w-4 shrink-0 text-amber-400" />
       <span title={status.error ?? undefined}>
-        Your POESESSID stopped working{since} — stash and comps show the last good read.
+        Your POESESSID stopped working{since} — stash and live prices show the last good read.
       </span>
       <button
         type="button"

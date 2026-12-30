@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { KeyRound, Loader2, Check, ShieldCheck, ShieldAlert, ExternalLink, Lock } from "lucide-react";
 import { LogoutEverywhere } from "./LogoutEverywhere";
 import { Button } from "./ui/Button";
+import { POESESSID_IS, POESESSID_STORED, POESESSID_USE } from "../lib/poesessidWording";
 import { poeSettingsResponseSchema, type PoeSettingsResponse as PoeStatus } from "../lib/poeSettingsContract";
 
 const hhmm = (iso: string | null): string =>
@@ -31,8 +32,8 @@ function ConnectionBadge({ status }: { status: PoeStatus }) {
 
 /**
  * Per-user trade2 connection. Each user pastes their OWN POESESSID (their pathofexile.com
- * session cookie) — it is stored encrypted server-side and used only for that user's live
- * searches. Read-only: the app never buys or whispers automatically.
+ * session cookie), stored encrypted server-side. It runs that user's searches and stash reads; the
+ * owner's also runs the poller's shared scans (lib/poesessidWording). The app never buys or whispers.
  */
 export function SettingsPanel() {
   const [status, setStatus] = useState<PoeStatus | null>(null);
@@ -94,10 +95,10 @@ export function SettingsPanel() {
         {status && <ConnectionBadge status={status} />}
       </header>
 
-      <p className="mb-4 max-w-2xl text-sm text-neutral-500">
-        Paste your own <span className="font-mono text-neutral-300">POESESSID</span> cookie so live trade searches run on
-        your account. Stored <span className="text-neutral-300">encrypted</span>, never shown again, never used to buy —
-        read-only price-checks only. Cookies expire; if searches start failing, paste a fresh one.
+      <p className="mb-4 max-w-2xl text-sm text-neutral-400">
+        Paste your own <span className="font-mono text-neutral-300">POESESSID</span> cookie for live prices and your stash.{" "}
+        <span className="text-neutral-300">{POESESSID_IS}</span> {POESESSID_STORED} {POESESSID_USE} Cookies expire; if searches start
+        failing, paste a fresh one.
       </p>
 
       <div className="grid max-w-2xl gap-4">
@@ -177,7 +178,7 @@ export function SettingsPanel() {
           </li>
         </ol>
         <p className="mt-2 text-xs text-neutral-400">
-          Treat it like a password — it grants access to your account session. Logging out of the site invalidates it.
+          Do not send it to anyone or paste it anywhere else. Logging out of the site invalidates it.
         </p>
       </details>
       <ChangePassword />
