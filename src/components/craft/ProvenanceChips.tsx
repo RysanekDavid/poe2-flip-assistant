@@ -15,14 +15,20 @@ export function staleText(reason: StaleReason): string {
 }
 
 const STATUS_MEANING = {
-  reviewed: "Checked step by step against the crafting KB and the game data on this patch.",
-  draft: "Not fully checked: an unlocated source or a step still marked unverified.",
-  stale: "Something the recipe depends on changed after it was checked — re-verify before spending.",
-} as const;
+  reviewed: "Checked step by step against our crafting rules and the game data on this patch.",
+  draft: "Not fully checked: a source could not be found, or a step is still marked unverified.",
+  stale: "The game changed something this recipe uses after it was checked. Read the steps against your game before you spend.",
+} as const satisfies Record<ProvenanceView["status"], string>;
 
-/** One chip for status + patch: "verified 0.5.5b", "draft · 0.5.5b", or amber "stale". */
+const STATUS_LABEL = {
+  reviewed: "checked on",
+  draft: "partly checked on",
+  stale: "last checked on",
+} as const satisfies Record<ProvenanceView["status"], string>;
+
+/** One chip for status + patch: "checked on 0.5.5b", "partly checked on 0.5.5b", or an amber "last checked on 0.5.5b". */
 export function StatusChip({ p }: { p: Pick<ProvenanceView, "status" | "patchVerified" | "stale"> }) {
-  const label = p.status === "reviewed" ? `verified ${p.patchVerified}` : p.status === "draft" ? `draft · ${p.patchVerified}` : "stale";
+  const label = `${STATUS_LABEL[p.status]} ${p.patchVerified}`;
   const tip = (
     <span className="block space-y-1">
       <span className="block">{STATUS_MEANING[p.status]}</span>
@@ -31,7 +37,6 @@ export function StatusChip({ p }: { p: Pick<ProvenanceView, "status" | "patchVer
           {staleText(r)}
         </span>
       ))}
-      {p.status === "stale" && <span className="block text-neutral-400">Last verified on {p.patchVerified}.</span>}
     </span>
   );
   return (

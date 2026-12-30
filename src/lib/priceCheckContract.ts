@@ -72,7 +72,7 @@ const baseSchema = z.object({
   hint: sellHintSchema,
   /** Trade-site search for this item (0 budget: a prefilled URL, not a search); null for exchange items. */
   tradeUrl: z.string().url().nullable(),
-  /** Query string of the Craft › Paste item deep link; null when the item cannot be crafted on or is too long. */
+  /** Query string of the Craft › Craft moves deep link; null when the item cannot be crafted on or is too long. */
   craftQuery: z.string().nullable(),
   live: liveGateSchema,
   warnings: z.array(z.string()),

@@ -149,7 +149,7 @@ export const modValueResponseSchema = z.object({
 export type ModValueResponse = z.infer<typeof modValueResponseSchema>;
 
 export const MOD_POOL_LEGEND =
-  "Signals are asks for rare items carrying this mod on this base, not the mod's own price. Book = recorded asks " +
-  "(0 searches); single res/life/attribute mods are recorded only inside their pseudo total (Σ), so use Live for them. " +
-  "Live = one trade search on click (10/h per user), shared with everyone for the cache window. Hybrid mods are " +
-  "searched on their first line (partial). Floors: tiers each verified currency cannot roll.";
+  "Prices are what sellers ask for whole rare items with this mod on this base, not the mod's own worth. Seen for = asks the app " +
+  "already recorded; single resistance, life and attribute mods are recorded only inside their total (Σ), so check those live. " +
+  "Check live = one trade search on click (10 an hour per user), then shared with everyone for a while. A mod with two lines is " +
+  "searched by its first line (partial). Currency floors: the weak tiers a Greater or Perfect currency can no longer roll.";

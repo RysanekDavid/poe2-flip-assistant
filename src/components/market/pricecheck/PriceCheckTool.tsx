@@ -97,7 +97,7 @@ function Actions({ r, live, onLive }: { r: PriceCheckResponse; live: LiveView; o
           />
         )}
         {r.craftQuery ? (
-          <Link href={`${pathname}${r.craftQuery}`} className={LINK_CLASS} title="open this item in Craft › Paste item">
+          <Link href={`${pathname}${r.craftQuery}`} className={LINK_CLASS} title="open this item in Craft › Craft moves">
             craft this →
           </Link>
         ) : (

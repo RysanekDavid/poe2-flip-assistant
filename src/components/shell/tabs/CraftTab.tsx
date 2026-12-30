@@ -33,7 +33,7 @@ const ModPoolTool = dynamic(() => import("../../craft/modpool/ModPoolTool").then
 
 const RECIPES_LEGEND =
   "Each recipe is a guide: the item from base to finished, every step, the materials at today's exchange price for one, " +
-  "and where the method came from. “Hot” marks items a large share of one class wears. Read-only — you craft by hand.";
+  "and where the method came from. “Hot” marks items a large share of one class wears. No profit is shown: those figures are off while the calculation is rebuilt. Read-only — you craft by hand.";
 
 const MOVES_LEGEND =
   "Moves are legal by the verified 0.5.x rules. No odds: PoE2 mod weights are not public, so cards rank by what the move does " +
@@ -64,7 +64,7 @@ function MovesView() {
   return (
     <>
       <PageHeader
-        title="Craft"
+        title="Craft moves"
         purpose="Paste an item: its three next best moves, what they cost and what a hit is worth."
         legend={MOVES_LEGEND}
         art={TAB_ICONS.craft.src}
@@ -80,8 +80,8 @@ function ModPoolView() {
   return (
     <>
       <PageHeader
-        title="Craft"
-        purpose="Pick a base: every mod it rolls at your item level, its tier gates, and what items carrying it ask."
+        title="Mod pool"
+        purpose="Pick a base: every mod it can roll at your item level, and what rare items with that mod are listed for."
         legend={MOD_POOL_LEGEND}
         art={TAB_ICONS.craft.src}
       />
@@ -95,13 +95,12 @@ function RecipesView() {
     // one shared /api/craft/guides poller for the header chip and the recipe list
     <RecipeGuidesProvider>
       <PageHeader
-        title="Craft"
+        title="Recipes"
         purpose="Step-by-step craft guides: the item, the steps and what each material costs today."
         legend={RECIPES_LEGEND}
         art={TAB_ICONS.craft.src}
         action={<RecipesLeague />}
       />
-      <p className="text-sm text-neutral-400">Profit figures are off while the calculation is rebuilt.</p>
       <RecipeGuideList />
       <CraftPnlPanel />
       <MaterialsPanel />

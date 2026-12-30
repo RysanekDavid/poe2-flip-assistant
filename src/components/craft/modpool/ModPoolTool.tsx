@@ -72,14 +72,16 @@ function usePool(query: ModPoolQuery | null): PoolLoad | null {
   return state;
 }
 
-/** Coverage, said plainly: how many families the book can speak for on this base. */
+/** Coverage, said plainly: how many mods already have recorded asks on this base. */
 function CoverageLine({ pool }: { pool: ModPoolResponse }) {
   const c = pool.coverage;
   return (
-    <p className="text-xs text-neutral-400" title={`${c.resolved} of ${c.families} families resolve to a trade2 stat; ${pool.baseline.samples} modded asks on record for this base`}>
-      book: {c.withSamples} of {c.families} families have samples · asks for items carrying the mod on this base, not the mod&apos;s own price ·{" "}
-      {pool.league} · data {pool.patch.data}
-      {pool.ambiguous && <span className="text-amber-300"> · shared base name: pool is a best guess</span>}
+    <p className="text-xs text-neutral-400" title={`${c.resolved} of ${c.families} mods can be searched on the trade site; ${pool.baseline.samples} asks recorded for this base`}>
+      {c.withSamples === 0
+        ? `No asks are recorded for this base yet${pool.bookError ? "" : ": use Check live on the mod you want"}`
+        : `${c.withSamples} of ${c.families} mods have recorded asks on this base`}{" "}
+      · {pool.league} · game data {pool.patch.data}
+      {pool.ambiguous && <span className="text-amber-300"> · two bases share this name, so this list is a best guess</span>}
     </p>
   );
 }
@@ -123,7 +125,7 @@ function PoolView({ pool }: { pool: ModPoolResponse }) {
       <CoverageLine pool={pool} />
       {pool.bookError && (
         <p role="alert" className="text-sm text-amber-300" title={pool.bookError}>
-          trade2 stat catalog unreachable — gates shown, book and live values unavailable
+          The trade site&apos;s list of mods is unreachable, so prices are missing. Tiers and floors still hold.
         </p>
       )}
       <ModPoolTable pool={pool} live={live} wait={wait} busy={busy} onValue={(r) => void onValue(r)} />

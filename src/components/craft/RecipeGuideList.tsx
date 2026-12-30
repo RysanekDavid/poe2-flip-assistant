@@ -65,8 +65,7 @@ function StaleAuditNotice({ patch }: { patch: string }) {
   const ownerHint = me.role === "owner" ? "Owner: run npm run craft:audit-recipes and commit recipe-audit.json." : undefined;
   return (
     <p role="alert" title={ownerHint} className="mb-3 rounded-md border border-amber-400/40 bg-amber-950/20 px-3 py-2 text-sm text-amber-300">
-      The game data changed since these recipes were last checked (against {patch}) — the legality and &ldquo;stale&rdquo; badges may be off
-      until the next check.
+      The game changed since these recipes were last checked (patch {patch}). Read a recipe&apos;s steps against your game before you spend on it.
     </p>
   );
 }
@@ -83,7 +82,7 @@ export function RecipeGuideList() {
   );
   const withdrawn = data?.withdrawn.find((r) => r.key === cards.session?.recipeKey);
   return (
-    <Panel title="Recipes">
+    <Panel>
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <FilterChips filter={filter} onFilter={setFilter} />
         {data && <HotClassPicker info={data.hot} picked={pickedClass} onPick={pickClass} />}
