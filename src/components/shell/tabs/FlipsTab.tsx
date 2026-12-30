@@ -39,7 +39,7 @@ export function FlipsTab() {
         action={<WatchTopFlipsButton />}
       />
       <AlertTicker />
-      {/* first days of a league: what past league starts did next; nothing otherwise */}
+      {/* first days of a league: what past league starts did next */}
       <LeagueStartPanel />
       <DiscoverTable selectedId={selected?.row.itemId} onSelect={selectItem} />
       <div id="flip-plan" className="scroll-mt-[var(--shell-h,0px)]">

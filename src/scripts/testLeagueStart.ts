@@ -13,6 +13,7 @@ import { classify, isModeActive, leagueDay } from "../core/cx/leagueStart/signal
 import { loadLeagueStartView } from "../core/cx/leagueStart/view";
 import { CX_MAX_FETCHES_PER_RUN, CX_REQUEST_GAP_MS, ingestCxDigest, type CxHistorySources } from "../core/cx/cxIngest";
 import { clearUserLeagueCache } from "../core/leagueUsers";
+import { leagueStartState } from "../components/exchange/leagueStartState";
 import { getDb } from "../db/database";
 import { getStartMeta, startDays, startIngestCount } from "../db/cxStartQueries";
 import { insertSnapshots } from "../db/marketQueries";
@@ -236,6 +237,13 @@ function testView(): void {
   const late = loadLeagueStartView(LIVE, NOW + 20 * DAY * 1000);
   assert.deepEqual([late.active, late.day, late.items.length], [false, 22, 0]);
   assert.match(late.note ?? "", /on day 23; .*first 14 days/, "1-based day in every text");
+  assert.equal(leagueStartState(view).kind, "panel", "first days → the panel");
+  assert.equal(leagueStartState(late).kind, "none", "past them → nothing");
+  assert.deepEqual([standard.permanent, standard.startHour, leagueStartState(standard).kind], [true, null, "none"], "a permanent league has no start to miss");
+  const undated = leagueStartResponseSchema.parse(loadLeagueStartView(`HC ${ANCIENT}`, NOW));
+  const line = leagueStartState(undated);
+  assert.deepEqual([undated.active, undated.permanent, undated.startHour, line.kind], [false, false, null, "line"], "an unknown start is said, not hidden");
+  assert.match(line.kind === "line" ? line.text : "", new RegExp(`do not know yet when ${ANCIENT} started, .*first 14 days is off`));
   console.log("PASS  view contract, sell-now/rising ranking, strict horizons, null-not-0 prices, inactive early return");
 }
 

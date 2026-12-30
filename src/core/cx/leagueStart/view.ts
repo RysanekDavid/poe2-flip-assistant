@@ -76,9 +76,11 @@ function inactiveNote(meta: LeagueStartMeta | null, day: number | null, base: st
 /** The body before any curve is read — all an inactive league needs. */
 function viewShell(league: string, meta: LeagueStartMeta | null, past: readonly LeagueStartMeta[], nowHour: number): LeagueStartResponse {
   const curveDays = config.leagueStart.days;
+  const baseLeague = baseLeagueName(league);
   return {
     league,
-    baseLeague: baseLeagueName(league),
+    baseLeague,
+    permanent: isPermanentLeague(baseLeague),
     curveDays,
     startHour: meta?.startHour ?? null,
     day: meta == null ? null : leagueDay(meta.startHour, nowHour),
