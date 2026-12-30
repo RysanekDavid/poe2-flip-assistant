@@ -139,7 +139,9 @@ export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
       align: "right",
       cell: (r) => (
         <span className="tabular-nums text-neutral-200" title={ratioNote(r) ?? undefined}>
-          {formatPriceDenom(r.buyDisp)} → {formatPriceDenom(r.sellDisp)}
+          {/* two lines on a phone: one line is wider than the room beside the item name */}
+          <span className="whitespace-nowrap max-md:block">{formatPriceDenom(r.buyDisp)} →</span>{" "}
+          <span className="whitespace-nowrap max-md:block">{formatPriceDenom(r.sellDisp)}</span>
         </span>
       ),
     },
