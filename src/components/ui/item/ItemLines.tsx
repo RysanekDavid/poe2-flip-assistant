@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Target } from "lucide-react";
 import type { AffixSide, ItemViewLine } from "../../../core/itemView";
+import { Tooltip } from "../Tooltip";
 import type { ItemDiff } from "./itemDiff";
 import { SideChip } from "./ItemFrame";
 import { MOD_TONE } from "./itemTone";
@@ -29,7 +30,14 @@ function LineContent({ line, fresh }: { line: ItemViewLine; fresh: boolean }) {
     <>
       <SideChip side={line.side} tier={line.tier ? `T${line.tier.rank}` : undefined} title={tierTitle(line)} />
       <span className={`min-w-0 flex-1 whitespace-pre-line text-sm leading-5 ${MOD_TONE[line.origin]}`}>
-        {line.text}
+        {line.hint ? (
+          // a tap focuses it, so a phone reaches the hint too
+          <Tooltip tip={line.hint} align="start">
+            <span className="underline decoration-neutral-500 decoration-dotted underline-offset-4">{line.text}</span>
+          </Tooltip>
+        ) : (
+          line.text
+        )}
         {word && <span className="ml-1 text-xs not-italic opacity-80">({word})</span>}
       </span>
       {line.target && (

@@ -5,8 +5,8 @@
       "path": "docs/kb/currency-core.md",
       "patch": "0.5.4b",
       "league": "Runes of Aldur",
-      "stamped_at": "2026-12-28",
-      "sha256": "f2ad24d87d7ec32f26f62eb32038cd41fad9ffdd6de1cb2dfc31667608773c76"
+      "stamped_at": "2026-12-29",
+      "sha256": "2f66d99f424d224a1c31e97a90a064ad9f8366b0f7af143d32580cc3e238049f"
     },
     {
       "path": "docs/kb/breach.md",
@@ -83,7 +83,7 @@
       "patch": "0.5.x",
       "league": "Runes of Aldur",
       "stamped_at": "2026-12-29",
-      "sha256": "8ab75833e44e27dd42a55a3bd12a57f5a0eda64030190db926d7f0c2681d76cb"
+      "sha256": "2bc8896411710d5db9a911e306c9c933c98684216eaa109598321335f3be2f6d"
     },
     {
       "path": "docs/research/poe2-bow-crafting-0.5.md",

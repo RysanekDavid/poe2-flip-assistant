@@ -7,6 +7,12 @@ a targeted per-recipe verification (2026-07-13) and a 105-agent deep-research sw
 0.5.0 changed currency floors, 0.5.1 hotfixed fracture bypasses mid-league; pre-0.5 sources
 actively contradict current values.
 
+**Corrections 2026-12-29 (partial, game 1.0.1, craft engine):** §2 and top rule 7 — "one fracture per
+item, ever" was wrong: the Fracturing Orb needs an item without fractured mods, but one reforge of
+Forgemarks can leave several; §4 — Greater Exaltation with a side omen is confirmed, and Crystallisation
+also limits an essence whose own side has room; §7 — a Perfect Essence or alloy can take a mod from
+either side while its own side has room (was "the side it adds to"); new §9c. Log at the end of the file.
+
 **Corrections 2026-12-25 (partial, game 1.0.1):** §7 — Astrid's Creativity is Socket-bound and can
 never be replaced (the earlier "replaceable by another augment" was wrong).
 
@@ -157,7 +163,7 @@ Sources: identical exception wording on all poe2wiki min-level currency pages; f
   entity catalog, game data 0.5.5b]. A uniform pick among the eligible (non-desecrated) mods is the
   standard community assumption, never tested [unverified]; 1-in-4-style odds rest on it.
 - **A Fracturing Orb refuses an item that already has a fractured mod.** An item can still carry
-  several: since 1.0 a reforge can leave more than one [owner note 2026-12-29; not in this KB's sources].
+  several: since 1.0 one reforge turns every Forgemark into a fractured mod (§9c).
 - **Crafted mods can be fractured** [single-source — creator-only: a Fracturing Orb landed on a
   crafted alloy mod (cast speed) on Belton's +4 wand, docs/kb/sources/transcripts/25 at 1:54–2:47
   and 15:30–15:43]. No item text says so either way; budget a crafted-mod fracture as possible.
@@ -235,8 +241,10 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   [3849100](https://www.pathofexile.com/forum/view-thread/3849100)) say it under-performs. Plan on
   **×2–×5 at 20% and ×3–×7.5 at 40%, the creators' figure as the point** (the craft planner does).
   Weighted bias, NOT a guarantee. Catalyst quality alone only buffs mod MAGNITUDE.
-- **Omens of the same action family STACK** (medium confidence, 2-1 vote): Dextral Exaltation +
-  Greater Exaltation on one Perfect Exalt → two suffixes, both floor-50. Sinistral + Greater
+- **Omens of the same action family STACK**: Dextral Exaltation + Greater Exaltation on one Perfect
+  Exalt → two suffixes, both floor-50 [confirmed 2026-12-29 — omen texts ("will add two random
+  modifiers", "will add only suffix modifiers"), creator-demonstrated on two bows: 21Sd4V1YLns 1:49,
+  IXOwWa-0brw]. It needs two free slots on that side. Sinistral + Greater
   Annulment too, but **Omen of Greater Annulment can no longer be obtained** — 0.3.0: "The following
   Omens can no longer be obtained: Omen of Greater Annulment, …" [verified-primary — [forum
   3826682](https://www.pathofexile.com/forum/view-thread/3826682), accessed 2026-10-02; absent from the
@@ -488,8 +496,12 @@ the complete RePoE modifier and base-mapping exports rather than a selected PoE2
   this type", n=1; Diztoh S26 6:20–6:33]. The thread's "suffix slot taken" reading loses to the Maxroll example above (Ruin adds a suffix next to a
   resistance suffix). Essence consumed? "Failed to apply" suggests not [unverified].
 - **UNKNOWN — Perfect/corrupted essence on an item with that family**: untested (T3 covered Greater essences only).
-- **Perfect essence removal side**: by default the side it adds to — "They remove either a suffix or prefix, depending on what they can add."
-  [community, n=1 — [forum 3853903](https://www.pathofexile.com/forum/view-thread/3853903)]. Sinistral/Dextral Crystallisation overrides it: "your
+- **Perfect essence and alloy removal side** (corrected 2026-12-29): while the new mod's side has room, **any** unlocked mod can go, on
+  either side; when that side is full, only a mod of that side goes. The item text names no side ("Removes a random modifier and augments …"),
+  and the Crystallisation omens would be pointless if the side were fixed. Seen: the omen used although the target side had room
+  [creator-demonstrated — GZzCBMEJWRY 17:41, -Z25r_cGWcA 31:46], a suffix removed while the essence added a prefix [AGDsQMWPFCo 25:42], a full
+  side losing only its own mods [21Sd4V1YLns 5:04–5:33, p5aDegoLnqg 19:07–20:03]. Medium confidence for the open side: no video shows the
+  unwanted loss itself, creators avoid it. Sinistral/Dextral Crystallisation limits the removal: "your
   next Perfect or Corrupted Essence will remove only Prefix [Suffix] modifiers" [verified-primary — entity catalog 0.5.5b]; ASaVeQ: Dextral
   Crystallisation + Essence of the Breach (prefix) removes a suffix [creator-demonstrated — S27 11:40–11:49].
 - **Alloys write the crafted slot too.** Item text: every alloy reads "Removes a random modifier and
@@ -586,6 +598,42 @@ Source: creator league review (single-source, practitioner-grade — the "zero t
 - Tablets: ~40 div per juice setup, unsellable once partially used (9-use tablets have no
   market) — cost of juiced farming is front-loaded.
 
+## 9c. Rules the craft engine uses (game 1.0.1, checked 2026-12-29)
+
+What `src/core/craft/engine` assumes beyond the sections above. Grades: [game text] = item, omen or
+keyword text in the RePoE export of 1.0.1; [seen] = shown on screen in the cited video.
+
+**Forgemarks and the reforge**
+- A Forgemark item replaces a mod **you choose** with an unfinished mark that holds its slot; the
+  Reforging Bench then turns every mark into a random mod of the item's normal pool, **fractured**
+  [game text]. Any number of marks; none on an item that already has a fractured mod, so an item is
+  reforged **once** [game text]. No Fracturing Orb afterwards either.
+- On a weapon: Crimson Iron has no floor but a maximum item level of 64; Sanguine Iron floor 35,
+  Sovereign Iron floor 50, both soft (§1) and only from that item level up [game text].
+- The new mod lands on the **mark's side** [likely: every seen result, dMXYtfgida8, two guides; in the
+  seen cases the other side was full, so it is not proven]. The engine also solves "either side with
+  room" and reports when that changes the first step.
+- A **desecrated** mod can be marked, and the item then takes another bone [seen: hM-n0ef264s 14:30,
+  p5aDegoLnqg 23:22, dMXYtfgida8 3:13]. Marking a **crafted** or an **unrevealed** mod has not been
+  shown: never offered.
+
+**Runes that crafting uses** (each takes a socket for good)
+- Astrid's Creativity: a second crafted mod (§7). Serle's Triumph: +1 suffix, so 3 + 4 on rare gear
+  [game text]; one of each per item.
+
+**Reveal of a desecrated mod at item level 65+**
+- Three options on the bone's side; one is always a lich mod, each of the other two is one about 8% of
+  the time [community count, n=200 bones on one bow, prefixes, no lich omen].
+- A lich omen guarantees **one** option of that lich [game text: "a random Amanamu modifier"]. That all
+  three are is claimed by creators [21Sd4V1YLns 6:02]; the engine solves both.
+- **Unconfirmed:** Omen of Abyssal Echoes is used up by the reroll, not by the reveal [seen once:
+  IXOwWa-0brw]. Reports from early access say the opposite; an in-game test would settle it.
+
+**Assumed, never counted:** Annulment, Chaos, Perfect Essences, bones and the Fracturing Orb pick
+evenly among the mods they may take; a bone on an item with both sides open lands on either side
+equally often. A family wholly below a floor keeps only its best reachable tier (§1); the engine also
+solves "keeps all its tiers".
+
 ## 10. Open questions (next research round)
 
 1. ~~Greater Regal and Greater/Perfect Chaos floors~~ — **resolved 2026-10-07**: 35 / 35 / 50 from
@@ -616,7 +664,7 @@ Source: creator league review (single-source, practitioner-grade — the "zero t
    (buy the cheapest correct-defence-type rare).
 7. **Fracturing needs 4 fracturable mods** (1.0.0): desecrated mods neither count nor get picked,
    so the old blocker trick is dead. The orb refuses an already-fractured item (a reforge can leave
-   several fractured mods); fractured values are Divine-proof.
+   several fractured mods, §9c); fractured values are Divine-proof.
 8. **PoE2 Chaos ≠ reroll** — it eats one random EXISTING mod. Filling empty slots = Exalts;
    removals under Sinistral/Dextral Erasure omens only.
 9. **One crafted mod + one desecrated mod per item** — plan the whole sequence around those
@@ -630,3 +678,14 @@ Source: creator league review (single-source, practitioner-grade — the "zero t
     per-reveal staple; arm it before the first reveal (§4).
 13. **Same-family Greater essence = refused**; a fractured liquid-crafted mod blocks further
     liquids (§2, §6, §7).
+
+## Adversarial verification (post-research)
+
+2026-12-29, independent fact-check for the craft engine (game data 1.0.1, item texts, screens of creator videos):
+- **REFUTED** — "A Perfect Essence removes from the side it adds to by default" (§7, forum 3853903, n=1). The text names no side and
+  creators use the Crystallisation omens while the essence's own side still has room. Only a full side limits the removal by itself.
+- **REFUTED** — "One fracture per item, ever" (§2, top rule 7). True for the Fracturing Orb; a reforge of several Forgemarks leaves
+  several fractured mods.
+- **CONFIRMED** — Dextral/Sinistral Exaltation + Greater Exaltation: two mods on the named side (§4, was "medium confidence, 2-1 vote").
+- **OPEN** — one or three lich options under a lich omen; the side a mark comes back on; whether a crafted mod can be marked; whether a
+  family below the floor keeps one tier or all (§9c).

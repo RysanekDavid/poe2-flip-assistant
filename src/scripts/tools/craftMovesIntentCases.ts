@@ -205,7 +205,7 @@ function testWarnings(cat: CraftCatalog, respond: Respond): void {
   const losses = all.filter((w) => /corrupt|wiped/i.test(w));
   assert.equal(losses.length, 2, "Putrefaction corrupts and wipes");
   for (const text of losses) assert.equal(warningLabel(text), null, `always spelled out: ${text}`);
-  assert.equal(warningLabel("one fracture per item, ever"), null, "short enough to read");
+  assert.equal(warningLabel("the orb works once per item"), null, "short enough to read");
   assert.equal(warningLabel("throws the magic mods away — Alchemy makes a fresh 4-mod rare; Regal keeps them"), null);
   const html = markup(createElement(MoveWarnings, { warnings: [whittling, ...losses] }));
   assert.match(html, /<button type="button"[^>]*aria-describedby[^>]*>.*removes by hidden mod level<\/button>/);

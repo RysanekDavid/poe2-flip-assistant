@@ -112,13 +112,27 @@ async function request<T>(
   cred: TradeCred,
   body?: unknown,
 ): Promise<{ status: number; data: T }> {
+  return sendTradeRequest<T>(method, path, () => authHeaders(cred), body);
+}
+
+/**
+ * The one way out to trade2: limiter, shared budget, meter and typed errors, whoever is asking.
+ * Exported for tradePublic, whose anonymous searches must spend the same per-IP budget. `headers`
+ * is a thunk so a missing cookie fails inside the queued job, exactly where it always did.
+ */
+export async function sendTradeRequest<T>(
+  method: "get" | "post",
+  path: string,
+  headers: () => Record<string, string>,
+  body?: unknown,
+): Promise<{ status: number; data: T }> {
   const kind = endpointOf(path);
   // the caller's scan meter is captured HERE, before the queue (see tradeMeter.scheduleMetered)
   return scheduleMetered(limiter, kind, async (count) => {
     await reserveBudget(kind);
     count();
     try {
-      const res = await axios.request<T>({ method, url: `${BASE}${path}`, data: body, timeout: 20_000, headers: authHeaders(cred) });
+      const res = await axios.request<T>({ method, url: `${BASE}${path}`, data: body, timeout: 20_000, headers: headers() });
       gov().observe(kind, res.status, res.headers);
       return { status: res.status, data: res.data };
     } catch (err) {

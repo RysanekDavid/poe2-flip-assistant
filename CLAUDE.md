@@ -22,8 +22,27 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
 - Po M0 zmizely z výpisu ještě dva recepty na luk (`bow_abrasion_desecrated_prefix`,
   `bow_seeking_desecrated_prefix`): craftnutý slot dávaly na flat phys nebo crit místo na +2 Attack
   Skills, které má většina nošených luků.
-- **Další je M1:** nový engine na jednom fyzickém luku včetně forgemarků a skutečných cen. Nejdřív ukázat
-  majiteli, teprve potom stavět cokoli dalšího.
+- **M1** (PR #164, planner v produkci vypnutý): nový craft
+  engine na fyzickém a elementálním luku a obrazovka Craft → „Craft plan“.
+  - Co v tom je: engine počítá plán (forgemarky, desecrate, essence, omeny, runy, skutečné ceny, čas hráče) a píše
+    ho do JSON dokumentu (`npm run craft:plan-bow`, `craft:plan-goal`). Obrazovka dokumenty jen čte z
+    `CRAFT_PLANS_DIR`: výběr luku (na prodej / pro sebe; %phys 135+, 155+, elementální), herní okno itemu,
+    peníze a čas (i dohromady podle ceny hodiny), mez, od které se vyplatí craftit místo koupit, levnější ale
+    pomalejší start, procházení craftu po krocích (i vzácné situace a hledání podle modů), seznam surovin.
+  - **Planner je v produkci vypnutý** (`CRAFT_PLANS_DIR` se nenastavuje, zůstává oznámení z M0), dokud autoři
+    tabulky šancí nedají svolení ji použít. Plány se do repa ani na server nedávají.
+  - **Šance jsou ověřené jen částečně:** komunitní tabulka pro patch 0.4; se zaznamenanými crafty sedí jen
+    vzácnost nejvyššího % phys tieru, ostatní mody luku jsou neprokázané. Stránka to říká.
+  - Ceny jsou požadované ceny prodejců, ne uskutečněné prodeje; DPS u elementálního luku elementární damage
+    nepočítá.
+  - Testy: `npm run test:craft-plan-page`; `CRAFT_PLANS_CHECK_DIR=<složka>` navíc projde skutečné plány (každý
+    krok jde najít podle modů, žádné dva výsledky nevypadají stejně a nevedou jinam, žádná řádka neodporuje
+    předmětům dokumentu). CI je nemá.
+  - Otevřené: kolik socketů má luk a jestli ho mají kupované báze (v knowledge base jen to, že Artificer's Orb
+    jeden přidá); jestli se Omen of Abyssal Echoes spotřebuje i bez rerollu (test ve hře); herní věty na stránce
+    jsou ověřené, plány zatím nikdo nezkusil ve hře; limit na soubor plánu je 8 MB a největší plán má 5,1 MB.
+  - Srovnání s rozhodnutími expertů laťku nesplnilo a to skóre navíc nepozná správné šance od špatných; nehonit ho.
+  - Další předměty (M2) až po vyjádření majitele k M1.
 - Otevřené: bude aplikace někdy placená? (kvůli svolení použít tabulku vah).
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
 - Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).

@@ -89,12 +89,14 @@ function SourceNote({ budget }: { budget: CraftBudget }) {
   );
 }
 
-/** Budget for one try. */
-export function BudgetControl({ budget }: { budget: CraftBudget }) {
+const ONE_TRY = "compared with one try: base plus materials in whole orbs";
+
+/** The Craft tab's one budget. `help` says what the screen holding it compares the number with. */
+export function BudgetControl({ budget, help = ONE_TRY }: { budget: CraftBudget; help?: string }) {
   const id = useId();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <label htmlFor={id} className="inline-flex items-center gap-1.5 text-sm text-neutral-300" title="compared with one try: base plus materials in whole orbs">
+      <label htmlFor={id} className="inline-flex items-center gap-1.5 text-sm text-neutral-300" title={help}>
         <Wallet aria-hidden className="h-4 w-4 text-neutral-400" />
         Budget
       </label>

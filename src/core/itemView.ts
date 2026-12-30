@@ -18,6 +18,7 @@ export const itemViewLineSchema = z.object({
   text: z.string(), // "\n" separates the lines of a hybrid modifier
   tier: z.object({ rank: z.number(), of: z.number() }).nullable(), // counts up from the lowest tier, like the game
   target: z.boolean(), // the outcome you are after, not a guaranteed one
+  hint: z.string().optional(), // detail for the tooltip that would only confuse on the line itself
 });
 
 const itemViewPropertySchema = z.object({ label: z.string(), value: z.string(), augmented: z.boolean().optional() });
