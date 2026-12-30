@@ -106,7 +106,8 @@ export function TopFlipCards({ rows, cx, now, selectedId, onPlan }: Props) {
     <section aria-labelledby="best-flips" className="space-y-2">
       <h3 id="best-flips" className="flex items-center gap-2 text-lg font-semibold text-neutral-100">
         Best flips now
-        <InfoTip tip={cardsTip(gate, w, now)} label="About Best flips now" />
+        {/* narrower on a phone: the "i" sits mid-screen, so a full-width bubble would run off it */}
+        <InfoTip tip={<span className="block max-md:w-[13rem]">{cardsTip(gate, w, now)}</span>} label="About Best flips now" align="start" />
       </h3>
       {top.length === 0 ? (
         <EmptyState icon={<TrendingUp className="h-5 w-5" />} sentence="No flip clears the safety bar right now — the full list is below." />

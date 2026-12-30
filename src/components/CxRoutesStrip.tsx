@@ -80,7 +80,7 @@ export function CxRoutesStrip({ onSelect }: Props) {
           {label}
           {!feesComplete && ` · ${FEE_NOT_COUNTED}`}
         </span>
-        <InfoTip tip={roundTripTip(w, Date.now(), feesComplete)} label="About round trips" />
+        <InfoTip tip={roundTripTip(w, Date.now(), feesComplete)} label="About round trips" align="end" />
       </span>
       {data.routes.map((r) => (
         <RouteChip key={`${r.item}|${r.from}|${r.to}`} r={r} w={w} onSelect={onSelect} />

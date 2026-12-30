@@ -21,8 +21,8 @@ function ItemCell({ r, gate }: { r: Candidate; gate: RankGate | null }) {
   return (
     <span className="inline-flex max-w-[16rem] items-center gap-2">
       <ItemArt src={r.icon} size={6} />
-      <span className="grid min-w-0">
-        <span className="truncate font-medium text-neutral-100" title={`${r.item} · ${r.category}`}>{r.item}</span>
+      <span className="grid min-w-0 max-md:min-w-[9rem]">
+        <span className="font-medium text-neutral-100 max-md:whitespace-normal md:truncate" title={`${r.item} · ${r.category}`}>{r.item}</span>
         {/* a phone shows the first column only: the number that decides a flip goes under the name */}
         <span aria-hidden className="md:hidden">
           <EdgeValue r={r} gate={gate} />
