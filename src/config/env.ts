@@ -58,6 +58,9 @@ export function flag(key: string, fallback: boolean): boolean {
   throw new Error(`Invalid configuration: ${key}="${v}" — must be true or false (default ${fallback}).`);
 }
 
+/** The solved craft plans that ship with the app (`npm run craft:publish-plans`). */
+export const SHIPPED_PLANS_DIR = "src/data/poe2/craft/plans";
+
 export const config = {
   league: process.env.LEAGUE_NAME ?? "Forbidden Rites", // fallback only; the runtime setting (Settings) wins
   dbPath: process.env.DB_PATH ?? "./data/poe2flip.db",
@@ -68,9 +71,9 @@ export const config = {
   craftWeightsPath: process.env.CRAFT_WEIGHTS_PATH ?? "",
   /**
    * Folder with the craft plan documents the "Craft plan" page shows. A plan takes minutes to solve,
-   * so the web process only reads finished files; empty = the page says there is no plan.
+   * so the web process only reads finished files. Unset = the shipped ones; set but empty = the planner is off.
    */
-  craftPlansDir: process.env.CRAFT_PLANS_DIR ?? "",
+  craftPlansDir: process.env.CRAFT_PLANS_DIR ?? SHIPPED_PLANS_DIR,
   authSecret: process.env.AUTH_SECRET ?? "", // HMAC key for session cookies; REQUIRED in production
   secretKey: process.env.SECRET_KEY ?? "", // AES key material for encrypting stored secrets (per-user POESESSID); falls back to AUTH_SECRET
   ownerName: process.env.OWNER_NAME ?? "Davosso", // seeded owner (id=1) that existing data backfills onto

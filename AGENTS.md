@@ -77,7 +77,9 @@ new size debt, explicit `any`, silent catches, low-contrast text or text below 1
   measured on. Weights come only from the private file named by `CRAFT_WEIGHTS_PATH`; without it the
   engine refuses. Targets are in `src/core/craft/targets/`.
 - `src/core/craft/plans/` + `src/components/craft/plan/` — the Craft plan screen: reads solved plan
-  documents from `CRAFT_PLANS_DIR`, validates them and draws them (`GET /api/craft/plans`). It never
+  documents that ship in `src/data/poe2/craft/plans/` (written by `npm run craft:publish-plans -- --from
+  <folder>`; `CRAFT_PLANS_DIR` reads another folder, set but empty = off), validates them and draws them
+  (`GET /api/craft/plans`). It never
   solves and never fills in a missing price.
 - `src/api/` — external clients: `ninjaClient`, `scoutClient`, `cxClient`, `tradeClient` +
   `tradeRateLimit`/`tradeMeter` (trade2 budget), and `tradeMeta`.

@@ -32,6 +32,7 @@
     "test:flips": "tsx src/scripts/runWithTestEnv.ts flips",
     "test:craft": "tsx src/scripts/testCraftPreview.ts && tsx src/scripts/testCraftItemStates.ts && tsx src/scripts/testCraftDemand.ts && tsx src/scripts/testCraftRetry.ts && tsx src/scripts/testCraftWave3.ts && tsx src/scripts/testCraftNumbers.ts && tsx src/scripts/runWithTestEnv.ts craft && tsx src/scripts/runWithTestEnv.ts craft-valuation && tsx src/scripts/runWithTestEnv.ts craft-guides && tsx src/scripts/runWithTestEnv.ts balance && tsx src/scripts/runWithTestEnv.ts scout-demand && tsx src/scripts/runWithTestEnv.ts craft-cost && tsx src/scripts/runWithTestEnv.ts craft-guide-list && tsx src/scripts/runWithTestEnv.ts craft-session && npm run test:craft-pricing && npm run test:craft-engine && npm run test:craft-plan-page",
     "craft:plan-bow": "node --max-old-space-size=6144 --import tsx src/scripts/craft/planBow.ts",
+    "craft:publish-plans": "tsx src/scripts/craft/publishPlans.ts",
     "craft:plan-goal": "node --max-old-space-size=6144 --import tsx src/scripts/craft/planGoal.ts",
     "craft:build-weights": "tsx src/scripts/craft/buildWeightTable.ts",
     "craft:score": "tsx src/scripts/craft/scoreCorpus.ts",

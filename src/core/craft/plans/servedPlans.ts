@@ -6,6 +6,7 @@ import { resolveRates } from "../../rates";
 import type { PlanDocument } from "../engine/planDocument";
 import { readPlanFolder } from "./planFolder";
 import { baseLinks } from "./planLinks";
+import { forPlayers } from "./playerText";
 import { withNames, withRanges } from "./readableNames";
 
 /** Adds what the document leaves to the app: material art, today's rates, the league's age and trade searches. */
@@ -27,16 +28,6 @@ function catalogOf(doc: PlanDocument): Pick<ServedPlan, "icons" | "howTo"> {
     icons: Object.fromEntries(rows.flatMap(([id, row]) => (row.icon_url ? [[id, row.icon_url]] : []))),
     howTo: Object.fromEntries(rows.map(([id, row]) => [id, { omen: row.kind === "omen", directions: row.directions }])),
   };
-}
-
-/**
- * Only what is written for players leaves the server: the engine's own notes quote where it learned
- * things, shares of players and names included.
- */
-function forPlayers(doc: PlanDocument): PlanDocument {
-  const odds = { ...doc.odds, source: "community table" };
-  if (!doc.remarks) return { ...doc, odds, notes: [] };
-  return { ...doc, odds, notes: [], assumptions: [], leftOut: [], remarks: doc.remarks.filter((r) => r.audience === "player") };
 }
 
 /** What the first screen needs: the steps are most of a document, and one stands in for them all. */

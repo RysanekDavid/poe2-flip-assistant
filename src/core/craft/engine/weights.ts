@@ -3,9 +3,10 @@ import { z } from "zod/v3";
 
 /**
  * Modifier spawn weights, injected. The game files only say whether a mod can appear, so every number
- * comes from a community table whose licence is not settled: this repository holds the format and a
- * made-up test fixture, never the numbers. Without a table the engine refuses to solve. Equal
- * weights per family would be 10-20 times too optimistic for the mods that matter most.
+ * comes from Krakenbul's community table. Plans may use it, but the table is not ours to publish: this
+ * repository holds the format and a made-up test fixture, never the numbers. Without a table the engine
+ * refuses to solve. Equal weights per family would be 10-20 times too optimistic for the mods that
+ * matter most.
  */
 
 export const WEIGHT_TABLE_VERSION = 1 as const;

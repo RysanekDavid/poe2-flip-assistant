@@ -88,10 +88,10 @@ On an existing server, preserve `.env.local` and create `.coach.env` from its de
 preserving `SECRET_KEY` keeps the stored POESESSIDs decryptable. Rotate any API key that has
 appeared in terminal transcripts before putting it into production.
 
-`CRAFT_PLANS_DIR` (optional, `.env.local`) is the folder the Craft plan screen reads its solved plan
-documents from. Keep it outside the release directories, readable by the web service user. Leave it
-unset until the permission for the modifier weight table is settled: no plan is shipped to production
-yet, and the tab shows the "planner is off" notice.
+The Craft plan screen reads the solved plans that ship with each release
+(`src/data/poe2/craft/plans/`), so it needs no setting. `CRAFT_PLANS_DIR` (optional, `.env.local`)
+points it at another folder, kept outside the release directories and readable by the web service
+user. Set but empty (`CRAFT_PLANS_DIR=`) turns the planner off: the tab shows its notice.
 
 The deploy preflight validates the non-secret latency policy in
 `deploy/runtime-timeouts.env` before it stops any service. Both systemd units load that policy

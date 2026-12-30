@@ -22,15 +22,18 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
 - Po M0 zmizely z výpisu ještě tři recepty na luk (`bow_abrasion_desecrated_prefix`,
   `bow_seeking_desecrated_prefix`, 2026-12-30 i `bow_amanamu`): craftnutý slot dávaly na flat phys nebo crit místo na +2 Attack
   Skills, které má většina nošených luků.
-- **M1** (PR #164, planner v produkci vypnutý): nový craft
+- **M1** (PR #164, planner zapnutý 2026-12-30): nový craft
   engine na fyzickém a elementálním luku a obrazovka Craft → „Craft plan“.
   - Co v tom je: engine počítá plán (forgemarky, desecrate, essence, omeny, runy, skutečné ceny, čas hráče) a píše
-    ho do JSON dokumentu (`npm run craft:plan-bow`, `craft:plan-goal`). Obrazovka dokumenty jen čte z
-    `CRAFT_PLANS_DIR`: výběr luku (na prodej / pro sebe; %phys 135+, 155+, elementální), herní okno itemu,
+    ho do JSON dokumentu (`npm run craft:plan-bow`, `craft:plan-goal`). Obrazovka dokumenty jen čte
+    ze `src/data/poe2/craft/plans/`: výběr luku (na prodej / pro sebe; %phys 135+, 155+, elementální), herní okno itemu,
     peníze a čas (i dohromady podle ceny hodiny), mez, od které se vyplatí craftit místo koupit, levnější ale
     pomalejší start, procházení craftu po krocích (i vzácné situace a hledání podle modů), seznam surovin.
-  - **Planner je v produkci vypnutý** (`CRAFT_PLANS_DIR` se nenastavuje, zůstává oznámení z M0), dokud autoři
-    tabulky šancí nedají svolení ji použít. Plány se do repa ani na server nedávají.
+  - **Planner je v produkci zapnutý.** Majitel 2026-12-30 potvrdil, že tabulku šancí od Krakenbula (Prohibited
+    Library) smíme použít. Plány jdou s appkou (`npm run craft:publish-plans -- --from <složka>`, bez interních
+    poznámek enginu), stránka uvádí autora s odkazem. Samotná tabulka vah se do repa nedává.
+  - Ceny v plánech rychle stárnou (limit 6 h suroviny, 24 h luky), stránka na to upozorní. Obnova je ruční: změřit
+    ceny, přepočítat (až 6 GB paměti na plán), publikovat. Další krok: přepočet automaticky.
   - **Šance jsou ověřené jen částečně:** komunitní tabulka pro patch 0.4; se zaznamenanými crafty sedí jen
     vzácnost nejvyššího % phys tieru, ostatní mody luku jsou neprokázané. Stránka to říká.
   - Ceny jsou požadované ceny prodejců, ne uskutečněné prodeje; DPS u elementálního luku elementární damage
@@ -46,7 +49,6 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
   - Další předměty (M2) až po vyjádření majitele k M1.
 - **Přehlednost appky** (PR #165): srozumitelnější názvy a první kroky v Price check, Flips, Farm, Craft a Stash,
   rozložení na mobilu. Otevřené: cíle ve Flips u levných itemů často nejdou zadat, protože burza bere jen poměry N:1.
-- Otevřené: bude aplikace někdy placená? (kvůli svolení použít tabulku vah).
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
 - Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).
 
