@@ -240,10 +240,14 @@ function testView(): void {
   assert.equal(leagueStartState(view).kind, "panel", "first days → the panel");
   assert.equal(leagueStartState(late).kind, "none", "past them → nothing");
   assert.deepEqual([standard.permanent, standard.startHour, leagueStartState(standard).kind], [true, null, "none"], "a permanent league has no start to miss");
-  const undated = leagueStartResponseSchema.parse(loadLeagueStartView(`HC ${ANCIENT}`, NOW));
-  const line = leagueStartState(undated);
-  assert.deepEqual([undated.active, undated.permanent, undated.startHour, line.kind], [false, false, null, "line"], "an unknown start is said, not hidden");
+  // ANCIENT has been known for months: its first days are over whenever it started
+  const known = leagueStartResponseSchema.parse(loadLeagueStartView(`HC ${ANCIENT}`, NOW));
+  assert.deepEqual([known.permanent, known.startHour, leagueStartState(known).kind], [false, null, "none"], "long known, undated → nothing");
+  const line = leagueStartState({ ...known, firstSeenDays: known.curveDays });
+  assert.equal(line.kind, "line", "an unknown start of a new league is said, not hidden");
   assert.match(line.kind === "line" ? line.text : "", new RegExp(`do not know yet when ${ANCIENT} started, .*first 14 days is off`));
+  const unregistered = leagueStartResponseSchema.parse(loadLeagueStartView("LS Unregistered", NOW));
+  assert.deepEqual([unregistered.firstSeenDays, leagueStartState(unregistered).kind], [null, "line"], "never registered → still said");
   console.log("PASS  view contract, sell-now/rising ranking, strict horizons, null-not-0 prices, inactive early return");
 }
 
