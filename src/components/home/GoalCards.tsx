@@ -42,12 +42,14 @@ export const GOALS: readonly Goal[] = [
   { id: "learn", title: "Learn the game", sentence: "Look up any item, the first currencies, the atlas route and the latest patch.", tab: "learn", tool: "what", action: "Learn", hint: "Start with What is this: type any item you are unsure about." },
 ];
 
+/** The card's how-to instead of a live pick: no feed, or a side door with nothing behind it today. */
+const isHint = (line: HomeLine, goal: Goal): boolean => line.kind === "off" || (line.kind === "empty" && goal.hintWhenEmpty === true);
+
 function LineBody({ line, goal }: { line: HomeLine; goal: Goal }) {
-  const hint = goal.hint;
-  if (line.kind === "empty" && goal.hintWhenEmpty) return <span className="text-neutral-400">{hint}</span>;
+  if (isHint(line, goal)) return <span className="text-neutral-400">{goal.hint}</span>;
   switch (line.kind) {
     case "off":
-      return <span className="text-neutral-400">{hint}</span>;
+      return null; // a hint, returned above
     case "loading":
       return <span className="text-neutral-400">Checking today&apos;s prices…</span>;
     case "error":
@@ -91,7 +93,7 @@ function GoalCard({ goal, line, mode }: { goal: Goal; line: HomeLine; mode: NavM
         </div>
       </div>
       <div className="min-w-0 rounded-md border border-line/70 bg-neutral-950/40 px-2.5 py-2 text-sm">
-        <span className="mb-0.5 block text-xs uppercase tracking-wider text-neutral-400">Today</span>
+        <span className="mb-0.5 block text-xs uppercase tracking-wider text-neutral-400">{isHint(line, goal) ? "How it works" : "Today"}</span>
         <LineBody line={line} goal={goal} />
       </div>
       {/* footer: the Advanced tag stays out of the title row, so every title wraps the same way */}

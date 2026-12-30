@@ -73,13 +73,13 @@ export function pickOpportunity(data: Pick<OpportunitiesResponse, "snipes" | "ri
 
 export function pickPatch(data: Pick<PatchesResponse, "cards">): HomePick {
   const latest = data.cards[0]?.main;
-  if (!latest) return { kind: "empty", text: "No patch notes stored yet." };
+  if (!latest) return { kind: "empty", text: "No patch notes here yet. Meanwhile, look up any item you are unsure about." };
   const detail = latest.publishedText === "" ? "latest patch notes" : `latest patch · ${latest.publishedText}`;
   return { kind: "ok", text: latest.title, detail, href: tabRouteHref({ tab: "learn", tool: "patches" }), art: null };
 }
 
 export function pickNetWorth(data: NetWorthSummary): HomePick {
-  if (data.netWorthDiv === null) return { kind: "empty", text: "No stash read yet — Read stash once to see what you own." };
+  if (data.netWorthDiv === null) return { kind: "empty", text: "Nothing read from your stash yet. The Stash page shows how." };
   const change = data.change24hPct === null ? "" : ` · ${pct(data.change24hPct)} in 24 h`;
   return { kind: "ok", text: `Net worth ${fmtSmart(data.netWorthDiv)} Div`, detail: `from your last stash read${change}`, href: tabRouteHref({ tab: "stash", tool: "worth" }), art: null };
 }
