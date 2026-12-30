@@ -31,8 +31,7 @@ export function ConnectTradeButton() {
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Button
-        variant="secondary"
-        size="sm"
+        variant="primary"
         onClick={open}
         disabled={busy}
         title={mode === "advanced" ? undefined : "the trade connection is an Advanced setting: this shows all tools, then opens it"}

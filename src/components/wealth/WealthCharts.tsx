@@ -1,8 +1,10 @@
 "use client";
 
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { TrendingUp } from "lucide-react";
 import type { Pnl, TabRow, TabSeriesPoint } from "./useBalance";
 import { ComputedLeague } from "../ui/ComputedLeague";
+import { EmptyState } from "../ui/EmptyState";
 import { parseSqliteTimestamp } from "../../lib/sqliteTime";
 
 export const fmt = (n: number, d = 1): string => n.toLocaleString("en-US", { maximumFractionDigits: d });
@@ -73,40 +75,38 @@ export function ValueChart({ points, height, label, empty }: {
   );
 }
 
-/** HERO — realized profit from logged flips (auto, frictionless, no stash read). */
+/** Realized profit from logged flips; one line, not an empty chart, until the first flip is logged. */
 export function PnlHero({ pnl, league }: { pnl: Pnl | null; league: string | null }) {
-  const points = (pnl?.points ?? []).map((p) => ({ ms: parseSqliteTimestamp(p.t), value: p.cum }));
+  if (!pnl || pnl.count === 0) {
+    return (
+      <EmptyState
+        icon={<TrendingUp className="h-5 w-5" />}
+        title="Profit from flips"
+        sentence="Log a buy and its sale on the Flips tab and your profit adds up here."
+      />
+    );
+  }
+  const points = pnl.points.map((p) => ({ ms: parseSqliteTimestamp(p.t), value: p.cum }));
   return (
     <div className="mb-4 grid grid-cols-1 gap-4 rounded border border-neutral-800 bg-neutral-950/40 p-3 lg:grid-cols-[260px_1fr]">
       <div className="flex flex-col justify-center">
         <div className="flex flex-wrap items-baseline gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500">realized P&amp;L · logged flips</span>
+          <h3 className="text-sm font-semibold text-neutral-200">Profit from flips</h3>
           <ComputedLeague league={league} />
         </div>
-        {pnl && pnl.count > 0 ? (
-          <>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className={`text-3xl font-bold tabular-nums ${pnl.total >= 0 ? "text-good" : "text-bad"}`}>
-                {pnl.total >= 0 ? "+" : ""}{fmt(pnl.total)}
-              </span>
-              <span className="text-sm text-neutral-400">Div all-time</span>
-            </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <DivDelta label="24h" v={pnl.last24h} />
-              <DivDelta label="7d" v={pnl.last7d} />
-              <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-xs text-neutral-400">{pnl.count} flips</span>
-            </div>
-          </>
-        ) : (
-          <p className="mt-1 text-sm text-neutral-500">no flips logged yet — log a buy→sell and your wealth curve grows here automatically</p>
-        )}
+        <div className="mt-1 flex items-baseline gap-1.5">
+          <span className={`text-3xl font-bold tabular-nums ${pnl.total >= 0 ? "text-good" : "text-bad"}`}>
+            {pnl.total >= 0 ? "+" : ""}{fmt(pnl.total)}
+          </span>
+          <span className="text-sm text-neutral-400">Div all-time</span>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <DivDelta label="24h" v={pnl.last24h} />
+          <DivDelta label="7d" v={pnl.last7d} />
+          <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-xs text-neutral-400">{pnl.count} flips</span>
+        </div>
       </div>
-      <ValueChart
-        points={points}
-        height={200}
-        label="cumulative profit"
-        empty={["log flips → cumulative profit plots here", "one flip — need ≥2 for a curve"]}
-      />
+      <ValueChart points={points} height={200} label="cumulative profit" empty={["no history yet", "one flip so far, the next one starts the line"]} />
     </div>
   );
 }

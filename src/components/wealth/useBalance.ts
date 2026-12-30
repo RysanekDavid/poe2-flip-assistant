@@ -29,8 +29,14 @@ export async function postJson<T>(url: string, schema: ZodType<T>, body?: unknow
   return schema.parse(data);
 }
 
-/** Stash › Net worth data: /api/balance, with a visible error instead of a silently empty panel. */
-export function useBalance(reloadKey: number): { data: BalanceData | null; error: string | null; load: () => void } {
+export interface BalanceState {
+  data: BalanceData | null;
+  error: string | null;
+  load: () => void;
+}
+
+/** The Stash tab's net worth and connection state: /api/balance, with an error the tab must show. */
+export function useBalance(reloadKey: number): BalanceState {
   const [data, setData] = useState<BalanceData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
