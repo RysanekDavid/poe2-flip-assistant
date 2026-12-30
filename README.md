@@ -110,8 +110,10 @@ npm run sync:entities   # entity catalog: item art + game text behind the Coach'
 
 Craft → Craft plan shows solved plan documents. The app never runs the solver (a plan takes about
 100 seconds): write a document with `npm run craft:plan-bow -- … --json <file>` (see `AGENTS.md`), put
-it in a folder and set `CRAFT_PLANS_DIR` to that folder. The files are read on every request, so no
-restart is needed. Without the setting, without a file, or with only damaged files, the tab keeps the
+the documents in a folder and run `npm run craft:publish-plans -- --from <folder>`. It packs them into
+`src/data/poe2/craft/plans/` without the engine's own notes, and they ship with the next release.
+`CRAFT_PLANS_DIR` reads another folder instead (on every request, no restart needed); set but empty it
+turns the planner off. Without a file, or with only damaged files, the tab shows the
 "planner is off" notice; a damaged file is named on the screen and its detail only logged. The newest
 20 files are read. Where a plan folder is set, a call that fails shows the error with a retry button
 instead of that notice.

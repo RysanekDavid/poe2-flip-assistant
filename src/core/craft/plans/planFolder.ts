@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { PlanDocumentSchema, type PlanDocument } from "../engine/planDocument";
 
 /**
@@ -7,7 +8,7 @@ import { PlanDocumentSchema, type PlanDocument } from "../engine/planDocument";
  * by name and left out: the page must never fill a gap with a number of its own.
  */
 
-/** A plan is 2.5 to 5.1 MB; a file over this is not read. */
+/** A plan is 2.5 to 5.1 MB as text; a file over this, packed or unpacked, is not read. */
 export const MAX_PLAN_BYTES = 8 * 1024 * 1024;
 /** Every file is parsed for every user, so a folder that only grows is cut to its newest. */
 export const MAX_PLAN_FILES = 20;
@@ -39,6 +40,9 @@ function danglingReference(doc: PlanDocument): string | null {
   return lost ? `a result leads to "${lost.next.stepId}", which is not a step` : null;
 }
 
+const PACKED = /\.json\.gz$/i;
+const PLAN_FILE = /\.json(\.gz)?$/i;
+
 class Unshown extends Error {
   constructor(
     readonly shown: string,
@@ -50,10 +54,11 @@ class Unshown extends Error {
 
 function readPlan(path: string, size: number): PlanDocument {
   if (size > MAX_PLAN_BYTES) throw new Unshown(BROKEN_REASON.tooLarge, `the file is ${size} bytes, over the ${MAX_PLAN_BYTES} limit`);
-  const raw = readFileSync(path, "utf8");
+  const bytes = readFileSync(path);
   let json: unknown;
   try {
-    json = JSON.parse(raw) as unknown;
+    const raw = PACKED.test(path) ? gunzipSync(bytes, { maxOutputLength: MAX_PLAN_BYTES }) : bytes;
+    json = JSON.parse(raw.toString("utf8")) as unknown;
   } catch (e: unknown) {
     throw new Unshown(BROKEN_REASON.invalid, e instanceof Error ? e.message : String(e));
   }
@@ -96,7 +101,7 @@ const isMissing = (e: unknown): boolean => e instanceof Error && "code" in e && 
 /** Null when there is no such folder; any other failure to list it is a fault and throws. */
 function planFiles(dir: string): string[] | null {
   try {
-    return readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".json")).sort();
+    return readdirSync(dir).filter((f) => PLAN_FILE.test(f)).sort();
   } catch (e: unknown) {
     if (isMissing(e)) return null;
     throw e;
@@ -125,7 +130,7 @@ export function readPlanFolder(dir: string): PlanFolder {
   if (dir === "") return { state: "not-configured", plans: [], files: [], broken: [] };
   const files = planFiles(dir);
   if (files === null) {
-    console.error(`[craft-plans] CRAFT_PLANS_DIR is not a folder: ${dir}`);
+    console.error(`[craft-plans] the plan folder is not a folder: ${dir}`);
     return { state: "no-folder", plans: [], files: [], broken: [] };
   }
   const shown: Array<{ file: string; plan: PlanDocument }> = [];

@@ -4,10 +4,13 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { createElement } from "react";
 import { markup, textOf } from "./markupKit";
-import { config } from "../config/env";
-import { BROKEN_REASON, MAX_PLAN_FILES, readPlanFolder } from "../core/craft/plans/planFolder";
+import { config, SHIPPED_PLANS_DIR } from "../config/env";
+import { BROKEN_REASON, MAX_PLAN_BYTES, MAX_PLAN_FILES, readPlanFolder } from "../core/craft/plans/planFolder";
+import { forPlayers } from "../core/craft/plans/playerText";
+import type { PlanDocument } from "../core/craft/engine/planDocument";
 import { craftPlan, craftPlans } from "../core/craft/plans/servedPlans";
 import { craftPlansResponseSchema, servedPlanSchema, type ServedPlan } from "../lib/craftPlanContract";
 import { baseLinks } from "../core/craft/plans/planLinks";
@@ -47,6 +50,29 @@ const { changeText, resultRows } = require("../components/craft/plan/resultModel
 const HOUR = 3_600_000;
 const served = (over: Partial<ServedPlan> = {}): ServedPlan => ({ document: planDocument(), chaosPerDivine: 10, exaltPerDivine: 200, leagueStartMs: null, icons: {}, howTo: {}, links: {}, file: "bow.json", whole: true, ...over });
 
+/** The shipped plans are packed; one that is damaged or unpacks past the limit is named, not thrown. */
+function testPacked(dir: string, good: PlanDocument): void {
+  const packed = mkdtempSync(join(dir, "packed-"));
+  writeFileSync(join(packed, "bow.json.gz"), gzipSync(JSON.stringify(good)));
+  writeFileSync(join(packed, "cut.json.gz"), gzipSync(JSON.stringify(good)).subarray(0, 200));
+  writeFileSync(join(packed, "bomb.json.gz"), gzipSync(Buffer.alloc(MAX_PLAN_BYTES + 1, " ")));
+  const read = readPlanFolder(packed);
+  assert.deepEqual([read.files, read.plans[0]], [["bow.json.gz"], good]);
+  assert.deepEqual(read.broken.map((b) => b.file).sort(), ["bomb.json.gz", "cut.json.gz"]);
+  rmSync(packed, { recursive: true, force: true });
+}
+
+/** What ships must show: every plan whole, and none of the engine's own notes in the repository. */
+function testShipped(): void {
+  const shipped = readPlanFolder(SHIPPED_PLANS_DIR);
+  assert.deepEqual([shipped.state, shipped.broken], ["ready", []]);
+  assert.ok(shipped.plans.length > 0, "the planner is on");
+  for (const doc of shipped.plans) {
+    assert.deepEqual(doc, forPlayers(doc), `${doc.title}: only text for players`);
+    assert.doesNotMatch(JSON.stringify(doc), /"weights?":/, `${doc.title}: no modifier weights`);
+  }
+}
+
 function testFolder(dir: string): void {
   assert.equal(readPlanFolder("").state, "not-configured");
   assert.equal(readPlanFolder(join(dir, "nothing-here")).state, "no-folder");
@@ -73,6 +99,7 @@ function testFolder(dir: string): void {
   writeFileSync(join(dir, "b-new.json"), JSON.stringify({ ...good, title: "Changed" }));
   assert.equal(readPlanFolder(dir).plans[0]!.title, "Changed", "a changed one is");
   writeFileSync(join(dir, "b-new.json"), JSON.stringify(good));
+  testPacked(dir, good);
 
   const body = craftPlansResponseSchema.parse(craftPlans(dir, FIXTURE_NOW));
   assert.equal(body.plans.length, 2);
@@ -342,7 +369,7 @@ function testScreen(): void {
   const sure = text(createElement(HowSure, { plan: served(), nowMs: FIXTURE_NOW }));
   for (const share of ["100%", "80%", "60%", "40%"]) assert.ok(sure.includes(`at ${share} of ask`), share);
   assert.doesNotMatch(sure, /per hour|an hour/, "no profit per hour is claimed");
-  assert.match(sure, /community table for patch .*only partly verified/);
+  assert.match(sure, /community table by Krakenbul \(Prohibited Library\) for patch .*only partly verified/);
 }
 
 async function main(): Promise<void> {
@@ -351,6 +378,7 @@ async function main(): Promise<void> {
   try {
     testFolder(dir);
     testFileCap(dir);
+    testShipped();
     await testRoute();
     testMoney();
     testWording();

@@ -11,8 +11,8 @@ export interface PlannedSearch {
  * but crafters buy it as the cheaper base with nearly the same damage.
  */
 const BASES = { warmonger: "Warmonger Bow", obliterator: "Obliterator Bow", guardian: "Guardian Bow" } as const;
-const MAGIC_ILVL = 81;
-/** 170%+ physical needs item level 82. A search from 81 returns only cheaper bows that can never roll it. */
+const LOW_ILVL = 81;
+/** 170%+ physical needs item level 82. A search from 81 returns only cheaper bows that can never roll it, so both are asked. */
 const WHITE_ILVL = 82;
 const PHYSICAL_BANDS = [120, 140, 155, 170] as const;
 const PDPS_STEPS = [350, 400, 450, 500, 550, 600, 650, 700] as const;
@@ -22,8 +22,9 @@ const bow = (pdpsMin: number, sideMods: readonly SideMod[] = []): PriceSpec => f
 const bases: PlannedSearch[] = Object.entries(BASES).flatMap(([key, baseType]) => [
   ...PHYSICAL_BANDS.map((min) => ({
     id: `${key}-magic-${min}`,
-    spec: baseSpec({ baseType, rarity: "magic", ilvlMin: MAGIC_ILVL, stats: [{ id: WEAPON_STATS.physicalPct, min }] }),
+    spec: baseSpec({ baseType, rarity: "magic", ilvlMin: LOW_ILVL, stats: [{ id: WEAPON_STATS.physicalPct, min }] }),
   })),
+  { id: `${key}-white`, spec: baseSpec({ baseType, rarity: "normal", ilvlMin: LOW_ILVL }) },
   { id: `${key}-white-${WHITE_ILVL}`, spec: baseSpec({ baseType, rarity: "normal", ilvlMin: WHITE_ILVL }) },
 ]);
 
