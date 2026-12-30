@@ -36,6 +36,8 @@ This is the working contract for coding agents and contributors. `README.md` cov
 | Patch notes text | Poller job `patch-mirror` (`PATCH_MIRROR_ENABLED`, `PATCH_MIRROR_INTERVAL_MIN` default 60, minimum 30) reads `poe2db.tw/us/Version_X.Y.Z[B]` (uppercase letter): the newest known page (hotfixes are appended) and the next candidates, at most 8 requests, one at a time, with conditional headers; 403/429 back off. Wiki content is CC BY-NC-SA 3.0, so cards name and link the page. Pasted and forum text win over it, and it never records a review. |
 | Game data updates | Poller job `game-data` (`GAME_DATA_WATCH_ENABLED`, `GAME_DATA_INTERVAL_MIN` default 360) reads the RePoE index; a newer version is diffed in a child process, stored in `game_data_update`, shown in the Patch notes tab and alerted once. `npm run build:game-data-seed` built the committed 1.0.0 → 1.0.1 seed. |
 | Craft route mining | `npm run research:validate` (schemas + cross-checks for `docs/research/craft-mining/**`, `src/data/poe2/craft/{routes,priors}`) |
+| Craft engine, no network | `npm run craft:plan-bow -- --materials <file> --quotes <folder>` prints the full plan for a physical bow, `--json <file>` writes it as a document (`src/core/craft/engine/planDocument.ts`) · `npm run craft:plan-goal -- --goal <file> --materials … --quotes …` finds the cheapest way to an item the player names (`src/core/craft/engine/goal.ts`; no sale price needed, but the verdict is held against the finished weapons among the quotes, with the player's time counted on both sides, and stays open where nobody measured a comparable one; where the plan pays for a better item, the cost of one that just meets the goal is stated beside it; `--hour` is what an hour of handling is worth; `--simulate` also plays the plan, and with `--json` the written document by its texts and lists alone; the cost never counts on selling misses, `--resale` states beside it what they could bring; `--owned-worth` prices an owned item; `extras` in the goal file name welcome mods or better tiers with a worth in div, `null` where nobody knows it; damage mods and better tiers nobody typed a worth for count for what measured asks say, `measuredExtras.ts`) · both set a 6 GB heap, which large goals nearly fill, and take `--turning-prices`, which adds to the document at what price of an `--assume`d material the answer changes, and `--reading <id>`, which plans under another reading of an open rule (`src/core/craft/engine/ruleOptions.ts`) · `npm run craft:score -- --cases <folder> …` scores expert cases: the engine agrees only with the same action or a tie (5% and at most 0.5 div), by the cost to finish what the case set out to make, or by sale prices for stopping and selling; it reads every case before scoring (`--check` stops there), ends with the acceptance bar and exits 2 when that is not passed (rules: `src/core/craft/engine/corpus/`; held-out folders are refused without `--acceptance`) · `npm run craft:build-weights` builds the private weight file. That file and its numbers are never committed. |
+| Bow price measurement (manual, network) | `npm run prices:bow -- measure --out <folder> --searches <ids>` · `… -- follow --out <folder>`. Anonymous, read-only, at most 25 searches per folder. The folder must be outside the repo: raw listings are never committed. |
 
 CI (`.github/workflows/deploy.yml`) runs the following. Run every one of them before you call a
 change done:
@@ -65,6 +67,18 @@ new size debt, explicit `any`, silent catches, low-contrast text or text below 1
   (`Panel`, `DataTable`, `ItemArt`, `ClaimBadge`, `PriceChip`, …).
 - `src/core/` — pure engines: rates, flips/CX, snipe and valuation, craft recipes/EV/provenance,
   farm strategies, learn lookup, alert engine, tools.
+- `src/core/craft/pricing/` — the craft engine's price service: one `PriceQuote` for materials
+  (exchange digest, then poe.ninja), bases and finished items (anonymous trade2 asks), always for an
+  explicit league; unknown is a reason, never 0. History is in `craft_price_quotes`.
+- `src/core/craft/engine/` — the crafting engine: item states, one-currency actions with complete
+  outcomes, one modifier pool per item level, a policy-iteration solver, a separate simulator and a
+  scorer for expert cases. Selling maximises long-run profit per unit of handling time (times in
+  `handling.ts`), own use minimises expected cost. A price holds only for the item level it was
+  measured on. Weights come only from the private file named by `CRAFT_WEIGHTS_PATH`; without it the
+  engine refuses. Targets are in `src/core/craft/targets/`.
+- `src/core/craft/plans/` + `src/components/craft/plan/` — the Craft plan screen: reads solved plan
+  documents from `CRAFT_PLANS_DIR`, validates them and draws them (`GET /api/craft/plans`). It never
+  solves and never fills in a missing price.
 - `src/api/` — external clients: `ninjaClient`, `scoutClient`, `cxClient`, `tradeClient` +
   `tradeRateLimit`/`tradeMeter` (trade2 budget), and `tradeMeta`.
 - `src/db/` — schema, migrations and typed queries. Market tables are league-scoped and user

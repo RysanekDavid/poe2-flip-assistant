@@ -6,6 +6,9 @@ const targets = {
   craft: "src/scripts/testCraftMargin.ts",
   cx: "src/scripts/testCxHistory.ts",
   "cx-shadow": "src/scripts/testCxShadow.ts",
+  "craft-pricing": "src/scripts/testCraftPricing.ts",
+  "craft-plan-page": "src/scripts/testCraftPlanPage.ts",
+  "craft-engine": "src/scripts/craft/testCraftEngine.ts",
   "craft-valuation": "src/scripts/testCraftValuation.ts",
   "craft-guides": "src/scripts/testCraftGuides.ts",
   "craft-cost": "src/scripts/testCraftCost.ts",
@@ -57,6 +60,10 @@ process.env.APP_DISABLE_DOTENV = "1";
 process.env.OWNER_PASSWORD = "test-only-owner-password";
 process.env.AUTH_SECRET = "test-only-auth-secret";
 process.env.DB_PATH = resolve("data", `tmp-${target}-test.db`);
+// read once at import, so the folder the route test fills has to be named before it
+if (target === "craft-plan-page") process.env.CRAFT_PLANS_DIR = resolve("data", "tmp-craft-plans");
+// stubbed transport: the per-process gap between two requests would only slow the suite down
+if (target === "craft-pricing") process.env.TRADE_MIN_REQUEST_MS = "1";
 
 import(pathToFileURL(resolve(targets[target])).href).catch((error: unknown) => {
   console.error(error);

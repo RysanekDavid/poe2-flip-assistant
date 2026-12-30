@@ -3,18 +3,10 @@ import { diffItems, type ItemDiff } from "./itemDiff";
 import { ClassGlyph, itemArtSrc } from "./itemArt";
 import { ItemFrame, Separator } from "./ItemFrame";
 import { ItemLines, type ItemInteraction } from "./ItemLines";
+import { singular } from "./itemNoun";
 import { MOD_TONE } from "./itemTone";
 
 /** One item the way the game shows it. Give `previous` to mark what a step added and removed. */
-
-const SINGULAR: Readonly<Record<string, string>> = {
-  "Body Armours": "Body Armour",
-  Boots: "Boots",
-  Gloves: "Gloves",
-  Quarterstaves: "Quarterstaff",
-  Staves: "Staff",
-};
-const singular = (itemClass: string): string => SINGULAR[itemClass] ?? itemClass.replace(/s$/, "");
 
 function Stats({ item }: { item: ItemView }) {
   return (
@@ -65,11 +57,13 @@ interface Props {
   previous?: ItemView | null;
   /** Live art for a base with no self-hosted icon (a comparable listing's). */
   liveIcon?: string | null;
+  /** A remark under the mods, e.g. what the window leaves out. */
+  note?: string | null;
   /** Makes mods and open slots tappable. */
   interact?: ItemInteraction;
 }
 
-export function ItemWindow({ item, previous = null, liveIcon = null, interact }: Props) {
+export function ItemWindow({ item, previous = null, liveIcon = null, note = null, interact }: Props) {
   const diff: ItemDiff = diffItems(previous, item);
   const title = item.name ?? item.baseName;
   const subtitle = `${item.rarity} ${singular(item.itemClass)}${item.name ? ` · ${item.baseName}` : ""}`;
@@ -95,6 +89,7 @@ export function ItemWindow({ item, previous = null, liveIcon = null, interact }:
       )}
       <Separator />
       <ItemLines lines={item.lines} open={item.open} diff={diff} interact={interact} />
+      {note && <p className="pt-1 text-center text-xs italic text-neutral-400">{note}</p>}
       {(item.corrupted || item.sanctified) && <Separator />}
       {item.sanctified && <p className="text-center text-sm font-semibold text-amber-200">Sanctified</p>}
       {item.corrupted && <p className="text-center text-sm font-semibold text-red-400">Corrupted</p>}

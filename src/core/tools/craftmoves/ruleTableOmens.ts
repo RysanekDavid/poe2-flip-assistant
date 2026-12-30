@@ -86,9 +86,8 @@ const EXALTATION: MoveRule[] = [
     materials: ["omenSinistralExaltation", "omenGreaterExaltation", "exalted"],
     requires: "rare with two open prefixes",
     effect: "the next Exalt adds TWO prefixes (same-family omens stack)",
-    notes: ["stacking is medium confidence (2-1 vote) in the KB"],
     source: S4,
-    verified: false,
+    verified: true,
     check: exaltWith("prefix", 2),
   },
   {
@@ -98,9 +97,8 @@ const EXALTATION: MoveRule[] = [
     materials: ["omenDextralExaltation", "omenGreaterExaltation", "exalted"],
     requires: "rare with two open suffixes",
     effect: "the next Exalt adds TWO suffixes (same-family omens stack)",
-    notes: ["stacking is medium confidence (2-1 vote) in the KB"],
     source: S4,
-    verified: false,
+    verified: true,
     check: exaltWith("suffix", 2),
   },
   {

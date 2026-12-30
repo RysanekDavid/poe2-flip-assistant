@@ -61,6 +61,16 @@ export function flag(key: string, fallback: boolean): boolean {
 export const config = {
   league: process.env.LEAGUE_NAME ?? "Forbidden Rites", // fallback only; the runtime setting (Settings) wins
   dbPath: process.env.DB_PATH ?? "./data/poe2flip.db",
+  /**
+   * Craft engine: file with modifier weights (src/core/craft/engine/weights.ts). Third-party data
+   * that must stay outside the repository; empty = the engine refuses to give odds.
+   */
+  craftWeightsPath: process.env.CRAFT_WEIGHTS_PATH ?? "",
+  /**
+   * Folder with the craft plan documents the "Craft plan" page shows. A plan takes minutes to solve,
+   * so the web process only reads finished files; empty = the page says there is no plan.
+   */
+  craftPlansDir: process.env.CRAFT_PLANS_DIR ?? "",
   authSecret: process.env.AUTH_SECRET ?? "", // HMAC key for session cookies; REQUIRED in production
   secretKey: process.env.SECRET_KEY ?? "", // AES key material for encrypting stored secrets (per-user POESESSID); falls back to AUTH_SECRET
   ownerName: process.env.OWNER_NAME ?? "Davosso", // seeded owner (id=1) that existing data backfills onto

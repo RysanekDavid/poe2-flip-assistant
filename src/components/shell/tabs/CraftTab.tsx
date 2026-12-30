@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { CraftPnlPanel } from "../../CraftPnlPanel";
 import { MaterialsPanel } from "../../MaterialsPanel";
-import { PlannerNotice } from "../../craft/PlannerNotice";
 import { RecipeGuideList } from "../../craft/RecipeGuideList";
 import { RecipeGuidesProvider, useRecipeGuides } from "../../craft/RecipeGuidesContext";
 import { MOD_POOL_LEGEND } from "../../../lib/tools/modPoolContract";
@@ -21,6 +20,10 @@ const CraftMovesTool = dynamic(() => import("../../craft/moves/CraftMovesTool").
 });
 
 const RollSellTool = dynamic(() => import("../../craft/rollsell/RollSellTool").then((m) => m.RollSellTool), {
+  loading: PanelLoading,
+});
+
+const CraftPlanPage = dynamic(() => import("../../craft/plan/CraftPlanPage").then((m) => m.CraftPlanPage), {
   loading: PanelLoading,
 });
 
@@ -109,13 +112,13 @@ function RecipesView() {
 /**
  * Craft tab: recipe guides (tool=recipes), an item's next best move (tool=moves), a base's
  * mod pool (tool=modpool), items worth rolling for one mod and selling (tool=rollsell), or the
- * notice that stands where the planner was (tool=planner).
+ * craft plan (tool=planner; a notice while there is no plan file).
  */
 export function CraftTab() {
   const { tool } = useTabRoute();
   if (tool === "moves") return <MovesView />;
   if (tool === "modpool") return <ModPoolView />;
-  if (tool === "planner") return <PlannerNotice />;
+  if (tool === "planner") return <CraftPlanPage />;
   if (tool === "rollsell") return <RollSellTool />;
   return <RecipesView />;
 }

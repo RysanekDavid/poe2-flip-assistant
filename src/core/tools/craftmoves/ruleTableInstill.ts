@@ -48,6 +48,9 @@ const MAGIC_TO_RARE: Omit<MoveRule, "id" | "label"> = {
   check: magicEssenceCheck,
 };
 
+/** Corrected 2026-12-29: the KB used to say "the side it adds to". */
+const REMOVAL_SIDE = `any unlocked mod on either side can go while the new mod's side has room, only that side when it is full — a Crystallisation omen names the side (${S7})`;
+
 const ESSENCES: MoveRule[] = [
   { ...MAGIC_TO_RARE, id: "essence", label: "Essence (Lesser or regular)" },
   { ...MAGIC_TO_RARE, id: "essence-greater", label: "Greater Essence" },
@@ -59,6 +62,7 @@ const ESSENCES: MoveRule[] = [
     requires: "rare item with a removable mod and no crafted mod",
     effect: "removes a random mod, then writes the essence's guaranteed mod into the single crafted slot",
     notes: [
+      REMOVAL_SIDE,
       ...ESSENCE_NOTES,
       "a second crafted mod after a Greater Essence needs Astrid's Creativity socketed",
       `the corrupted essences (Delirium, Horror, Hysteria, Insanity) and Abyss/Breach essences also replace a mod on a rare (${CC4})`,
@@ -104,7 +108,7 @@ const ALLOYS: MoveRule[] = [
     materials: [ANY_ALLOY],
     requires: "rare item with a removable mod and no crafted mod",
     effect: "removes a random mod, then writes the alloy's guaranteed mod (by item class) into the single crafted slot",
-    notes: ["pick the alloy whose mod for this item class you want — read it first (Swift Alloy on a ring = attack speed)"],
+    notes: [REMOVAL_SIDE, "pick the alloy whose mod for this item class you want — read it first (Swift Alloy on a ring = attack speed)"],
     source: `${S7}; ${CC4}`,
     verified: true,
     check: alloyCheck,

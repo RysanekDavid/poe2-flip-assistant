@@ -9,6 +9,7 @@ import { migratePatchMirror } from "./patchMirrorMigrations";
 import { migrateGameData } from "./gameDataMigrations";
 import { migrateLeagueScope, seedLeagueRegistry } from "./leagueMigrations";
 import { ensureCxTables } from "./cxMigrations";
+import { ensureCraftPricingTables } from "./craftPricingMigrations";
 import { CX_EDGE_DETAIL_COLUMNS } from "./cxEdgeDetail";
 import { applicationSchemaSql } from "./schemaFiles";
 import { ensureNotifySchema } from "./notifyMigrations";
@@ -47,6 +48,7 @@ export function runMigrations(conn: Database.Database): void {
   conn.exec(applicationSchemaSql());
   ensureCxTables(conn);
   ensureColumns(conn, "cx_edge_outcomes", CX_EDGE_DETAIL_COLUMNS);
+  ensureCraftPricingTables(conn);
   migratePatchProvenance(conn);
   migratePatchSummaries(conn); // after provenance: it may retire official_patch rows first
   migratePatchMirror(conn); // after provenance: it registers a source in source_registry
