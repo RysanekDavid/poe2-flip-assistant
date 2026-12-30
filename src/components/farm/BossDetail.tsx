@@ -65,24 +65,24 @@ function Metrics({ tier, exPerDiv }: { tier: TierResult; exPerDiv: number }) {
   const evLower = tier.loot.some((l) => l.evDiv == null);
   // entry partly unpriced → net overstated; drops left out of EV → net understated; both → unknown
   const entryFull = tier.entryComplete && tier.unmodelledEntry == null;
-  const netPrefix = !entryFull ? (evLower ? "? " : "≤ ") : evLower ? "≥ " : "";
+  const net = fmtDiv(tier.netDiv, exPerDiv, true);
+  const netText = !entryFull ? (evLower ? "unknown" : `at most ${net}`) : evLower ? `at least ${net}` : net;
   return (
     <div className="grid gap-2">
       <p className={`text-base font-semibold ${TONE_CLASS[head.tone]}`} title={head.title}>
         {head.text}
       </p>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Stat label="Expected loot" title="priced drops with a sourced rate, range rates at their low end">
-          {evLower ? "≥ " : ""}
+        <Stat label="Average loot" title="average worth per kill of the drops with a price and a known rate; where a source gives a range, the low end counts">
+          {evLower ? "at least " : ""}
           {fmtDiv(tier.evDiv, exPerDiv)}
         </Stat>
         <Stat label="Entry">
-          {entryFull ? "" : "≥ "}
+          {entryFull ? "" : "at least "}
           {fmtDiv(tier.entryDiv, exPerDiv)}
         </Stat>
-        <Stat label="Net per kill" title="≥ lower bound (drops without a rate or price are left out) · ≤ upper bound (entry partly unpriced)">
-          {netPrefix}
-          {fmtDiv(tier.netDiv, exPerDiv, true)}
+        <Stat label="Profit per kill" title="average loot minus the entry; at least = drops without a rate or price are left out, at most = part of the entry has no price">
+          {netText}
         </Stat>
         <Stat label="Jackpot" title={j.items.length === 0 ? "no priced drop is worth the entry" : `drops worth ≥ entry: ${j.items.join(", ")}`}>
           {j.killsToFirst == null ? "—" : oneIn(j.p)}
