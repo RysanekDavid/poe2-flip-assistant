@@ -35,9 +35,9 @@ export function evTone(ev: ConversionEvView): EvTone {
   return ev.ev_div > 0 ? "up" : "down";
 }
 
-/** The EV cell: a signed amount, or "—" with the unpriced legs named in the hover text. */
+/** The EV cell: a signed amount, or "no live price" with the unpriced legs named in the hover text. */
 export function evText(ev: ConversionEvView, exPerDiv: number | null): { text: string; tip: string } {
-  if (ev.status === "unpriced") return { text: "—", tip: `No EV: no exchange price for ${ev.missing.join(", ")}.` };
+  if (ev.status === "unpriced") return { text: "no live price", tip: `No EV: no exchange price for ${ev.missing.join(", ")}.` };
   const cost = fmtDivOrEx(ev.cost_div, exPerDiv ?? 0);
   const value = fmtDivOrEx(ev.value_div, exPerDiv ?? 0);
   return {

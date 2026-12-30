@@ -40,7 +40,7 @@ const EV_CLASS: Record<EvTone, string> = {
   unpriced: "border-line bg-neutral-900/80 text-neutral-400",
 };
 
-/** The live EV of one conversion as a pill; unpriced reads "—" and names the missing legs on hover. */
+/** The live EV of one conversion as a pill; unpriced reads "no live price" and names the missing legs on hover. */
 export function EvPill({ ev, exPerDiv, prefix }: { ev: ConversionEvView; exPerDiv: number | null; prefix?: string }) {
   const { text, tip } = evText(ev, exPerDiv);
   return (

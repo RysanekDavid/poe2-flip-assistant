@@ -95,7 +95,7 @@ function testViews(strategies: readonly Strategy[]): void {
 function testHelpers(): void {
   assert.deepEqual([fmtSignedDivOrEx(2.5, 400), fmtSignedDivOrEx(-0.01, 400), fmtSignedDivOrEx(0, 400)], [`+${fmtDivOrEx(2.5, 400)}`, `−${fmtDivOrEx(0.01, 400)}`, "0"], "signed amounts");
   assert.equal(evText({ status: "unpriced", missing: ["Greater Desert Rune"] }, 400).tip, "No EV: no exchange price for Greater Desert Rune.");
-  assert.equal(evText({ status: "unpriced", missing: ["X"] }, 400).text, "—");
+  assert.equal(evText({ status: "unpriced", missing: ["X"] }, 400).text, "no live price");
   assert.equal(attemptCost(0.5, 10, [0.1, 0.2]), 5.3, "consumables + half the item");
   assert.equal(attemptCost(0.5, 10, [0.1, null]), null, "an unpriced consumable → no number, never a partial sum");
   assert.equal(attemptCost(0.5, 0, [0.1]), null, "no item value → no number");
