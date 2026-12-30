@@ -4,6 +4,7 @@ import { MIN_UPLIFT_SAMPLES, type BookMissing, type ModLiveValue, type ModPoolRe
 import { Button } from "../../ui/Button";
 import { DataTable, type Column } from "../../ui/DataTable";
 import { EmptyState } from "../../ui/EmptyState";
+import { PhoneScroll } from "../../ui/PhoneScroll";
 import { PriceChip } from "../../ui/PriceChip";
 import { rowKeyOf, type LiveState } from "./modPoolClient";
 
@@ -28,15 +29,16 @@ interface Props {
 function FamilyCell({ r }: { r: ModPoolRow }) {
   const text = r.search?.line ?? r.best.text.split("\n")[0] ?? r.family;
   return (
-    <span className="inline-flex items-center gap-1" title={`${r.family} — best tier: ${r.best.text.split("\n").join(" / ")}`}>
+    // the floor keeps a phone from squeezing the mod text to one letter per line
+    <span className="inline-flex min-w-[11rem] items-center gap-1" title={`${r.family} — best tier: ${r.best.text.split("\n").join(" / ")}`}>
       {text}
       {r.search?.partial && (
-        <span className="rounded bg-neutral-800 px-1 text-xs text-amber-300" title={`hybrid: ${r.search.lines} lines, searched and signed on the first line only`}>
+        <span className="shrink-0 whitespace-nowrap rounded bg-neutral-800 px-1 text-xs text-amber-300" title={`hybrid: ${r.search.lines} lines, searched and signed on the first line only`}>
           partial
         </span>
       )}
       {r.kbRow && (
-        <span className="rounded border border-emerald-900 px-1 text-xs text-emerald-400" title={`cross-checked against KB §3: ${r.kbRow}`}>
+        <span className="shrink-0 whitespace-nowrap rounded border border-emerald-900 px-1 text-xs text-emerald-400" title={`cross-checked against KB §3: ${r.kbRow}`}>
           KB
         </span>
       )}
@@ -190,12 +192,14 @@ function columns({ pool, live, wait, busy, onValue }: Props): Column<ModPoolRow>
 /** Side · Family · Top @ ilvl · Floors · Book · Live · trade link, prefixes then suffixes. */
 export function ModPoolTable(props: Props) {
   return (
-    <DataTable
-      columns={columns(props)}
-      rows={props.pool.rows}
-      rowKey={rowKeyOf}
-      interactiveCells
-      emptyState={<EmptyState icon="∅" sentence={`${props.pool.base} rolls no prefix or suffix families in the catalog.`} />}
-    />
+    <PhoneScroll>
+      <DataTable
+        columns={columns(props)}
+        rows={props.pool.rows}
+        rowKey={rowKeyOf}
+        interactiveCells
+        emptyState={<EmptyState icon="∅" sentence={`${props.pool.base} rolls no prefix or suffix families in the catalog.`} />}
+      />
+    </PhoneScroll>
   );
 }

@@ -7,6 +7,7 @@ import { WatchlistResponseSchema, inLeague } from "../lib/watchlistContract";
 import { DataTable, type SortDir } from "./ui/DataTable";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
+import { PhoneScroll } from "./ui/PhoneScroll";
 import { edgeSortTier, MarketSourceBadge } from "./FlipEdge";
 import { discoverColumns } from "./DiscoverColumns";
 import { CxRoutesStrip } from "./CxRoutesStrip";
@@ -164,15 +165,17 @@ export function DiscoverTable({ selectedId, onSelect }: Props) {
         <CxRoutesStrip onSelect={selectRoute} />
         {routeNote && <p role="status" className="mb-2 text-sm text-neutral-400">{routeNote}</p>}
         {err && <p role="alert" className="mb-2 text-sm text-bad">{err}</p>}
-        <DataTable
-          columns={columns}
-          rows={visible}
-          rowKey={(r) => r.itemId}
-          onRowClick={select}
-          selectedKey={selectedId}
-          sort={{ key: sort.key, dir: sort.dir, onSort }}
-          emptyState={<EmptyState icon={<SearchX className="h-5 w-5" />} sentence={query ? `No flip matches "${query}".` : "No flip candidates yet — prices appear after the next market poll."} />}
-        />
+        <PhoneScroll>
+          <DataTable
+            columns={columns}
+            rows={visible}
+            rowKey={(r) => r.itemId}
+            onRowClick={select}
+            selectedKey={selectedId}
+            sort={{ key: sort.key, dir: sort.dir, onSort }}
+            emptyState={<EmptyState icon={<SearchX className="h-5 w-5" />} sentence={query ? `No flip matches "${query}".` : "No flips yet. They appear with the next hourly prices."} />}
+          />
+        </PhoneScroll>
         {visible.length < shown.length && (
           <Button variant="ghost" size="sm" className="mt-2" onClick={() => setShowAll(true)}>
             Show all {shown.length}

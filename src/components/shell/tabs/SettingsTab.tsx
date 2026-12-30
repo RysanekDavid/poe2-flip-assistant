@@ -33,8 +33,12 @@ export function SettingsTab() {
   useEffect(() => {
     const id = tool ? SECTION_ID[tool] : undefined;
     if (!id) return;
-    // After paint: the section only exists once this render has been committed.
-    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "nearest" }));
+    // After paint: the section only exists once this render has been committed. Account is the first
+    // section (and the default tool), so it shows from the page top, with the title above it.
+    const frame = requestAnimationFrame(() => {
+      if (tool === "account") window.scrollTo({ top: 0 });
+      else document.getElementById(id)?.scrollIntoView({ block: "nearest" });
+    });
     return () => cancelAnimationFrame(frame);
   }, [tool]);
 

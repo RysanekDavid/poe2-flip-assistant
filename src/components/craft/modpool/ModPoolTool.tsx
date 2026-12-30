@@ -126,9 +126,7 @@ function PoolView({ pool }: { pool: ModPoolResponse }) {
           trade2 stat catalog unreachable — gates shown, book and live values unavailable
         </p>
       )}
-      {/* no overflow wrapper: it becomes the sticky header's scroll box and pins the header mid-table */}
       <ModPoolTable pool={pool} live={live} wait={wait} busy={busy} onValue={(r) => void onValue(r)} />
-
     </div>
   );
 }

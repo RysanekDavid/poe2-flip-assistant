@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import type { BossRow } from "../../lib/farmContract";
 import { DataTable, detailRowId, type Column } from "../ui/DataTable";
 import { EmptyState } from "../ui/EmptyState";
+import { PhoneScroll } from "../ui/PhoneScroll";
 import { BossNameCell, EntryCell, NetCell } from "./bossCells";
 import { RiskCell } from "./bossRisk";
 
@@ -68,11 +69,7 @@ interface Props {
 /** Pinnacle bosses by net per kill; a row opens its entry and drops under it. */
 export function BossTable({ bosses, expandedId, onToggle, renderDetail, exPerDiv }: Props) {
   return (
-    // phones scroll the columns in their own box, where a shell-offset sticky head would float over
-    // the rows, so it goes static there; from md up the page scrolls and the head stays sticky.
-    // `relative` makes the box the containing block of the rows' sr-only (absolute) text, which
-    // otherwise escapes the scroll clip and widens the whole page on a phone.
-    <div className="relative min-w-0 max-md:overflow-x-auto max-md:[&_th]:static">
+    <PhoneScroll>
       <DataTable
         columns={columns({ exPerDiv, expandedId, onToggle })}
         rows={bosses}
@@ -85,6 +82,6 @@ export function BossTable({ bosses, expandedId, onToggle, renderDetail, exPerDiv
         tall
         emptyState={<EmptyState icon={null} sentence="No boss data — the curated loot tables did not load." />}
       />
-    </div>
+    </PhoneScroll>
   );
 }
