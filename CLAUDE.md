@@ -22,7 +22,7 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
 - Po M0 zmizely z výpisu ještě dva recepty na luk (`bow_abrasion_desecrated_prefix`,
   `bow_seeking_desecrated_prefix`): craftnutý slot dávaly na flat phys nebo crit místo na +2 Attack
   Skills, které má většina nošených luků.
-- **M1 v PR, nenasazené** (větev `feat/craft-plan-page`, obsahuje engine z `feat/craft-engine-r4`): nový craft
+- **M1** (PR #164, planner v produkci vypnutý): nový craft
   engine na fyzickém a elementálním luku a obrazovka Craft → „Craft plan“.
   - Co v tom je: engine počítá plán (forgemarky, desecrate, essence, omeny, runy, skutečné ceny, čas hráče) a píše
     ho do JSON dokumentu (`npm run craft:plan-bow`, `craft:plan-goal`). Obrazovka dokumenty jen čte z
@@ -41,7 +41,8 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
   - Otevřené: kolik socketů má luk a jestli ho mají kupované báze (v knowledge base jen to, že Artificer's Orb
     jeden přidá); jestli se Omen of Abyssal Echoes spotřebuje i bez rerollu (test ve hře); herní věty na stránce
     jsou ověřené, plány zatím nikdo nezkusil ve hře; limit na soubor plánu je 8 MB a největší plán má 5,1 MB.
-  - Nejdřív ukázat majiteli, teprve potom stavět cokoli dalšího.
+  - Srovnání s rozhodnutími expertů laťku nesplnilo a to skóre navíc nepozná správné šance od špatných; nehonit ho.
+  - Další předměty (M2) až po vyjádření majitele k M1.
 - Otevřené: bude aplikace někdy placená? (kvůli svolení použít tabulku vah).
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
 - Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).
