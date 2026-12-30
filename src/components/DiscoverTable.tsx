@@ -176,13 +176,17 @@ export function DiscoverTable({ selectedId, onSelect }: Props) {
             emptyState={<EmptyState icon={<SearchX className="h-5 w-5" />} sentence={query ? `No flip matches "${query}".` : "No flips yet. They appear with the next hourly prices."} />}
           />
         </PhoneScroll>
-        {visible.length < shown.length && (
-          <Button variant="ghost" size="sm" className="mt-2" onClick={() => setShowAll(true)}>
-            Show all {shown.length}
-          </Button>
-        )}
+        {visible.length < shown.length && <ShowAllButton count={shown.length} onClick={() => setShowAll(true)} />}
       </section>
     </>
+  );
+}
+
+function ShowAllButton({ count, onClick }: { count: number; onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="sm" className="mt-2" onClick={onClick}>
+      Show all {count}
+    </Button>
   );
 }
 
