@@ -103,6 +103,13 @@ function testRenderer(h: BoardHarness): void {
   h.ok("board embed uses the amber accent", m.embeds[0]?.color === 0xfbbf24);
   const fallback = boardMessage({ ...maxedBoard(now), trades: { ok: true, value: { source: "watchlist", spreads: [] } } });
   h.ok("no CX loops → watchlist fallback field", fallback.embeds[0]?.fields[0]?.name.startsWith("Watchlist spreads") === true);
+  const spread = { item: "X", edgePct: 6.2, profitDiv: 0.1 };
+  const labelled = boardMessage({
+    ...maxedBoard(now),
+    trades: { ok: true, value: { source: "watchlist", spreads: [{ ...spread, mode: "RECO", source: "estimated" }, { ...spread, mode: "RECO", source: "cx" }, { ...spread, mode: "REAL", source: "estimated" }] } },
+  });
+  const basis = labelled.embeds[0]?.fields[0]?.value.split("\n").map((l) => l.split(" · ").at(-1));
+  h.ok("a preset margin is a target, an exchange edge is not", JSON.stringify(basis) === JSON.stringify(["target", "exchange edge", "your Ange prices"]), JSON.stringify(basis));
 }
 
 async function testLifecycle(h: BoardHarness): Promise<void> {

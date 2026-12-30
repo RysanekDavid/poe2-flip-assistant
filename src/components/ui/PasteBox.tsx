@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "./Button";
+import { StepList, type Step } from "./StepList";
 
 /** A paste settles for this long before it is read — typing into the box must not fire per key. */
 const AUTO_READ_MS = 400;
@@ -32,10 +33,20 @@ interface PasteBoxProps {
   readLabel?: string;
 }
 
+const KEY = "rounded border border-neutral-600 bg-neutral-800 px-1.5 font-mono text-xs text-neutral-100";
+
+/** How the item text gets here; gone once a result shows. */
+const PASTE_STEPS: readonly Step[] = [
+  { id: "hover", body: "Hover the item in game" },
+  { id: "copy", body: <>Press <kbd className={KEY}>Ctrl+C</kbd></> },
+  { id: "paste", body: <>Paste it below with <kbd className={KEY}>Ctrl+V</kbd></> },
+];
+
 /** Ctrl+C item text in, one Read button out; Ctrl+Enter reads too. */
 export function PasteBox({ text, setText, busy, onRead, compact, maxLength, sample, readLabel = "Read item" }: PasteBoxProps) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      {!compact && <StepList label="How to paste an item" steps={PASTE_STEPS} />}
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -45,7 +56,7 @@ export function PasteBox({ text, setText, busy, onRead, compact, maxLength, samp
         maxLength={maxLength}
         spellCheck={false}
         aria-label="Item text (Ctrl+C in game)"
-        placeholder="Hover an item in game, press Ctrl+C (Ctrl+Alt+C adds exact affix headers) and paste here — it reads itself."
+        placeholder="The item text goes here and is read by itself. Ctrl+Alt+C in game also copies which mods are prefixes and suffixes."
         className={`${compact ? "h-24" : "h-40"} w-full resize-y rounded-md border border-line bg-neutral-950 p-2 font-mono text-xs text-neutral-100 placeholder:text-neutral-500`}
       />
       <div className="flex flex-wrap items-center gap-2">

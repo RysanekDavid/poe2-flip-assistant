@@ -4,6 +4,8 @@
  * is gathered by boardData.ts; this only renders it inside Discord's embed limits (fitEmbeds).
  */
 import type { NetBound } from "../../lib/farmContract";
+import { TARGET_LABEL } from "../../lib/flipWording";
+import type { MarketSource } from "../flipMarket";
 import type { FlipMode } from "../flipModel";
 import type { Currency } from "../priceEngine";
 import { embedMessage, truncate, type DiscordEmbed, type DiscordEmbedField, type DiscordMessage } from "./discordMessage";
@@ -25,6 +27,8 @@ export interface BoardSpread {
   edgePct: number;
   profitDiv: number;
   mode: FlipMode;
+  /** Whether edgePct was seen on the exchange or follows from preset order prices. */
+  source: MarketSource;
 }
 
 export type BoardTrades =
@@ -84,7 +88,8 @@ function pct(n: number | null): string {
 }
 
 const BOUND: Readonly<Record<NetBound, string>> = { exact: "", lower: "≥", upper: "≤", unknown: "?" };
-const MODE: Readonly<Record<FlipMode, string>> = { REAL: "your Ange prices", RECO: "estimate" };
+const MARKET_SOURCE: Readonly<Record<MarketSource, string>> = { cx: "exchange edge", estimated: TARGET_LABEL };
+const basisText = (r: BoardSpread): string => (r.mode === "REAL" ? "your Ange prices" : MARKET_SOURCE[r.source]);
 
 function tradesField(s: BoardSection<BoardTrades>): DiscordEmbedField {
   if (!s.ok) return { name: "Trades", value: UNAVAILABLE };
@@ -94,7 +99,7 @@ function tradesField(s: BoardSection<BoardTrades>): DiscordEmbedField {
     );
     return { name: "Top exchange loops", value: truncate(lines.join("\n"), FIELD_MAX) };
   }
-  const lines = s.value.spreads.map((r) => `• ${plain(r.item)} · ${pct(r.edgePct)} · ${num(r.profitDiv)} div/flip · ${MODE[r.mode]}`);
+  const lines = s.value.spreads.map((r) => `• ${plain(r.item)} · ${pct(r.edgePct)} · ${num(r.profitDiv)} div/flip · ${basisText(r)}`);
   const value = lines.length ? lines.join("\n") : "no fresh exchange loops and no scored watchlist items";
   return { name: "Watchlist spreads (no fresh exchange loops)", value: truncate(value, FIELD_MAX) };
 }

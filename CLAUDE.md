@@ -47,6 +47,20 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
 - Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).
 
+**Přehlednost pro nováčka** (větev `feat/ux-clarity`): jen texty, popisky a prázdné stavy, žádná změna cen ani výpočtů.
+Kroky „jak vložit item“ a ukázka v Price check, jedno jméno pro jeden seznam ve Flips, tabulky na mobilu
+neposouvají celou stránku, karty strategií bez „draft“, bossové „profit / common drops / rare drops“,
+Craft „Paste item“ se jmenuje „Craft moves“, Stash bez připojení ukazuje kroky.
+Čísla u flipů tvrdí jen to, co platí (`src/lib/flipWording.ts`): neznámý zlatý poplatek itemu se přizná, hodina se
+počítá až od `CX_EDGE_THRESHOLD_PCT`, řádky bez dat z burzy jsou „target“ (přednastavený odstup od ceny), ne odhad. Ceny jsou za kus a dávají zobrazené %; burza ale bere jen
+celé poměry (N:1, viz `cxMarketModel.ts`), takže u levných itemů se target často nedá zadat a stránka to řekne.
+Věty o POESESSID jsou na jednom místě (`src/lib/poesessidWording.ts`).
+
+- Na později: tabulky bossů jsou z 0.5.5, hra je na 1.0.1; hlavička zabírá na mobilu asi 280 px; Coach prompt
+  ještě říká „Top Flips“; Opportunities a Sell vypisují surové chyby zdrojů;
+  targety stojí v All flips (podle Score i Edge) nad skutečnými, ale nezařazenými flipy a tlačítko
+  „Watch the best 2 per category“ je přidává do watchlistu; targety by se měly počítat rovnou z poměrů, které burza bere.
+
 Rozpracované:
 
 - **Craft rework (schváleno 2026-12-19)** — herní okno itemu, ekonomika na pokus, výběr podle

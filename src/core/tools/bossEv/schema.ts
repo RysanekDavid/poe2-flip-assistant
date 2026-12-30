@@ -259,7 +259,7 @@ export function patchWarning(filePatch: string, coveragePatch: string, nowMs: nu
   if (numeric < 0) {
     return {
       level: "obsolete",
-      text: `Game data is on ${coveragePatch}, newer than these ${filePatch} boss tables — access chains and loot may be obsolete until re-curated.`,
+      text: `These entry and drop lists are from patch ${filePatch} and the game is on ${coveragePatch}, so some may have changed. Treat the profits as a rough guide.`,
     };
   }
   if (numeric === 0 && file.letter < coverage.letter) {

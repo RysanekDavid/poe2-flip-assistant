@@ -6,7 +6,7 @@ import { RECIPES } from "../core/craftRecipes";
 const source = (...segments: string[]): string =>
   readFileSync(join(process.cwd(), ...segments), "utf8");
 
-// The estimated-row caveat lives once, in the Top Flips legend behind the Flips page header.
+// The caveat about target rows lives once, in the legend behind the Flips page header.
 const discover = source("src", "components", "DiscoverColumns.tsx");
 const strategies = source("src", "components", "farm", "strategies", "StrategiesTool.tsx");
 const bosses = source("src", "components", "farm", "BossesTool.tsx");
@@ -15,7 +15,7 @@ const comparable = source("src", "components", "craft", "MarginBreakdown.tsx");
 const coach = source("src", "components", "coach", "CoachMessage.tsx");
 const composer = source("src", "components", "coach", "CoachComposer.tsx");
 
-assert.match(discover, /heuristic estimate, not executable/);
+assert.match(discover, /<b>\{TARGET_LABEL\}<\/b> have no usable exchange edge/);
 // Farm never shows a Div/hour: the strategy trend is a price move, and bosses say why none is shown.
 assert.match(strategies, /a price move, not profit per hour/);
 assert.match(bosses, /No Div\/hour/);

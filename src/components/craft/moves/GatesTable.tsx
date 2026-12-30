@@ -32,15 +32,10 @@ function GateRow({ g }: { g: FamilyGateView }) {
   const capped = top != null && top.rank < g.tiers;
   return (
     <tr className={g.present ? "bg-neutral-900/60" : undefined}>
-      <td className="px-2 py-1 text-xs uppercase text-neutral-500">{g.side[0]}</td>
+      <td className="px-2 py-1 text-xs text-neutral-400">{g.side}</td>
       <td className="px-2 py-1 text-neutral-300" title={g.family}>
         {labelOf(g)}
         {g.present && <span className="ml-1 text-xs text-amber-400" title="on the item now">●</span>}
-        {g.kbRow && (
-          <span className="ml-1 rounded border border-emerald-900 px-1 text-xs text-emerald-400" title={`cross-checked against KB §3: ${g.kbRow}`}>
-            KB
-          </span>
-        )}
       </td>
       <td className={`px-2 py-1 text-right tabular-nums ${capped ? "text-amber-400" : "text-neutral-300"}`} title={top ? top.text : "no tier reachable"}>
         {top ? `T${top.rank}/${g.tiers}` : "—"}
@@ -68,18 +63,18 @@ export function GatesTable({ gates }: { gates: FamilyGateView[] }) {
     <div>
       {present.length > 0 && (
         <button type="button" onClick={() => setAll((v) => !v)} className="text-sm text-neutral-400 hover:text-neutral-100">
-          {all ? "only this item's mods" : `all ${gates.length} families`}
+          {all ? "only this item's mods" : `all ${gates.length} mods`}
         </button>
       )}
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-xs">
           <thead className="text-left text-neutral-500">
             <tr>
-              <th className="px-2 py-1 font-medium" />
-              <th className="px-2 py-1 font-medium">family</th>
-              <th className="px-2 py-1 text-right font-medium" title="best tier reachable at this item level">top</th>
-              <th className="px-2 py-1 text-right font-medium" title="item level the best tier needs">best needs</th>
-              <th className="px-2 py-1 font-medium" title="tiers each verified currency floor cuts (KB §1)">floors</th>
+              <th className="px-2 py-1 font-medium">Side</th>
+              <th className="px-2 py-1 font-medium">Mod</th>
+              <th className="px-2 py-1 text-right font-medium" title="best tier this item level reaches, of all tiers; a higher number is better">Best tier</th>
+              <th className="px-2 py-1 text-right font-medium" title="item level the top tier needs">Top tier needs</th>
+              <th className="px-2 py-1 font-medium" title="how many weak tiers each currency skips">Currency floors</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-800/60">

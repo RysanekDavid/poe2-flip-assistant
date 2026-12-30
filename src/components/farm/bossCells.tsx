@@ -19,8 +19,19 @@ import { TONE_CLASS } from "./farmView";
 // numbers above it never changed a decision, so only the thin case earns a mark.
 const THIN_ENTRY_VOLUME = 20;
 
-/** The row's own keyboard target: the row itself stays a plain row because it holds an input. */
-export function BossNameCell({ r, expanded, detailId, onToggle }: { r: BossRow; expanded: boolean; detailId: string; onToggle: (id: string) => void }) {
+interface BossNameProps {
+  r: BossRow;
+  exPerDiv: number | null;
+  expanded: boolean;
+  detailId: string;
+  onToggle: (id: string) => void;
+}
+
+/**
+ * The row's own keyboard target: the row itself stays a plain row because it holds an input. On a
+ * phone the Profit column starts off-screen, so the number the page is about repeats under the name.
+ */
+export function BossNameCell({ r, exPerDiv, expanded, detailId, onToggle }: BossNameProps) {
   return (
     <button
       type="button"
@@ -34,6 +45,9 @@ export function BossNameCell({ r, expanded, detailId, onToggle }: { r: BossRow; 
       <span className="grid">
         <span className="text-sm font-medium text-neutral-100">{r.name}</span>
         <span className="text-xs text-neutral-500">{r.mechanic}</span>
+        <span aria-hidden className="md:hidden">
+          <NetValue r={r} exPerDiv={exPerDiv} />
+        </span>
       </span>
     </button>
   );
@@ -77,7 +91,7 @@ export function EntryCell({ r, exPerDiv }: { r: BossRow; exPerDiv: number | null
       </span>
       <span className="flex items-center gap-2 pl-8">
         {lowerBound ? (
-          <span className="text-sm text-neutral-400">{r.entryDiv > 0 ? `≥ ${fmtDiv(r.entryDiv, exPerDiv ?? 0)}` : "unpriced"}</span>
+          <span className="text-sm text-neutral-400">{r.entryDiv > 0 ? `at least ${fmtDiv(r.entryDiv, exPerDiv ?? 0)}` : "no price"}</span>
         ) : (
           <PriceChip div={r.entryDiv} exPerDiv={exPerDiv} />
         )}
@@ -87,7 +101,7 @@ export function EntryCell({ r, exPerDiv }: { r: BossRow; exPerDiv: number | null
   );
 }
 
-const BOUND_PREFIX: Record<BossRow["netBound"], string> = { exact: "", lower: "≥ ", upper: "≤ ", unknown: "" };
+const BOUND_PREFIX: Record<BossRow["netBound"], string> = { exact: "", lower: "at least ", upper: "at most ", unknown: "" };
 
 /** Net per kill; the tooltip carries the verdict and how complete the EV behind it is. */
 function NetValue({ r, exPerDiv }: { r: BossRow; exPerDiv: number | null }) {
@@ -95,7 +109,7 @@ function NetValue({ r, exPerDiv }: { r: BossRow; exPerDiv: number | null }) {
   if (r.netBound === "unknown") {
     return (
       <span className="text-base font-semibold text-neutral-400" title={`entry partly unpriced and some drops have no rate — net unknown\n${data}`}>
-        ?
+        unknown
       </span>
     );
   }
@@ -104,29 +118,23 @@ function NetValue({ r, exPerDiv }: { r: BossRow; exPerDiv: number | null }) {
   const verdict = unsure ? "not a sure loss — drops left out of EV may cover it" : `${r.headline.text}\n${r.headline.title}`;
   return (
     <span className={`text-base font-semibold tabular-nums ${unsure ? "text-neutral-300" : TONE_CLASS[r.headline.tone]}`} title={`${verdict}\n${data}`}>
-      {BOUND_PREFIX[r.netBound]}
+      <span className="text-xs font-normal text-neutral-400">{BOUND_PREFIX[r.netBound]}</span>
       {fmtDiv(r.netDiv, exPerDiv ?? 0, true)}
     </span>
   );
 }
 
-/** "floor 3.3 div · chase 1.5 div" under the net: where the per-kill value comes from. */
+/** "common drops 3.3 div · rare drops 1.5 div" under the net: where the per-kill value comes from. */
 function NetParts({ r, exPerDiv }: { r: BossRow; exPerDiv: number | null }) {
   const ex = exPerDiv ?? 0;
-  const fallback = floorFallback(r);
+  const noCommon = floorFallback(r);
+  const rare = r.chaseDiv > 0;
   return (
-    <span className="text-xs text-neutral-500">
-      {fallback ? (
-        <span title={fallback.title}>no sure drop</span>
-      ) : (
-        <span title={floorTitle(r.floorDrops, ex)}>floor {fmtDiv(r.floorDiv, ex)}</span>
-      )}
-      {" · "}
-      {r.chaseDiv > 0 ? (
-        <span title="priced EV of drops rarer than 1 in 10 — the lottery part of a kill">chase {fmtDiv(r.chaseDiv, ex)}</span>
-      ) : (
-        <span title="no priced rare drop with a sourced rate">no chase</span>
-      )}
+    <span className="text-xs text-neutral-400">
+      {!noCommon && <span title={floorTitle(r.floorDrops, ex)}>common drops {fmtDiv(r.floorDiv, ex)}</span>}
+      {!noCommon && rare && " · "}
+      {rare && <span title="average worth per kill of the priced drops rarer than 1 in 10">rare drops {fmtDiv(r.chaseDiv, ex)}</span>}
+      {noCommon && !rare && <span title={noCommon.title}>no drop with a known price and rate</span>}
     </span>
   );
 }

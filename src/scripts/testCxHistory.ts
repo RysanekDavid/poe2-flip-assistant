@@ -17,6 +17,7 @@ import {
 } from "../core/cx/cxIngest";
 import { loadCxMarketView } from "../core/cx/cxItemMarkets";
 import { loadCxRoutes, ROUTE_MIN_HELD } from "../core/cx/cxRouteView";
+import { cxRouteRowSchema } from "../lib/cxRoutesContract";
 import type { PricedItem } from "../api/types";
 import { getDb } from "../db/database";
 import { cxItemNames, ingestedMarketCount, newestCxHour } from "../db/cxMarketQueries";
@@ -257,6 +258,8 @@ function testRouteView(): void {
   const sim = view.routes.find((r) => r.itemId === "simulacrum" && r.from === "DIVINE" && r.to === "EXALT");
   assert.ok(sim, "Div → Simulacrum → Ex → Div held all six hours");
   assert.equal(sim.held6, 6);
+  assert.equal(sim.feeComplete, false, "the item's own gold fee is unknown, and the row says so");
+  view.routes.forEach((r) => cxRouteRowSchema.parse(r)); // the shape the strip reads
   assert.equal(sim.icon, "sim.png");
   assert.ok(sim.capDivPerHour != null && Math.abs(sim.capDivPerHour - sim.capUnitsPerHour * 40) < 1e-9);
   assert.ok(view.routes.every((r) => r.held6 >= ROUTE_MIN_HELD));

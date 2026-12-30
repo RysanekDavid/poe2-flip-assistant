@@ -1,5 +1,6 @@
 "use client";
 
+import { clock, paidText, TARGET_LABEL, TARGET_MEANING } from "../lib/flipWording";
 import { compact, fmtSmart } from "../lib/format";
 import type { EdgeIssue, FlipEdgeInfo, PersistedNextHour, RankGate } from "../lib/discoverContract";
 
@@ -15,8 +16,8 @@ const ISSUE_TEXT: Record<EdgeIssue, string> = {
   coarse: "prices sit on the exchange's N:1 ratio grid — the gap is quantisation, not an edge",
   "single-market": "only one currency market — no cross edge to measure",
   "fee-unknown": "item's own gold fee unknown and it is worth under an Exalt",
-  implausible: "an hour in the last 6 printed an edge above the plausibility cap — treated as a data artefact",
-  sporadic: "fewer than 3 of the last 6 hours had a valid edge — prints, not a market",
+  implausible: "one of the 6 hours printed an edge above the plausibility cap — treated as a data artefact",
+  sporadic: "fewer than 3 of the 6 hours had a valid edge — prints, not a market",
 };
 
 const pct = (n: number | null): string => (n == null ? "—" : `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`);
@@ -26,9 +27,6 @@ function hours(h: number): string {
   if (h < 48) return `${h.toFixed(h < 10 ? 1 : 0)}h`;
   return `${(h / 24).toFixed(0)}d`;
 }
-
-const clock = (unixHour: number): string =>
-  new Date(unixHour * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 function feeLine(r: FlipEdgeInfo): string {
   const gold = r.feeGold == null ? "?" : `${compact(r.feeGold)} gold`;
@@ -45,30 +43,30 @@ function flowLines(r: FlipEdgeInfo): string[] {
   return [liquidity, sell];
 }
 
-function estimatedTooltip(r: FlipEdgeInfo): string {
+function targetTooltip(r: FlipEdgeInfo): string {
   const why =
     r.cxIssue == null
       ? "no exchange market for this item"
       : `exchange edge not computable: ${ISSUE_TEXT[r.cxIssue]}${r.cxRawNetPct == null ? "" : ` (would read ${pct(r.cxRawNetPct)})`}`;
-  return [`ESTIMATED — ${why}`, "legs + margin are a volume-based target, not an observed edge", ...flowLines(r)].join("\n");
+  return [`TARGET, not an edge seen on the market — ${why}`, `the % is ${TARGET_MEANING}`, "suggested prices = a preset distance from the current price", ...flowLines(r)].join("\n");
 }
 
 function notRankedLine(gate: RankGate | null): string {
   if (gate == null) return "NOT RANKED — held too few hours or too little flow on the slower leg";
-  return `NOT RANKED — needs ≥${gate.minHeldHours}/${gate.windowHours}h held and ≥${gate.minSlowerDivPerHour} Div/h on the slower leg`;
+  return `NOT RANKED — needs ${paidText(gate)} in ≥${gate.minHeldHours}/${gate.windowHours}h and ≥${gate.minSlowerDivPerHour} Div/h on the slower leg`;
 }
 
 /** Everything behind the number, for the hover tooltip — prose stays out of the table. */
 export function edgeTooltip(r: FlipEdgeInfo, gate: RankGate | null): string {
-  if (r.source === "estimated") return estimatedTooltip(r);
+  if (r.source === "estimated") return targetTooltip(r);
   const kind = r.edgeKind === "cross" ? "cross-market (buy in one currency, sell in another)" : "in-market band";
   const band = r.band ? `ratio extremes ${fmtSmart(r.band.lowDiv)}–${fmtSmart(r.band.highDiv)} Div (not fills)` : "no ratio extremes published";
   return [
     `GGG exchange · ${kind} · ${VERIFY}`,
     ...(r.ranked ? [] : [notRankedLine(gate)]),
-    `net edge 6h median ${pct(r.edgePct)} (silent/invalid hours = 0) · last hour ${pct(r.edgeLatestPct)} · 24h ${pct(r.edgeMedian24Pct)}`,
+    `net edge 6h median ${pct(r.edgePct)} (silent/invalid hours = 0) · newest hour ${pct(r.edgeLatestPct)} · 24h ${pct(r.edgeMedian24Pct)}`,
     `buy/sell shown = last valid hour${r.legsHour == null ? "" : ` (to ${clock(r.legsHour)})`}, not the median`,
-    `held ${r.persistence6 ?? 0}/6h · ${r.persistence24 ?? 0}/24h`,
+    `${gate ? `paid ${paidText(gate)} in` : "held"} ${r.persistence6 ?? "—"}/6h · ${r.persistence24 ?? "—"}/24h`,
     band,
     feeLine(r),
     ...flowLines(r),
@@ -83,11 +81,11 @@ function persistTone(p: number): string {
 
 const CHIP = "rounded border px-1 text-xs";
 
-/** Chip after an edge: hours of 6 it held (grey when unranked), "est." for heuristic rows, "n/a" for artefacts. */
+/** Chip after an edge: hours of 6 it held (grey when unranked), "target" for suggested orders, "n/a" for artefacts. */
 export function EdgeBadge({ row }: { row: FlipEdgeInfo }) {
   if (row.source === "estimated") {
     if (!row.ranked) return <span className={`${CHIP} border-bad/40 text-bad/80`}>n/a</span>;
-    return <span className={`${CHIP} border-neutral-700 text-neutral-500`}>est.</span>;
+    return <span className={`${CHIP} border-neutral-700 text-neutral-400`}>{TARGET_LABEL}</span>;
   }
   const p = row.persistence6 ?? 0;
   const tone = row.ranked ? persistTone(p) : "border-neutral-800 text-neutral-500";
@@ -95,7 +93,7 @@ export function EdgeBadge({ row }: { row: FlipEdgeInfo }) {
 }
 
 /**
- * Sort tier for the Edge column: ranked observed edges first, then estimates, then everything
+ * Sort tier for the Edge column: ranked observed edges first, then targets, then everything
  * kept out of ranking — so a fat unranked number can never sort to the top.
  */
 export function edgeSortTier(row: FlipEdgeInfo): number {
@@ -110,7 +108,7 @@ function persistedLine(p: PersistedNextHour | null): string {
 }
 
 /**
- * Table-level provenance: observed exchange data when any row has it, the heuristic label when
+ * Table-level provenance: observed exchange data when any row has it, "targets only" when
  * none does. `newestHour` is the digest's end-of-hour boundary (unix seconds).
  */
 export function MarketSourceBadge({
@@ -130,18 +128,18 @@ export function MarketSourceBadge({
     return (
       <span
         className="rounded border border-amber-900/50 bg-amber-950/20 px-1.5 py-0.5 text-xs text-amber-300"
-        title="No computable exchange edge — every row is a volume-based estimate, not an observed edge."
+        title={`No exchange edge could be computed — every % here is a target: ${TARGET_MEANING}.`}
       >
-        estimated · not executable
+        targets only
       </span>
     );
   }
   return (
     <span
       className="rounded border border-emerald-900/50 bg-emerald-950/20 px-1.5 py-0.5 text-xs text-emerald-300"
-      title={`Edges from GGG's hourly exchange digest (volume-weighted fills), last closed hour to ${clock(newestHour)} — ${VERIFY}. ${ranked} ranked of ${observed} observed edges; ${total - observed} row(s) without a computable exchange edge are marked "~" (estimate). ${persistedLine(persisted)}`}
+      title={`Edges from GGG's hourly exchange digest (volume-weighted fills), last closed hour to ${clock(newestHour)} — ${VERIFY}. ${ranked} ranked of ${observed} observed edges; ${total - observed} row(s) without a computable exchange edge are marked "${TARGET_LABEL}". ${persistedLine(persisted)}`}
     >
-      GGG exchange · {ranked} ranked · {observed} observed
+      Currency Exchange, hourly
     </span>
   );
 }

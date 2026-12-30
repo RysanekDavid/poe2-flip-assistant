@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Hourglass } from "lucide-react";
 import { z } from "zod/v3";
 import { assertOk, describeError, warnOnFailure } from "../../lib/clientWarn";
 import {
@@ -12,10 +11,10 @@ import {
 import { useVisiblePoll } from "../../lib/useVisiblePoll";
 import { Button } from "../ui/Button";
 import { DataTable } from "../ui/DataTable";
-import { EmptyState } from "../ui/EmptyState";
 import { Panel } from "../ui/Panel";
 import { InfoTip } from "../ui/Tooltip";
 import { LEAGUE_START_COLUMNS } from "./leagueStartColumns";
+import { leagueStartState } from "./leagueStartState";
 
 const ROUTE = "/api/league/start";
 const PRESET_ROUTE = "/api/league/start/presets";
@@ -107,17 +106,18 @@ function ActivePanel({ d }: { d: LeagueStartResponse }) {
   );
 }
 
-/** Flips tab: full panel during a league's first days, one quiet line otherwise. */
+/** Flips tab: full panel during a league's first days, one line while its start is unknown, else nothing. */
 export function LeagueStartPanel() {
   const { data, error } = useLeagueStart();
   if (error) return <p className="text-xs text-bad">League start: {error}</p>;
-  if (data == null) return null;
-  if (data.active) return <ActivePanel d={data} />;
-  return (
-    <EmptyState
-      icon={<Hourglass className="h-4 w-4" />}
-      title="League start"
-      sentence={`${data.note ?? "Off."} ${plural(data.basedOn, "past league start")} recorded.`}
-    />
-  );
+  if (data === null) return null;
+  const state = leagueStartState(data);
+  switch (state.kind) {
+    case "panel":
+      return <ActivePanel d={data} />;
+    case "line":
+      return <p className="text-sm text-neutral-400">{state.text}</p>;
+    case "none":
+      return null;
+  }
 }

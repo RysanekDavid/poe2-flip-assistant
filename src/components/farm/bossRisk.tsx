@@ -5,7 +5,7 @@ import type { BossRow } from "../../lib/farmContract";
 import { fmtOneIn, fmtPct } from "./farmView";
 
 /*
- * The board's Risk cell: how likely one kill fails to pay for its entry. Native titles only (no
+ * The board's Chance to lose cell: how likely one kill fails to pay for its entry. Native titles only (no
  * Tooltip tab stops per row), as in bossCells.tsx.
  */
 
@@ -19,8 +19,8 @@ function loseWhyNot(r: BossRow): string {
 function LoseValue({ r }: { r: BossRow }) {
   if (r.pLosingRun == null) {
     return (
-      <span className="text-neutral-500" title={loseWhyNot(r)}>
-        —
+      <span className="text-neutral-400" title={loseWhyNot(r)}>
+        unknown
       </span>
     );
   }
@@ -39,14 +39,16 @@ function LoseValue({ r }: { r: BossRow }) {
   );
 }
 
-/** P(lose) on top, how often the chase drops underneath. */
+/** P(lose) on top, how often a rare drop falls underneath (left out when no rate is known). */
 export function RiskCell({ r }: { r: BossRow }) {
   return (
     <span className="grid justify-items-end gap-0.5">
       <LoseValue r={r} />
-      <span className="text-xs text-neutral-500" title="kills per rare (< 1 in 10) drop of any kind, from the sourced rates">
-        {r.chaseOneIn == null ? "no rated chase" : `chase ${fmtOneIn(r.chaseOneIn)}`}
-      </span>
+      {r.chaseOneIn != null && (
+        <span className="text-xs text-neutral-400" title="how many kills one rare (under 1 in 10) drop of any kind takes, from the sourced rates">
+          rare drop {fmtOneIn(r.chaseOneIn)}
+        </span>
+      )}
     </span>
   );
 }

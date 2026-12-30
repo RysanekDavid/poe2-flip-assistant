@@ -4,13 +4,16 @@ import { config } from "../../../config/env";
 import { cxItemNames, cxMarketsAt } from "../../../db/cxMarketQueries";
 import { getStartMeta, listStartMeta, startDays, type LeagueStartMeta } from "../../../db/cxStartQueries";
 import { latestSnapshots } from "../../../db/marketQueries";
-import { baseLeagueName } from "../../../db/leagueQueries";
+import { baseLeagueName, leagueFirstSeen } from "../../../db/leagueQueries";
 import type { LeagueStartItem, LeagueStartResponse } from "../../../lib/leagueStartContract";
 import { hourEdges } from "../cxEdges";
 import { freshNewestHour, resolveItemIds } from "../cxItemMarkets";
 import { modelParams } from "../cxMarketModel";
 import { HORIZON_SHORT, MIN_LEAGUES, isModeActive, isPermanentLeague, itemSignals, leagueDay, rankSignals, type ItemSignal } from "./signals";
 import { toCurve, type LeagueCurve } from "./curves";
+import { anchorHourOf } from "./startSearch";
+
+const DAY_SECONDS = 24 * CX_HOUR_SECONDS;
 
 /** Rows the panel lists; the rest are one scroll the player will not do mid-league-start. */
 export const MAX_ITEMS = 30;
@@ -73,14 +76,23 @@ function inactiveNote(meta: LeagueStartMeta | null, day: number | null, base: st
   return `${base} is on day ${(day ?? 0) + 1}; league-start mode covers a league's first ${config.leagueStart.days} days.`;
 }
 
+/** How long the app has known a league: the league is at least this old, dated or not. */
+function firstSeenDays(baseLeague: string, nowHour: number): number | null {
+  const seen = leagueFirstSeen().get(baseLeague.toLowerCase());
+  return seen == null ? null : Math.max(0, (nowHour - anchorHourOf(seen)) / DAY_SECONDS);
+}
+
 /** The body before any curve is read — all an inactive league needs. */
 function viewShell(league: string, meta: LeagueStartMeta | null, past: readonly LeagueStartMeta[], nowHour: number): LeagueStartResponse {
   const curveDays = config.leagueStart.days;
+  const baseLeague = baseLeagueName(league);
   return {
     league,
-    baseLeague: baseLeagueName(league),
+    baseLeague,
+    permanent: isPermanentLeague(baseLeague),
     curveDays,
     startHour: meta?.startHour ?? null,
+    firstSeenDays: firstSeenDays(baseLeague, nowHour),
     day: meta == null ? null : leagueDay(meta.startHour, nowHour),
     active: meta != null && isModeActive(meta.startHour, nowHour, curveDays),
     basedOn: past.length,

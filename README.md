@@ -19,7 +19,7 @@ bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links st
   the page it opens (hottest strategy, top ranked flip, best buy, net worth, newest
   patch), or a plain sentence saying why there is none.
 - **Flips:** Currency Exchange flips — observed market history, risk-adjusted flip heuristics
-  (Top Flips), alerts, manual position tracking, and the league-start panel. Item prices live in
+  ("Best flips now" and "All flips"), alerts, manual position tracking, and a panel in a league's first days (one line while its start is unknown). Item prices live in
   Trade › Prices; the rate converter sits in the header on every tab.
 - **Trade:** every item's price (exchange items and uniques), a paste-an-item price check, and
   **Opportunities** — what to buy on the trade site now: still-live snipe cards from the read-only
@@ -35,7 +35,7 @@ bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links st
   and league news, with per-type ticker / sound / desktop-popup / Discord routing.
 - **Craft:** curated recipes as step-by-step guides (hot items first, then by item type) with
   today's unit price per material, and a log of your own attempts. Each recipe shows its sources
-  (creator, date, link), the patch it was verified on, a stale badge when newer patch notes or a
+  (creator, date, link), the patch it was checked on, an amber "last checked on" badge when newer patch notes or a
   RePoE refresh touch an item it uses, and per-step legality (floors, rarity, ilvl gates, omen
   pairing). Plus next moves for a pasted item and a mod pool with prices. Profit figures, odds,
   the recipe scan and the Planner are off while the calculation is rebuilt.
@@ -82,7 +82,7 @@ query credential columns.
 | RePoE 4.5.5.2 | Bases, modifiers, tiers and item descriptions | Compatibility data, not exact crafting probabilities. |
 | Tavily | Recent public-web evidence | Optional and lower authority than primary/game data. |
 
-Top Flip is a heuristic and FarmAdvisor is basket heat rather than Div/hour. Players must verify
+A flip score is a heuristic, a "target" is only a preset order margin, and FarmAdvisor is basket heat rather than Div/hour. Players must verify
 item state and prices in-game.
 
 ## Local setup

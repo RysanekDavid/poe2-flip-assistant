@@ -6,6 +6,7 @@
  */
 import type { NetWorthSummary } from "../../lib/balanceSummaryContract";
 import type { DiscoverResponse } from "../../lib/discoverContract";
+import { feeText, heldText, heldWindow } from "../../lib/flipWording";
 import { topFlips } from "../../lib/topFlips";
 import { fmtDivOrEx, fmtSmart } from "../../lib/format";
 import type { OpportunitiesResponse } from "../../lib/opportunitiesContract";
@@ -38,17 +39,18 @@ export function pickStrategy(data: Pick<StrategiesResponse, "strategies">, art: 
 }
 
 /** The best-scoring exchange flip that passed the rank gate and is not in a falling market. */
-export function pickFlip(data: Pick<DiscoverResponse, "candidates" | "note">): HomePick {
+export function pickFlip(data: Pick<DiscoverResponse, "candidates" | "cx" | "note">, nowMs: number = Date.now()): HomePick {
   // the Flips page's first top card, by the same rule
   const top = topFlips(data.candidates, 1)[0];
   // the API's own `note` is operator wording ("poll first"); a player gets the plain reason
   if (!top && data.note !== undefined) return { kind: "empty", text: "Exchange rates are not loaded yet, so there is no flip to rank — check back soon." };
   if (!top) return { kind: "empty", text: "No exchange flip clears the safety bar right now." };
+  // an unknown hour count is left out, never printed as 0
+  const held = heldText(top.persistence6, heldWindow(data.cx), nowMs);
   return {
     kind: "ok",
     text: top.item,
-    // null persistence is unknown, never 0: leave the fragment out rather than print a number
-    detail: `net edge ${pct(top.edgePct)}${top.persistence6 === null ? "" : ` · held ${top.persistence6}/6 h`}`,
+    detail: `${pct(top.edgePct)} · ${feeText(top.feeComplete)}${held === null ? "" : ` · ${held}`}`,
     href: tabRouteHref({ tab: "flips", tool: null }),
     art: top.icon,
   };
@@ -73,13 +75,13 @@ export function pickOpportunity(data: Pick<OpportunitiesResponse, "snipes" | "ri
 
 export function pickPatch(data: Pick<PatchesResponse, "cards">): HomePick {
   const latest = data.cards[0]?.main;
-  if (!latest) return { kind: "empty", text: "No patch notes stored yet." };
+  if (!latest) return { kind: "empty", text: "No patch notes here yet. Meanwhile, look up any item you are unsure about." };
   const detail = latest.publishedText === "" ? "latest patch notes" : `latest patch · ${latest.publishedText}`;
   return { kind: "ok", text: latest.title, detail, href: tabRouteHref({ tab: "learn", tool: "patches" }), art: null };
 }
 
 export function pickNetWorth(data: NetWorthSummary): HomePick {
-  if (data.netWorthDiv === null) return { kind: "empty", text: "No stash read yet — Read stash once to see what you own." };
+  if (data.netWorthDiv === null) return { kind: "empty", text: "Nothing read from your stash yet. The Stash page shows how." };
   const change = data.change24hPct === null ? "" : ` · ${pct(data.change24hPct)} in 24 h`;
   return { kind: "ok", text: `Net worth ${fmtSmart(data.netWorthDiv)} Div`, detail: `from your last stash read${change}`, href: tabRouteHref({ tab: "stash", tool: "worth" }), art: null };
 }

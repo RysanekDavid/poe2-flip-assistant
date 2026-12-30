@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, Compass, Flame, Wallet, ShieldAlert, X } from "lucide-react";
 import type { NavMode } from "../lib/navMode";
+import { POESESSID_IS, POESESSID_STORED, POESESSID_USE } from "../lib/poesessidWording";
 import { useNavMode } from "./shell/NavModeProvider";
 import { useTabRoute } from "./shell/useTabRoute";
 import { stepTour, tourStepsFor } from "./onboardingTour";
@@ -55,14 +56,14 @@ function PoesessidHelp() {
     <div className="rounded-lg border border-neutral-800 bg-neutral-950/50 p-3">
       <button onClick={() => setShowSecret((v) => !v)} className="flex w-full items-center justify-between text-sm font-medium text-neutral-300">
         <span className="flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-amber-400" /> Tracking your stash & snipes (POESESSID)
+          <ShieldAlert className="h-4 w-4 text-amber-400" /> Your stash and live prices (POESESSID)
         </span>
         <span className="text-neutral-500">{showSecret ? "−" : "+"}</span>
       </button>
       {showSecret && (
         <div className="mt-2 space-y-2 text-xs text-neutral-400">
           <p>
-            Reading your own stash and running live snipes needs your <b>POESESSID</b> (your pathofexile.com session cookie),
+            Reading your own stash and searching live prices needs your <b>POESESSID</b> (your pathofexile.com session cookie),
             connected once in <b>Settings</b>:
           </p>
           <ol className="list-decimal space-y-1 pl-4">
@@ -71,8 +72,7 @@ function PoesessidHelp() {
             <li>Copy the value of <span className="text-neutral-300">POESESSID</span> into <span className="text-neutral-300">Settings → Trade Connection</span>.</li>
           </ol>
           <p className="rounded border border-amber-500/30 bg-amber-500/5 p-2 text-amber-300/90">
-            ⚠️ POESESSID is a session key with full access to your account — treat it like a password. It&apos;s stored encrypted,
-            used read-only for your own searches, and never shown again. Don&apos;t paste it anywhere else.
+            {POESESSID_IS} {POESESSID_STORED} {POESESSID_USE} Don&apos;t paste it anywhere else.
           </p>
         </div>
       )}

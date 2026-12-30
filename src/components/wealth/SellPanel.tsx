@@ -114,7 +114,7 @@ function ViewToggle({ view, onChange }: { view: SellView; onChange: (v: SellView
 }
 
 /** Stash › Sell: per stash item, sell on the exchange now, list, reprice or hold. */
-export function SellPanel({ reloadKey }: { reloadKey: number }) {
+export function SellPanel({ reloadKey, notConnected }: { reloadKey: number; notConnected: boolean }) {
   const { data, error, repriceError, requesting, requestReprice } = useSell(reloadKey);
   const [view, setView] = usePersistedChoice<SellView>("stash-sell-view", VIEW_SCHEMA, "cards");
   if (error) return <p role="alert" className="text-sm text-bad">Sell plan unavailable: {error}</p>;
@@ -123,7 +123,8 @@ export function SellPanel({ reloadKey }: { reloadKey: number }) {
   return (
     <div className="space-y-3">
       {empty ? (
-        <EmptyState icon={<PackageOpen className="h-5 w-5" />} sentence={data.reason ?? "Nothing to sell in your last read — read your stash to fill this."} />
+        // not connected: the tab's connect steps already say what fills this page
+        !notConnected && <EmptyState icon={<PackageOpen className="h-5 w-5" />} sentence={data.reason ?? "Nothing to sell in your last read — read your stash to fill this."} />
       ) : (
         <>
           <Summary data={data}>

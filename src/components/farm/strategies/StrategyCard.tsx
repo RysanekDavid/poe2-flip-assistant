@@ -5,7 +5,7 @@ import type { StrategyView, YieldView } from "../../../lib/strategiesContract";
 import { fmtDivOrEx } from "../../../lib/format";
 import { ItemArt } from "../../ui/ItemArt";
 import { CardFrame } from "./CardFrame";
-import { StatusBadge, TrendPill, WaystoneRegexLink } from "./StrategyBits";
+import { CardStatus, TrendPill, WaystoneRegexLink } from "./StrategyBits";
 import { strategyArt } from "./strategyArt";
 import { MECHANIC_LABEL, WAYSTONE_LABEL } from "./strategiesView";
 import { topDrops } from "./strategyCards";
@@ -47,7 +47,7 @@ function SetupStrip({ strategy }: { strategy: StrategyView }) {
           <ItemArt src={waystoneArt.src} size={5} alt={`Waystone: ${prefer}`} />
         </span>
       )}
-      <StatusBadge strategy={strategy} />
+      <CardStatus strategy={strategy} />
     </span>
   );
 }

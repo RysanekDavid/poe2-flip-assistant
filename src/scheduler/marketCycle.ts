@@ -210,7 +210,7 @@ function fireSpreadAlert(
 
   const flip = scoreItem(current, rates, mBuy, mSell, cx?.byItemId.get(w.item_id) ?? null);
   if (flip.mode !== "REAL" || flip.marginPct < w.buy_threshold_pct || flip.marginPct > SANE_MAX_MARGIN) return;
-  const market = `${flip.source === "cx" ? "exchange" : "est."} ~${flip.edgePct.toFixed(0)}%`;
+  const market = `${flip.source === "cx" ? "exchange" : "no exchange edge, preset target"} ~${flip.edgePct.toFixed(0)}%`;
   fireAlert(userId, league, {
     type: "SPREAD",
     itemId: w.item_id,

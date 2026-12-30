@@ -97,7 +97,7 @@ function Actions({ r, live, onLive }: { r: PriceCheckResponse; live: LiveView; o
           />
         )}
         {r.craftQuery ? (
-          <Link href={`${pathname}${r.craftQuery}`} className={LINK_CLASS} title="open this item in Craft › Paste item">
+          <Link href={`${pathname}${r.craftQuery}`} className={LINK_CLASS} title="open this item in Craft › Craft moves">
             craft this →
           </Link>
         ) : (
@@ -129,6 +129,13 @@ function Result({ text, r }: { text: string; r: PriceCheckResponse }) {
   );
 }
 
+/** A stack the Currency Exchange prices, so the sample shows a value and a way to sell it. */
+const SAMPLE_STACK = `Item Class: Stackable Currency
+Rarity: Currency
+Orb of Annulment
+--------
+Stack Size: 7/20`;
+
 /** Paste an item → what it is worth, where that number came from, and how to sell it. */
 export function PriceCheckTool() {
   const [text, setText] = useState("");
@@ -143,6 +150,7 @@ export function PriceCheckTool() {
         onRead={() => void read(text)}
         compact={view.kind === "done"}
         maxLength={PRICE_CHECK_MAX_TEXT}
+        sample={SAMPLE_STACK}
         readLabel="Price check"
       />
       {view.kind === "error" && (

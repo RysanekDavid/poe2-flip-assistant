@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { formatDenom, formatObservedDenom, type Denom } from "../../core/treasury";
+import { formatPriceDenom, type Denom } from "../../core/treasury";
+import { edgeNote, ratioNote } from "../../lib/flipWording";
 import { compact } from "../../lib/format";
 import { WatchlistResponseSchema, inLeague, type WatchRow } from "../../lib/watchlistContract";
 import { ItemArt } from "../ui/ItemArt";
@@ -45,14 +46,13 @@ function useWatchRow(itemId: string): WatchState {
   return state;
 }
 
-function Leg({ label, denom, observed }: { label: string; denom: Denom; observed: boolean }) {
-  const text = observed ? formatObservedDenom(denom) : formatDenom(denom);
+function Leg({ label, denom }: { label: string; denom: Denom }) {
   return (
     <div className="rounded-md bg-neutral-800/40 px-2 py-1.5">
       <div className="text-xs text-neutral-400">{label}</div>
       <div className="flex items-center gap-1 text-sm font-semibold tabular-nums text-neutral-100">
         <img src={CCY_ART[denom.unit]} alt="" className="h-4 w-4 shrink-0 object-contain" />
-        {text}
+        {formatPriceDenom(denom)}
       </div>
     </div>
   );
@@ -66,7 +66,7 @@ function Stat({ label, tip, children }: { label: string; tip: string; children: 
   );
 }
 
-/** Mid, oscillation and Div/day — the numbers Top Flips keeps out of its columns. */
+/** Mid, oscillation and Div/day — the numbers All flips keeps out of its columns. */
 function StatsLine({ row }: { row: FlipSelection["row"] }) {
   const perDay = row.throughputDivDay >= 0.1 ? `${row.source === "cx" && row.flowObserved ? "" : "~"}${compact(row.throughputDivDay)}` : "—";
   return (
@@ -93,29 +93,35 @@ function ReversionHint({ pct }: { pct: number | null }) {
 }
 
 /**
- * The flip plan for the clicked row. Everything market-side comes from that row itself (Top Flips
+ * The flip plan for the clicked row. Everything market-side comes from that row itself (All flips
  * or the watchlist), so an unwatched item has a full plan; only your saved Ange prices are fetched.
  */
 export function FlipDetailCard({ selection }: { selection: FlipSelection }) {
   const { row, rates } = selection;
   const { watch, foreignLeague, loaded, error } = useWatchRow(row.itemId);
   const observed = row.source === "cx";
+  const notes = [edgeNote(row), ratioNote(row)].filter((n): n is string => n !== null);
   return (
     <section className="flex h-full flex-col rounded-lg border border-line bg-neutral-900/50 p-4">
       <header className="flex items-center gap-2">
         <ItemArt src={row.icon} size={8} />
         <h3 className="min-w-0 truncate text-lg font-semibold text-neutral-100">{row.item}</h3>
-        <span className="ml-auto text-xs text-neutral-400">{observed ? "exchange data" : "estimate"}</span>
+        <span className="ml-auto text-xs text-neutral-400">{observed ? "exchange data" : "suggested prices"}</span>
       </header>
       <StatsLine row={row} />
       <div className="mt-3 grid grid-cols-3 gap-2">
-        <Leg label="Market buy" denom={row.marketBuyDisp} observed={observed} />
-        <Leg label="Market sell" denom={row.marketSellDisp} observed={observed} />
+        <Leg label={observed ? "Market buy" : "Suggested buy"} denom={row.marketBuyDisp} />
+        <Leg label={observed ? "Market sell" : "Suggested sell"} denom={row.marketSellDisp} />
         <div className="rounded-md bg-neutral-800/40 px-2 py-1.5" title={edgeTooltip(row, null)}>
-          <div className="text-xs text-neutral-400">Edge</div>
+          <div className="text-xs text-neutral-400">{observed ? "Edge" : "Target"}</div>
           <div className="text-sm font-semibold tabular-nums text-neutral-100">{row.edgePct.toFixed(1)}%</div>
         </div>
       </div>
+      {notes.map((note) => (
+        <p key={note} className="mt-2 text-xs text-neutral-400">
+          {note}
+        </p>
+      ))}
       <ReversionHint pct={row.mode === "REAL" ? row.liveVsNinjaPct : null} />
       <FlipRange itemId={row.itemId} />
       {error && <p role="alert" className="mt-3 text-xs text-bad">saved prices unavailable — {error}</p>}

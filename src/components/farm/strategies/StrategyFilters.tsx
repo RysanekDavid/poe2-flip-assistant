@@ -54,6 +54,9 @@ interface Props {
   onSort: (sort: StrategySort) => void;
 }
 
+/** The filter keeps every budget up to the picked one, so the chips say so. */
+const BUDGET_CHIP: Record<BudgetTier, string> = { league_start: "League start budget", mid: "Up to mid", high: "Up to high" };
+
 function BudgetAndSort({ filter, onChange, sort, onSort }: Pick<Props, "filter" | "onChange" | "sort" | "onSort">) {
   const setBudget = (budget: BudgetTier | null): void => onChange({ ...filter, budget });
   return (
@@ -64,7 +67,7 @@ function BudgetAndSort({ filter, onChange, sort, onSort }: Pick<Props, "filter" 
         </Chip>
         {BUDGET_TIERS.map((tier) => (
           <Chip key={tier} on={filter.budget === tier} onClick={() => setBudget(tier)} title={`Up to ${BUDGET_LABEL[tier].toLowerCase()}: ${BUDGET_SCALE[tier]}`}>
-            ≤ {BUDGET_LABEL[tier]}
+            {BUDGET_CHIP[tier]}
           </Chip>
         ))}
       </div>

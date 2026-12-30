@@ -21,7 +21,7 @@ import { TAB_ICONS } from "../tabIcons";
 export function FlipsTab() {
   const [selected, setSelected] = useState<FlipSelection | null>(null);
 
-  // The plan opens below Top Flips; bring it into view without jumping when it already is.
+  // The plan opens below the flips table; bring it into view without jumping when it already is.
   const selectItem = (s: FlipSelection) => {
     setSelected(s);
     requestAnimationFrame(() =>
@@ -33,13 +33,13 @@ export function FlipsTab() {
     <>
       <PageHeader
         title="Flips"
-        purpose="Currency Exchange flips right now — pick one for its flip plan and price chart."
+        purpose="Buy an item with one currency, sell it for another, keep the difference. Pick a flip to see its plan."
         legend={<TopFlipsLegend />}
         art={TAB_ICONS.flips.src}
         action={<WatchTopFlipsButton />}
       />
       <AlertTicker />
-      {/* first days of a league: what past league starts did next; one line otherwise */}
+      {/* first days of a league: what past league starts did next */}
       <LeagueStartPanel />
       <DiscoverTable selectedId={selected?.row.itemId} onSelect={selectItem} />
       <div id="flip-plan" className="scroll-mt-[var(--shell-h,0px)]">
@@ -52,7 +52,7 @@ export function FlipsTab() {
           <EmptyState
             icon={<MousePointerClick className="h-5 w-5" />}
             title="Flip plan"
-            sentence="Pick a flip in Top Flips or the watchlist — its plan, your Ange prices and the price chart open here."
+            sentence="Pick a flip above or in your watchlist: what to buy, what to sell it for and its price chart open here."
           />
         )}
       </div>

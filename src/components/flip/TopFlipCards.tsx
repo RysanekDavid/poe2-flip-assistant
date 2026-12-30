@@ -1,14 +1,17 @@
 "use client";
 
 import { TrendingUp } from "lucide-react";
+import { formatPriceDenom } from "../../core/treasury";
+import type { CxSummary } from "../../lib/discoverContract";
+import { feeText, heldText, heldWindow, paidText, windowText, type HeldWindow } from "../../lib/flipWording";
 import { compact } from "../../lib/format";
 import { topFlips } from "../../lib/topFlips";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { ItemArt } from "../ui/ItemArt";
 import { InfoTip } from "../ui/Tooltip";
-import { EdgeBadge, edgeTooltip, type RankGate } from "../FlipEdge";
-import { edgeTone, legText, TrendCell } from "../DiscoverColumns";
+import { edgeTooltip, type RankGate } from "../FlipEdge";
+import { edgeTone, TrendCell } from "../DiscoverColumns";
 import type { Candidate } from "./flipTypes";
 
 const TOP_COUNT = 3;
@@ -16,7 +19,7 @@ const TOP_COUNT = 3;
 /** A card is a recommendation: the same rule as Home's flip card (lib/topFlips), top three. */
 export const pickTopFlips = (rows: readonly Candidate[]): Candidate[] => topFlips(rows, TOP_COUNT);
 
-/** The observed net edge (cards only ever hold exchange-observed rows; estimates stay in the table). */
+/** The observed net edge (cards only ever hold exchange-observed rows; targets stay in the table). */
 function Headline({ r, gate }: { r: Candidate; gate: RankGate | null }) {
   return (
     <span className="flex shrink-0 flex-col items-end gap-1" title={edgeTooltip(r, gate)}>
@@ -24,27 +27,32 @@ function Headline({ r, gate }: { r: Candidate; gate: RankGate | null }) {
         {r.edgePct >= 0 ? "+" : ""}
         {r.edgePct.toFixed(1)}%
       </span>
-      <span className="inline-flex items-center gap-1 text-xs text-neutral-400">
-        net edge <EdgeBadge row={r} />
-      </span>
+      <span className="max-w-[8rem] text-right text-xs text-neutral-400">{feeText(r.feeComplete)}</span>
     </span>
   );
 }
 
+const LIQUIDITY_TEXT: Record<Candidate["liquidityTier"], string> = {
+  safe: "easy to buy and sell",
+  risky: "slower to sell",
+  thin: "hard to sell",
+};
+
 function flowText(r: Candidate): string {
-  const flow = r.flowObserved ? ` · ${compact(r.slowerLegDivPerHour)} Div/h traded` : "";
-  const day = r.throughputDivDay >= 0.1 ? ` · ~${compact(r.throughputDivDay)} Div/day for you` : "";
-  return `liquidity ${r.liquidityTier}${flow}${day}`;
+  const flow = r.flowObserved ? ` · ${compact(r.slowerLegDivPerHour)} Div traded an hour` : "";
+  return `${LIQUIDITY_TEXT[r.liquidityTier]}${flow}`;
 }
 
 interface CardProps {
   r: Candidate;
   gate: RankGate | null;
+  /** The hour count in words; null when unknown. */
+  held: string | null;
   selected: boolean;
   onPlan: (r: Candidate) => void;
 }
 
-function TopFlipCard({ r, gate, selected, onPlan }: CardProps) {
+function TopFlipCard({ r, gate, held, selected, onPlan }: CardProps) {
   return (
     <article className={`flex flex-col gap-3 rounded-lg border bg-neutral-900/60 p-3 ${selected ? "border-amber-400/60" : "border-line"}`}>
       <div className="flex items-start justify-between gap-3">
@@ -59,11 +67,12 @@ function TopFlipCard({ r, gate, selected, onPlan }: CardProps) {
       </div>
       <ul className="space-y-1 text-xs text-neutral-400">
         <li className="tabular-nums text-neutral-200">
-          buy {legText(r, r.buyDisp)} → sell {legText(r, r.sellDisp)}
+          buy {formatPriceDenom(r.buyDisp)} → sell {formatPriceDenom(r.sellDisp)}
         </li>
+        {held && <li>{held}</li>}
         <li>{flowText(r)}</li>
         <li className="flex items-center gap-1.5">
-          7d <TrendCell r={r} />
+          price over 7 days <TrendCell r={r} />
         </li>
       </ul>
       <div className="mt-auto flex justify-end">
@@ -75,28 +84,38 @@ function TopFlipCard({ r, gate, selected, onPlan }: CardProps) {
   );
 }
 
+/** What earns a card its place, with the server's own limits when the exchange history is there. */
+function cardsTip(gate: RankGate | null, w: HeldWindow | null, nowMs: number): string {
+  const held = gate && w ? ` Each paid ${paidText(w)} in at least ${gate.minHeldHours} of the ${windowText(w, nowMs)},` : " Each";
+  return `Up to three flips with the highest score.${held} trades enough to buy and sell, and its price has not dropped over 20% this week. The table below has every flip.`;
+}
+
 interface Props {
   rows: readonly Candidate[];
-  gate: RankGate | null;
+  cx: CxSummary | null;
+  now: number;
   selectedId?: string;
   onPlan: (r: Candidate) => void;
 }
 
-/** The three best flips as cards above the full Top Flips table (hybrid: pick here, compare below). */
-export function TopFlipCards({ rows, gate, selectedId, onPlan }: Props) {
+/** The three best flips as cards above the All flips table (hybrid: pick here, compare below). */
+export function TopFlipCards({ rows, cx, now, selectedId, onPlan }: Props) {
   const top = pickTopFlips(rows);
+  const gate = cx?.rankGate ?? null;
+  const w = heldWindow(cx);
   return (
-    <section aria-labelledby="top-3-flips" className="space-y-2">
-      <h3 id="top-3-flips" className="flex items-center gap-2 text-sm font-semibold text-neutral-200">
-        Top 3 flips
-        <InfoTip tip="The highest-scoring flips that cleared the rank gate and are not falling — the same order as the table below." label="About Top 3 flips" />
+    <section aria-labelledby="best-flips" className="space-y-2">
+      <h3 id="best-flips" className="flex items-center gap-2 text-lg font-semibold text-neutral-100">
+        Best flips now
+        {/* narrower on a phone: the "i" sits mid-screen, so a full-width bubble would run off it */}
+        <InfoTip tip={<span className="block max-md:w-[13rem]">{cardsTip(gate, w, now)}</span>} label="About Best flips now" align="start" />
       </h3>
       {top.length === 0 ? (
         <EmptyState icon={<TrendingUp className="h-5 w-5" />} sentence="No flip clears the safety bar right now — the full list is below." />
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {top.map((r) => (
-            <TopFlipCard key={r.itemId} r={r} gate={gate} selected={r.itemId === selectedId} onPlan={onPlan} />
+            <TopFlipCard key={r.itemId} r={r} gate={gate} held={heldText(r.persistence6, w, now)} selected={r.itemId === selectedId} onPlan={onPlan} />
           ))}
         </div>
       )}

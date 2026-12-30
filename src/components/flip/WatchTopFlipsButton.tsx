@@ -20,7 +20,7 @@ async function seedWatchlist(): Promise<number> {
   const body: unknown = await r.json();
   if (!r.ok) {
     const msg = typeof body === "object" && body !== null && "error" in body ? String((body as { error: unknown }).error) : null;
-    throw new Error(msg ?? `watch top flips failed (${r.status})`);
+    throw new Error(msg ?? `adding the best flips failed (${r.status})`);
   }
   return SeedResponseSchema.parse(body).added.length;
 }
@@ -39,7 +39,7 @@ export function WatchTopFlipsButton() {
     seedWatchlist()
       .then((n) => {
         window.dispatchEvent(new Event("watchlist-changed"));
-        setMsg({ text: n === 0 ? "No flip to watch yet — prices appear after the next market poll." : `Watching the top ${n} — see your watchlist below.`, bad: false });
+        setMsg({ text: n === 0 ? "No flip to watch yet. They appear with the next hourly prices." : `Watching ${n} flips — see your watchlist below.`, bad: false });
       })
       .catch((e: unknown) => setMsg({ text: e instanceof Error ? e.message : String(e), bad: true }))
       .finally(() => setBusy(false));
@@ -55,9 +55,9 @@ export function WatchTopFlipsButton() {
         variant="primary"
         onClick={run}
         disabled={busy}
-        title={`Add the ${PER_CATEGORY} best-scoring flips of every category to your watchlist`}
+        title={`Add the ${PER_CATEGORY} best-scoring flips of every category to your watchlist, targets included`}
       >
-        {busy ? "Adding…" : "Watch top flips"}
+        {busy ? "Adding…" : `Watch the best ${PER_CATEGORY} per category`}
       </Button>
     </>
   );

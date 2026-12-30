@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import type { BossRow } from "../../lib/farmContract";
 import { DataTable, detailRowId, type Column } from "../ui/DataTable";
 import { EmptyState } from "../ui/EmptyState";
+import { PhoneScroll } from "../ui/PhoneScroll";
 import { BossNameCell, EntryCell, NetCell } from "./bossCells";
 import { RiskCell } from "./bossRisk";
 
@@ -19,12 +20,12 @@ interface ColumnCtx {
 const SHRINK = "1%";
 const DETAIL_PREFIX = "boss-detail";
 
-// Five columns: floor/chase ride under Net, chase odds under Risk, and liquidity is a thin-market
+// Five columns: common/rare drops ride under Profit, rare-drop odds under Chance to lose, and liquidity is a thin-market
 // mark on Entry. No Div/hour column: it would need the player's own pace, and hand-typed paces
 // were dropped (nobody keeps one up by hand).
 function columns({ exPerDiv, expandedId, onToggle }: ColumnCtx): Column<BossRow>[] {
   return [
-    { key: "boss", header: "Boss", width: SHRINK, cell: (r) => <BossNameCell r={r} expanded={r.id === expandedId} detailId={detailRowId(DETAIL_PREFIX, r.id)} onToggle={onToggle} /> },
+    { key: "boss", header: "Boss", width: SHRINK, cell: (r) => <BossNameCell r={r} exPerDiv={exPerDiv} expanded={r.id === expandedId} detailId={detailRowId(DETAIL_PREFIX, r.id)} onToggle={onToggle} /> },
     {
       key: "entry",
       header: "Entry cost",
@@ -34,16 +35,16 @@ function columns({ exPerDiv, expandedId, onToggle }: ColumnCtx): Column<BossRow>
     },
     {
       key: "net",
-      header: "Net / kill",
+      header: "Profit per kill",
       align: "right",
-      tip: "expected loot − entry per kill over priced drops with a sourced rate. ≥ = lower bound (some drops have no rate — a negative one is not a sure loss); ≤ = upper bound (entry partly unpriced). Under it: floor = priced loot on most kills (guaranteed or 1 in 10 or better), chase = EV of rarer drops. Hover any number for its sources.",
+      tip: "average loot minus the entry, counting only drops with a price and a known rate. \"at least\" = some drops are left out, so a minus is not a sure loss; \"at most\" = part of the entry has no price. Common drops = guaranteed or 1 in 10 or better; rare drops = the rest, averaged per kill. Hover any number for its sources.",
       cell: (r) => <NetCell r={r} exPerDiv={exPerDiv} />,
     },
     {
       key: "risk",
-      header: "Risk",
+      header: "Chance to lose",
       align: "right",
-      tip: "chance one kill does not pay for its entry; dotted = a caveat (covering drops without a rate, data weaker than confirmed, or an entry cost not modelled) — hover it. Under it: kills per rare drop of any kind.",
+      tip: "chance one kill does not pay for its entry; dotted = there is a caveat (a drop without a known rate, a weak source, or an entry cost left out), hover it. Under it: how often any rare drop falls.",
       cell: (r) => <RiskCell r={r} />,
     },
     {
@@ -68,11 +69,7 @@ interface Props {
 /** Pinnacle bosses by net per kill; a row opens its entry and drops under it. */
 export function BossTable({ bosses, expandedId, onToggle, renderDetail, exPerDiv }: Props) {
   return (
-    // phones scroll the columns in their own box, where a shell-offset sticky head would float over
-    // the rows, so it goes static there; from md up the page scrolls and the head stays sticky.
-    // `relative` makes the box the containing block of the rows' sr-only (absolute) text, which
-    // otherwise escapes the scroll clip and widens the whole page on a phone.
-    <div className="relative min-w-0 max-md:overflow-x-auto max-md:[&_th]:static">
+    <PhoneScroll>
       <DataTable
         columns={columns({ exPerDiv, expandedId, onToggle })}
         rows={bosses}
@@ -85,6 +82,6 @@ export function BossTable({ bosses, expandedId, onToggle, renderDetail, exPerDiv
         tall
         emptyState={<EmptyState icon={null} sentence="No boss data — the curated loot tables did not load." />}
       />
-    </div>
+    </PhoneScroll>
   );
 }

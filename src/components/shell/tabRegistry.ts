@@ -56,8 +56,8 @@ export const TABS: readonly TabMeta[] = [
     hint: "craft guides · next move for an item · mod pool with prices",
     tools: [
       { id: "recipes", label: "Recipes", hint: "step-by-step craft guides with today's material prices" },
-      { id: "moves", label: "Paste item", hint: "paste an item: its next best crafting moves" },
-      { id: "modpool", label: "Mod pool", hint: "every mod a base rolls, with tier gates and prices" },
+      { id: "moves", label: "Craft moves", hint: "paste an item: its next best crafting moves" },
+      { id: "modpool", label: "Mod pool", hint: "every mod a base can roll, and what items with it are listed for" },
       { id: "planner", label: "Craft plan", hint: "bow craft plans, when this server has any" },
       { id: "rollsell", label: "Roll & sell", hint: "tablets and waystones worth rolling for one mod, and how to sell them" },
     ],

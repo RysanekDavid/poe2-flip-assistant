@@ -66,7 +66,7 @@ function useExpansion() {
 }
 
 const LEGEND =
-  "Entry at the cheaper of buy or craft; floor = priced loot on most kills, chase = rarer drops. " +
+  "Profit = average loot minus the entry, with the entry at the cheaper of buy or craft. " +
   "Rates are community samples at best, so every verdict resting on one stays amber. Unpriced drops are left out, never counted as 0. " +
   "No Div/hour: that needs your own kills per hour, which nothing here measures.";
 
@@ -119,7 +119,7 @@ export function BossesTool() {
     <section className="grid grid-cols-1 gap-3">
       <PageHeader
         title="Pinnacle bosses"
-        purpose="See which pinnacle boss pays per kill today: entry cost against what drops."
+        purpose="What one kill earns today: the average worth of the drops minus the cost of getting in."
         legend={LEGEND}
         art={TAB_ICONS.farm.src}
         examples={examplesOf(data, open)}

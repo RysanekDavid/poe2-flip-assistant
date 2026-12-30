@@ -11,6 +11,7 @@ import { Drawer } from "../../ui/Drawer";
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader, type HeaderExample } from "../../ui/PageHeader";
 import { ProvenanceChip } from "../../ui/ProvenanceChip";
+import { DraftNote } from "./StrategyBits";
 import { StrategyCard } from "./StrategyCard";
 import { StrategyDetail } from "./StrategyDetail";
 import { StrategyFilters } from "./StrategyFilters";
@@ -37,12 +38,12 @@ function useFilter() {
 const LEGEND =
   "The % is how the value of a strategy's drops moved over 7 days on poe.ninja (n/m = how many of its drops have a price and a trend) — " +
   "a price move, not profit per hour: drop rates are unknown, so no Div/hour is shown. Budget, Build and Complexity are our ratings against a fixed scale; " +
-  "hover a bar for the scale and the reason. Cards stay drafts until reviewed.";
+  "hover a bar for the scale and the reason. Every strategy is a draft from the sources it cites until a player who ran it reviews it; open one for its status.";
 
 function examples(update: (f: StrategyFilter) => void): HeaderExample[] {
   return [
     { label: "Omen farming", onClick: () => update({ ...EMPTY_FILTER, yieldQuery: "Omen" }), title: "strategies that drop Omens" },
-    { label: "≤ League start", onClick: () => update({ ...EMPTY_FILTER, budget: "league_start" }), title: "strategies you can run on a fresh-league budget" },
+    { label: "League start budget", onClick: () => update({ ...EMPTY_FILTER, budget: "league_start" }), title: "strategies you can run on a fresh-league budget" },
     { label: "Breach", onClick: () => update({ ...EMPTY_FILTER, mechanics: new Set<Mechanic>(["breach"]) }), title: "Breach strategies only" },
   ];
 }
@@ -117,6 +118,7 @@ export function StrategiesTool() {
               <RefreshCw aria-hidden className="h-4 w-4" />
             </Button>
           </div>
+          <DraftNote shown={shown} plural="strategies" />
           <Board data={data} shown={shown} onOpen={open} />
         </>
       )}

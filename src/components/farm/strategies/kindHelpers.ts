@@ -35,9 +35,9 @@ export function evTone(ev: ConversionEvView): EvTone {
   return ev.ev_div > 0 ? "up" : "down";
 }
 
-/** The EV cell: a signed amount, or "—" with the unpriced legs named in the hover text. */
+/** The EV cell: a signed amount, or "no live price" with the unpriced legs named in the hover text. */
 export function evText(ev: ConversionEvView, exPerDiv: number | null): { text: string; tip: string } {
-  if (ev.status === "unpriced") return { text: "—", tip: `No EV: no exchange price for ${ev.missing.join(", ")}.` };
+  if (ev.status === "unpriced") return { text: "no live price", tip: `No EV: no exchange price for ${ev.missing.join(", ")}.` };
   const cost = fmtDivOrEx(ev.cost_div, exPerDiv ?? 0);
   const value = fmtDivOrEx(ev.value_div, exPerDiv ?? 0);
   return {
@@ -64,14 +64,14 @@ export interface ProfitHeadline {
 
 /**
  * A card's headline is profit only as live prices show it: the best fully priced conversion when
- * it pays, a muted "not profitable at current prices" when none does, and "—" when nothing is
- * priced. A creator's quoted profit never becomes a headline.
+ * it pays, a muted "not profitable at current prices" when none does, and "no live price" when
+ * nothing is priced. A creator's quoted profit never becomes a headline.
  */
 export function profitHeadline(conversions: readonly ConversionView[], exPerDiv: number | null, unpricedTip: string, label?: string): ProfitHeadline {
   const named = (text: string): string => (label ? `${label} ${text}` : text);
   const best = rankConversions(conversions)[0] ?? null;
   if (best === null || best.ev.status === "unpriced") {
-    return { tone: "unpriced", text: "—", tip: best ? evText(best.ev, exPerDiv).tip : unpricedTip, best: null };
+    return { tone: "unpriced", text: "no live price", tip: best ? evText(best.ev, exPerDiv).tip : unpricedTip, best: null };
   }
   if (best.ev.ev_div > 0) return { tone: "profit", text: named(evText(best.ev, exPerDiv).text), tip: evText(best.ev, exPerDiv).tip, best };
   return { tone: "loss", text: named("not profitable at current prices"), tip: `Best step today: ${conversionLabel(best)} ${evText(best.ev, exPerDiv).text}. ${evText(best.ev, exPerDiv).tip}`, best };

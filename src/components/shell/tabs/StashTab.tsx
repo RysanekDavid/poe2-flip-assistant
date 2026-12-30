@@ -1,7 +1,9 @@
 "use client";
 
 import { BalancePanel } from "../../wealth/BalancePanel";
+import { ConnectStash } from "../../wealth/ConnectStash";
 import { SellPanel } from "../../wealth/SellPanel";
+import { useBalance } from "../../wealth/useBalance";
 import { useReadStash, type ReadMessage } from "../../wealth/useReadStash";
 import { Button } from "../../ui/Button";
 import { PageHeader } from "../../ui/PageHeader";
@@ -10,7 +12,7 @@ import { useTabRoute } from "../useTabRoute";
 
 const HEADER = {
   worth: { title: "Net worth", purpose: "What your public stash is worth now, this session and over time." },
-  sell: { title: "Sell", purpose: "What to sell now, list, reprice or hold — from your last stash read." },
+  sell: { title: "Sell", purpose: "What to sell now, what to list or reprice, and what to hold, from your last stash read." },
 } as const;
 
 const LEGEND =
@@ -23,6 +25,10 @@ const TONE: Record<ReadMessage["tone"], string> = { ok: "text-neutral-400", warn
 export function StashTab() {
   const { tool } = useTabRoute();
   const stash = useReadStash();
+  const balance = useBalance(stash.version);
+  const loading = balance.data === null && balance.error === null;
+  // only a known "no" replaces the read button with the connect steps
+  const notConnected = balance.data?.stashEnabled === false;
   const sell = tool === "sell";
   const { title, purpose } = sell ? HEADER.sell : HEADER.worth;
   return (
@@ -33,9 +39,11 @@ export function StashTab() {
         legend={LEGEND}
         art={TAB_ICONS.stash.src}
         action={
-          <Button variant="primary" onClick={stash.read} disabled={stash.busy} title="1 trade search + up to 10 fetches">
-            {stash.busy ? "Reading…" : "Read stash"}
-          </Button>
+          notConnected ? undefined : (
+            <Button variant="primary" onClick={stash.read} disabled={stash.busy || loading} title="1 trade search + up to 10 fetches">
+              {stash.busy ? "Reading…" : "Read stash"}
+            </Button>
+          )
         }
       />
       {stash.msg && (
@@ -43,7 +51,9 @@ export function StashTab() {
           {stash.msg.text}
         </p>
       )}
-      {sell ? <SellPanel reloadKey={stash.version} /> : <BalancePanel reloadKey={stash.version} />}
+      {balance.error && <p role="alert" className="text-sm text-bad">Net worth unavailable: {balance.error}</p>}
+      {notConnected && <ConnectStash />}
+      {sell ? <SellPanel reloadKey={stash.version} notConnected={notConnected} /> : <BalancePanel balance={balance} />}
     </>
   );
 }

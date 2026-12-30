@@ -10,6 +10,7 @@ import { PageHeader } from "../../ui/PageHeader";
 import { ProvenanceChip } from "../../ui/ProvenanceChip";
 import { RollSellCard, TradeMethodCard } from "./KindCards";
 import { RollSellDetail, TradeMethodDetail } from "./KindDetail";
+import { DraftNote } from "./StrategyBits";
 import { useOpenStrategy, useStrategies } from "./useStrategyBoard";
 
 type NonFarm = Exclude<AnyStrategyView, { kind: "farm" }>;
@@ -78,6 +79,7 @@ export function KindBoard({ kinds, label, title, purpose, legend, art, noun }: K
               <RefreshCw aria-hidden className="h-4 w-4" />
             </Button>
           </div>
+          <DraftNote shown={shown} plural={`${noun}s`} />
           {shown.length === 0 ? (
             <EmptyState icon={<ListChecks className="h-5 w-5" />} sentence={`No ${noun} is curated yet.`} />
           ) : (

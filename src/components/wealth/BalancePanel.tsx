@@ -8,23 +8,9 @@ import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { Panel } from "../ui/Panel";
 import { PanelLoading } from "../shell/PanelLoading";
-import { ConnectTradeButton } from "../settings/ConnectTradeButton";
 import { PnlHero, SplitBar, TabBreakdown, ValueChart } from "./WealthCharts";
 import { ManualForm, NetWorthCard } from "./NetWorthCard";
-import { useBalance, type BalanceData } from "./useBalance";
-
-/** No snapshot yet: one line that says what fills it — the header's Read stash, or Settings first. */
-function NoSnapshot({ stashEnabled }: { stashEnabled: boolean }) {
-  return stashEnabled ? (
-    <EmptyState icon={<Wallet className="h-5 w-5" />} sentence="No stash read yet — Read stash values your public tabs (1 search + up to 10 fetches)." />
-  ) : (
-    <EmptyState
-      icon={<Wallet className="h-5 w-5" />}
-      sentence="Connect your POESESSID and account name to read your public stash tabs."
-      cta={<ConnectTradeButton />}
-    />
-  );
-}
+import type { BalanceData, BalanceState } from "./useBalance";
 
 function WorthBody({ data, onChanged }: { data: BalanceData; onChanged: () => void }) {
   const [manual, setManual] = useState(false);
@@ -40,11 +26,12 @@ function WorthBody({ data, onChanged }: { data: BalanceData; onChanged: () => vo
           </Panel>
         </div>
       ) : (
-        <NoSnapshot stashEnabled={data.stashEnabled} />
+        // not connected: the tab's connect steps already say what fills this page
+        data.stashEnabled && <EmptyState icon={<Wallet className="h-5 w-5" />} sentence="Press Read stash to value everything in your public tabs." />
       )}
       <div>
         <Button variant="ghost" size="sm" aria-expanded={manual} onClick={() => setManual((v) => !v)}>
-          {manual ? "Close manual entry" : "No public tab? Enter currency by hand"}
+          {manual ? "Close manual entry" : "No public tab? Type in your currency"}
         </Button>
         {manual && (
           <div className="mt-2 max-w-md">
@@ -62,12 +49,11 @@ function WorthBody({ data, onChanged }: { data: BalanceData; onChanged: () => vo
 }
 
 /** Stash › Net worth: what the public stash is worth now, this session and over time. */
-export function BalancePanel({ reloadKey }: { reloadKey: number }) {
-  const { data, error, load } = useBalance(reloadKey);
+export function BalancePanel({ balance }: { balance: BalanceState }) {
+  if (!balance.data) return balance.error ? null : <PanelLoading />; // the tab shows the error
   return (
     <div className="space-y-4">
-      {error && <p role="alert" className="text-sm text-bad">Net worth unavailable: {error}</p>}
-      {data ? <WorthBody data={data} onChanged={load} /> : !error && <PanelLoading />}
+      <WorthBody data={balance.data} onChanged={balance.load} />
     </div>
   );
 }

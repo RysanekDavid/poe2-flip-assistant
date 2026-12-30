@@ -26,7 +26,7 @@ async function patchPrices(body: ManualPricesBody): Promise<void> {
 /**
  * Save your real Ange prices for the league you are viewing (the watched row switches to REAL
  * mode). The server watches — or re-stamps — the row in that league in the same step, so an
- * unwatched Top Flips item, or one watched in another league, never loses the prices.
+ * unwatched All flips item, or one watched in another league, never loses the prices.
  */
 export function saveManualPrices(row: Candidate, p: PlanInput): Promise<void> {
   return patchPrices({
@@ -39,7 +39,7 @@ export function saveManualPrices(row: Candidate, p: PlanInput): Promise<void> {
   });
 }
 
-/** Drop the saved prices; the row falls back to the market estimate. */
+/** Drop the saved prices; the row falls back to the market prices. */
 export function clearManualPrices(row: Candidate): Promise<void> {
   return patchPrices({ action: "clear", itemId: row.itemId });
 }

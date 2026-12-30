@@ -7,6 +7,7 @@ import { CandidateSchema, RankGateSchema, RatesSchema } from "../lib/discoverCon
 import type { ExchangeRates } from "../core/priceEngine";
 import { DataTable, type SortDir } from "./ui/DataTable";
 import { EmptyState } from "./ui/EmptyState";
+import { PhoneScroll } from "./ui/PhoneScroll";
 import { usePersistedChoice } from "./ui/usePersistedChoice";
 import { PanelLoading } from "./shell/PanelLoading";
 import { ColumnPicker } from "./ColumnPicker";
@@ -79,7 +80,7 @@ function useSpreads() {
   return { rows, gate, rates, loaded, err };
 }
 
-const EMPTY_SENTENCE = "Your watchlist is empty — use Watch top flips, or + watch on a Top Flips row, then enter your real Ange prices for true spreads.";
+const EMPTY_SENTENCE = "Your watchlist is empty. Press + watch on a flip, then enter the prices you see at Ange to get your real profit.";
 
 export function SpreadTable({ selectedId, onSelect }: { selectedId?: string; onSelect?: (s: FlipSelection) => void }) {
   const { rows, gate, rates, loaded, err } = useSpreads();
@@ -111,15 +112,17 @@ export function SpreadTable({ selectedId, onSelect }: { selectedId?: string; onS
         <ColumnPicker options={options} visible={visibleCols} onChange={setVisibleCols} defaults={DEFAULT_COLUMNS} />
       </header>
       {err && <p role="alert" className="mb-2 text-sm text-bad">{err}</p>}
-      <DataTable
-        columns={columns}
-        rows={shown}
-        rowKey={(r) => r.itemId}
-        onRowClick={onSelect ? (row) => onSelect({ row, rates }) : undefined}
-        selectedKey={selectedId}
-        sort={{ key: sort.key, dir: sort.dir, onSort }}
-        emptyState={<EmptyState icon={<SearchX className="h-5 w-5" />} sentence={q === "" ? EMPTY_SENTENCE : `No tracked item matches "${filter.trim()}".`} />}
-      />
+      <PhoneScroll>
+        <DataTable
+          columns={columns}
+          rows={shown}
+          rowKey={(r) => r.itemId}
+          onRowClick={onSelect ? (row) => onSelect({ row, rates }) : undefined}
+          selectedKey={selectedId}
+          sort={{ key: sort.key, dir: sort.dir, onSort }}
+          emptyState={<EmptyState icon={<SearchX className="h-5 w-5" />} sentence={q === "" ? EMPTY_SENTENCE : `No tracked item matches "${filter.trim()}".`} />}
+        />
+      </PhoneScroll>
     </section>
   );
 }

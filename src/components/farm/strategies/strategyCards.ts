@@ -105,6 +105,14 @@ export function statusChip(strategy: Pick<StrategyView, "status" | "patch">): St
   }
 }
 
+/** The line above a board: which of its cards no player has reviewed yet; null when all were. */
+export function draftNote(shown: ReadonlyArray<Pick<StrategyView, "status">>, plural: string): string | null {
+  const drafts = shown.filter((s) => s.status === "draft").length;
+  if (drafts === 0) return null;
+  if (drafts === shown.length) return `Drafts written from the sources they cite: no player has reviewed these ${plural} yet.`;
+  return `Drafts no player has reviewed yet: ${drafts} of the ${shown.length} ${plural} here.`;
+}
+
 /** Waystone totals → the Regex tool's header properties (core/tools/regex/pools/headers.ts ids). */
 const WAYSTONE_PROP: Record<WaystoneTotal, string> = {
   item_rarity: "itemRarity",

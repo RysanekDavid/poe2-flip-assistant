@@ -41,9 +41,13 @@ export const leagueStartResponseSchema = z.object({
   league: z.string(),
   /** Its base name (HC/SSF stripped) — the league the start is dated for. */
   baseLeague: z.string(),
+  /** Standard/Hardcore: a league without a start. */
+  permanent: z.boolean(),
   curveDays: z.number().int().positive(),
   /** Unix seconds of the first digest hour the league traded in; null until dated. */
   startHour: z.number().int().nullable(),
+  /** Days since the app first saw the league; null when it is not in the registry. */
+  firstSeenDays: z.number().nonnegative().nullable(),
   /** 0-based league day now; null until dated. */
   day: z.number().int().nonnegative().nullable(),
   active: z.boolean(),

@@ -27,6 +27,7 @@ function Converter({ rates }: { rates: { exaltPerDivine: number; chaosPerDivine:
       <input
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
+        aria-label="Amount to convert"
         placeholder="convert…"
         // width follows the typed value — a fixed width leaves an ugly gap after short numbers
         style={{ width: amount ? `${Math.max(2, amount.length + 1)}ch` : "9ch" }}
@@ -34,6 +35,7 @@ function Converter({ rates }: { rates: { exaltPerDivine: number; chaosPerDivine:
       />
       <Ccy icon={CCY_ICON[ccy]} alt={CCY_LABEL[ccy]} />
       <select
+        aria-label="Currency to convert from"
         value={ccy}
         onChange={(e) => setCcy(e.target.value as CcyKey)}
         className="bg-transparent text-neutral-400 outline-none"
