@@ -18,7 +18,7 @@ const TONE_CLASS = {
   flat: "border-line bg-neutral-900/80 text-neutral-300",
 } as const;
 
-/** "▲ +12% 7d": the card headline — how the drops' prices moved, never a profit per hour. */
+/** "▲ prices +12% in 7d": the card headline — how the drops' prices moved, never a profit per hour. */
 export function TrendPill({ trend }: { trend: Trend | null }) {
   const tone = trendTone(trend);
   const Icon = tone === "down" ? TrendingDown : TrendingUp;
@@ -28,7 +28,7 @@ export function TrendPill({ trend }: { trend: Trend | null }) {
         {trend ? (
           <>
             {tone !== "flat" && <Icon aria-hidden className="h-4 w-4" />}
-            {fmtChange(trend.change7d)} <span className="text-xs font-normal">7d</span>
+            <span className="text-xs font-normal">prices</span> {fmtChange(trend.change7d)} <span className="text-xs font-normal">in 7d</span>
             {/* partial coverage stays visible, not only on hover: the move may rest on one drop */}
             {trend.counted < trend.total && (
               <span className="text-xs font-normal text-neutral-400">
@@ -79,15 +79,20 @@ function ratingMeter(strategy: Pick<StrategyView, "ratings">, key: RatingKey) {
   return <Meter key={key} label={label} filled={rating.value} steps={RATING_STEPS} value={`${rating.value}/${RATING_STEPS}`} tip={tip} />;
 }
 
-/** Budget (three curated tiers), Build and Complexity (1–5); every bar explains itself on hover. */
-export function StrategyMeters({ strategy }: { strategy: Pick<StrategyView, "budget" | "ratings"> }) {
+const RATING_KEYS = ["build", "complexity"] as const satisfies readonly RatingKey[];
+
+/**
+ * Budget (three curated tiers), Build and Complexity (1–5); every bar explains itself on hover.
+ * `ratedOnly` leaves out a rating nobody gave (cards); the drawer keeps it, with the reason.
+ */
+export function StrategyMeters({ strategy, ratedOnly = false }: { strategy: Pick<StrategyView, "budget" | "ratings">; ratedOnly?: boolean }) {
   const tier = strategy.budget.tier;
+  const keys = RATING_KEYS.filter((key) => !ratedOnly || strategy.ratings[key].value !== null);
   const budgetTip = `Budget: ${BUDGET_LABEL[tier]} — ${BUDGET_SCALE[tier]}. ${strategy.budget.why}`;
   return (
     <div className="grid grid-cols-3 gap-3">
       <Meter label="Budget" filled={BUDGET_TIERS.indexOf(tier) + 1} steps={BUDGET_STEPS} value={BUDGET_SHORT[tier]} tip={budgetTip} />
-      {ratingMeter(strategy, "build")}
-      {ratingMeter(strategy, "complexity")}
+      {keys.map((key) => ratingMeter(strategy, key))}
     </div>
   );
 }
@@ -106,6 +111,14 @@ export function StatusBadge({ strategy }: { strategy: Pick<StrategyView, "status
       {chip.text}
     </span>
   );
+}
+
+/**
+ * A card's status, only where it sets the card apart (reviewed, or stale). "draft" on every card says
+ * nothing about any of them: the page legend and the drawer carry it.
+ */
+export function CardStatus({ strategy }: { strategy: Pick<StrategyView, "status" | "patch"> }) {
+  return strategy.status === "draft" ? null : <StatusBadge strategy={strategy} />;
 }
 
 /** Opens Regex › Waystone with this strategy's waystone totals already selected. */

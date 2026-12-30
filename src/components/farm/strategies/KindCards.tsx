@@ -7,7 +7,7 @@ import { ClaimBadge } from "../../ui/ClaimBadge";
 import { ConversionRow, ProfitPill, RefChip, rollBaseArt } from "./KindParts";
 import { ladderSummary, profitHeadline, RARITY_LABEL, rankConversions, SELL_UNIT_LABEL, SELL_UNIT_TIP } from "./kindHelpers";
 import { ModRow } from "./TabletMods";
-import { StatusBadge } from "./StrategyBits";
+import { CardStatus } from "./StrategyBits";
 import { MECHANIC_LABEL } from "./strategiesView";
 
 interface KindCardProps<V> {
@@ -51,7 +51,7 @@ export function RollSellCard({ strategy, exPerDiv, onOpen }: KindCardProps<RollS
               <ItemArt src={c.icon_url} size={5} alt={c.name} />
             </span>
           ))}
-          <StatusBadge strategy={strategy} />
+          <CardStatus strategy={strategy} />
         </span>
       }
       cta="How to roll it"
@@ -122,7 +122,7 @@ export function TradeMethodCard({ strategy, exPerDiv, onOpen }: KindCardProps<Tr
       footer={
         <span className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-neutral-400">
           {summary}
-          <StatusBadge strategy={strategy} />
+          <CardStatus strategy={strategy} />
         </span>
       }
       cta="How it works"

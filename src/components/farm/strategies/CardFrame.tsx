@@ -57,7 +57,7 @@ interface CardFrameProps {
   children: ReactNode;
 }
 
-/** The one strategy card every kind shares: art header, title, a kind-specific body, the three rating bars and a footer. */
+/** The one strategy card every kind shares: art header, title, a kind-specific body, the budget and rating bars and a footer. */
 export function CardFrame({ id, title, art, label, headline, meters, footer, actions, cta, onOpen, children }: CardFrameProps) {
   return (
     <article
@@ -77,7 +77,7 @@ export function CardFrame({ id, title, art, label, headline, meters, footer, act
         </h3>
         {children}
         <div onClick={(e) => e.stopPropagation()}>
-          <StrategyMeters strategy={meters} />
+          <StrategyMeters strategy={meters} ratedOnly />
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
           {footer}

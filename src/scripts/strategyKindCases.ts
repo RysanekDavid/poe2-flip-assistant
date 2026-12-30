@@ -126,13 +126,13 @@ function testProfitHeadline(strategies: readonly Strategy[]): void {
   assert.deepEqual([down.tone, down.text], ["loss", "not profitable at current prices"], "EV ≤ 0 is said, not hidden");
   assert.match(down.tip, /3 × Lesser Iron Rune → Iron Rune/, "the hover names the best step and its number");
   const unpriced = profitHeadline(none.price_refs, 400, "x");
-  assert.deepEqual([unpriced.tone, unpriced.text], ["unpriced", "—"]);
+  assert.deepEqual([unpriced.tone, unpriced.text], ["unpriced", "no live price"]);
   assert.match(unpriced.tip, /^No EV: no exchange price for /, "the hover names an unpriced leg");
-  assert.deepEqual(profitHeadline([], 400, "no live price here"), { tone: "unpriced", text: "—", tip: "no live price here", best: null });
+  assert.deepEqual(profitHeadline([], 400, "no live price here"), { tone: "unpriced", text: "no live price", tip: "no live price here", best: null });
   for (const s of strategies) {
     assert.ok(s.durability.why_it_works.length > 0 && s.durability.breaks_when.length > 0 && s.durability.claim.src.length > 0, `${s.id}: durability names its mechanic, cites it and says what ends it`);
   }
-  console.log("PASS  profit headline: live EV only (profit / muted 'not profitable' / —); every strategy carries a cited durability line");
+  console.log("PASS  profit headline: live EV only (profit / muted 'not profitable' / 'no live price'); every strategy carries a cited durability line");
 }
 
 /** The independent fact-check's corrections (2026-10-01), pinned so a later edit cannot undo them. */

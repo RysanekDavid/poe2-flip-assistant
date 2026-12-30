@@ -64,14 +64,14 @@ export interface ProfitHeadline {
 
 /**
  * A card's headline is profit only as live prices show it: the best fully priced conversion when
- * it pays, a muted "not profitable at current prices" when none does, and "—" when nothing is
- * priced. A creator's quoted profit never becomes a headline.
+ * it pays, a muted "not profitable at current prices" when none does, and "no live price" when
+ * nothing is priced. A creator's quoted profit never becomes a headline.
  */
 export function profitHeadline(conversions: readonly ConversionView[], exPerDiv: number | null, unpricedTip: string, label?: string): ProfitHeadline {
   const named = (text: string): string => (label ? `${label} ${text}` : text);
   const best = rankConversions(conversions)[0] ?? null;
   if (best === null || best.ev.status === "unpriced") {
-    return { tone: "unpriced", text: "—", tip: best ? evText(best.ev, exPerDiv).tip : unpricedTip, best: null };
+    return { tone: "unpriced", text: "no live price", tip: best ? evText(best.ev, exPerDiv).tip : unpricedTip, best: null };
   }
   if (best.ev.ev_div > 0) return { tone: "profit", text: named(evText(best.ev, exPerDiv).text), tip: evText(best.ev, exPerDiv).tip, best };
   return { tone: "loss", text: named("not profitable at current prices"), tip: `Best step today: ${conversionLabel(best)} ${evText(best.ev, exPerDiv).text}. ${evText(best.ev, exPerDiv).tip}`, best };
