@@ -57,7 +57,7 @@ Věty o POESESSID jsou na jednom místě (`src/lib/poesessidWording.ts`).
 
 - Na později: tabulky bossů jsou z 0.5.5, hra je na 1.0.1; hlavička zabírá na mobilu asi 280 px; Coach prompt
   ještě říká „Top Flips“; Opportunities a Sell vypisují surové chyby zdrojů;
-  targety se řadí mezi skutečné flipy (skóre, filtr Score 50+, řazení Edge nad neseřazenými) a tlačítko
+  targety stojí v All flips (podle Score i Edge) nad skutečnými, ale nezařazenými flipy a tlačítko
   „Watch the best 2 per category“ je přidává do watchlistu.
 
 Rozpracované:
