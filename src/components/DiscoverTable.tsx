@@ -121,7 +121,7 @@ function useNow(): number {
   return now;
 }
 
-/** Market-wide Top Flips: the best three as cards, then every liquid item scored; the plan opens on click. */
+/** Market-wide flips: the best three as cards, then every liquid item scored; the plan opens on click. */
 export function DiscoverTable({ selectedId, onSelect }: Props) {
   const [query, setQuery] = useState("");
   const [hideFalling, setHideFalling] = useState(false);
@@ -158,7 +158,7 @@ export function DiscoverTable({ selectedId, onSelect }: Props) {
       {loaded && query.trim() === "" && <TopFlipCards rows={rows} gate={gate} selectedId={selectedId} onPlan={select} />}
       <section className="rounded-lg border border-line bg-neutral-900/50 p-4">
         <TopFlipsHeader rows={rows} cx={data.cx ?? null} age={ageText(data.fetchedAt, now)} query={query} setQuery={setQuery}>
-          <FilterCheck label="Top flips only" checked={topOnly} onChange={setTopOnly} title={`score ≥ ${TOP_SCORE}`} />
+          <FilterCheck label={`Score ${TOP_SCORE}+`} checked={topOnly} onChange={setTopOnly} title={`only flips scoring ${TOP_SCORE} or more of 100`} />
           <FilterCheck label="Hide falling" checked={hideFalling} onChange={setHideFalling} />
         </TopFlipsHeader>
         <CxRoutesStrip onSelect={selectRoute} />
@@ -194,7 +194,7 @@ function TopFlipsHeader(props: {
   const { rows, cx } = props;
   return (
     <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <h3 className="text-lg font-semibold text-neutral-100">Top Flips</h3>
+      <h3 className="text-lg font-semibold text-neutral-100">All flips</h3>
       <MarketSourceBadge
         newestHour={cx?.newestHour ?? null}
         ranked={rows.filter((r) => r.source === "cx" && r.ranked).length}

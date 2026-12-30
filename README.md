@@ -19,7 +19,7 @@ bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links st
   the page it opens (hottest strategy, top ranked flip, best buy, net worth, newest
   patch), or a plain sentence saying why there is none.
 - **Flips:** Currency Exchange flips — observed market history, risk-adjusted flip heuristics
-  (Top Flips), alerts, manual position tracking, and the league-start panel. Item prices live in
+  ("Best flips now" and "All flips"), alerts, manual position tracking, and a panel in a league's first days. Item prices live in
   Trade › Prices; the rate converter sits in the header on every tab.
 - **Trade:** every item's price (exchange items and uniques), a paste-an-item price check, and
   **Opportunities** — what to buy on the trade site now: still-live snipe cards from the read-only

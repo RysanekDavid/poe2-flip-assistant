@@ -48,7 +48,7 @@ export function pickFlip(data: Pick<DiscoverResponse, "candidates" | "note">): H
     kind: "ok",
     text: top.item,
     // null persistence is unknown, never 0: leave the fragment out rather than print a number
-    detail: `net edge ${pct(top.edgePct)}${top.persistence6 === null ? "" : ` · held ${top.persistence6}/6 h`}`,
+    detail: `${pct(top.edgePct)} after gold fees${top.persistence6 === null ? "" : ` · paid in ${top.persistence6} of 6 hours`}`,
     href: tabRouteHref({ tab: "flips", tool: null }),
     art: top.icon,
   };

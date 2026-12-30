@@ -41,13 +41,13 @@ export function edgeTone(r: Candidate, pct: number): string {
   return pct >= 10 ? "text-good" : pct >= 3 ? "text-warn" : pct > 0 ? "text-neutral-200" : "text-bad";
 }
 
-/** An estimate's edge carries a "~" so it never reads as an observed one. */
+/** An estimate's edge is marked "est." so it never reads as an observed one. */
 function EdgeValue({ r, gate }: { r: Candidate; gate: RankGate | null }) {
   const observed = r.source === "cx";
   const tone = edgeTone(r, r.edgePct);
   return (
     <span className={`font-semibold tabular-nums ${tone}`} title={edgeTooltip(r, gate)}>
-      {observed ? "" : "~"}
+      {!observed && <span className="mr-1 text-xs font-normal">est.</span>}
       {r.edgePct >= 0 ? "+" : ""}
       {r.edgePct.toFixed(1)}%
     </span>
@@ -114,21 +114,21 @@ export interface DiscoverColumnCtx {
   onUnwatch: (r: Candidate) => void;
 }
 
-/** Top Flips columns. Mid, Osc and Div/day live in the flip plan, not here. */
+/** The All flips columns. Mid, Osc and Div/day live in the flip plan, not here. */
 export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
   return [
     { key: "item", header: "Item", sortable: true, cell: (r) => <ItemCell r={r} /> },
     {
       key: "legs",
       header: "Buy → Sell",
-      tip: "the two legs of the flip: buy in one currency, sell in another. Exchange rows show the last hour's volume-weighted fills; ~ rows are a volume-based estimate",
+      tip: "the two legs of the flip: buy in one currency, sell in another. Exchange rows show the average price of the last hour's trades; rows marked est. are a volume-based estimate",
       align: "right",
       cell: (r) => <span className="tabular-nums text-neutral-200">{legText(r, r.buyDisp)} → {legText(r, r.sellDisp)}</span>,
     },
     {
       key: "edgePct",
       header: "Edge",
-      tip: "net edge after gold fees, median of the last 6 hours on GGG's exchange. Grey ~ = no exchange market, heuristic target. Hover a value for fees, band and time to sell",
+      tip: "how much more the sale brings than the purchase costs, after gold fees: the median of the last 6 hours on the Currency Exchange. est. = the exchange shows no usable edge, so this is only a target. Hover a value for fees and time to sell",
       align: "right",
       sortable: true,
       cell: (r) => <EdgeValue r={r} gate={ctx.gate} />,
@@ -157,10 +157,10 @@ export function TopFlipsLegend() {
   return (
     <span className="block space-y-1">
       <span className="block">
-        Edges come from GGG&apos;s hourly exchange digest — verify in-game before trading, it is not a live order book.
+        <b>Edge</b> = how much more the sale brings than the purchase costs, after gold fees. Edges come from GGG&apos;s hourly exchange digest — verify in-game before trading, it is not a live order book.
       </span>
       <span className="block">
-        Rows marked <b>~</b> have no exchange market: their legs and edge are a heuristic estimate, not executable prices,
+        Rows marked <b>est.</b> have no usable exchange edge: their prices and edge are a heuristic estimate, not executable prices,
         and they score half.
       </span>
       <span className="block">Flame = spiking (risky to hold) · down arrow = falling &gt;20% in 7d. Mid, Osc and Div/day are in the flip plan.</span>

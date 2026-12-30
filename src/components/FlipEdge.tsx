@@ -139,9 +139,9 @@ export function MarketSourceBadge({
   return (
     <span
       className="rounded border border-emerald-900/50 bg-emerald-950/20 px-1.5 py-0.5 text-xs text-emerald-300"
-      title={`Edges from GGG's hourly exchange digest (volume-weighted fills), last closed hour to ${clock(newestHour)} — ${VERIFY}. ${ranked} ranked of ${observed} observed edges; ${total - observed} row(s) without a computable exchange edge are marked "~" (estimate). ${persistedLine(persisted)}`}
+      title={`Edges from GGG's hourly exchange digest (volume-weighted fills), last closed hour to ${clock(newestHour)} — ${VERIFY}. ${ranked} ranked of ${observed} observed edges; ${total - observed} row(s) without a computable exchange edge are marked "est." (estimate). ${persistedLine(persisted)}`}
     >
-      GGG exchange · {ranked} ranked · {observed} observed
+      Currency Exchange, hourly
     </span>
   );
 }

@@ -7,7 +7,7 @@ import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { ItemArt } from "../ui/ItemArt";
 import { InfoTip } from "../ui/Tooltip";
-import { EdgeBadge, edgeTooltip, type RankGate } from "../FlipEdge";
+import { edgeTooltip, type RankGate } from "../FlipEdge";
 import { edgeTone, legText, TrendCell } from "../DiscoverColumns";
 import type { Candidate } from "./flipTypes";
 
@@ -24,17 +24,23 @@ function Headline({ r, gate }: { r: Candidate; gate: RankGate | null }) {
         {r.edgePct >= 0 ? "+" : ""}
         {r.edgePct.toFixed(1)}%
       </span>
-      <span className="inline-flex items-center gap-1 text-xs text-neutral-400">
-        net edge <EdgeBadge row={r} />
-      </span>
+      <span className="text-xs text-neutral-400">after gold fees</span>
     </span>
   );
 }
 
+/** How long the edge has lasted, in words; unknown persistence is left out, never "0 of 6". */
+const heldText = (r: Candidate): string | null => (r.persistence6 == null ? null : `paid in ${r.persistence6} of the last 6 hours`);
+
+const LIQUIDITY_TEXT: Record<Candidate["liquidityTier"], string> = {
+  safe: "easy to buy and sell",
+  risky: "slower to sell",
+  thin: "hard to sell",
+};
+
 function flowText(r: Candidate): string {
-  const flow = r.flowObserved ? ` · ${compact(r.slowerLegDivPerHour)} Div/h traded` : "";
-  const day = r.throughputDivDay >= 0.1 ? ` · ~${compact(r.throughputDivDay)} Div/day for you` : "";
-  return `liquidity ${r.liquidityTier}${flow}${day}`;
+  const flow = r.flowObserved ? ` · ${compact(r.slowerLegDivPerHour)} Div traded an hour` : "";
+  return `${LIQUIDITY_TEXT[r.liquidityTier]}${flow}`;
 }
 
 interface CardProps {
@@ -45,6 +51,7 @@ interface CardProps {
 }
 
 function TopFlipCard({ r, gate, selected, onPlan }: CardProps) {
+  const held = heldText(r);
   return (
     <article className={`flex flex-col gap-3 rounded-lg border bg-neutral-900/60 p-3 ${selected ? "border-amber-400/60" : "border-line"}`}>
       <div className="flex items-start justify-between gap-3">
@@ -61,9 +68,10 @@ function TopFlipCard({ r, gate, selected, onPlan }: CardProps) {
         <li className="tabular-nums text-neutral-200">
           buy {legText(r, r.buyDisp)} → sell {legText(r, r.sellDisp)}
         </li>
+        {held && <li>{held}</li>}
         <li>{flowText(r)}</li>
         <li className="flex items-center gap-1.5">
-          7d <TrendCell r={r} />
+          price over 7 days <TrendCell r={r} />
         </li>
       </ul>
       <div className="mt-auto flex justify-end">
@@ -82,14 +90,17 @@ interface Props {
   onPlan: (r: Candidate) => void;
 }
 
-/** The three best flips as cards above the full Top Flips table (hybrid: pick here, compare below). */
+/** The three best flips as cards above the All flips table (hybrid: pick here, compare below). */
 export function TopFlipCards({ rows, gate, selectedId, onPlan }: Props) {
   const top = pickTopFlips(rows);
   return (
-    <section aria-labelledby="top-3-flips" className="space-y-2">
-      <h3 id="top-3-flips" className="flex items-center gap-2 text-sm font-semibold text-neutral-200">
-        Top 3 flips
-        <InfoTip tip="The highest-scoring flips that cleared the rank gate and are not falling — the same order as the table below." label="About Top 3 flips" />
+    <section aria-labelledby="best-flips" className="space-y-2">
+      <h3 id="best-flips" className="flex items-center gap-2 text-lg font-semibold text-neutral-100">
+        Best flips now
+        <InfoTip
+          tip="Up to three flips with the highest score. Each paid in several of the last 6 hours, trades enough to buy and sell, and its price has not dropped over 20% this week. The table below has every flip."
+          label="About Best flips now"
+        />
       </h3>
       {top.length === 0 ? (
         <EmptyState icon={<TrendingUp className="h-5 w-5" />} sentence="No flip clears the safety bar right now — the full list is below." />

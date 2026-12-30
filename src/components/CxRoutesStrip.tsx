@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { compact } from "../lib/format";
+import { InfoTip } from "./ui/Tooltip";
 
 type Ccy = "DIVINE" | "EXALT" | "CHAOS";
 const SHORT: Record<Ccy, string> = { DIVINE: "Div", EXALT: "Ex", CHAOS: "Ch" };
@@ -21,6 +22,10 @@ interface RouteRow {
 }
 
 const MAX_SHOWN = 6;
+
+const ROUND_TRIP_TIP =
+  "Buy the item with the first currency, sell it for the second, then change that back to the first. The % is what is left after " +
+  "gold fees and the change back; 5/6h means it paid in 5 of the last 6 hours.";
 
 function routeTitle(r: RouteRow): string {
   const cap = `${compact(r.capDivPerHour)} Div/h (${compact(r.capUnitsPerHour)} units/h)`;
@@ -61,7 +66,11 @@ export function CxRoutesStrip({ onSelect }: { onSelect?: (item: { id: string; na
   if (err) return <p className="mb-2 text-xs text-bad">{err}</p>;
   if (routes.length === 0) return null;
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-1.5">
+    <div role="group" aria-label="Round trips that paid" className="mb-3 flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 inline-flex items-center gap-1 text-xs text-neutral-400">
+        Round trips that paid
+        <InfoTip tip={ROUND_TRIP_TIP} label="About round trips" />
+      </span>
       {routes.map((r) => (
         <button
           key={`${r.item}|${r.from}|${r.to}`}

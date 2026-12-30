@@ -79,7 +79,7 @@ function useSpreads() {
   return { rows, gate, rates, loaded, err };
 }
 
-const EMPTY_SENTENCE = "Your watchlist is empty — use Watch top flips, or + watch on a Top Flips row, then enter your real Ange prices for true spreads.";
+const EMPTY_SENTENCE = "Your watchlist is empty. Press + watch on a flip, then enter the prices you see at Ange to get your real profit.";
 
 export function SpreadTable({ selectedId, onSelect }: { selectedId?: string; onSelect?: (s: FlipSelection) => void }) {
   const { rows, gate, rates, loaded, err } = useSpreads();
