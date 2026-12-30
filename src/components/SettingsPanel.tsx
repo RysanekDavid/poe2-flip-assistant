@@ -129,7 +129,7 @@ export function SettingsPanel() {
             <span className="text-xs text-neutral-400">identifies this tool to GGG</span>
           </label>
           <label className="grid gap-1.5">
-            <span className="text-sm font-medium text-neutral-300">Account name (optional)</span>
+            <span className="text-sm font-medium text-neutral-300">Account name</span>
             <input
               type="text"
               value={account}
@@ -137,7 +137,7 @@ export function SettingsPanel() {
               placeholder="Name#1234"
               className="min-w-0 rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-200 outline-none focus:border-sky-500"
             />
-            <span className="text-xs text-neutral-400">needed to read your own stash</span>
+            <span className="text-xs text-neutral-400">needed only for the Stash page</span>
           </label>
         </div>
 
