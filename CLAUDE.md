@@ -19,8 +19,8 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
   špatné recepty zmizely z výpisu, scan a alerty `CRAFT_MARGIN` skončily, Planner nahradilo oznámení
   o přestavbě, Coach nemá `get_craft_margins` a z knowledge base nenačítá ceny a zisky od tvůrců
   (řádky „Economics“, „Creator claims“ a sekci „Recipe candidates“).
-- Po M0 zmizely z výpisu ještě dva recepty na luk (`bow_abrasion_desecrated_prefix`,
-  `bow_seeking_desecrated_prefix`): craftnutý slot dávaly na flat phys nebo crit místo na +2 Attack
+- Po M0 zmizely z výpisu ještě tři recepty na luk (`bow_abrasion_desecrated_prefix`,
+  `bow_seeking_desecrated_prefix`, 2026-12-30 i `bow_amanamu`): craftnutý slot dávaly na flat phys nebo crit místo na +2 Attack
   Skills, které má většina nošených luků.
 - **M1** (PR #164, planner v produkci vypnutý): nový craft
   engine na fyzickém a elementálním luku a obrazovka Craft → „Craft plan“.
@@ -42,7 +42,10 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
     jeden přidá); jestli se Omen of Abyssal Echoes spotřebuje i bez rerollu (test ve hře); herní věty na stránce
     jsou ověřené, plány zatím nikdo nezkusil ve hře; limit na soubor plánu je 8 MB a největší plán má 5,1 MB.
   - Srovnání s rozhodnutími expertů laťku nesplnilo a to skóre navíc nepozná správné šance od špatných; nehonit ho.
+  - Výsledky craftů od hráčů se zatím nesbírají (rozhodnutí majitele 2026-12-30).
   - Další předměty (M2) až po vyjádření majitele k M1.
+- **Přehlednost appky** (PR #165): srozumitelnější názvy a první kroky v Price check, Flips, Farm, Craft a Stash,
+  rozložení na mobilu. Otevřené: cíle ve Flips u levných itemů často nejdou zadat, protože burza bere jen poměry N:1.
 - Otevřené: bude aplikace někdy placená? (kvůli svolení použít tabulku vah).
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
 - Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).

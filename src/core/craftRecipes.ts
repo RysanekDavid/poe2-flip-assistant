@@ -260,11 +260,12 @@ export function recipePurpose(r: Pick<CraftRecipe, "purpose">): CraftPurpose {
 }
 
 /**
- * Taken off the listing on 2026-12-29: their route or economics are wrong. The definitions stay so
- * that attempts players logged on them keep their names. The two bows spend the crafted slot on flat
- * damage or crit, while most worn bows have +2 to Level of all Attack Skills there.
+ * Taken off the listing on 2026-12-29 and 2026-12-30: their route or economics are wrong. The
+ * definitions stay so that attempts players logged on them keep their names. The three bows spend the
+ * crafted slot on flat damage or crit, while most worn bows have +2 to Level of all Attack Skills there.
  */
 export const WITHDRAWN_RECIPE_KEYS: ReadonlySet<string> = new Set([
+  "bow_amanamu",
   "boots_es_ms_spirit_fracture",
   "amulet_plus4_breach_quality",
   "bow_abrasion_desecrated_prefix",
