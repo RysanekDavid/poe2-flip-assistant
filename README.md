@@ -35,7 +35,7 @@ bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links st
   and league news, with per-type ticker / sound / desktop-popup / Discord routing.
 - **Craft:** curated recipes as step-by-step guides (hot items first, then by item type) with
   today's unit price per material, and a log of your own attempts. Each recipe shows its sources
-  (creator, date, link), the patch it was verified on, a stale badge when newer patch notes or a
+  (creator, date, link), the patch it was checked on, an amber "last checked on" badge when newer patch notes or a
   RePoE refresh touch an item it uses, and per-step legality (floors, rarity, ilvl gates, omen
   pairing). Plus next moves for a pasted item and a mod pool with prices. Profit figures, odds,
   the recipe scan and the Planner are off while the calculation is rebuilt.

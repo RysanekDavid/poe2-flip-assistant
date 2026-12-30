@@ -47,6 +47,14 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
 - Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).
 
+**Přehlednost pro nováčka** (větev `feat/ux-clarity`): jen texty, popisky a prázdné stavy, žádná změna cen ani výpočtů.
+Kroky „jak vložit item“ a ukázka v Price check, jedno jméno pro jeden seznam ve Flips, tabulky na mobilu
+neposouvají celou stránku, karty strategií bez „draft“, bossové „profit / common drops / rare drops“,
+Craft „Paste item“ se jmenuje „Craft moves“, Stash bez připojení ukazuje kroky.
+
+- Na později: tabulky bossů jsou z 0.5.5, hra je na 1.0.1; hlavička zabírá na mobilu asi 280 px; Coach prompt
+  ještě říká „Top Flips“; Opportunities a Sell vypisují surové chyby zdrojů.
+
 Rozpracované:
 
 - **Craft rework (schváleno 2026-12-19)** — herní okno itemu, ekonomika na pokus, výběr podle
