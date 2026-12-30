@@ -66,7 +66,7 @@ export function BasePicker({ classes, value, onChange }: Props) {
         </select>
       </label>
       <div className="flex items-end gap-2">
-        <ItemArt src={null} size={8} alt={value.base} />
+        <ItemArt src={null} baseName={value.base} size={8} alt={value.base} />
         <label className="flex flex-col gap-1 text-xs text-neutral-400">
           base
           <select value={value.base} onChange={(e) => onChange({ ...value, base: e.target.value })} className={`${FIELD} max-w-[16rem]`}>

@@ -21,25 +21,22 @@ interface FrameProps {
   title: string;
   subtitle: string;
   rarity: Rarity;
-  art: string | null;
-  /** Drawn when there is no art, so the header never shows a broken or empty box. */
-  glyph?: ReactNode;
+  picture: ReactNode;
   children: ReactNode;
 }
 
-export function ItemFrame({ title, subtitle, rarity, art, glyph, children }: FrameProps) {
+export function ItemFrame({ title, subtitle, rarity, picture, children }: FrameProps) {
   const tone = RARITY_TONE[rarity];
-  const picture = art ? <img src={art} alt="" className="max-h-full max-w-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,.8)]" /> : glyph;
   return (
     <div className={`overflow-hidden rounded-md border ${tone.border} bg-[#0c0a08] shadow-[0_0_0_1px_rgba(0,0,0,.8),0_8px_24px_rgba(0,0,0,.5)]`}>
       <div className={`relative flex items-center gap-2 border-b ${tone.border} bg-gradient-to-b ${tone.header} to-[#120d08] px-2 py-2 sm:gap-3 sm:px-3`}>
         <span aria-hidden className={`absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent ${tone.rule} to-transparent`} />
-        {picture && <span className="flex h-10 w-10 shrink-0 items-center justify-center sm:h-14 sm:w-14">{picture}</span>}
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center sm:h-14 sm:w-14">{picture}</span>
         <div className="min-w-0 flex-1 text-center">
           <p className={`text-balance break-words text-base font-semibold leading-tight tracking-wide [font-variant:small-caps] sm:text-lg ${tone.name}`}>{title}</p>
           <p className={`text-xs ${tone.sub}`}>{subtitle}</p>
         </div>
-        {picture && <span aria-hidden className="hidden w-6 sm:block" />}
+        <span aria-hidden className="hidden w-6 sm:block" />
       </div>
       <div className="px-2 py-2.5 sm:px-3">{children}</div>
     </div>

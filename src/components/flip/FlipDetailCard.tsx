@@ -10,6 +10,7 @@ import { edgeTooltip } from "../FlipEdge";
 import { CCY_ART, fmtMid, type FlipSelection } from "./flipTypes";
 import { FlipRange } from "./FlipRange";
 import { FlipPlanForm } from "./FlipPlanForm";
+import { GameImg } from "../ui/GameImg";
 
 interface WatchState {
   /** The row in the league you are viewing — the only one whose prices apply here. */
@@ -51,7 +52,7 @@ function Leg({ label, denom }: { label: string; denom: Denom }) {
     <div className="rounded-md bg-neutral-800/40 px-2 py-1.5">
       <div className="text-xs text-neutral-400">{label}</div>
       <div className="flex items-center gap-1 text-sm font-semibold tabular-nums text-neutral-100">
-        <img src={CCY_ART[denom.unit]} alt="" className="h-4 w-4 shrink-0 object-contain" />
+        <GameImg src={CCY_ART[denom.unit]} alt="" className="h-4 w-4 shrink-0 object-contain" />
         {formatPriceDenom(denom)}
       </div>
     </div>

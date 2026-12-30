@@ -11,6 +11,7 @@ import { ItemArt } from "../../ui/ItemArt";
 import { Sparkline } from "../../ui/Sparkline";
 import { fmtAgeMin } from "../../ui/StaleBadge";
 import { changeTone, fmtChange, THIN_PER_HOUR } from "./pricesView";
+import { GameImg } from "../../ui/GameImg";
 
 export const PRICES_DETAIL_PREFIX = "prices-detail";
 
@@ -73,12 +74,12 @@ function ValueCell({ item, exPerDiv }: { item: MarketPriceItem; exPerDiv: number
     <span className="inline-flex flex-col items-end leading-tight" title={valueTip(item)}>
       <span className="inline-flex items-center gap-1 text-sm tabular-nums text-neutral-100">
         {fmtAmount(item.valueDiv)}
-        <img src={CURRENCY_ART.div} alt="div" className="h-4 w-4 object-contain" />
+        <GameImg src={CURRENCY_ART.div} alt="div" className="h-4 w-4 object-contain" />
       </span>
       {ex !== null && (
         <span className="inline-flex items-center gap-1 text-xs tabular-nums text-neutral-400">
           {fmtAmount(ex)}
-          <img src={CURRENCY_ART.ex} alt="ex" className="h-3.5 w-3.5 object-contain" />
+          <GameImg src={CURRENCY_ART.ex} alt="ex" className="h-3.5 w-3.5 object-contain" />
         </span>
       )}
     </span>

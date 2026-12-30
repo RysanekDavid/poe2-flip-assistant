@@ -5,6 +5,7 @@ import { cxRoutesResponseSchema, type CxRouteRow, type CxRoutesResponse } from "
 import { FEE_NOT_COUNTED, feeText, heldText, paidText, roundTripTip, type HeldWindow } from "../lib/flipWording";
 import { compact } from "../lib/format";
 import { InfoTip } from "./ui/Tooltip";
+import { GameImg } from "./ui/GameImg";
 
 const SHORT: Record<CxRouteRow["from"], string> = { DIVINE: "Div", EXALT: "Ex", CHAOS: "Ch" };
 
@@ -30,8 +31,7 @@ function RouteChip({ r, w, onSelect }: { r: CxRouteRow; w: HeldWindow; onSelect?
     >
       <span className="text-neutral-500">{SHORT[r.from]}</span>→
       {r.icon && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={r.icon} alt="" className="h-4 w-4 object-contain" loading="lazy" />
+        <GameImg src={r.icon} className="h-4 w-4 object-contain" />
       )}
       <span className="max-w-[9rem] truncate">{r.item}</span>→<span className="text-neutral-500">{SHORT[r.to]}</span>
       <span className="font-semibold tabular-nums text-good">+{r.edgePct.toFixed(1)}%</span>

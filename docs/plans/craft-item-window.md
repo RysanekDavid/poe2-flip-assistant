@@ -43,9 +43,6 @@ game's keyword and poe2db win over the item description's "can be replaced"; kno
 
 Open:
 
-- Base art: no self-hosted icon for the 15 weapon and armour bases. `npm run sync:base-art` with
-  `DATA_SOURCE_CONTACT` fetches them; until then the window shows the comparable's icon or a class
-  glyph.
 - `helmet_tiara_es`: the finished preview holds five mods, step 6's check says six (the second
   prefix or suffix from the Augmentation now only exists on the miss path).
 - Some later steps still carry the remedy of an earlier miss as their own `miss`

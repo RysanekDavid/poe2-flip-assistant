@@ -8,6 +8,7 @@ import { LegalityChip } from "./ProvenanceChips";
 import type { MatInfoFn } from "./craftView";
 import type { StepItems } from "./recipeStates";
 import { StepItemsPanel } from "./StepItemsPanel";
+import { GameImg } from "../ui/GameImg";
 
 /** Screens of an inline craft session. */
 export type Screen = { kind: "shop" } | { kind: "step"; idx: number; failed: boolean; misses?: number[] } | { kind: "outcome"; brick: boolean };
@@ -28,12 +29,7 @@ function StepMats({ step, matInfo }: { step: GuideStep; matInfo: MatInfoFn }) {
         return (
           <div key={m.id} className="flex w-24 flex-col items-center gap-1 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-neutral-700 bg-neutral-950">
-              {icon ? (
-                // eslint-disable-next-line @next/next/no-img-element -- poecdn item art
-                <img src={icon} alt="" className="max-h-14 max-w-14 object-contain" />
-              ) : (
-                <span className="text-2xl text-neutral-700">?</span>
-              )}
+              <GameImg src={icon} className="max-h-14 max-w-14 object-contain" fallback={<span className="text-2xl text-neutral-700">?</span>} />
             </div>
             <span className="text-xs leading-tight text-neutral-300">{m.label}</span>
             {price && <span className="text-xs text-neutral-400">{price}</span>}

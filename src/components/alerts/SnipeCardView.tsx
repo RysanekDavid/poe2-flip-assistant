@@ -12,6 +12,7 @@ import { fmtDivOrEx } from "../../lib/format";
 import { LeagueTag } from "./AlertBits";
 import { MOD_TONE, RARITY_TONE, type Rarity } from "../ui/item/itemTone";
 import { outcomeChip, type CardOutcome } from "../../lib/snipeOutcomeContract";
+import { GameImg } from "../ui/GameImg";
 
 const MOD_STYLE: Record<CardModKind, { cls: string; hint: string }> = {
   implicit: { cls: MOD_TONE.implicit, hint: "implicit" },
@@ -68,8 +69,12 @@ function Header({ card, alert, outcome }: { card: SnipeCard; alert: CardMeta; ou
   return (
     <div className={`flex items-start gap-3 border-b bg-gradient-to-b to-[#120d08] px-3 py-2 ${tone.border} ${tone.header}`}>
       <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-neutral-800 bg-black/50">
-        {/* eslint-disable-next-line @next/next/no-img-element -- poecdn item art */}
-        {card.icon ? <img src={card.icon} alt="" className="max-h-16 max-w-16 object-contain" /> : <span className="text-xs text-neutral-500">no art</span>}
+        <GameImg
+          src={card.icon}
+          baseName={card.baseType}
+          className="max-h-16 max-w-16 object-contain"
+          fallback={<span className="text-xs text-neutral-500">no art</span>}
+        />
       </div>
       <div className="min-w-0 flex-1">
         <div className={`truncate font-semibold ${tone.name}`} title={card.name}>{card.name}</div>
@@ -118,8 +123,7 @@ function Price({ card }: { card: SnipeCard }) {
     <div className="flex items-center gap-3 text-sm">
       <span className="flex items-center gap-1 font-semibold tabular-nums text-neutral-100" title={`listed at ${card.price.amount} ${card.price.currency}`}>
         {card.price.amount}
-        {/* eslint-disable-next-line @next/next/no-img-element -- poecdn currency art */}
-        {ccy ? <img src={ccy.art} alt={ccy.label} title={ccy.label} className="h-5 w-5 object-contain" /> : <span className="text-neutral-400">{card.price.currency}</span>}
+        {ccy ? <GameImg src={ccy.art} alt={ccy.label} title={ccy.label} className="h-5 w-5 object-contain" /> : <span className="text-neutral-400">{card.price.currency}</span>}
         <span className="font-normal text-neutral-500">≈ {fmtDivOrEx(card.priceDiv, card.exaltPerDivine)}</span>
       </span>
       <span className="flex items-center gap-1 text-neutral-300" title={valuationHint(card)}>

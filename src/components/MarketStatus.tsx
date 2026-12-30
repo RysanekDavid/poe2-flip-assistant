@@ -5,6 +5,7 @@ import { ArrowRightLeft } from "lucide-react";
 import { fmtSmart } from "../lib/format";
 import { assertOk, warnOnFailure } from "../lib/clientWarn";
 import { CURRENCY_ART } from "../lib/currencyArt";
+import { GameImg } from "./ui/GameImg";
 
 type CcyKey = "div" | "ex" | "chaos";
 const CCY_LABEL: Record<CcyKey, string> = { div: "Div", ex: "Ex", chaos: "Chaos" };
@@ -108,8 +109,7 @@ function sourceNote(source: RatesSource | null, mins: number | null): string {
 const CCY_ICON = CURRENCY_ART;
 
 function Ccy({ icon, alt }: { icon: string; alt: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- poecdn currency art, fixed tiny size
-  return <img src={icon} alt={alt} title={alt} className="h-6 w-6 shrink-0 object-contain" />;
+  return <GameImg src={icon} alt={alt} title={alt} className="h-6 w-6 shrink-0 object-contain" />;
 }
 
 /** "1 <div art> = 509 <ex art>" — both directions on hover (tooltip shows the inverse). */

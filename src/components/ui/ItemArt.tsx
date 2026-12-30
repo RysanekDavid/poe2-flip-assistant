@@ -1,6 +1,4 @@
-"use client";
-
-import { useState } from "react";
+import { GameImg } from "./GameImg";
 
 export type ItemArtSize = 4 | 5 | 6 | 8 | 12;
 
@@ -18,31 +16,24 @@ interface ItemArtProps {
   size: ItemArtSize;
   /** Empty (decorative) by default — the item name is almost always printed next to the art. */
   alt?: string;
+  /** The item's base type, when known. */
+  baseName?: string | null;
 }
 
 /**
  * Game art for a row. A missing or broken image degrades to a neutral box of the same size so a
- * column of rows never jumps. Plain <img>: the art is remote (poecdn / ninja) at arbitrary sizes,
- * which next/image would need a remotePatterns entry per CDN for.
+ * column of rows never jumps.
  */
-export function ItemArt({ src, size, alt = "" }: ItemArtProps) {
-  // Keyed by src so a recycled row that gets new art retries instead of staying a grey box.
-  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+export function ItemArt({ src, size, alt = "", baseName = null }: ItemArtProps) {
   const box = SIZE_CLASS[size];
-  if (!src || brokenSrc === src) {
-    return alt ? (
-      <span role="img" aria-label={alt} className={`inline-block shrink-0 rounded bg-neutral-800 ${box}`} />
-    ) : (
-      <span aria-hidden className={`inline-block shrink-0 rounded bg-neutral-800 ${box}`} />
-    );
-  }
+  const empty = `inline-block shrink-0 rounded bg-neutral-800 ${box}`;
   return (
-    <img
+    <GameImg
       src={src}
+      baseName={baseName}
       alt={alt}
-      loading="lazy"
-      onError={() => setBrokenSrc(src)}
       className={`inline-block shrink-0 object-contain ${box}`}
+      fallback={alt ? <span role="img" aria-label={alt} className={empty} /> : <span aria-hidden className={empty} />}
     />
   );
 }

@@ -8,6 +8,7 @@ import { Button } from "../ui/Button";
 import { CCY_ART, CCY_SHORT, type Candidate } from "./flipTypes";
 import { clearManualPrices, logFlip, openPosition, saveManualPrices, type PlanInput } from "./flipActions";
 import { SizingLine, useNetWorth } from "./FlipSizing";
+import { GameImg } from "../ui/GameImg";
 
 const CCYS: readonly Currency[] = ["EXALT", "CHAOS", "DIVINE"];
 const INPUT = "rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1 text-right tabular-nums text-neutral-100";
@@ -48,7 +49,7 @@ function PriceField(props: { label: string; value: string; ccy: Currency; onValu
     <label className="flex flex-col gap-1">
       <span className="text-xs text-neutral-400">{props.label}</span>
       <span className="flex items-center gap-1">
-        <img src={CCY_ART[props.ccy]} alt="" className="h-4 w-4 shrink-0 object-contain" />
+        <GameImg src={CCY_ART[props.ccy]} alt="" className="h-4 w-4 shrink-0 object-contain" />
         <input value={props.value} onChange={(e) => props.onValue(e.target.value)} placeholder="amount" inputMode="decimal" className={`w-20 ${INPUT}`} />
         <select
           aria-label={`${props.label} currency`}
