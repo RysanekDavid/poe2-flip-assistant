@@ -11,6 +11,7 @@ import { Drawer } from "../../ui/Drawer";
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader, type HeaderExample } from "../../ui/PageHeader";
 import { ProvenanceChip } from "../../ui/ProvenanceChip";
+import { DraftNote } from "./StrategyBits";
 import { StrategyCard } from "./StrategyCard";
 import { StrategyDetail } from "./StrategyDetail";
 import { StrategyFilters } from "./StrategyFilters";
@@ -117,6 +118,7 @@ export function StrategiesTool() {
               <RefreshCw aria-hidden className="h-4 w-4" />
             </Button>
           </div>
+          <DraftNote shown={shown} plural="strategies" />
           <Board data={data} shown={shown} onOpen={open} />
         </>
       )}

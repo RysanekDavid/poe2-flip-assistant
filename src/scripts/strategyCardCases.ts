@@ -10,7 +10,7 @@ import { BUDGET_TIERS, MECHANICS, RATING_MAX, RATING_MIN, ratingSchema, type Far
 import { basketTrend } from "../core/strategies/trend";
 import type { StrategyView } from "../lib/strategiesContract";
 import { decodeShare } from "../lib/tools/regexPoolContract";
-import { fmtChange, sortStrategies, statusChip, topDrops, trendTone, waystoneRegexHref } from "../components/farm/strategies/strategyCards";
+import { draftNote, fmtChange, sortStrategies, statusChip, topDrops, trendTone, waystoneRegexHref } from "../components/farm/strategies/strategyCards";
 
 function testRatingsData(strategies: readonly FarmStrategy[]): void {
   for (const s of strategies) {
@@ -88,6 +88,11 @@ function testSortAndChips(views: readonly StrategyView[]): void {
   assert.deepEqual([trendTone(null), trendTone({ change7d: 0.5, counted: 1, total: 1 }), trendTone({ change7d: -3, counted: 1, total: 1 })], ["flat", "flat", "down"]);
   assert.equal(statusChip(ritual).text, "draft");
   assert.equal(statusChip({ ...ritual, status: "reviewed" }).text, "0.5.5 ✓");
+  const reviewed = { ...ritual, status: "reviewed" } as const;
+  assert.equal(draftNote([ritual, ritual], "strategies"), "Drafts written from the sources they cite: no player has reviewed these strategies yet.");
+  assert.equal(draftNote([ritual, reviewed, reviewed], "strategies"), "Drafts no player has reviewed yet: 1 of the 3 strategies here.");
+  assert.equal(draftNote([reviewed], "strategies"), null, "the line goes once everything shown is reviewed");
+  assert.equal(draftNote([], "strategies"), null);
   console.log("PASS  cards: hot / cheapest / easiest order, main drop first, change text, status chip");
 }
 
