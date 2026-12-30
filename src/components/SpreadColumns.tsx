@@ -1,8 +1,8 @@
 "use client";
 
-import { paidText, TARGET_LABEL, TARGET_MEANING } from "../lib/flipWording";
+import { paidText, ratioNote, TARGET_LABEL, TARGET_MEANING } from "../lib/flipWording";
 import { compact, fmtSmart } from "../lib/format";
-import { formatDenom, formatObservedDenom, type Denom } from "../core/treasury";
+import { formatPriceDenom } from "../core/treasury";
 import { marginTint, worthTone } from "../lib/tableStyle";
 import { FlameIcon, ArrowDownIcon } from "./ui/icons";
 import { ItemArt } from "./ui/ItemArt";
@@ -23,9 +23,14 @@ export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
 /** With the always-on Item column, the six that decide a flip at a glance: what you pay, what you get, the margin, the trend and the money per day. */
 export const DEFAULT_COLUMNS: readonly OptionalColumn[] = ["buyExalt", "sellChaos", "marginPct", "change7d", "throughputDivDay"];
 
-/** Observed exchange legs keep their precision; your own and suggested prices keep whole orbs. */
-function legText(r: FlipRow, d: Denom): string {
-  return r.mode === "RECO" && r.source === "cx" ? formatObservedDenom(d) : formatDenom(d);
+/** One leg's price per item; hovering a suggested one names the nearest ratios the exchange takes. */
+function LegCell({ r, leg }: { r: FlipRow; leg: "buyDisp" | "sellDisp" }) {
+  const note = r.mode === "RECO" ? ratioNote(r) : null;
+  return (
+    <span className="tabular-nums text-neutral-200" title={note ?? undefined}>
+      {formatPriceDenom(r[leg])}
+    </span>
+  );
 }
 
 /** Only a ranked margin earns a tint: never a target (a volume lookup) nor an unranked edge. */
@@ -76,7 +81,7 @@ function ModeCell({ r, gate }: { r: FlipRow; gate: RankGate | null }) {
   }
   if (r.manualStale) {
     return (
-      <span className="text-xs text-warn" title="your saved Ange prices are too old, so this row shows the market prices">
+      <span className="text-xs text-warn" title="your saved Ange prices are too old, so this row shows market or suggested prices">
         expired
       </span>
     );
@@ -101,8 +106,8 @@ export function spreadColumns(ctx: SpreadColumnCtx): Record<OptionalColumn | "it
   return {
     item: { key: "item", header: "Item", sortable: true, cell: (r) => <ItemCell r={r} /> },
     midDivine: { key: "midDivine", header: "Mid (Div)", tip: "poe.ninja price of one item, in Divine", align: "right", sortable: true, cell: (r) => num(fmtSmart(r.midDivine), "text-neutral-400") },
-    buyExalt: { key: "buyExalt", header: "Buy", tip: "what you pay per item: your Ange price when you set one, the market leg otherwise", align: "right", sortable: true, cell: (r) => num(legText(r, r.buyDisp)) },
-    sellChaos: { key: "sellChaos", header: "Sell", tip: "what you get per item: your Ange price when you set one, the market leg otherwise", align: "right", sortable: true, cell: (r) => num(legText(r, r.sellDisp)) },
+    buyExalt: { key: "buyExalt", header: "Buy", tip: "what you pay per item: your Ange price when you set one, the market or suggested price otherwise", align: "right", sortable: true, cell: (r) => <LegCell r={r} leg="buyDisp" /> },
+    sellChaos: { key: "sellChaos", header: "Sell", tip: "what you get per item: your Ange price when you set one, the market or suggested price otherwise", align: "right", sortable: true, cell: (r) => <LegCell r={r} leg="sellDisp" /> },
     marginPct: {
       key: "marginPct",
       header: "Margin",
@@ -140,7 +145,7 @@ export function spreadColumns(ctx: SpreadColumnCtx): Record<OptionalColumn | "it
     mode: {
       key: "mode",
       header: "Mode",
-      tip: `real = your own Ange prices · expired = your saved prices are too old, so the market prices show · 4/6h = the market edge ${ctx.gate ? `paid ${paidText(ctx.gate)}` : "held"} in 4 of 6 hours · ${TARGET_LABEL} = ${TARGET_MEANING}`,
+      tip: `real = your own Ange prices · expired = your saved prices are too old, so market or suggested prices show · 4/6h = the market edge ${ctx.gate ? `paid ${paidText(ctx.gate)}` : "held"} in 4 of 6 hours · ${TARGET_LABEL} = ${TARGET_MEANING}`,
       align: "center",
       cell: (r) => <ModeCell r={r} gate={ctx.gate} />,
     },

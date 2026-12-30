@@ -1,6 +1,7 @@
 "use client";
 
 import { TrendingUp } from "lucide-react";
+import { formatPriceDenom } from "../../core/treasury";
 import type { CxSummary } from "../../lib/discoverContract";
 import { feeText, heldText, heldWindow, paidText, windowText, type HeldWindow } from "../../lib/flipWording";
 import { compact } from "../../lib/format";
@@ -10,7 +11,7 @@ import { EmptyState } from "../ui/EmptyState";
 import { ItemArt } from "../ui/ItemArt";
 import { InfoTip } from "../ui/Tooltip";
 import { edgeTooltip, type RankGate } from "../FlipEdge";
-import { edgeTone, legText, TrendCell } from "../DiscoverColumns";
+import { edgeTone, TrendCell } from "../DiscoverColumns";
 import type { Candidate } from "./flipTypes";
 
 const TOP_COUNT = 3;
@@ -66,7 +67,7 @@ function TopFlipCard({ r, gate, held, selected, onPlan }: CardProps) {
       </div>
       <ul className="space-y-1 text-xs text-neutral-400">
         <li className="tabular-nums text-neutral-200">
-          buy {legText(r, r.buyDisp)} → sell {legText(r, r.sellDisp)}
+          buy {formatPriceDenom(r.buyDisp)} → sell {formatPriceDenom(r.sellDisp)}
         </li>
         {held && <li>{held}</li>}
         <li>{flowText(r)}</li>

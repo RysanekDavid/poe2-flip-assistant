@@ -5,7 +5,7 @@ import { gridStepPct } from "../cx/cxMarketModel";
 import type { CxItemStats } from "../cx/cxPersistence";
 import { liquidityTier } from "../flipMarket";
 import { recommendOffsets, type Currency, type ExchangeRates } from "../priceEngine";
-import { CCY_UNIT, RATIO_CAP, denominateIn, formatObservedDenom, pickUnit } from "../treasury";
+import { CCY_UNIT, RATIO_CAP, denominateIn, formatPriceDenom, pickUnit } from "../treasury";
 
 /**
  * Selling on the Currency Exchange: expected price, gold fee, denomination and time to clear. Pure.
@@ -94,8 +94,7 @@ interface QuoteWarningInput {
 
 function quoteWarnings(w: QuoteWarningInput): string[] {
   const out: string[] = [];
-  // formatDenom rounds Divines to whole orbs ("2.5 Div" → "3 Div") — wrong exactly where the grid bites.
-  const perUnit = formatObservedDenom(denominateIn(w.midDiv, w.choice.unit, w.rates));
+  const perUnit = formatPriceDenom(denominateIn(w.midDiv, w.choice.unit, w.rates));
   if (w.choice.gridPct > w.maxGridStepPct) {
     out.push(`coarse price grid: at ${perUnit} each the exchange only moves in ~${Math.round(w.choice.gridPct)}% steps (N:1 ratios)`);
   }

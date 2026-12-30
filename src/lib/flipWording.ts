@@ -2,6 +2,7 @@
  * What the flip numbers mean, in words. One place, so Home, the flip cards, the round trips and the
  * table can never claim different things about the same number. Pure; pinned by flipWordingCases.ts.
  */
+import { CCY_UNIT, type Denom } from "../core/treasury";
 import type { CxSummary } from "./discoverContract";
 
 /** What "paid in N of 6 hours" counts: hours at or above `minEdgePct`, in a window that ends at `newestHour`. */
@@ -71,3 +72,44 @@ export function edgeNote(row: { source: "cx" | "estimated"; feeComplete: boolean
 export const edgeNotes = (rows: ReadonlyArray<Parameters<typeof edgeNote>[0]>): string[] => [
   ...new Set(rows.map(edgeNote).filter((n): n is string => n !== null)),
 ];
+
+interface TargetLegs {
+  source: "cx" | "estimated";
+  edgePct: number;
+  marketBuyDisp: Denom;
+  marketSellDisp: Denom;
+}
+
+/**
+ * The exchange fills only at N:1 ratios (core/cx/cxMarketModel): 8 or 9 Ex for an item, or 3 items
+ * for 1 Ex, never 7.76 Ex. The nearest such price to a per-item amount.
+ */
+const nearestRatioPrice = (amount: number): number => (amount >= 1 ? Math.round(amount) : 1 / Math.round(1 / amount));
+
+function ratioText(price: number, unit: Denom["unit"]): string {
+  return price >= 1 ? `1 item for ${price.toLocaleString("en-US")} ${CCY_UNIT[unit]}` : `${Math.round(1 / price)} items for 1 ${CCY_UNIT[unit]}`;
+}
+
+const signedPct = (n: number): string => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`;
+
+/** Whole ratios may move a target's % by this many points before the page says so. */
+const RATIO_TOLERANCE_PTS = 1;
+
+/** What a target becomes at the ratios the exchange takes; null when that is the % shown, or the row is no target. */
+export function ratioNote(r: TargetLegs): string | null {
+  if (r.source !== "estimated") return null;
+  const buy = nearestRatioPrice(r.marketBuyDisp.amount);
+  const sell = nearestRatioPrice(r.marketSellDisp.amount);
+  const pct = (sell / buy - 1) * 100;
+  if (Math.abs(pct - r.edgePct) <= RATIO_TOLERANCE_PTS) return null;
+  const buyText = ratioText(buy, r.marketBuyDisp.unit);
+  const start = "The exchange only trades at whole ratios.";
+  if (buy === sell) return `${start} Both prices are nearest to the same one, ${buyText}, so this target cannot be placed as shown.`;
+  return `${start} The nearest are buy ${buyText} and sell ${ratioText(sell, r.marketSellDisp.unit)}: ${signedPct(pct)} instead of ${signedPct(r.edgePct)}.`;
+}
+
+/** The same warning for a whole list, once; null when every target in it can be placed as shown. */
+export function ratioListNote(rows: readonly TargetLegs[]): string | null {
+  if (!rows.some((r) => ratioNote(r) !== null)) return null;
+  return "Prices are per item. The exchange only trades at whole ratios, like 1 item for 8 Ex, so many targets on cheap items cannot be placed as shown; the flip plan names the nearest ratios.";
+}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SearchX } from "lucide-react";
 import { DiscoverResponseSchema, type CxSummary, type DiscoverResponse } from "../lib/discoverContract";
-import { edgeNotes, heldWindow } from "../lib/flipWording";
+import { edgeNotes, heldWindow, ratioListNote } from "../lib/flipWording";
 import { WatchlistResponseSchema, inLeague } from "../lib/watchlistContract";
 import { DataTable, type SortDir } from "./ui/DataTable";
 import { Button } from "./ui/Button";
@@ -201,6 +201,7 @@ function TopFlipsHeader(props: {
   children: ReactNode;
 }) {
   const { rows, cx } = props;
+  const notes = [...edgeNotes(rows), ratioListNote(rows)].filter((n): n is string => n !== null);
   return (
     <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
       <h3 className="text-lg font-semibold text-neutral-100">All flips</h3>
@@ -220,7 +221,7 @@ function TopFlipsHeader(props: {
         className="ml-auto h-8 w-64 rounded-md border border-neutral-700 bg-neutral-900 px-3 text-sm text-neutral-100 placeholder:text-neutral-500"
       />
       {props.children}
-      {edgeNotes(rows).map((note) => (
+      {notes.map((note) => (
         <p key={note} className="basis-full text-xs text-neutral-400">
           {note}
         </p>

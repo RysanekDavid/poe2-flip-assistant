@@ -5,8 +5,9 @@
 import assert from "node:assert/strict";
 import { config } from "../config/env";
 import { cxRankGate } from "../core/cx/cxItemMarkets";
-import type { FlipRow } from "../core/flipModel";
-import { clock, edgeNote, edgeNotes, feeText, heldText, heldWindow, roundTripTip, TARGET_MEANING, windowText, type HeldWindow } from "../lib/flipWording";
+import { scoreItem, type FlipRow } from "../core/flipModel";
+import { formatPriceDenom } from "../core/treasury";
+import { clock, edgeNote, edgeNotes, feeText, heldText, heldWindow, ratioListNote, ratioNote, roundTripTip, TARGET_MEANING, windowText, type HeldWindow } from "../lib/flipWording";
 import { near } from "./cxTestFixtures";
 
 const NEWEST = 1_789_570_800;
@@ -48,9 +49,52 @@ function testTargets(suggested: FlipRow): void {
   assert.deepEqual(edgeNotes([]), []);
 }
 
+const EX_PER_DIV = 400;
+const RATES = { exaltPerDivine: EX_PER_DIV, chaosPerDivine: 10 };
+/** One volume per recommendOffsets band: ±3, 5, 7 and 10%. */
+const VOLUMES = [100, 500, 2_000, 9_000] as const;
+
+function targetWorth(ex: number, volume: number): FlipRow {
+  return scoreItem({ itemId: "t", itemName: "T", category: "Runes", baseValue: ex / EX_PER_DIV, volume, change7d: null, spark7d: null, icon: null }, RATES);
+}
+
+/** "19,723 Ex" → 19723: what a player reads, not the number behind it. */
+const read = (text: string): number => Number(text.split(" ")[0]?.replaceAll(",", ""));
+
+/** The % a player gets from the two prices on screen is the % on screen. */
+function testShownPricesGiveTheShownPct(): void {
+  const worths = [0.4, 1, 3, 8, 50, 5_000];
+  // …and a sweep, so no value between them falls on a coarse rounding step
+  for (let ex = 0.02; ex < 60_000; ex *= 1.013) worths.push(ex);
+  for (const ex of worths) {
+    for (const volume of VOLUMES) {
+      const r = targetWorth(ex, volume);
+      const [buy, sell] = [formatPriceDenom(r.buyDisp), formatPriceDenom(r.sellDisp)];
+      const shown = Number(r.edgePct.toFixed(1));
+      const fromPrices = (read(sell) / read(buy) - 1) * 100;
+      assert.equal(buy.split(" ")[1], sell.split(" ")[1], "one currency for both prices");
+      assert.ok(Math.abs(fromPrices - shown) <= 1, `${ex} Ex: ${buy} → ${sell} gives ${fromPrices.toFixed(2)}%, shown ${shown}%`);
+    }
+  }
+  assert.deepEqual([8, 1, 0.4].map((ex) => formatPriceDenom(targetWorth(ex, 100).buyDisp)), ["7.76 Ex", "0.97 Ex", "0.388 Ex"]);
+}
+
+/** The exchange fills only at N:1 (cxMarketModel), so an exact price per item may not be an order anyone can place. */
+function testWholeRatios(): void {
+  const eight = targetWorth(8, 100);
+  assert.equal(ratioNote(eight), "The exchange only trades at whole ratios. Both prices are nearest to the same one, 1 item for 8 Ex, so this target cannot be placed as shown.");
+  assert.match(ratioNote(targetWorth(0.4, 9_000)) ?? "", /buy 3 items for 1 Ex and sell 2 items for 1 Ex: \+50\.0% instead of \+22\.2%/);
+  assert.equal(ratioNote(targetWorth(199, 9_000)), null, "a fine grid keeps the target, so nothing is said");
+  assert.equal(ratioNote({ ...eight, source: "cx" }), null, "an observed edge has its own grid guard");
+  assert.match(ratioListNote([targetWorth(199, 9_000), eight]) ?? "", /cannot be placed as shown/);
+  assert.equal(ratioListNote([targetWorth(199, 9_000)]), null);
+}
+
 export function runFlipWordingCases(suggested: FlipRow): void {
   testFees();
   testPaidHours();
   testTargets(suggested);
-  console.log("PASS  flip wording: unknown item fee is said, paid hours carry the configured limit and the data's age, targets are not edges");
+  testShownPricesGiveTheShownPct();
+  testWholeRatios();
+  console.log("PASS  flip wording: unknown item fee is said, paid hours carry the configured limit and the data's age, targets are not edges, shown prices give the shown %, whole ratios are named");
 }

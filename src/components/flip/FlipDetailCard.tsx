@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { formatDenom, formatObservedDenom, type Denom } from "../../core/treasury";
-import { edgeNote } from "../../lib/flipWording";
+import { formatPriceDenom, type Denom } from "../../core/treasury";
+import { edgeNote, ratioNote } from "../../lib/flipWording";
 import { compact } from "../../lib/format";
 import { WatchlistResponseSchema, inLeague, type WatchRow } from "../../lib/watchlistContract";
 import { ItemArt } from "../ui/ItemArt";
@@ -46,14 +46,13 @@ function useWatchRow(itemId: string): WatchState {
   return state;
 }
 
-function Leg({ label, denom, observed }: { label: string; denom: Denom; observed: boolean }) {
-  const text = observed ? formatObservedDenom(denom) : formatDenom(denom);
+function Leg({ label, denom }: { label: string; denom: Denom }) {
   return (
     <div className="rounded-md bg-neutral-800/40 px-2 py-1.5">
       <div className="text-xs text-neutral-400">{label}</div>
       <div className="flex items-center gap-1 text-sm font-semibold tabular-nums text-neutral-100">
         <img src={CCY_ART[denom.unit]} alt="" className="h-4 w-4 shrink-0 object-contain" />
-        {text}
+        {formatPriceDenom(denom)}
       </div>
     </div>
   );
@@ -101,7 +100,7 @@ export function FlipDetailCard({ selection }: { selection: FlipSelection }) {
   const { row, rates } = selection;
   const { watch, foreignLeague, loaded, error } = useWatchRow(row.itemId);
   const observed = row.source === "cx";
-  const note = edgeNote(row);
+  const notes = [edgeNote(row), ratioNote(row)].filter((n): n is string => n !== null);
   return (
     <section className="flex h-full flex-col rounded-lg border border-line bg-neutral-900/50 p-4">
       <header className="flex items-center gap-2">
@@ -111,14 +110,18 @@ export function FlipDetailCard({ selection }: { selection: FlipSelection }) {
       </header>
       <StatsLine row={row} />
       <div className="mt-3 grid grid-cols-3 gap-2">
-        <Leg label={observed ? "Market buy" : "Suggested buy"} denom={row.marketBuyDisp} observed={observed} />
-        <Leg label={observed ? "Market sell" : "Suggested sell"} denom={row.marketSellDisp} observed={observed} />
+        <Leg label={observed ? "Market buy" : "Suggested buy"} denom={row.marketBuyDisp} />
+        <Leg label={observed ? "Market sell" : "Suggested sell"} denom={row.marketSellDisp} />
         <div className="rounded-md bg-neutral-800/40 px-2 py-1.5" title={edgeTooltip(row, null)}>
           <div className="text-xs text-neutral-400">{observed ? "Edge" : "Target"}</div>
           <div className="text-sm font-semibold tabular-nums text-neutral-100">{row.edgePct.toFixed(1)}%</div>
         </div>
       </div>
-      {note && <p className="mt-2 text-xs text-neutral-400">{note}</p>}
+      {notes.map((note) => (
+        <p key={note} className="mt-2 text-xs text-neutral-400">
+          {note}
+        </p>
+      ))}
       <ReversionHint pct={row.mode === "REAL" ? row.liveVsNinjaPct : null} />
       <FlipRange itemId={row.itemId} />
       {error && <p role="alert" className="mt-3 text-xs text-bad">saved prices unavailable — {error}</p>}

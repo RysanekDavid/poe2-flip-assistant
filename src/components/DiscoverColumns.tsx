@@ -1,9 +1,9 @@
 "use client";
 
 import { Check, Plus, X } from "lucide-react";
-import { TARGET_LABEL, TARGET_MEANING, windowText, type HeldWindow } from "../lib/flipWording";
+import { ratioNote, TARGET_LABEL, TARGET_MEANING, windowText, type HeldWindow } from "../lib/flipWording";
 import { compact } from "../lib/format";
-import { formatDenom, formatObservedDenom, type Denom } from "../core/treasury";
+import { formatPriceDenom } from "../core/treasury";
 import { worthTone } from "../lib/tableStyle";
 import { FlameIcon, ArrowDownIcon } from "./ui/icons";
 import { ItemArt } from "./ui/ItemArt";
@@ -11,11 +11,6 @@ import { Sparkline } from "./ui/Sparkline";
 import type { Column } from "./ui/DataTable";
 import { edgeTooltip, liquidityBar, type RankGate } from "./FlipEdge";
 import type { Candidate } from "./flip/flipTypes";
-
-/** Observed legs keep their precision; suggested ones keep the whole-orb display. */
-export function legText(r: Candidate, d: Denom): string {
-  return r.source === "cx" ? formatObservedDenom(d) : formatDenom(d);
-}
 
 function ItemCell({ r, gate }: { r: Candidate; gate: RankGate | null }) {
   return (
@@ -140,9 +135,13 @@ export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
     {
       key: "legs",
       header: "Buy → Sell",
-      tip: "the two legs of the flip: buy in one currency, sell in another. Exchange rows show the average price of the newest hour's trades; rows marked target show suggested orders, a preset distance from the current price",
+      tip: "the two legs of the flip, priced per item: buy in one currency, sell in another. Exchange rows show the average price of the newest hour's trades; rows marked target show suggested orders, a preset distance from the current price",
       align: "right",
-      cell: (r) => <span className="tabular-nums text-neutral-200">{legText(r, r.buyDisp)} → {legText(r, r.sellDisp)}</span>,
+      cell: (r) => (
+        <span className="tabular-nums text-neutral-200" title={ratioNote(r) ?? undefined}>
+          {formatPriceDenom(r.buyDisp)} → {formatPriceDenom(r.sellDisp)}
+        </span>
+      ),
     },
     {
       key: "edgePct",

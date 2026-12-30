@@ -1,5 +1,4 @@
 import type { ExchangeRates, Currency } from "./priceEngine";
-import { roundPrice } from "../lib/format";
 
 export const CURRENCIES: Currency[] = ["DIVINE", "EXALT", "CHAOS"];
 export const CCY_UNIT: Record<Currency, string> = { DIVINE: "Div", EXALT: "Ex", CHAOS: "Ch" };
@@ -36,27 +35,15 @@ export function denominate(divValue: number, r: ExchangeRates): Denom {
 }
 
 /**
- * Divine ≥ 1 shows as a whole number (no fractional orbs); Ex/Ch via roundPrice. A sub-Divine
- * amount is a real exchange price (an item trading several-per-Divine) — rounding it to "0 Div"
- * would erase it, so it keeps two significant digits.
+ * A price per item. Whole orbs would erase the very margin shown beside it (7.76 → 8.24 Ex reads
+ * "8 → 8"), so a price keeps three significant digits, and a fourth when it starts with a 1, where
+ * three are too coarse: two prices then always give their margin to within a point.
  */
-export function formatAmount(d: Denom): string {
-  if (d.unit !== "DIVINE") return roundPrice(d.amount);
-  return Math.abs(d.amount) >= 1 || d.amount === 0 ? Math.round(d.amount).toLocaleString("en-US") : d.amount.toPrecision(2);
-}
-
-export function formatDenom(d: Denom): string {
-  return `${formatAmount(d)} ${CCY_UNIT[d.unit]}`;
-}
-
-/**
- * An OBSERVED exchange price (VWAP / band leg), where whole-Divine rounding would erase the very
- * edge being shown (8.2 → 8.6 Div reads "8 → 9"). Three significant digits in every currency.
- */
-export function formatObservedDenom(d: Denom): string {
+export function formatPriceDenom(d: Denom): string {
   const abs = Math.abs(d.amount);
-  const a = abs >= 100 ? Math.round(d.amount).toLocaleString("en-US") : Number(d.amount.toPrecision(3)).toString();
-  return `${a} ${CCY_UNIT[d.unit]}`;
+  if (abs >= 1000) return `${Math.round(d.amount).toLocaleString("en-US")} ${CCY_UNIT[d.unit]}`;
+  const digits = abs.toExponential().startsWith("1") ? 4 : 3;
+  return `${Number(d.amount.toPrecision(digits))} ${CCY_UNIT[d.unit]}`;
 }
 
 /** Hard cap on the in-game currency exchange — ratios beyond this get clamped. */
