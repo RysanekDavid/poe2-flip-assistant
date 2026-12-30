@@ -67,7 +67,8 @@ function LineBody({ line, goal }: { line: HomeLine; goal: Goal }) {
           {line.art && <ItemArt src={line.art} size={8} />}
           <span className="min-w-0">
             <span className="block truncate font-semibold text-neutral-100">{line.text}</span>
-            <span className="block truncate text-xs text-neutral-400">{line.detail}</span>
+            {/* wraps: a cut-off line would drop what the number leaves out */}
+            <span className="block text-xs text-neutral-400">{line.detail}</span>
           </span>
         </Link>
       );

@@ -1,4 +1,4 @@
-/* Top Flips scoring on observed exchange data vs the labelled estimate, throughput units, and the
+/* Flip scoring on observed exchange data vs the labelled estimate, throughput units, and the
  * TREND/SPIKE transition de-spam — against a TEMP DB.
  * Run: npm run test:flips (src/scripts/runWithTestEnv.ts sets DB_PATH). NO NETWORK. */
 import assert from "node:assert/strict";
@@ -12,6 +12,7 @@ import type { TrendSignal } from "../core/trendDetector";
 import { getDb } from "../db/database";
 import { getTrendState } from "../db/trendStateQueries";
 import { IDS, near } from "./cxTestFixtures";
+import { runFlipWordingCases } from "./flipWordingCases";
 
 if (!/scratchpad|tmp|temp/.test(config.dbPath)) {
   console.error(`refusing to run against ${config.dbPath} — point DB_PATH at a temp file.`);
@@ -27,6 +28,7 @@ const LEAGUE = "Flip Test League";
 
 try {
   testEstimatedRowIsLabelledAndUnitUncertain();
+  runFlipWordingCases(scoreItem(item(), RATES));
   testObservedRowUsesTheExchange();
   testPersistenceDrivesTheScore();
   testThinFakeEdgeNeverOutranksALiquidOne();

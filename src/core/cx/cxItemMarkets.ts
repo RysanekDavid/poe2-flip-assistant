@@ -147,11 +147,18 @@ export function mapToItemIds(
 export interface CxRankGate {
   minHeldHours: number;
   windowHours: number;
+  /** The net % an hour needs to count as held. */
+  minEdgePct: number;
   minSlowerDivPerHour: number;
 }
 
 export function cxRankGate(): CxRankGate {
-  return { minHeldHours: MIN_HELD_HOURS, windowHours: SHORT_WINDOW_HOURS, minSlowerDivPerHour: config.cx.liquidityRiskyDivH };
+  return {
+    minHeldHours: MIN_HELD_HOURS,
+    windowHours: SHORT_WINDOW_HOURS,
+    minEdgePct: config.cx.edgeThresholdPct,
+    minSlowerDivPerHour: config.cx.liquidityRiskyDivH,
+  };
 }
 
 /** Newest stored hour when it is recent enough to stand for "the market now", else null. */

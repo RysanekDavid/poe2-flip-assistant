@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SearchX } from "lucide-react";
-import { DiscoverResponseSchema, type DiscoverResponse } from "../lib/discoverContract";
+import { DiscoverResponseSchema, type CxSummary, type DiscoverResponse } from "../lib/discoverContract";
+import { edgeNotes, heldWindow } from "../lib/flipWording";
 import { WatchlistResponseSchema, inLeague } from "../lib/watchlistContract";
 import { DataTable, type SortDir } from "./ui/DataTable";
 import { Button } from "./ui/Button";
@@ -14,7 +15,6 @@ import { CxRoutesStrip } from "./CxRoutesStrip";
 import { TopFlipCards } from "./flip/TopFlipCards";
 import type { Candidate, FlipSelection } from "./flip/flipTypes";
 
-type CxSummary = NonNullable<DiscoverResponse["cx"]>;
 const NO_DATA: DiscoverResponse = { rates: null, candidates: [] };
 
 type SortKey = "item" | "edgePct" | "change7d" | "volume" | "worthScore";
@@ -102,7 +102,7 @@ function useSort() {
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: "worthScore", dir: "desc" });
   const onSort = (k: string) => {
     const key = SORT_KEYS.find((s) => s === k);
-    if (!key) throw new Error(`Top Flips: unknown sort column ${k}`);
+    if (!key) throw new Error(`All flips: unknown sort column ${k}`);
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "item" ? "asc" : "desc" }));
   };
   return { sort, onSort };
@@ -138,10 +138,12 @@ export function DiscoverTable({ selectedId, onSelect }: Props) {
     .filter((r) => (!hideFalling || r.risk !== "DECLINE") && (!topOnly || r.worthScore >= TOP_SCORE))
     .sort((a, b) => cmp(a, b, sort.key, sort.dir));
   const visible = showAll || query.trim() !== "" ? shown : shown.slice(0, PAGE);
-  const gate = data.cx?.rankGate ?? null;
+  const cx = data.cx ?? null;
   const columns = discoverColumns({
     watched,
-    gate,
+    gate: cx?.rankGate ?? null,
+    window: heldWindow(cx),
+    now,
     maxVol: shown.reduce((m, r) => Math.max(m, r.volume), 0),
     onWatch: (r) => mutate(send("POST", { itemId: r.itemId, itemName: r.item, category: r.category })),
     onUnwatch: (r) => mutate(send("DELETE", { itemId: r.itemId })),
@@ -156,9 +158,9 @@ export function DiscoverTable({ selectedId, onSelect }: Props) {
   return (
     <>
       {/* a search narrows the data to its matches, so the market's top three show only unfiltered */}
-      {loaded && query.trim() === "" && <TopFlipCards rows={rows} gate={gate} selectedId={selectedId} onPlan={select} />}
+      {loaded && query.trim() === "" && <TopFlipCards rows={rows} cx={cx} now={now} selectedId={selectedId} onPlan={select} />}
       <section className="rounded-lg border border-line bg-neutral-900/50 p-4">
-        <TopFlipsHeader rows={rows} cx={data.cx ?? null} age={ageText(data.fetchedAt, now)} query={query} setQuery={setQuery}>
+        <TopFlipsHeader rows={rows} cx={cx} age={ageText(data.fetchedAt, now)} query={query} setQuery={setQuery}>
           <FilterCheck label={`Score ${TOP_SCORE}+`} checked={topOnly} onChange={setTopOnly} title={`only flips scoring ${TOP_SCORE} or more of 100`} />
           <FilterCheck label="Hide falling" checked={hideFalling} onChange={setHideFalling} />
         </TopFlipsHeader>
@@ -218,6 +220,11 @@ function TopFlipsHeader(props: {
         className="ml-auto h-8 w-64 rounded-md border border-neutral-700 bg-neutral-900 px-3 text-sm text-neutral-100 placeholder:text-neutral-500"
       />
       {props.children}
+      {edgeNotes(rows).map((note) => (
+        <p key={note} className="basis-full text-xs text-neutral-400">
+          {note}
+        </p>
+      ))}
     </header>
   );
 }

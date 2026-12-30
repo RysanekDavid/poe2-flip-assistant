@@ -4,7 +4,7 @@ import type { Candidate } from "../../lib/discoverContract";
 
 /**
  * One flip row as /api/discover (and /api/spreads, same scoreItem output) returns it — inferred
- * from the discover contract. A row clicked in Top Flips and one clicked in the watchlist carry
+ * from the discover contract. A row clicked in All flips and one clicked in the watchlist carry
  * the same shape, so the flip plan needs nothing else.
  */
 export type { Candidate };

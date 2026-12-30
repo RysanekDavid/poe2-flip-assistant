@@ -1,7 +1,7 @@
 import { z } from "zod/v3";
 
 /**
- * GET /api/discover — shared by the route (parses its own response) and the Top Flips table. The
+ * GET /api/discover — shared by the route (parses its own response) and the All flips table. The
  * flip row types the UI uses are inferred from here, so there is no second hand-written copy.
  * Unknown server fields are stripped: the payload carries exactly what the UI reads.
  */
@@ -70,7 +70,13 @@ export const CandidateSchema = FlipEdgeInfoSchema.extend({
 export type Candidate = z.infer<typeof CandidateSchema>;
 
 /** The rank gate as core/cx/cxItemMarkets cxRankGate reports it — never hardcoded in the UI. */
-export const RankGateSchema = z.object({ minHeldHours: z.number(), windowHours: z.number(), minSlowerDivPerHour: z.number() });
+export const RankGateSchema = z.object({
+  minHeldHours: z.number(),
+  windowHours: z.number(),
+  /** The net % an hour needs to count as held (CX_EDGE_THRESHOLD_PCT). */
+  minEdgePct: z.number(),
+  minSlowerDivPerHour: z.number(),
+});
 export type RankGate = z.infer<typeof RankGateSchema>;
 
 /** Published edges that still showed in the next hour's digest (core/cx/cxOutcomes). */
@@ -82,6 +88,7 @@ const CxSummarySchema = z.object({
   rankGate: RankGateSchema,
   persistedNextHour: PersistedNextHourSchema,
 });
+export type CxSummary = z.infer<typeof CxSummarySchema>;
 
 export const RatesSchema = z.object({ exaltPerDivine: z.number(), chaosPerDivine: z.number() });
 

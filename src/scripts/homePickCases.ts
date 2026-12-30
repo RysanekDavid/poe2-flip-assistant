@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { hottestStrategy, pickFlip, pickNetWorth, pickOpportunity, pickPatch, pickStrategy, type HomePick } from "../components/home/homePicks";
 import { buildStrategyViews } from "../core/strategies/board";
 import { loadStrategies } from "../core/strategies/load";
-import type { Candidate } from "../lib/discoverContract";
+import type { Candidate, DiscoverResponse } from "../lib/discoverContract";
 import type { OpportunitiesResponse, RisingUnique } from "../lib/opportunitiesContract";
 import type { PatchCardData } from "../lib/patchesContract";
 import { viewsOfKind } from "../lib/strategiesContract";
@@ -51,19 +51,28 @@ function testStrategyPick(): void {
   assert.equal(pickStrategy({ strategies: flat }, () => null).kind, "empty", "a flat week is not hot");
 }
 
+const HOUR = 1_789_570_800;
+const FLIP_NOW = HOUR * 1000 + 30 * 60_000;
+const cx: DiscoverResponse["cx"] = {
+  newestHour: HOUR,
+  rankGate: { minHeldHours: 4, windowHours: 6, minEdgePct: 5, minSlowerDivPerHour: 2 },
+  persistedNextHour: { held: 0, checked: 0, days: 7 },
+};
+
 function testFlipPick(): void {
   const rows = [
     candidate({ item: "Unranked", ranked: false, worthScore: 99 }),
     candidate({ item: "Falling", risk: "DECLINE", worthScore: 98 }),
     candidate({ item: "Estimate", source: "estimated", worthScore: 97 }),
     candidate({ item: "Second", worthScore: 60 }),
-    candidate({ item: "Best", worthScore: 70, edgePct: 4.123, persistence6: 6, icon: "https://web.poecdn.com/x.png" }),
+    candidate({ item: "Best", worthScore: 70, edgePct: 4.123, persistence6: 6, feeComplete: false, icon: "https://web.poecdn.com/x.png" }),
   ];
-  const pick = ok(pickFlip({ candidates: rows }));
+  const pick = ok(pickFlip({ candidates: rows, cx }, FLIP_NOW));
   assert.equal(pick.text, "Best", "only ranked, observed, not-falling rows; then the top score");
-  assert.equal(pick.detail, "+4.1% after gold fees · paid in 6 of 6 hours");
+  assert.equal(pick.detail, "+4.1% · item's own gold fee not counted · paid 5% or more in 6 of the last 6 hours");
+  assert.match(ok(pickFlip({ candidates: rows, cx }, FLIP_NOW + 2 * 3_600_000)).detail, /in 6 of the 6 hours to \d/, "old data is not called the last hours");
   assert.equal(pick.href, "?tab=flips");
-  assert.equal(ok(pickFlip({ candidates: [candidate({ persistence6: null })] })).detail, "+3.0% after gold fees", "unknown persistence is left out, never 0/6");
+  assert.equal(ok(pickFlip({ candidates: [candidate({ persistence6: null })], cx }, FLIP_NOW)).detail, "+3.0% · after gold fees", "unknown persistence is left out, never 0/6");
   assert.deepEqual(pickFlip({ candidates: rows.slice(0, 3) }), { kind: "empty", text: "No exchange flip clears the safety bar right now." });
   assert.deepEqual(
     pickFlip({ candidates: [], note: "no exalt/chaos price yet — poll first" }),

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Plus, X } from "lucide-react";
+import { TARGET_LABEL, TARGET_MEANING, windowText, type HeldWindow } from "../lib/flipWording";
 import { compact } from "../lib/format";
 import { formatDenom, formatObservedDenom, type Denom } from "../core/treasury";
 import { worthTone } from "../lib/tableStyle";
@@ -11,16 +12,22 @@ import type { Column } from "./ui/DataTable";
 import { edgeTooltip, liquidityBar, type RankGate } from "./FlipEdge";
 import type { Candidate } from "./flip/flipTypes";
 
-/** Observed legs keep their precision; estimated ones keep the whole-orb display. */
+/** Observed legs keep their precision; suggested ones keep the whole-orb display. */
 export function legText(r: Candidate, d: Denom): string {
   return r.source === "cx" ? formatObservedDenom(d) : formatDenom(d);
 }
 
-function ItemCell({ r }: { r: Candidate }) {
+function ItemCell({ r, gate }: { r: Candidate; gate: RankGate | null }) {
   return (
     <span className="inline-flex max-w-[16rem] items-center gap-2">
       <ItemArt src={r.icon} size={6} />
-      <span className="truncate font-medium text-neutral-100" title={`${r.item} · ${r.category}`}>{r.item}</span>
+      <span className="grid min-w-0">
+        <span className="truncate font-medium text-neutral-100" title={`${r.item} · ${r.category}`}>{r.item}</span>
+        {/* a phone shows the first column only: the number that decides a flip goes under the name */}
+        <span aria-hidden className="md:hidden">
+          <EdgeValue r={r} gate={gate} />
+        </span>
+      </span>
       {r.risk === "PUMP" && (
         <span className="text-warn" title="spiked >100% 7d — wide spreads, risky to hold">
           <FlameIcon />
@@ -35,19 +42,19 @@ function ItemCell({ r }: { r: Candidate }) {
   );
 }
 
-/** Only a RANKED observed edge earns a colour; an estimate reads grey. */
+/** Only a RANKED observed edge earns a colour; a target reads grey. */
 export function edgeTone(r: Candidate, pct: number): string {
   if (r.source !== "cx" || !r.ranked) return "text-neutral-400";
   return pct >= 10 ? "text-good" : pct >= 3 ? "text-warn" : pct > 0 ? "text-neutral-200" : "text-bad";
 }
 
-/** An estimate's edge is marked "est." so it never reads as an observed one. */
+/** A suggested order's margin is marked "target" so it never reads as an edge seen on the market. */
 function EdgeValue({ r, gate }: { r: Candidate; gate: RankGate | null }) {
   const observed = r.source === "cx";
   const tone = edgeTone(r, r.edgePct);
   return (
     <span className={`font-semibold tabular-nums ${tone}`} title={edgeTooltip(r, gate)}>
-      {!observed && <span className="mr-1 text-xs font-normal">est.</span>}
+      {!observed && <span className="mr-1 text-xs font-normal">{TARGET_LABEL}</span>}
       {r.edgePct >= 0 ? "+" : ""}
       {r.edgePct.toFixed(1)}%
     </span>
@@ -109,26 +116,38 @@ function WatchButton({ r, watched, onWatch, onUnwatch }: { r: Candidate; watched
 export interface DiscoverColumnCtx {
   watched: ReadonlySet<string>;
   gate: RankGate | null;
+  /** The hours the edges are a median of; null without exchange history. */
+  window: HeldWindow | null;
+  now: number;
   maxVol: number;
   onWatch: (r: Candidate) => void;
   onUnwatch: (r: Candidate) => void;
 }
 
+/** Behind the Edge header: what the % is, which hours it covers and what it leaves out. */
+function edgeTip({ window, now }: Pick<DiscoverColumnCtx, "window" | "now">): string {
+  const median = window ? `: the median of the ${windowText(window, now)} on the Currency Exchange` : "";
+  return (
+    `how much more the sale brings than the purchase costs${median}. Gold fees of the currencies are counted; an item's own gold fee is left out when we do not know it. ` +
+    `${TARGET_LABEL} = ${TARGET_MEANING}. Hover a value for fees and time to sell`
+  );
+}
+
 /** The All flips columns. Mid, Osc and Div/day live in the flip plan, not here. */
 export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
   return [
-    { key: "item", header: "Item", sortable: true, cell: (r) => <ItemCell r={r} /> },
+    { key: "item", header: "Item", sortable: true, cell: (r) => <ItemCell r={r} gate={ctx.gate} /> },
     {
       key: "legs",
       header: "Buy → Sell",
-      tip: "the two legs of the flip: buy in one currency, sell in another. Exchange rows show the average price of the last hour's trades; rows marked est. are a volume-based estimate",
+      tip: "the two legs of the flip: buy in one currency, sell in another. Exchange rows show the average price of the newest hour's trades; rows marked target show suggested orders, a preset distance from the current price",
       align: "right",
       cell: (r) => <span className="tabular-nums text-neutral-200">{legText(r, r.buyDisp)} → {legText(r, r.sellDisp)}</span>,
     },
     {
       key: "edgePct",
       header: "Edge",
-      tip: "how much more the sale brings than the purchase costs, after gold fees: the median of the last 6 hours on the Currency Exchange. est. = the exchange shows no usable edge, so this is only a target. Hover a value for fees and time to sell",
+      tip: edgeTip(ctx),
       align: "right",
       sortable: true,
       cell: (r) => <EdgeValue r={r} gate={ctx.gate} />,
@@ -138,7 +157,7 @@ export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
     {
       key: "worthScore",
       header: "Score",
-      tip: "0–100: 45% edge + 40% liquidity + 15% oscillation, scaled by hours the edge held (of 6). Estimates score half; pump/decline ×0.75",
+      tip: "0–100: 45% edge + 40% liquidity + 15% oscillation, scaled by hours the edge held (of 6). Targets score half; pump/decline ×0.75",
       align: "right",
       sortable: true,
       cell: (r) => <span className={`text-base font-bold tabular-nums ${worthTone(r.worthScore)}`}>{r.worthScore}</span>,
@@ -152,16 +171,17 @@ export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
   ];
 }
 
-/** The one note about estimated rows and markers, behind the page header's ⓘ. */
+/** The one note about targets and markers, behind the page header's ⓘ. */
 export function TopFlipsLegend() {
   return (
     <span className="block space-y-1">
       <span className="block">
-        <b>Edge</b> = how much more the sale brings than the purchase costs, after gold fees. Edges come from GGG&apos;s hourly exchange digest — verify in-game before trading, it is not a live order book.
+        <b>Edge</b> = how much more the sale brings than the purchase costs. Gold fees of the currencies are counted; an
+        item&apos;s own gold fee is left out when we do not know it. Edges come from GGG&apos;s hourly exchange digest — verify in-game before trading, it is not a live order book.
       </span>
       <span className="block">
-        Rows marked <b>est.</b> have no usable exchange edge: their prices and edge are a heuristic estimate, not executable prices,
-        and they score half.
+        Rows marked <b>{TARGET_LABEL}</b> have no usable exchange edge. Their % is {TARGET_MEANING}; those prices sit a preset distance from the
+        current price, so many rows show the same %. They score half.
       </span>
       <span className="block">Flame = spiking (risky to hold) · down arrow = falling &gt;20% in 7d. Mid, Osc and Div/day are in the flip plan.</span>
       <span className="block">
