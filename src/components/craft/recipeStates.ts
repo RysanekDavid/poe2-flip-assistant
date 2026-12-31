@@ -111,6 +111,36 @@ export function recipeStepItems(preview: ResolvedPreview): StepItemsFn {
   };
 }
 
+/** Where the buttons of a step lead; indexes are 0-based, null = the result screen or the shopping list. */
+export interface StepRoute {
+  next: number | null;
+  prev: number | null;
+  /** The step that repairs a miss on this one. */
+  fix: number | null;
+  /** This step repairs the one before, which did not miss: nothing to do here. */
+  notNeeded: boolean;
+  /** This step repairs a miss on the one before. */
+  repairs: boolean;
+}
+
+/** A remedy step is walked only after its miss, so a hit goes past it and "back" skips it too. */
+export function stepRoute(preview: ResolvedPreview | null, total: number, idx: number, misses: readonly number[]): StepRoute {
+  const isRemedy = (i: number): boolean => preview !== null && entryOf(preview, i + 1)?.kind === "afterMiss";
+  // step numbers count from 1, so the step before index i is number i
+  const needed = (i: number): boolean => !isRemedy(i) || misses.includes(i);
+  let next = idx + 1;
+  while (next < total && isRemedy(next)) next++;
+  let prev = idx - 1;
+  while (prev >= 0 && !needed(prev)) prev--;
+  return {
+    next: next < total ? next : null,
+    prev: prev >= 0 ? prev : null,
+    fix: !isRemedy(idx) && idx + 1 < total && isRemedy(idx + 1) ? idx + 1 : null,
+    notNeeded: !needed(idx),
+    repairs: isRemedy(idx),
+  };
+}
+
 /** 0 = the base, 1..n = after that step. */
 export type Stage = number | "finished";
 

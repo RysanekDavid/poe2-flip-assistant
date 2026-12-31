@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { priceLabel, type MatInfoFn, type RecipeView } from "./craftView";
 import { GuideRunner } from "./GuideRunner";
 import { AttemptForm } from "./LogAttempt";
-import { recipeStepItems } from "./recipeStates";
+import { recipeStepItems, stepRoute } from "./recipeStates";
 import { ShopScreen } from "./SessionShop";
 import type { Screen } from "./SessionStep";
 
@@ -104,6 +104,7 @@ export function CraftSessionInline({ r, ex, icons }: { r: RecipeView; ex: number
     <GuideRunner
       guide={r.guide}
       itemsAt={r.preview ? recipeStepItems(r.preview) : () => null}
+      routeAt={(idx, total, misses) => stepRoute(r.preview ?? null, total, idx, misses)}
       liveIcon={r.heroIcon}
       screen={s.screen}
       go={s.setScreen}

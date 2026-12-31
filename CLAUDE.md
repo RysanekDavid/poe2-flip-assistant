@@ -78,9 +78,13 @@ Rozpracované:
     `src/components/ui/item/`, data `src/core/craftPreview/` (modId z craft katalogu, hlídá
     `testCraftPreview.ts`; po změně RePoE/entit spustit `npm run build:preview-data`).
     Review a fact-check previews zapracované (2026-12-24).
-  - Obrázky itemů jsou v appce (`public/item-art`, PR `feat/local-item-art`): báze i celý katalog, vzdálený
+  - Obrázky itemů jsou v appce (`public/item-art`, PR #168): báze i celý katalog, vzdálený
     obrázek je jen záloha. Nové stáhne `npm run sync:item-art`. Otevřené body
     v `docs/plans/craft-item-window.md`.
+  - Ikony z poe.ninja: nová liga je posílá z `assets.poe.ninja` (CSP je blokuje); `marketIconUrl`
+    (`src/core/entities/iconUrl.ts`) je hned při načtení převádí na adresu z katalogu, tedy na náš soubor.
+  - Průvodce receptem: opravný krok (`afterMiss` v preview) se po úspěchu přeskočí, po neúspěchu na něj
+    vede tlačítko (`stepRoute` v `recipeStates.ts`). Krok „když to nevyšlo“ v receptu vždy označ `afterMiss`.
   - Deadeye recepty (PR `feat/deadeye-recipes`, 36 receptů): luk + amulet se Spirit smyčkou (nahrazuje
     `amulet_giga_spirit`), rukavice +2 přepsány; ring/quiver vynechány (bez základu pro hit rate / neověřené).
     Po review: rukavice jsou `unknown-cost` (počet Chaosů nikdo neuvádí; bez EV a alertů), flaky 403

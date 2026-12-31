@@ -6,7 +6,7 @@ import type { CraftGuide } from "../../core/craftRecipes";
 import { flattenGuide, resolveRetry, type RetryTarget } from "../../core/craftRetry";
 import type { StepLegality } from "../../core/craftProvenance/schema";
 import type { MatInfoFn } from "./craftView";
-import type { StepItemsFn } from "./recipeStates";
+import type { StepItemsFn, StepRoute } from "./recipeStates";
 import { StepScreen, type Screen } from "./SessionStep";
 
 /**
@@ -77,11 +77,13 @@ export interface GuideRunnerProps {
   outcome: (brick: boolean) => ReactNode;
   /** The item before and after a step. */
   itemsAt: StepItemsFn;
+  /** Where a step's buttons lead. */
+  routeAt: (idx: number, total: number, misses: readonly number[]) => StepRoute;
   /** Live art for a base with no self-hosted icon. */
   liveIcon: string | null;
 }
 
-export function GuideRunner({ guide, screen, go, matInfo, legality, onReset, shop, outcome, itemsAt, liveIcon }: GuideRunnerProps) {
+export function GuideRunner({ guide, screen, go, matInfo, legality, onReset, shop, outcome, itemsAt, routeAt, liveIcon }: GuideRunnerProps) {
   const steps = useMemo(() => flattenGuide(guide), [guide]);
   const cur = screen.kind === "step" ? steps[screen.idx] : undefined;
   return (
@@ -99,6 +101,7 @@ export function GuideRunner({ guide, screen, go, matInfo, legality, onReset, sho
           go={go}
           legality={legality(screen.idx)}
           retry={retryTargetFor(guide, screen.idx)}
+          route={routeAt(screen.idx, steps.length, screen.misses ?? [])}
           items={itemsAt({ idx: screen.idx, failed: screen.failed, misses: screen.misses ?? [] })}
           liveIcon={liveIcon}
         />
