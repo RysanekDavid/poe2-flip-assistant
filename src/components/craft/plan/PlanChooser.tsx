@@ -18,12 +18,14 @@ interface Props {
 
 function Group({ title, plans, ...props }: Omit<Props, "plans"> & { title: string; plans: readonly ServedPlan[] }) {
   if (plans.length === 0) return null;
+  // a lone card in a three-column grid would leave two thirds of the row empty
+  const wide = plans.length === 1;
   return (
     <section aria-label={title} className="space-y-2">
       <h3 className="text-lg font-semibold text-neutral-100">{title}</h3>
-      <div className="grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className={wide ? "grid" : "grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-3"}>
         {plans.map((plan) => (
-          <ChoiceCard key={plan.file} plan={plan} nowMs={props.nowMs} currentLeague={props.currentLeague} onChoose={() => props.onChoose(plan.file)} />
+          <ChoiceCard key={plan.file} plan={plan} nowMs={props.nowMs} currentLeague={props.currentLeague} wide={wide} onChoose={() => props.onChoose(plan.file)} />
         ))}
       </div>
     </section>

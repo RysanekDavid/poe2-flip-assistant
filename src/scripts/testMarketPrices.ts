@@ -15,7 +15,7 @@ import { toSqliteTime } from "../db/priceAtQueries";
 import { ECONOMY_CATEGORIES, economyCategory, OTHER_CATEGORY } from "../lib/economyCategories";
 import { fmtDivOrExRange } from "../lib/format";
 import { marketPricesResponseSchema, type MarketPriceItem } from "../lib/marketPricesContract";
-import { comparePrices, DEFAULT_PRICE_SORT, fmtChange, nextSort, railCounts, visibleItems, watchPayload } from "../components/market/prices/pricesView";
+import { comparePrices, DEFAULT_PRICE_SORT, fmtChange, nextSort, openedBySearch, railCounts, visibleItems, watchPayload } from "../components/market/prices/pricesView";
 
 if (!/scratchpad|tmp|temp/.test(config.dbPath)) {
   console.error(`refusing to run against ${config.dbPath} — point DB_PATH at a temp file.`);
@@ -209,6 +209,27 @@ function row(itemId: string, category: string, valueDiv: number | null, change7d
   return { itemId, name: itemId, category, railCategory: category, icon: null, valueDiv, valueAt: "2026-09-29 10:00:00", change24h: null, change7d, spark7d: null, trendAt: null, volumePerHour, volumeSource: volumePerHour === null ? null : "cx", cxMidDiv: null, cxBand: null };
 }
 
+/** An overview row opens its item by name: the exact name must win over names that contain it, and over old chips. */
+function testNamedSearch(): void {
+  const named = (id: string, name: string, change7d: number) => ({ ...row(id, "Fragments", 5, change7d, 50), name });
+  const items = [named("splinter", "Simulacrum Splinter", 40), named("simulacrum", "Simulacrum", 5)];
+  const filter = { category: "", query: "simulacrum", movers: false, liquid: false };
+  const found = visibleItems(items, filter, DEFAULT_PRICE_SORT);
+  assert.deepEqual(found.map((i) => i.itemId), ["simulacrum", "splinter"], "the exact name comes first");
+  assert.equal(openedBySearch(found, "simulacrum")?.itemId, "simulacrum");
+  assert.equal(openedBySearch(found, "simul"), undefined, "a partial search with two matches opens nothing");
+  assert.equal(openedBySearch(found.slice(1), "splint")?.itemId, "splinter", "a lone match opens");
+  assert.equal(openedBySearch(found, " "), undefined);
+  const chipped = { ...filter, movers: true };
+  assert.equal(visibleItems(items, chipped, DEFAULT_PRICE_SORT).length, 2, "a chip never hides the item asked for by name");
+  assert.equal(railCounts(items, chipped).matches, 2, "and the rail counts the same rows");
+  const divine = { ...row("divine", "Currency", 1, -36, 50), change24h: 0 };
+  const other = { ...row("x", "Currency", 1, -50, 50), change24h: -9 };
+  const all = { category: "Currency", query: "", movers: false, liquid: false };
+  assert.deepEqual(visibleItems([divine, other], all, { key: "day", dir: "desc" }).map((i) => i.itemId), ["x", "divine"], "Divine has no change in Divine to rank");
+  assert.deepEqual(visibleItems([divine, other], { ...all, movers: true }, DEFAULT_PRICE_SORT).map((i) => i.itemId), ["x"]);
+}
+
 function testView(): void {
   const items = [row("a", "Currency", 2, 30, 50), row("b", "Currency", null, null, null), row("c", "Currency", 0.1, -25, 5), row("d", "Runes", 7, 1, 20)];
   const ids = (list: MarketPriceItem[]) => list.map((i) => i.itemId);
@@ -229,6 +250,7 @@ function testView(): void {
   assert.deepEqual([moversCounts.byCategory.get("Currency"), moversCounts.byCategory.get("Runes")], [2, undefined], "rail counts follow the chips");
   assert.equal(moversCounts.byCategory.get("Currency"), visibleItems(items, { ...base, movers: true }, DEFAULT_PRICE_SORT).length, "count = rows a click shows");
   assert.equal(railCounts(items, { query: "a", movers: false, liquid: true }).matches, 1, "search matches under the chips");
+  testNamedSearch();
   pass("pricesView: nulls sink both ways, movers/liquid filters, cross-category search, sort toggles, rail counts");
 }
 

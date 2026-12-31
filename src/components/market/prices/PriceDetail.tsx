@@ -32,8 +32,8 @@ export function PriceDetail({ item, exPerDiv }: { item: MarketPriceItem; exPerDi
         <Stat label={`${BULK} pieces`} tip={`What ${BULK} pieces are worth at poe.ninja's price of one`}>
           {item.valueDiv === null ? <span className="text-neutral-500">unpriced</span> : fmtDivOrEx(item.valueDiv * BULK, rate)}
         </Stat>
-        <Stat label="Sold in an hour" tip="Pieces that change hands on the Currency Exchange in an hour, and what they are worth">
-          {item.volumePerHour === null ? <span className="text-neutral-500">—</span> : `${compact(item.volumePerHour)} pcs${worth === null ? "" : ` · ${compact(worth)} div`}`}
+        <Stat label="Sold in an hour" tip="Pieces that change hands on the Currency Exchange in an hour, and what they are worth. ~ = estimated from poe.ninja volume where the exchange has no fresh data">
+          {item.volumePerHour === null ? <span className="text-neutral-500">—</span> : `${item.volumeSource === "ninja" ? "~" : ""}${compact(item.volumePerHour)} pcs${worth === null ? "" : ` · ${compact(worth)} div`}`}
         </Stat>
       </div>
       <PriceChart itemId={item.itemId} itemName={item.name} exPerDiv={exPerDiv} />

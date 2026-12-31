@@ -110,7 +110,7 @@ export function TabNav() {
           room for the offset focus outline, which the scroll box would otherwise clip. */}
       <nav
         aria-label="Sections"
-        className="-mx-4 flex items-end gap-0.5 overflow-x-auto overflow-y-hidden px-4 pt-1.5 md:-mx-1.5 md:px-1.5"
+        className="-mx-4 flex items-end gap-0.5 overflow-x-auto max-lg:[scrollbar-width:none] overflow-y-hidden px-4 pt-1.5 md:-mx-1.5 md:px-1.5"
         data-tour="tabs"
       >
         {tabs.map((t, i) => {

@@ -122,6 +122,12 @@ async function putLeague(league: string | null): Promise<void> {
   if (!res.ok) throw new Error(errorMessage(body, `switch failed (${res.status})`));
 }
 
+/** A missing full list goes in the tooltip: the current and collected leagues still work. */
+function pickerTitle(availableError: string | null): string {
+  const own = "which league you are viewing — your own setting, it changes nothing for anyone else";
+  return availableError === null ? own : `${own}. The full league list could not be loaded (${availableError}); the current and collected leagues still work`;
+}
+
 function Dropdown({
   settings,
   pending,
@@ -141,7 +147,7 @@ function Dropdown({
     ));
   return (
     <label
-      title="which league you are viewing — your own setting, it changes nothing for anyone else"
+      title={pickerTitle(settings.availableError)}
       className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-neutral-900/80 py-1 pl-2 pr-1 shadow-sm"
     >
       <LeagueEmblem league={pending ?? settings.league} />
@@ -166,6 +172,11 @@ function Dropdown({
           <optgroup label="Hardcore & SSF" className="bg-neutral-900 text-neutral-500">
             {opts(groups.variants)}
           </optgroup>
+        )}
+        {settings.availableError !== null && (
+          <option disabled className="bg-neutral-900">
+            Other leagues could not be loaded
+          </option>
         )}
         {groups.permanent.length > 0 && (
           <optgroup label="Permanent" className="bg-neutral-900 text-neutral-500">
@@ -194,10 +205,6 @@ function StatusChip({
 }) {
   if (error) return <Chip tone="bad" title={error} text="switch failed" />;
   if (pending) return <Chip tone="muted" title={`switching to ${pending}`} text="switching…" />;
-  if (settings.availableError) {
-    // the picker still works (current and polled leagues), so this is a muted note, not an alarm
-    return <Chip tone="muted" title={`the full league list could not be loaded (${settings.availableError}) — the current and collected leagues still work`} text="list offline" />;
-  }
   if (!settings.polled.some((l) => l.toLowerCase() === settings.league.toLowerCase())) {
     return (
       <Chip

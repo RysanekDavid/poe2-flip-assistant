@@ -12,6 +12,9 @@ import { Button } from "../ui/Button";
 import { detailRowId } from "../ui/DataTable";
 import { Drawer } from "../ui/Drawer";
 import { PageHeader, type HeaderExample } from "../ui/PageHeader";
+import { fmtAgeMin } from "../ui/StaleBadge";
+import { InfoTip } from "../ui/Tooltip";
+import { parseSqliteTimestamp } from "../../lib/sqliteTime";
 import { ProvenanceChip } from "../ui/ProvenanceChip";
 import { BossDetail } from "./BossDetail";
 import { BossTable } from "./BossTable";
@@ -81,18 +84,32 @@ function PatchWarning({ warning }: { warning: FarmResponse["patchWarning"] }) {
   );
 }
 
-/** One provenance line for the whole table: where prices and loot tables come from, and how fresh. */
+const PRICE_STALE_MIN = 180;
+
+/** The quiet line above the table: where prices and loot tables come from sits behind the "i"; old prices come out as a chip. */
 function DataLine({ data, onRefresh }: { data: FarmResponse; onRefresh: () => void }) {
+  const ageMin = data.pricesFetchedAt === null ? null : (Date.now() - parseSqliteTimestamp(data.pricesFetchedAt)) / 60_000;
+  const tip = (
+    <span className="block space-y-1">
+      <span className="block">Prices: poe.ninja (GGG exchange){ageMin !== null && `, updated ${fmtAgeMin(ageMin)} ago`}.</span>
+      <span className="block">
+        Uniques: poe2scout, cheapest listing with any roll{data.scoutAgeHours === null ? "; none read yet" : `, ${Math.round(data.scoutAgeHours)} h old`}.
+      </span>
+      <span className="block">
+        Entry and drop lists: curated for {data.patch}, last checked {data.dataAsOf}.
+      </span>
+    </span>
+  );
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <ProvenanceChip label="Price" source="poe.ninja (GGG exchange)" at={data.pricesFetchedAt} warnAfterMin={180} title={`league ${data.computedLeague}`} />
-      <ProvenanceChip
-        label="Uniques"
-        source="poe2scout"
-        title={data.scoutAgeHours == null ? "no poe2scout prices yet" : `cheapest listing, any roll; ${Math.round(data.scoutAgeHours)} h old`}
-      />
-      <ProvenanceChip label="Loot tables" source={`curated for ${data.patch}`} title={`access chains and drop lists last checked ${data.dataAsOf}`} />
-      {!data.rates && <span className="text-xs text-amber-300">no exchange rate yet — small amounts shown in div</span>}
+    <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-400">
+      <span className="inline-flex items-center gap-1.5">
+        {data.bosses.length} bosses
+        <InfoTip tip={tip} label="About these numbers" align="start" />
+      </span>
+      {(ageMin === null || ageMin > PRICE_STALE_MIN) && (
+        <ProvenanceChip label="Price" source="poe.ninja (GGG exchange)" at={data.pricesFetchedAt} warnAfterMin={PRICE_STALE_MIN} title={`league ${data.computedLeague}`} />
+      )}
+      {!data.rates && <span className="text-amber-300">no exchange rate yet — small amounts shown in div</span>}
       <Button variant="ghost" size="sm" onClick={onRefresh} aria-label="Refresh boss prices">
         <RefreshCw aria-hidden className="h-4 w-4" />
       </Button>

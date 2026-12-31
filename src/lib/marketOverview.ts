@@ -48,6 +48,8 @@ export interface CategoryMove {
   /** Median change of the category's liquid items; null when too few of them have one. */
   change: number | null;
   turnover: number;
+  /** Part of the turnover is poe.ninja's volume, not trades counted on the exchange. */
+  estimated: boolean;
 }
 
 export interface MarketOverview {
@@ -121,6 +123,7 @@ function categoryMoves(data: MarketPricesResponse, window: OverviewWindow): Cate
       return {
         category,
         change: changes.length < MIN_CATEGORY_ITEMS ? null : median(changes),
+        estimated: own.some((i) => i.volumeSource === "ninja"),
         turnover: own.reduce((sum, i) => sum + (turnoverDivPerHour(i) ?? 0), 0),
       };
     })

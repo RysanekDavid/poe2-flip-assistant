@@ -3,6 +3,7 @@
 import { CURRENCY_ART } from "../../../lib/currencyArt";
 import { fmtSmart } from "../../../lib/format";
 import type { RateTile } from "../../../lib/marketOverview";
+import { Converter } from "../../MarketStatus";
 import { GameImg } from "../../ui/GameImg";
 import { Sparkline } from "../../ui/Sparkline";
 import { changeTone, fmtChange } from "./pricesView";
@@ -48,11 +49,20 @@ function Tile({ tile }: { tile: RateTile }) {
 /** The three rates every price is quoted in, each with where it has been this week. */
 export function MarketTiles({ tiles }: { tiles: readonly RateTile[] }) {
   if (tiles.length === 0) return <p className="text-sm text-neutral-400">No currency rates yet. They appear after the next price update.</p>;
+  const perDivine = (quote: RateTile["quote"]): number | undefined => tiles.find((t) => t.base === "divine" && t.quote === quote)?.value;
+  const exaltPerDivine = perDivine("exalted");
+  const chaosPerDivine = perDivine("chaos");
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {tiles.map((t) => (
-        <Tile key={`${t.base}-${t.quote}`} tile={t} />
-      ))}
-    </ul>
+    <div className="grid gap-3">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {tiles.map((t) => (
+          <Tile key={`${t.base}-${t.quote}`} tile={t} />
+        ))}
+      </ul>
+      {/* wide screens have it in the header */}
+      {exaltPerDivine !== undefined && chaosPerDivine !== undefined && (
+        <Converter rates={{ exaltPerDivine, chaosPerDivine }} className="flex-wrap justify-self-start lg:hidden" />
+      )}
+    </div>
   );
 }

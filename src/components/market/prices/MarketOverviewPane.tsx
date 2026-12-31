@@ -22,6 +22,8 @@ import { changeTone, fmtChange } from "./pricesView";
 
 const WINDOW_LABEL: Record<OverviewWindow, string> = { "24h": "24 hours", "7d": "7 days" };
 
+const ESTIMATE_NOTE = "~ = estimated from poe.ninja volume where the exchange has no fresh data.";
+
 function WindowSwitch({ window, dayReady, onPick }: { window: OverviewWindow; dayReady: boolean; onPick: (w: OverviewWindow) => void }) {
   return (
     <div role="group" aria-label="Compare prices with" className="flex items-center gap-1.5">
@@ -82,12 +84,12 @@ function CategoryGrid({ moves, window, onPick }: { moves: readonly CategoryMove[
       <h3 className="mb-2 flex items-center gap-1.5 px-1 text-base font-semibold text-neutral-100">
         By category
         <InfoTip
-          tip={`The middle change over ${WINDOW_LABEL[window]} among the category's items that trade for at least ${LIQUID_DIV_PER_HOUR} div an hour. The second number is what the whole category trades for in an hour.`}
+          tip={`The middle change over ${WINDOW_LABEL[window]} among the category's items that trade for at least ${LIQUID_DIV_PER_HOUR} div an hour. The second number is what the whole category trades for in an hour. ${ESTIMATE_NOTE}`}
           label="About By category"
         />
       </h3>
       <ul className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
-        {moves.map(({ category, change, turnover }) => (
+        {moves.map(({ category, change, turnover, estimated }) => (
           <li key={category.slug}>
             <button
               type="button"
@@ -96,7 +98,7 @@ function CategoryGrid({ moves, window, onPick }: { moves: readonly CategoryMove[
             >
               <ItemArt src={category.icon} size={6} />
               <span className="min-w-0 flex-1 truncate text-sm text-neutral-200">{category.label}</span>
-              <span className="text-xs tabular-nums text-neutral-500">{compact(turnover)} div/h</span>
+              <span className="text-xs tabular-nums text-neutral-500">{estimated && "~"}{compact(turnover)} div/h</span>
               <span className={`min-w-12 text-right text-sm font-semibold tabular-nums ${changeTone(change)}`}>{change === null ? "—" : fmtChange(change)}</span>
             </button>
           </li>
@@ -133,10 +135,10 @@ export function MarketOverviewPane({ data, onOpen, onPickCategory }: PaneProps) 
         <ItemList title="Falling" tip={moverTip} items={view.fallers} empty="Nothing that trades well has fallen." figure={change} {...shared} />
         <ItemList
           title="Most traded"
-          tip="How much of it changes hands on the Currency Exchange in an hour, in Divine. Divine, Exalted and Chaos themselves are left out."
+          tip={"How much of it changes hands on the Currency Exchange in an hour, in Divine. Divine, Exalted and Chaos themselves are left out. " + ESTIMATE_NOTE}
           items={view.traded}
           empty="No trade volume yet."
-          figure={(i) => <span className="text-neutral-200">{compact(turnoverDivPerHour(i) ?? 0)} div/h</span>}
+          figure={(i) => <span className="text-neutral-200">{i.volumeSource === "ninja" ? "~" : ""}{compact(turnoverDivPerHour(i) ?? 0)} div/h</span>}
           {...shared}
         />
       </div>

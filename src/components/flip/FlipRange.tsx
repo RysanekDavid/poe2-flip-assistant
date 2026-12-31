@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod/v3";
 import { CCY_ART, fmtMid } from "./flipTypes";
+import { trendLine } from "../../lib/trendLine";
 import { GameImg } from "../ui/GameImg";
 
 const DAY_MS = 24 * 3_600_000;
@@ -33,7 +34,7 @@ function dayValues(d: Prices, now: number): number[] {
     .map((x) => x.v);
   if (tracked.length >= 2 || !d.spark7d || d.spark7d.length < 2 || !d.baseValue || d.baseValue <= 0) return tracked;
   const base7dAgo = d.change7d != null ? d.baseValue / (1 + d.change7d / 100) : d.baseValue;
-  const abs = d.spark7d.map((pct) => base7dAgo * (1 + pct / 100));
+  const abs = trendLine(d.spark7d).map((pct) => base7dAgo * (1 + pct / 100));
   return abs.slice(Math.floor((abs.length * 6) / 7)).filter((v) => v > 0);
 }
 

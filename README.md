@@ -13,14 +13,14 @@ It never buys, sells, whispers, clicks, or controls the game.
 
 The tab strip is grouped by player job: **Home** · Farm, Flips, Craft (earn) · Trade, Stash
 (prices and my items) · Regex, Learn (tools and knowledge) · Coach. Alerts sit behind the header
-bell and Settings in the profile box; old `?tab=wealth`, `?tab=patches` links still land.
+bell and Settings in the header; old `?tab=wealth`, `?tab=patches` links still land.
 
 - **Home:** "what do you want to do today?" — one card per goal, each with today's top pick from
   the page it opens (hottest strategy, top ranked flip, best buy, net worth, newest
   patch), or a plain sentence saying why there is none.
 - **Flips:** Currency Exchange flips — observed market history, risk-adjusted flip heuristics
-  ("Best flips now" and "All flips"), alerts, manual position tracking, and a panel in a league's first days (one line while its start is unknown). Item prices live in
-  Trade › Prices; the rate converter sits in the header on every tab.
+  ("Best flips now" and "All flips"), alerts, manual position tracking, and a panel in a league's first days. Item prices live in
+  Trade › Prices; the rate converter sits in the header, and on narrow screens with the rates on Home and in Prices.
 - **Trade:** every item's price (exchange items and uniques), a paste-an-item price check, and
   **Opportunities** — what to buy on the trade site now: still-live snipe cards from the read-only
   autosnipe scanner, its closest near-misses, and uniques whose price rises while listings fall,

@@ -1,12 +1,12 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Info } from "lucide-react";
 import { CLAIM_LABEL, CLAIM_MEANING, isUnsettledClaim, type Claim } from "../../lib/claim";
 import { HoverCard } from "./HoverCard";
 
-const BASE = "inline-flex cursor-help items-center rounded border px-1.5 text-xs font-normal focus-visible:outline focus-visible:outline-1";
-const SETTLED = `${BASE} border-line text-neutral-400 hover:text-neutral-200 focus-visible:outline-neutral-400`;
-const UNSETTLED = `${BASE} border-amber-400/40 text-amber-300 hover:text-amber-200 focus-visible:outline-amber-400/70`;
+const BASE = "inline-flex cursor-help items-center rounded text-xs font-normal focus-visible:outline focus-visible:outline-1";
+const SETTLED = `${BASE} -m-1.5 p-1.5 align-middle text-neutral-500 hover:text-neutral-300 focus-visible:outline-neutral-400`;
+const UNSETTLED = `${BASE} border px-1.5 border-amber-400/40 text-amber-300 hover:text-amber-200 focus-visible:outline-amber-400/70`;
 
 /** Host + path is what a reader needs to recognise a source; the full URL stays in the href. */
 function shortUrl(url: string): string {
@@ -40,17 +40,18 @@ function ClaimCard({ claim, titleId }: { claim: Claim; titleId: string }) {
 }
 
 /**
- * How well a fact is backed, as a small inline chip; hover or tap for the sources and the note.
- * Amber only for unverified / conflicting facts, so the one accent keeps meaning "check this".
+ * How well a fact is backed; hover or tap for the sources and the note. A settled fact gets a bare
+ * "i"; only an unverified or disputed one is labelled, in amber, because that one needs checking.
  */
 export function ClaimBadge({ claim }: { claim: Claim }) {
+  const unsettled = isUnsettledClaim(claim.v);
   return (
     <HoverCard
-      triggerClassName={isUnsettledClaim(claim.v) ? UNSETTLED : SETTLED}
+      triggerClassName={unsettled ? UNSETTLED : SETTLED}
       trigger={
         <>
-          <span className="sr-only">evidence: </span>
-          {CLAIM_LABEL[claim.v]}
+          <span className="sr-only">evidence: {!unsettled && CLAIM_LABEL[claim.v]}</span>
+          {unsettled ? CLAIM_LABEL[claim.v] : <Info aria-hidden className="h-3.5 w-3.5" />}
         </>
       }
     >

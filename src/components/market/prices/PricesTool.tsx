@@ -120,12 +120,25 @@ function Body({ exchange }: { exchange: Loaded<MarketPricesResponse> }) {
   const [valuableOnly, setValuableOnly] = useState(true);
   const section = sectionOf(slug);
   const uniques = useMarketUniques(section === "uniques" || query.trim() !== "");
+  // the overview shows no chips, so none may filter behind it
+  const clearChips = (): void => {
+    setMovers(false);
+    setLiquid(false);
+  };
+  const onSelect = (next: string): void => {
+    if (next === OVERVIEW_SLUG) clearChips();
+    selectCategory(next);
+  };
+  const onQuery = (q: string): void => {
+    if (slug === OVERVIEW_SLUG && q.trim() === "") clearChips();
+    search(q);
+  };
   const filters = useMemo(() => ({ query, movers, liquid, valuableOnly }), [query, movers, liquid, valuableOnly]);
   const groups = useRailGroups(exchange, uniques, filters);
   const uniqueCategory = UNIQUE_CATEGORIES.find((c) => c.slug === slug);
   return (
     <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <CategoryRail top={{ slug: OVERVIEW_SLUG, label: "Overview", icon: TAB_ICONS.trade.src }} groups={groups} activeSlug={slug} activeSection={section} query={query} onSelect={selectCategory} onSearchSection={selectSection} onQuery={search} />
+      <CategoryRail top={{ slug: OVERVIEW_SLUG, label: "Overview", icon: TAB_ICONS.trade.src }} groups={groups} activeSlug={slug} activeSection={section} query={query} onSelect={onSelect} onSearchSection={selectSection} onQuery={onQuery} />
       {uniqueCategory ? (
         <UniquesPane data={uniques.data} error={uniques.error} categoryId={uniqueCategory.id} query={query} valuableOnly={valuableOnly} onValuableOnly={setValuableOnly} />
       ) : (

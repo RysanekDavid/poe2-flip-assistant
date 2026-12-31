@@ -44,7 +44,7 @@ function Movers({ label, items, window }: { label: string; items: readonly Marke
   if (items.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="w-14 text-sm text-neutral-400">{label}</span>
+      <span className="w-14 text-sm text-neutral-400 max-md:basis-full">{label}</span>
       {items.slice(0, SHOWN).map((item) => {
         const pct = changeOf(item, window);
         return (
@@ -80,6 +80,7 @@ export function MarketTodayStrip() {
           All prices →
         </Link>
       </div>
+      {error !== null && <p role="alert" className="text-sm text-amber-300">Could not refresh, these numbers may be old: {error}</p>}
       <MarketTiles tiles={data.tiles} />
       <Movers label="Rising" items={data.risers} window={data.window} />
       <Movers label="Falling" items={data.fallers} window={data.window} />

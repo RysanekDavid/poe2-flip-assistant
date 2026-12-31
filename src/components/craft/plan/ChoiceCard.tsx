@@ -53,7 +53,16 @@ function Figures({ plan }: { plan: ServedPlan }) {
   );
 }
 
-export function ChoiceCard({ plan, nowMs, currentLeague, onChoose }: { plan: ServedPlan; nowMs: number; currentLeague: string; onChoose: () => void }) {
+interface CardProps {
+  plan: ServedPlan;
+  nowMs: number;
+  currentLeague: string;
+  /** Alone in its row: the item on the left, its numbers on the right. */
+  wide: boolean;
+  onChoose: () => void;
+}
+
+export function ChoiceCard({ plan, nowMs, currentLeague, wide, onChoose }: CardProps) {
   const doc = plan.document;
   const start = chosenStart(doc);
   const aim = start ? aimedItem(doc, contextOf(doc, start)) : null;
@@ -71,27 +80,31 @@ export function ChoiceCard({ plan, nowMs, currentLeague, onChoose }: { plan: Ser
       {refused ? (
         <p className="text-sm text-amber-200">This plan is not shown: its cost counts on selling the items that fail.</p>
       ) : (
-        <>
-          {doc.mode === "sell" && doc.verdict.kind !== "craft" && <p className="text-sm font-medium text-amber-200">{answerOf(doc, plan.exaltPerDivine).headline}</p>}
-          {aim && <ItemWindow item={aim.item} note={aim.note} />}
-          {/* a sale plan shows its best result, which most bases do not reach */}
-          {aim && aim.sale !== null && start && (
-            <p className="text-center text-xs text-neutral-400">
-              Should sell for {about(aim.sale, plan.exaltPerDivine)}.{aim.chance !== null && ` ${aimShareText(doc, start, aim.chance)}`}
-            </p>
-          )}
-          <Bows plan={plan} />
-          <Figures plan={plan} />
-          <CheaperStart plan={plan} />
-          <button
-            type="button"
-            onClick={onChoose}
-            className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-amber-400/70 bg-amber-400/10 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-400/20"
-          >
-            Show how to craft it
-            <ArrowRight aria-hidden className="h-4 w-4" />
-          </button>
-        </>
+        <div className={`flex grow flex-col gap-2 ${wide ? "lg:grid lg:grid-cols-2 lg:items-center lg:gap-6" : ""}`}>
+          <div className="space-y-2">
+            {doc.mode === "sell" && doc.verdict.kind !== "craft" && <p className="text-sm font-medium text-amber-200">{answerOf(doc, plan.exaltPerDivine).headline}</p>}
+            {aim && <ItemWindow item={aim.item} note={aim.note} />}
+            {/* a sale plan shows its best result, which most bases do not reach */}
+            {aim && aim.sale !== null && start && (
+              <p className="text-center text-xs text-neutral-400">
+                Should sell for {about(aim.sale, plan.exaltPerDivine)}.{aim.chance !== null && ` ${aimShareText(doc, start, aim.chance)}`}
+              </p>
+            )}
+            <Bows plan={plan} />
+          </div>
+          <div className="flex grow flex-col gap-2">
+            <Figures plan={plan} />
+            <CheaperStart plan={plan} />
+            <button
+              type="button"
+              onClick={onChoose}
+              className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-amber-400/70 bg-amber-400/10 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-400/20"
+            >
+              Show how to craft it
+              <ArrowRight aria-hidden className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
       )}
     </article>
   );

@@ -69,12 +69,18 @@ export function TrendCell({ r }: { r: Candidate }) {
   );
 }
 
+/** Divine an hour: the flip's slower side where the exchange shows it, else poe.ninja's volume. */
+export const flowDiv = (r: Candidate): number => (r.flowObserved ? r.slowerLegDivPerHour : r.volume);
+
 function VolumeCell({ r, maxVol }: { r: Candidate; maxVol: number }) {
-  const width = maxVol > 0 ? (Math.log10(r.volume + 1) / Math.log10(maxVol + 1)) * 100 : 0;
+  const width = maxVol > 0 ? (Math.log10(flowDiv(r) + 1) / Math.log10(maxVol + 1)) * 100 : 0;
   const flow = `${compact(r.slowerLegDivPerHour)} ${r.flowObserved ? "Div/h" : "(ninja, unverified)"}`;
   return (
     <span className="inline-flex flex-col items-end gap-0.5" title={`poe.ninja volume ${compact(r.volume)} · traded ${flow} · liquidity ${r.liquidityTier}`}>
-      <span className="tabular-nums text-neutral-300">{compact(r.volume)}</span>
+      <span className="tabular-nums text-neutral-300">
+        {!r.flowObserved && "~"}
+        {compact(flowDiv(r))} div
+      </span>
       <span className="h-0.5 w-12 overflow-hidden rounded bg-neutral-800">
         <span className={`block h-full rounded ${liquidityBar(r.liquidityTier)}`} style={{ width: `${width}%` }} />
       </span>
@@ -155,7 +161,7 @@ export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
       cell: (r) => <EdgeValue r={r} gate={ctx.gate} />,
     },
     { key: "change7d", header: "7d", tip: "7-day price trend (poe.ninja)", align: "right", sortable: true, cell: (r) => <TrendCell r={r} /> },
-    { key: "volume", header: "Vol", tip: "poe.ninja volume; the bar is liquidity (green safe · amber risky · grey thin)", align: "right", sortable: true, cell: (r) => <VolumeCell r={r} maxVol={ctx.maxVol} /> },
+    { key: "volume", header: "Traded / h", tip: "Divine traded in an hour on the flip's slower side, which limits how much you can move. ~ = poe.ninja volume where the exchange does not show it; the bar is liquidity (green safe · amber risky · grey thin)", align: "right", sortable: true, cell: (r) => <VolumeCell r={r} maxVol={ctx.maxVol} /> },
     {
       key: "worthScore",
       header: "Score",

@@ -84,6 +84,14 @@ function inDisplayUnit(series: Plot[], exPerDiv: number | null): { plot: Plot[];
   return { plot: series.map((p) => ({ ...p, value: p.value * exPerDiv })), unit: "ex" };
 }
 
+/** Prices are stored in Divine, so Divine itself is always 1: its chart is the Exalted Orb's, turned over. */
+const DIVINE = "divine";
+const seriesItemOf = (itemId: string): string => (itemId === DIVINE ? "exalted" : itemId);
+const exaltedPerDivine = (series: Plot[]): { plot: Plot[]; unit: Unit } => ({
+  plot: series.filter((p) => p.value > 0).map((p) => ({ ...p, value: 1 / p.value })),
+  unit: "ex",
+});
+
 function usePriceHistory(itemId: string) {
   const [data, setData] = useState<ChartResp | null>(null);
   const [loading, setLoading] = useState(false);
@@ -197,7 +205,7 @@ function ChartBody({ loading, plot, unit, hours }: { loading: boolean; plot: Plo
 }
 
 export function PriceChart({ itemId, itemName, exPerDiv = null }: { itemId: string; itemName: string; exPerDiv?: number | null }) {
-  const { data, loading, error } = usePriceHistory(itemId);
+  const { data, loading, error } = usePriceHistory(seriesItemOf(itemId));
   const [window, setWindow] = useState<WindowId>("7d");
   const hours = WINDOWS.find((w) => w.id === window)!.hours;
   const { plot, unit } = useMemo(() => {
@@ -205,8 +213,9 @@ export function PriceChart({ itemId, itemName, exPerDiv = null }: { itemId: stri
     const now = Date.now();
     const db = dbSeries(data.history ?? [], hours, now);
     const spark = data.spark7d ? sparkSeries(data.spark7d, data.change7d, data.baseValue ?? 0, hours, now) : [];
-    return inDisplayUnit(pickSeries(db, spark).series, exPerDiv);
-  }, [data, hours, exPerDiv]);
+    const { series } = pickSeries(db, spark);
+    return itemId === DIVINE ? exaltedPerDivine(series) : inDisplayUnit(series, exPerDiv);
+  }, [data, hours, exPerDiv, itemId]);
 
   return (
     <section className="flex h-full flex-col rounded-lg border border-line bg-neutral-900/50 p-4">

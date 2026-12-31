@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Map as MapIcon, RefreshCw } from "lucide-react";
+import { Map as MapIcon } from "lucide-react";
 import type { BudgetTier, Mechanic } from "../../../core/strategies/schema";
 import { viewsOfKind, type StrategiesResponse, type StrategyView } from "../../../lib/strategiesContract";
 import { TAB_ICONS } from "../../shell/tabIcons";
@@ -10,8 +10,7 @@ import { Button } from "../../ui/Button";
 import { Drawer } from "../../ui/Drawer";
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader, type HeaderExample } from "../../ui/PageHeader";
-import { ProvenanceChip } from "../../ui/ProvenanceChip";
-import { DraftNote } from "./StrategyBits";
+import { BoardMeta } from "./BoardMeta";
 import { StrategyCard } from "./StrategyCard";
 import { StrategyDetail } from "./StrategyDetail";
 import { StrategyFilters } from "./StrategyFilters";
@@ -110,15 +109,13 @@ export function StrategiesTool() {
             sort={sort}
             onSort={setSort}
           />
-          <div className="flex flex-wrap items-center gap-2">
-            <ProvenanceChip label="Price" source="poe.ninja (GGG exchange)" at={data.pricesFetchedAt} warnAfterMin={180} title={`league ${data.computedLeague}`} />
-            <span className="text-xs text-neutral-400">{shown.length === all.length ? `${all.length} strategies` : `${shown.length} of ${all.length} strategies`}</span>
-            {data.exPerDiv === null && <span className="text-xs text-amber-300">no exchange rate yet — small prices shown in div</span>}
-            <Button variant="ghost" size="sm" onClick={reload} aria-label="Refresh strategy prices">
-              <RefreshCw aria-hidden className="h-4 w-4" />
-            </Button>
-          </div>
-          <DraftNote shown={shown} plural="strategies" />
+          <BoardMeta
+            data={data}
+            shown={shown}
+            count={shown.length === all.length ? `${all.length} strategies` : `${shown.length} of ${all.length} strategies`}
+            plural="strategies"
+            onRefresh={reload}
+          />
           <Board data={data} shown={shown} onOpen={open} />
         </>
       )}
