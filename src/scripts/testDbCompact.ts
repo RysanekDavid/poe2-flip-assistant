@@ -41,6 +41,12 @@ ok("same price, diff volume → 0 new rows", insertSnapshots(league, [item("a", 
 // 3. price change → 1 new row (and fresh spark [7,7]/77 upserted for a)
 ok("price change → 1 new row", insertSnapshots(league, [item("a", 11, 100, [7, 7], 77), item("b", 20, 200)]) === 1);
 
+// 3b. a corrected icon does not wait for the heartbeat, and then dedupes like before
+const url = "https://web.poecdn.com/gen/image/x/y/z.png";
+ok("icon change → 1 new row", insertSnapshots(league, [{ ...item("c", 5, 1), icon: null }]) === 1 && insertSnapshots(league, [{ ...item("c", 5, 1), icon: url }]) === 1);
+ok("same icon → 0 new rows", insertSnapshots(league, [{ ...item("c", 5, 1), icon: url }]) === 0);
+db.exec("DELETE FROM price_snapshots WHERE item_id = 'c'");
+
 const rows = (db.prepare("SELECT COUNT(*) AS c FROM price_snapshots").get() as { c: number }).c;
 ok("total snapshot rows = 3 (a×2, b×1)", rows === 3, String(rows));
 

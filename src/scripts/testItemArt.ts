@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { loadEntityCatalog } from "../core/entities/load";
+import { marketIconUrl } from "../core/entities/iconUrl";
 import { ALL_PREVIEWS } from "../core/craftPreview/allPreviews";
 import { artFile, artPathOf, artSources, basePathOf, ITEM_ART_ROUTE } from "../lib/gameArt";
 import { CURRENCY_ART } from "../lib/currencyArt";
@@ -28,6 +29,16 @@ assert.throws(() => artFile("../../etc/passwd"), /unexpected art path/);
 for (const { base } of Object.values(ALL_PREVIEWS)) assert.ok(basePathOf(base), `${base}: recipe base has an art path`);
 const bow = artSources(null, "Warmonger Bow");
 assert.equal(bow.length, 1, "a base finds its art without any URL");
+
+// poe.ninja's own asset host (current league) must end at our file, by exchange id or by file name
+const AUG = "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c8ad0ddc84/CurrencyAddModToMagic.png";
+const NINJA_AUG = "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtomagic.webp";
+const augFile = `${ITEM_ART_ROUTE}/2ditems/currency/currencyaddmodtomagic.webp`;
+for (const id of ["perfect-orb-of-augmentation", "an-id-the-catalog-lacks"]) assert.equal(artSources(marketIconUrl(id, NINJA_AUG))[0], augFile, id);
+assert.equal(marketIconUrl("aug", AUG), AUG, "a poecdn URL stays");
+assert.equal(marketIconUrl("aug", AUG.replace("https://web.poecdn.com", "")), AUG, "a root-relative poecdn path gets its host");
+assert.equal(artSources(marketIconUrl("aug", null))[0], augFile, "no icon from the market: the catalog's");
+assert.equal(marketIconUrl("an-id-the-catalog-lacks", "https://assets.poe.ninja/poe2/items/x/unknown.webp"), null, "never a host the CSP blocks");
 
 const catalogArt = loadEntityCatalog().entities.flatMap((e) => (e.icon_url === null ? [] : [{ id: e.id, path: artPathOf(e.icon_url) }]));
 for (const { id, path } of catalogArt) assert.ok(path, `${id}: icon URL carries an art path`);

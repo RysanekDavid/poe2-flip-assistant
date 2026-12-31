@@ -115,8 +115,8 @@ function testReadersAgree(): void {
 
 /** The insert dedupe reads the same latest row, and getCurrencyDivMap filters on THAT row's category. */
 function testWritePathAgrees(): void {
-  assert.equal(insertSnapshots(A, [priced("regal", "Currency", 0.02)]), 0, "the max(fetched_at) price is no change → 0 rows");
-  assert.equal(insertSnapshots(A, [priced("regal", "Currency", 0.01)]), 1, "the MAX(id) backfill price is a real change → 1 row");
+  assert.equal(insertSnapshots(A, [priced("regal", "Currency", 0.02, 100, null)]), 0, "the max(fetched_at) price is no change → 0 rows");
+  assert.equal(insertSnapshots(A, [priced("regal", "Currency", 0.01, 100, null)]), 1, "the MAX(id) backfill price is a real change → 1 row");
   putSnapshot("shifter", "Currency", 0.5, minutesAgo(120));
   putSnapshot("shifter", "Fragments", 0.6, minutesAgo(5));
   assert.equal(latestSnapshotRows(A).find((r) => r.itemId === "shifter")?.category, "Fragments");
