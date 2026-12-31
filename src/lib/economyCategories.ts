@@ -37,6 +37,9 @@ export const ECONOMY_CATEGORIES: readonly EconomyCategory[] = [
 
 export const DEFAULT_CATEGORY_SLUG = "currency";
 
+/** ?cat= of the market overview, which is a view beside the categories and not one of them. */
+export const OVERVIEW_SLUG = "overview";
+
 /**
  * Where a stored type nobody labelled lands: a new poller type, or a retired one whose label was
  * dropped. One unnamed type must not take the whole overview down; the builder warns instead.

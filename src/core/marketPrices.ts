@@ -13,6 +13,8 @@ import type { MarketPriceCategory, MarketPriceItem, MarketPricesResponse } from 
 export interface MarketPricesInput {
   league: string;
   rows: readonly LatestPriceRow[];
+  /** Divine value of each item a day before its newest row; items without one are absent. */
+  dayBefore: ReadonlyMap<string, number>;
   cx: CxMarketView | null;
   rates: ResolvedRates | null;
 }
@@ -44,7 +46,12 @@ function railType(type: string): string {
   return OTHER_CATEGORY.type;
 }
 
-function toItem(row: LatestPriceRow, cx: CxMarketView | null): MarketPriceItem {
+function change24hOf(valueDiv: number | null, before: number | undefined): number | null {
+  const from = positiveOrNull(before);
+  return valueDiv === null || from === null ? null : (valueDiv / from - 1) * 100;
+}
+
+function toItem(row: LatestPriceRow, cx: CxMarketView | null, dayBefore: ReadonlyMap<string, number>): MarketPriceItem {
   const stats = cx?.byItemId.get(row.itemId) ?? null;
   return {
     itemId: row.itemId,
@@ -54,6 +61,7 @@ function toItem(row: LatestPriceRow, cx: CxMarketView | null): MarketPriceItem {
     icon: row.icon,
     valueDiv: positiveOrNull(row.baseValue),
     valueAt: row.fetchedAt,
+    change24h: change24hOf(positiveOrNull(row.baseValue), dayBefore.get(row.itemId)),
     change7d: row.change7d != null && Number.isFinite(row.change7d) ? row.change7d : null,
     spark7d: row.spark7d,
     trendAt: row.trendAt,
@@ -84,8 +92,8 @@ function newestStamp(items: readonly MarketPriceItem[]): string | null {
   return items.reduce<string | null>((max, i) => (max === null || i.valueAt > max ? i.valueAt : max), null);
 }
 
-export function buildMarketPrices({ league, rows, cx, rates }: MarketPricesInput): MarketPricesResponse {
-  const items = rows.map((r) => toItem(r, cx));
+export function buildMarketPrices({ league, rows, dayBefore, cx, rates }: MarketPricesInput): MarketPricesResponse {
+  const items = rows.map((r) => toItem(r, cx, dayBefore));
   return {
     league,
     fetchedAt: newestStamp(items),

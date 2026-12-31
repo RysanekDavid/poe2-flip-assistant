@@ -5,6 +5,7 @@ import { FlaskConical } from "lucide-react";
 import { Sparkline } from "./ui/Sparkline";
 import { PriceChart } from "./PriceChart";
 import { SCROLL_BOX, THEAD_STICKY, ROW_BASE, CELL } from "../lib/tableStyle";
+import { trendLine } from "../lib/trendLine";
 import { MATERIAL_GROUPS, type MaterialGroup } from "../core/craftMaterials";
 import { MatIcon } from "./craft/craftView";
 import { Panel } from "./ui/Panel";
@@ -163,7 +164,7 @@ function GroupRows({
           <td className={`${CELL} whitespace-nowrap text-right tabular-nums text-neutral-300`}>{priceDiv(m.priceDiv, ex)}</td>
           <td className={`${CELL} text-right`}>
             <span className="inline-flex items-center justify-end gap-1.5">
-              {m.spark7d && <Sparkline data={m.spark7d} />}
+              {m.spark7d && <Sparkline data={trendLine(m.spark7d)} />}
               <span
                 className={`tabular-nums ${m.change7d == null ? "text-neutral-500" : m.change7d >= 0 ? "text-good" : "text-bad"}`}
               >

@@ -1,8 +1,9 @@
+import { LIQUID_DIV_PER_HOUR, turnoverDivPerHour } from "../../../lib/marketOverview";
 import type { MarketPriceItem } from "../../../lib/marketPricesContract";
 
 /** Pure list logic of Trade › Prices (no React), so the node test can pin sort + filter rules. */
 
-export const PRICE_SORT_KEYS = ["name", "value", "change", "volume"] as const;
+export const PRICE_SORT_KEYS = ["name", "value", "day", "change", "volume"] as const;
 export type PriceSortKey = (typeof PRICE_SORT_KEYS)[number];
 export type PriceSortDir = "asc" | "desc";
 
@@ -15,9 +16,8 @@ export const DEFAULT_PRICE_SORT: PriceSort = { key: "value", dir: "desc" };
 
 /** |7d| at or above this is a "mover". */
 export const MOVER_PCT = 20;
-/** Units per hour at or above this is "liquid"; below 1/h reads as thin. */
-export const LIQUID_PER_HOUR = 10;
-export const THIN_PER_HOUR = 1;
+/** Less than this changes hands in an hour (Divine): the price is a few sales, not a market. */
+export const THIN_DIV_PER_HOUR = 1;
 
 export interface PriceFilter {
   /** Rail category type to show; ignored while `query` is set (search spans every category). */
@@ -29,8 +29,9 @@ export interface PriceFilter {
 
 function sortValue(item: MarketPriceItem, key: Exclude<PriceSortKey, "name">): number | null {
   if (key === "value") return item.valueDiv;
+  if (key === "day") return item.change24h;
   if (key === "change") return item.change7d;
-  return item.volumePerHour;
+  return turnoverDivPerHour(item);
 }
 
 /** Unknown values sink to the bottom in BOTH directions: an unpriced row never tops a sort. */
@@ -52,7 +53,7 @@ type ChipFilter = Pick<PriceFilter, "movers" | "liquid">;
 
 function passesChips(i: MarketPriceItem, chips: ChipFilter): boolean {
   if (chips.movers && (i.change7d === null || Math.abs(i.change7d) < MOVER_PCT)) return false;
-  return !chips.liquid || (i.volumePerHour !== null && i.volumePerHour >= LIQUID_PER_HOUR);
+  return !chips.liquid || (turnoverDivPerHour(i) ?? 0) >= LIQUID_DIV_PER_HOUR;
 }
 
 export function visibleItems(items: readonly MarketPriceItem[], filter: PriceFilter, sort: PriceSort): MarketPriceItem[] {

@@ -27,7 +27,9 @@ export const marketPriceItemSchema = z.object({
   valueDiv: finite.positive().nullable(),
   /** When the value row was written (source: poe.ninja). */
   valueAt: stamp,
-  /** poe.ninja 7-day % change and its cumulative-% sparkline. */
+  /** % change against our own stored value a day before `valueAt`; null without one that old. */
+  change24h: finite.nullable(),
+  /** poe.ninja 7-day % change and its cumulative-% sparkline. Divine's own is measured in Chaos. */
   change7d: finite.nullable(),
   spark7d: z.array(finite).nullable(),
   /** When the 7-day trend was last refreshed; null when ninja never sent one. */

@@ -117,3 +117,27 @@ export function latestChangeRowsFor(league: string, itemIds: readonly string[], 
   if (itemIds.length === 0) return [];
   return db.prepare(`${GIVEN_ITEM_IDS} ${CHANGE_SELECT}`).all({ league, itemIds: JSON.stringify(itemIds) }) as LatestChangeRow[];
 }
+
+/** How far past 24 h the "day before" row may lie: a poller pause of a few hours still has an answer. */
+const DAY_BEFORE_SLACK_HOURS = 6;
+
+/**
+ * Each item's price one day before its newest row, for the 24-hour change: the last row at least
+ * 24 h older than the newest one, and at most DAY_BEFORE_SLACK_HOURS older than that. Counted from the item's own
+ * newest row, so a stalled poller compares two prices a day apart, not a stale one with yesterday.
+ * Items without such a row are absent (a league's first day, an item ninja only just added).
+ */
+export function dayBeforePrices(league: string, db: Db = getDb()): Map<string, number> {
+  const rows = db
+    .prepare(
+      `${ALL_ITEM_IDS} SELECT s.item_id AS itemId, (
+         SELECT p.chaos_equiv FROM price_snapshots p
+         WHERE p.league = @league AND p.item_id = s.item_id
+           AND p.fetched_at <= datetime(s.fetched_at, '-24 hours')
+           AND p.fetched_at >= datetime(s.fetched_at, @oldest)
+         ORDER BY p.fetched_at DESC, p.id DESC LIMIT 1
+       ) AS value ${NEWEST_ROW}`,
+    )
+    .all({ league, oldest: `-${24 + DAY_BEFORE_SLACK_HOURS} hours` }) as Array<{ itemId: string; value: number | null }>;
+  return new Map(rows.flatMap((r) => (r.value === null ? [] : [[r.itemId, r.value] as const])));
+}

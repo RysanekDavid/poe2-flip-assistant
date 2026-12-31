@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { LIQUID_DIV_PER_HOUR } from "../../../lib/marketOverview";
 import type { MarketPriceCategory, MarketPriceItem, MarketPricesResponse } from "../../../lib/marketPricesContract";
 import { DataTable } from "../../ui/DataTable";
 import { EmptyState } from "../../ui/EmptyState";
@@ -8,23 +9,27 @@ import { ItemArt } from "../../ui/ItemArt";
 import { PriceDetail } from "./PriceDetail";
 import { FilterChip } from "./pricesBits";
 import { PRICES_DETAIL_PREFIX, pricesColumns } from "./pricesColumns";
-import { DEFAULT_PRICE_SORT, LIQUID_PER_HOUR, MOVER_PCT, nextSort, PRICE_SORT_KEYS, visibleItems, type PriceSort, type PriceSortKey } from "./pricesView";
+import { DEFAULT_PRICE_SORT, MOVER_PCT, nextSort, PRICE_SORT_KEYS, visibleItems, type PriceSort, type PriceSortKey } from "./pricesView";
 import { useWatched } from "./usePrices";
 
 interface TableProps {
   data: MarketPricesResponse;
   rows: MarketPriceItem[];
+  query: string;
   /** undefined while a search spans every category. */
   category: MarketPriceCategory | undefined;
   sort: PriceSort;
   onSort: (key: string) => void;
 }
 
-function PricesTable({ data, rows, category, sort, onSort }: TableProps) {
-  const [expanded, setExpanded] = useState<string | undefined>(undefined);
+function PricesTable({ data, rows, query, category, sort, onSort }: TableProps) {
+  const [picked, setPicked] = useState<{ query: string; id: string | undefined } | null>(null);
+  // a search down to one item opens it, unless this very search's row was opened or closed by hand
+  const only = query.trim() !== "" && rows.length === 1 ? rows[0]?.itemId : undefined;
+  const expanded = picked !== null && picked.query === query ? picked.id : only;
   const { watched, toggle, error } = useWatched();
   const exPerDiv = data.rates?.exPerDiv ?? null;
-  const onToggle = (item: MarketPriceItem): void => setExpanded((open) => (open === item.itemId ? undefined : item.itemId));
+  const onToggle = (item: MarketPriceItem): void => setPicked({ query, id: expanded === item.itemId ? undefined : item.itemId });
   const labels = new Map(data.categories.map((c) => [c.type, c.label]));
   const categoryLabel = category === undefined ? (type: string) => labels.get(type) ?? type : null;
   const columns = pricesColumns({ league: data.league, exPerDiv, cxHour: data.cxHour, watched, expandedKey: expanded, onToggle, onWatch: toggle, categoryLabel });
@@ -84,12 +89,12 @@ export function ExchangePane({ data, category, query, movers, liquid, onMovers, 
         <FilterChip on={movers} onClick={() => onMovers(!movers)} title={`7-day change of at least ±${MOVER_PCT}%`}>
           Movers
         </FilterChip>
-        <FilterChip on={liquid} onClick={() => onLiquid(!liquid)} title={`At least ${LIQUID_PER_HOUR} units traded per hour`}>
+        <FilterChip on={liquid} onClick={() => onLiquid(!liquid)} title={`Trades for at least ${LIQUID_DIV_PER_HOUR} div an hour`}>
           Liquid
         </FilterChip>
-        <span className="ml-auto text-xs tabular-nums text-neutral-400">{rows.length} items</span>
+        <span className="ml-auto text-xs tabular-nums text-neutral-400">{rows.length} {rows.length === 1 ? "item" : "items"}</span>
       </div>
-      <PricesTable data={data} rows={rows} category={query.trim() === "" ? category : undefined} sort={sort} onSort={onSort} />
+      <PricesTable data={data} rows={rows} query={query} category={query.trim() === "" ? category : undefined} sort={sort} onSort={onSort} />
     </div>
   );
 }

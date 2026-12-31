@@ -24,6 +24,7 @@ const targets = {
   "nav-ia": "src/scripts/testNavIa.ts",
   market: "src/scripts/testMarketLeague.ts",
   "market-prices": "src/scripts/testMarketPrices.ts",
+  "market-overview": "src/scripts/testMarketOverview.ts",
   "market-uniques": "src/scripts/testMarketUniques.ts",
   opportunities: "src/scripts/testOpportunities.ts",
   notify: "src/scripts/testNotify.ts",

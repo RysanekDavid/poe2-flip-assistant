@@ -3,6 +3,7 @@
 import { Check, Plus, X } from "lucide-react";
 import { ratioNote, TARGET_LABEL, TARGET_MEANING, windowText, type HeldWindow } from "../lib/flipWording";
 import { compact } from "../lib/format";
+import { trendLine } from "../lib/trendLine";
 import { formatPriceDenom } from "../core/treasury";
 import { worthTone } from "../lib/tableStyle";
 import { FlameIcon, ArrowDownIcon } from "./ui/icons";
@@ -60,7 +61,7 @@ export function TrendCell({ r }: { r: Candidate }) {
   const tone = r.change7d == null ? "text-neutral-500" : r.change7d >= 0 ? "text-good" : "text-bad";
   return (
     <span className="inline-flex items-center justify-end gap-1.5">
-      {r.spark && <Sparkline data={r.spark} />}
+      {r.spark && <Sparkline data={trendLine(r.spark)} />}
       <span className={`w-11 text-right tabular-nums ${tone}`}>
         {r.change7d == null ? "—" : `${r.change7d >= 0 ? "+" : ""}${r.change7d.toFixed(0)}%`}
       </span>

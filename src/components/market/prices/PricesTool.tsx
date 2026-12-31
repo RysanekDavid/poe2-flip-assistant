@@ -5,6 +5,7 @@ import { TriangleAlert } from "lucide-react";
 import type { MarketPricesResponse } from "../../../lib/marketPricesContract";
 import type { MarketUniquesResponse } from "../../../lib/marketUniquesContract";
 import { timestampAgeMs } from "../../../lib/sqliteTime";
+import { OVERVIEW_SLUG } from "../../../lib/economyCategories";
 import { UNIQUE_CATEGORIES } from "../../../lib/uniqueCategories";
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader } from "../../ui/PageHeader";
@@ -12,6 +13,7 @@ import { TAB_ICONS } from "../../shell/tabIcons";
 import { StaleBadge } from "../../ui/StaleBadge";
 import { CategoryRail, type RailGroup, type RailStatus } from "./CategoryRail";
 import { ExchangePane } from "./ExchangePane";
+import { MarketOverviewPane } from "./MarketOverviewPane";
 import { SkeletonRows } from "./pricesBits";
 import { railCounts } from "./pricesView";
 import { UniquesPane } from "./UniquesPane";
@@ -20,8 +22,8 @@ import { useMarketPrices, useMarketUniques } from "./usePrices";
 import { sectionOf, usePricesParams } from "./usePricesParams";
 
 const LEGEND =
-  "Exchange values are poe.ninja's price of one item, in Divine with Exalted under it. Volume is units per hour on the Currency " +
-  "Exchange (GGG's hourly digest, 6h mean); ~ marks an estimate from poe.ninja volume where the exchange has no data. Unique " +
+  "Exchange values are poe.ninja's price of one item, in Divine with Exalted under it. Traded per hour is what changes hands on the " +
+  "Currency Exchange (GGG's hourly digest, 6h mean), in Divine and in units; ~ marks an estimate from poe.ninja volume where the exchange has no data. Unique " +
   "values are poe2scout's cheapest ask for the default league; \"trade listings\" marks a trade-site price where scout has none.";
 
 interface Loaded<T> {
@@ -63,7 +65,7 @@ function useRailGroups(exchange: Loaded<MarketPricesResponse>, uniques: UniquesS
     {
       section: "uniques",
       title: "Uniques",
-      entries: UNIQUE_CATEGORIES.map((c) => ({ slug: c.slug, label: c.label, icon: icons.get(c.id) ?? null, count: un ? (un.byCategory.get(c.id) ?? 0) : null })),
+      entries: UNIQUE_CATEGORIES.map((c) => ({ slug: c.slug, label: c.label, icon: icons.get(c.id) ?? null, baseName: c.artBase, count: un ? (un.byCategory.get(c.id) ?? 0) : null })),
       matches: un?.matches ?? null,
       status: statusOf(uniques.data, uniques.error, uniques.requested),
       error: uniques.data ? null : uniques.error,
@@ -77,9 +79,11 @@ interface ExchangeSlotProps {
   filters: Filters;
   setMovers: (on: boolean) => void;
   setLiquid: (on: boolean) => void;
+  onSearch: (query: string) => void;
+  onCategory: (slug: string) => void;
 }
 
-function ExchangeSlot({ exchange, slug, filters, setMovers, setLiquid }: ExchangeSlotProps) {
+function ExchangeSlot({ exchange, slug, filters, setMovers, setLiquid, onSearch, onCategory }: ExchangeSlotProps) {
   const { data, error } = exchange;
   if (!data) {
     if (error) return <EmptyState icon={<TriangleAlert className="h-5 w-5 text-amber-300" />} sentence={`Could not load prices: ${error}`} />;
@@ -87,7 +91,13 @@ function ExchangeSlot({ exchange, slug, filters, setMovers, setLiquid }: Exchang
   }
   const { query, movers, liquid } = filters;
   const category = data.categories.find((c) => c.slug === slug);
-  const pane = <ExchangePane data={data} category={category} query={query} movers={movers} liquid={liquid} onMovers={setMovers} onLiquid={setLiquid} />;
+  // one item by name = its row alone, opened: a chart one click away from any list
+  const overview = slug === OVERVIEW_SLUG && query.trim() === "";
+  const pane = overview ? (
+    <MarketOverviewPane data={data} onOpen={(item) => onSearch(item.name)} onPickCategory={onCategory} />
+  ) : (
+    <ExchangePane data={data} category={category} query={query} movers={movers} liquid={liquid} onMovers={setMovers} onLiquid={setLiquid} />
+  );
   if (!error) return pane;
   return (
     <div className="grid min-w-0 content-start gap-3">
@@ -115,11 +125,11 @@ function Body({ exchange }: { exchange: Loaded<MarketPricesResponse> }) {
   const uniqueCategory = UNIQUE_CATEGORIES.find((c) => c.slug === slug);
   return (
     <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <CategoryRail groups={groups} activeSlug={slug} activeSection={section} query={query} onSelect={selectCategory} onSearchSection={selectSection} onQuery={search} />
+      <CategoryRail top={{ slug: OVERVIEW_SLUG, label: "Overview", icon: TAB_ICONS.trade.src }} groups={groups} activeSlug={slug} activeSection={section} query={query} onSelect={selectCategory} onSearchSection={selectSection} onQuery={search} />
       {uniqueCategory ? (
         <UniquesPane data={uniques.data} error={uniques.error} categoryId={uniqueCategory.id} query={query} valuableOnly={valuableOnly} onValuableOnly={setValuableOnly} />
       ) : (
-        <ExchangeSlot exchange={exchange} slug={slug} filters={filters} setMovers={setMovers} setLiquid={setLiquid} />
+        <ExchangeSlot exchange={exchange} slug={slug} filters={filters} setMovers={setMovers} setLiquid={setLiquid} onSearch={search} onCategory={selectCategory} />
       )}
     </div>
   );
@@ -134,7 +144,7 @@ export function PricesTool() {
     <section className="grid gap-4">
       <PageHeader
         title="Prices"
-        purpose={`Every exchange item${data ? ` in ${data.league}` : ""} and every unique: price, 7-day trend and how much trades.`}
+        purpose={`What the market${data ? ` in ${data.league}` : ""} is doing, and the price of every exchange item and unique.`}
         legend={LEGEND}
         art={TAB_ICONS.trade.src}
         action={data && <StaleBadge ageMin={ageMin} warnAfterMin={180} />}
