@@ -141,8 +141,8 @@ const bootsEvasionRuin: RecipePreview = {
     { step: 1, rarity: "Rare", add: [essence("ChaosResist4")] },
     { step: 2, add: [hiddenP()] },
     { step: 3, add: [target("LocalIncreasedEvasionRatingPercent7"), target("Dexterity8")] },
-    { step: 4, remove: ["hidden-p"], add: [desecrated("LocalIncreasedEvasionRating7_")] },
-    { step: 5, unchanged: "rerolls the reveal options only when the reveal missed", miss: { remove: ["LocalIncreasedEvasionRating7_"], add: [junkP()] } },
+    { step: 4, remove: ["hidden-p"], add: [desecrated("LocalIncreasedEvasionRating7_")], miss: { remove: ["hidden-p"], add: [junkP()] } },
+    { step: 5, afterMiss: true, remove: ["junk-p"], add: [desecrated("LocalIncreasedEvasionRating7_")], miss: {} },
     { step: 6, quality: 20, sockets: 1, augments: ["greater-desert-rune"] },
   ],
 };

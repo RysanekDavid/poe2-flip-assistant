@@ -68,10 +68,10 @@ const ringBreachMana: RecipePreview = {
   steps: [
     { step: 1, remove: ["p1", "p2", "s1"], add: [target("IncreasedMana12")] },
     { step: 2, add: [essence("EssenceIncreasedManaPercent1")] },
-    { step: 3, add: [desecrated("AbyssModRingAmuletAmanamuPrefixMinionDamageIfYou'veHitRecently")] },
-    { step: 4, unchanged: "rerolls the reveal options only when the reveal missed", miss: { remove: ["AbyssModRingAmuletAmanamuPrefixMinionDamageIfYou'veHitRecently"], add: [junkP()] } },
-    { step: 5, quality: 0, add: [target("ColdResist7"), target("LightningResist7")] },
-    { step: 6, unchanged: "only removes a bad suffix before the same slam is repeated" },
+    { step: 3, add: [desecrated("AbyssModRingAmuletAmanamuPrefixMinionDamageIfYou'veHitRecently")], miss: { add: [junkP()] } },
+    { step: 4, afterMiss: true, remove: ["junk-p"], add: [desecrated("AbyssModRingAmuletAmanamuPrefixMinionDamageIfYou'veHitRecently")], miss: {} },
+    { step: 5, quality: 0, add: [target("ColdResist7"), target("LightningResist7")], miss: { quality: 0, add: [target("ColdResist7"), junkS()] } },
+    { step: 6, afterMiss: true, remove: ["junk-s"], add: [target("LightningResist7")] },
   ],
 };
 

@@ -6,7 +6,7 @@ import type { RetryTarget } from "../../core/craftRetry";
 import type { StepLegality } from "../../core/craftProvenance/schema";
 import { LegalityChip } from "./ProvenanceChips";
 import type { MatInfoFn } from "./craftView";
-import type { StepItems } from "./recipeStates";
+import type { StepItems, StepRoute } from "./recipeStates";
 import { StepItemsPanel } from "./StepItemsPanel";
 import { GameImg } from "../ui/GameImg";
 
@@ -84,38 +84,52 @@ function StepNotes({ step }: { step: GuideStep }) {
   );
 }
 
-interface FailPanelProps {
-  onFail: string;
+interface NavProps {
+  step: GuideStep;
   idx: number;
-  retry: RetryTarget | null;
+  failed: boolean;
   misses: readonly number[];
-  next: Screen;
-  prev: Screen;
+  route: StepRoute;
+  retry: RetryTarget | null;
   go: (s: Screen) => void;
+  /** The preview draws a miss for this step, even where the guide has no failure note on it. */
+  hasMiss: boolean;
 }
 
+const FINISH: Screen = { kind: "outcome", brick: false };
+const SMALL_BUTTON = "rounded border border-neutral-600 px-2 py-1 text-xs text-neutral-200 hover:bg-neutral-800";
+const SMALL_PRIMARY = "rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-600";
+
+const toStep = (idx: number | null, misses: readonly number[], none: Screen): Screen => (idx === null ? none : stepScreen(idx, misses));
+
 /** The failure branch: what the guide says to do, plus a one-click jump to the step it names. */
-function FailPanel({ onFail, idx, retry, misses, next, prev, go }: FailPanelProps) {
+function FailPanel({ onFail, idx, route, retry, misses, go }: Omit<NavProps, "step" | "failed" | "hasMiss"> & { onFail: string }) {
+  const missed = [...misses, idx + 1];
   return (
     <div className="rounded-md border border-amber-900/60 bg-amber-950/30 p-3 text-sm text-amber-300">
       <p className="mb-2 font-medium">it failed — now what:</p>
       <p>{onFail}</p>
       <div className="mt-3 flex flex-wrap gap-2">
+        {route.fix !== null && (
+          <button onClick={() => go(toStep(route.fix, missed, FINISH))} className={SMALL_PRIMARY}>
+            fix it: step {route.fix + 1}
+            <span aria-hidden="true"> →</span>
+          </button>
+        )}
         {retry && (
-          <button
-            onClick={() => go(stepScreen(retry.idx, misses))}
-            className="rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-600"
-          >
+          <button onClick={() => go(stepScreen(retry.idx, misses))} className={route.fix === null ? SMALL_PRIMARY : SMALL_BUTTON}>
             <span aria-hidden="true">↺ </span>
             {retry.idx === idx ? `redo this step (${retry.label})` : `back to ${retry.label}`}
           </button>
         )}
-        <button onClick={() => go(prev)} className="rounded border border-neutral-600 px-2 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
+        <button onClick={() => go(stepScreen(idx, misses))} className={SMALL_BUTTON}>
           <span aria-hidden="true">← </span>back
         </button>
-        <button onClick={() => go(next)} className="rounded border border-neutral-600 px-2 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
-          continue anyway<span aria-hidden="true"> →</span>
-        </button>
+        {route.fix === null && (
+          <button onClick={() => go(toStep(route.next, missed, FINISH))} className={SMALL_BUTTON}>
+            continue anyway<span aria-hidden="true"> →</span>
+          </button>
+        )}
         <button onClick={() => go({ kind: "outcome", brick: true })} className="rounded border border-red-900/60 px-2 py-1 text-xs text-red-300 hover:bg-red-950/40">
           abort attempt (brick)
         </button>
@@ -124,52 +138,61 @@ function FailPanel({ onFail, idx, retry, misses, next, prev, go }: FailPanelProp
   );
 }
 
-interface StepNavProps {
-  step: GuideStep;
-  idx: number;
-  last: boolean;
-  failed: boolean;
-  retry: RetryTarget | null;
-  go: (s: Screen) => void;
-  misses: readonly number[];
-  /** The preview draws a miss for this step, even where the guide has no failure note on it. */
-  hasMiss: boolean;
-}
-
 /** A reveal step's miss is often handled by the step after it. */
 const MISS_WITHOUT_NOTE = "Not the roll you wanted? This step's text and the next one say what to do.";
 
+/** The hit and miss buttons of a step whose miss has its own step name where each one leads. */
+function doneLabel(route: StepRoute): string {
+  if (route.next === null) return "done — finish";
+  if (route.notNeeded) return `skip → step ${route.next + 1}`;
+  return route.fix === null ? "done → next" : `it worked → step ${route.next + 1}`;
+}
+
 /** Done / back / failed controls, or the failure branch once "it failed" was pressed. */
-function StepNav({ step, idx, last, failed, retry, go, misses, hasMiss }: StepNavProps) {
+function StepNav({ step, idx, failed, retry, route, go, misses, hasMiss }: NavProps) {
+  const { fix } = route;
   const onFail = step.onFail ?? (hasMiss ? MISS_WITHOUT_NOTE : null);
-  const finish: Screen = { kind: "outcome", brick: false };
-  const next: Screen = last ? finish : stepScreen(idx + 1, misses);
-  const prev: Screen = idx === 0 ? { kind: "shop" } : stepScreen(idx - 1, misses);
-  if (failed && onFail) {
-    const carried: Screen = last ? finish : stepScreen(idx + 1, [...misses, idx + 1]);
-    return <FailPanel onFail={onFail} idx={idx} retry={retry} misses={misses} next={carried} prev={prev} go={go} />;
-  }
+  if (failed && onFail) return <FailPanel onFail={onFail} idx={idx} route={route} retry={retry} misses={misses} go={go} />;
+  // a miss with a step of its own and no other advice goes straight there
+  const miss: Screen = fix !== null && !step.onFail ? stepScreen(fix, [...misses, idx + 1]) : stepScreen(idx, misses, true);
   return (
-    <div className="flex items-center gap-2 pt-1">
+    <div className="flex flex-wrap items-center gap-2 pt-1">
       <button
-        onClick={() => go(prev)}
+        onClick={() => go(toStep(route.prev, misses, { kind: "shop" }))}
         className="inline-flex items-center gap-1 rounded border border-neutral-700 px-2.5 py-1.5 text-sm text-neutral-400 hover:bg-neutral-800"
       >
         <ChevronLeft className="h-4 w-4" /> back
       </button>
       <button
-        onClick={() => go(next)}
+        onClick={() => go(toStep(route.next, misses, FINISH))}
         className="ml-auto inline-flex items-center gap-1 rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-600"
       >
-        <Check className="h-4 w-4" /> {last ? "done — finish" : "done → next"}
+        <Check className="h-4 w-4" /> {doneLabel(route)}
       </button>
-      {onFail && (
-        <button onClick={() => go(stepScreen(idx, misses, true))} className="rounded-md border border-amber-800/60 px-3 py-1.5 text-sm text-amber-400 hover:bg-amber-950/30">
-          ✗ it failed
+      {(onFail || fix !== null) && !route.notNeeded && (
+        <button onClick={() => go(miss)} className="rounded-md border border-amber-800/60 px-3 py-1.5 text-sm text-amber-400 hover:bg-amber-950/30">
+          ✗ {fix !== null && !step.onFail ? `it missed → step ${fix + 1}` : "it failed"}
         </button>
       )}
     </div>
   );
+}
+
+/** Says why the player is on a step that only repairs the one before it. */
+function RemedyNote({ idx, misses, route, go }: Pick<NavProps, "idx" | "misses" | "route" | "go">) {
+  if (route.notNeeded) {
+    return (
+      <div className="rounded-md border border-sky-900/50 bg-sky-950/20 p-3 text-center text-sm text-sky-200">
+        <p>
+          Only for when step {idx} missed. If step {idx} worked, skip this one.
+        </p>
+        <button onClick={() => go(stepScreen(idx, [...misses, idx]))} className={`mt-2 ${SMALL_BUTTON}`}>
+          step {idx} missed
+        </button>
+      </div>
+    );
+  }
+  return misses.includes(idx) && route.repairs ? <p className="text-center text-sm text-amber-300">You are here because step {idx} missed.</p> : null;
 }
 
 /** One big step at a time: what to slam, what to do, what to look for, what to check. */
@@ -183,6 +206,8 @@ interface StepScreenProps {
   go: (s: Screen) => void;
   /** Audit verdict for this step's materials; null for a step that spends none. */
   legality: StepLegality | null;
+  /** Where done, back and "it missed" lead. */
+  route: StepRoute;
   /** Where the failure panel's retry button jumps; null when the guide names no retry step. */
   retry: RetryTarget | null;
   /** The item before and after this step; null when there is nothing to draw. */
@@ -190,7 +215,7 @@ interface StepScreenProps {
   liveIcon: string | null;
 }
 
-export function StepScreen({ step, idx, total, failed, misses, matInfo, go, legality, retry, items, liveIcon }: StepScreenProps) {
+export function StepScreen({ step, idx, total, failed, misses, matInfo, go, legality, route, retry, items, liveIcon }: StepScreenProps) {
   return (
     <div className="space-y-4 p-2 sm:p-4">
       <div className="flex items-center justify-center gap-2 text-xs text-neutral-400">
@@ -199,6 +224,7 @@ export function StepScreen({ step, idx, total, failed, misses, matInfo, go, lega
         </span>
         {legality && <LegalityChip step={legality} />}
       </div>
+      <RemedyNote idx={idx} misses={misses} route={route} go={go} />
       {/* instruction beside the item on a wide card, stacked above it in a drawer or on a phone */}
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 grow basis-[18rem] space-y-4">
@@ -213,7 +239,7 @@ export function StepScreen({ step, idx, total, failed, misses, matInfo, go, lega
           </div>
         )}
       </div>
-      <StepNav step={step} idx={idx} last={idx === total - 1} failed={failed} retry={retry} go={go} misses={misses} hasMiss={items?.hasMiss ?? false} />
+      <StepNav step={step} idx={idx} route={route} failed={failed} retry={retry} go={go} misses={misses} hasMiss={items?.hasMiss ?? false} />
     </div>
   );
 }

@@ -18,10 +18,10 @@ import { latestPriceRows, latestPriceRowsFor, latestSnapshotRows } from "./lates
  */
 
 /** Latest stored value + age per item, for the insert dedupe below. */
-function lastSnapshotPerItem(league: string): Map<string, { baseValue: number; ageMin: number }> {
+function lastSnapshotPerItem(league: string): Map<string, { baseValue: number; icon: string | null; ageMin: number }> {
   const nowMs = Date.now();
   return new Map(
-    latestSnapshotRows(league).map((r) => [r.itemId, { baseValue: r.baseValue, ageMin: timestampAgeMs(r.fetchedAt, nowMs) / 60_000 }]),
+    latestSnapshotRows(league).map((r) => [r.itemId, { baseValue: r.baseValue, icon: r.icon, ageMin: timestampAgeMs(r.fetchedAt, nowMs) / 60_000 }]),
   );
 }
 
@@ -42,7 +42,8 @@ export function insertSnapshots(league: string, items: PricedItem[]): number {
     const p = last.get(r.itemId);
     if (!p) return true; // never seen in this league
     if (p.ageMin >= HEARTBEAT_MIN) return true; // heartbeat — keep ≥1 row/hour
-    return p.baseValue !== r.baseValue;
+    // readers take the icon from the newest row, so a corrected one must not wait for the heartbeat
+    return p.baseValue !== r.baseValue || p.icon !== r.icon;
   });
 
   const stmt = db.prepare(

@@ -46,6 +46,8 @@ One webp per game picture, stored under the game's own art path in lower case
 `npm run build:base-art`) and every item of the entity catalog: currency, omens, essences, runes,
 uniques and so on. `src/lib/gameArt.ts` finds the file for a base name or a poecdn URL, and
 `GameImg` / `ItemArt` try our file first, then the remote original, then a glyph or a neutral box.
+poe.ninja sends newer leagues' icons from `assets.poe.ninja`, which the CSP blocks:
+`src/core/entities/iconUrl.ts` swaps them for the catalog's poecdn URL when prices are fetched.
 Draw game art only through those two components.
 
 `npm run sync:item-art` (`src/scripts/syncItemArt.ts`) downloads what is missing from

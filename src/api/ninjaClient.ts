@@ -9,6 +9,7 @@ import {
 } from "./types";
 import { ninjaLimiter } from "./rateLimiter";
 import { getDefaultLeague } from "../core/leagueState";
+import { marketIconUrl } from "../core/entities/iconUrl";
 import { config } from "../config/env";
 
 const BASE = "https://poe.ninja/poe2/api/economy";
@@ -92,12 +93,6 @@ export async function fetchCategory(
   return parsed.data;
 }
 
-/** poe.ninja icons come as full poecdn URLs or root-relative `/gen/image/...` paths. */
-function iconUrl(image: string | null | undefined): string | null {
-  if (!image) return null;
-  return image.startsWith("http") ? image : `https://web.poecdn.com${image}`;
-}
-
 /** Join lines+items into normalized chaos-based PricedItems. */
 export function normalize(resp: NinjaResponse, category: string): PricedItem[] {
   const meta = new Map(resp.items.map((i) => [i.id, i]));
@@ -113,7 +108,7 @@ export function normalize(resp: NinjaResponse, category: string): PricedItem[] {
       change7d: line.sparkline?.totalChange ?? null,
       // drop ninja's null padding so downstream (oscillation) sees a clean number series
       spark7d: line.sparkline?.data?.filter((n): n is number => n != null) ?? null,
-      icon: iconUrl(item?.image),
+      icon: marketIconUrl(line.id, item?.image),
     };
   });
 }

@@ -2,7 +2,7 @@
  * What the item windows show on the hit, "it failed" and "continue anyway" paths, for every recipe
  * and for generated plans. Run: tsx src/scripts/testCraftItemStates.ts
  */
-import { recipeStepItems, showcaseStage, type StepItems } from "../components/craft/recipeStates";
+import { recipeStepItems, showcaseStage, stepRoute, type StepItems, type StepRoute } from "../components/craft/recipeStates";
 import { diffItems, sameItem } from "../components/ui/item/itemDiff";
 import { recipePreviews } from "../core/craftPreview/recipePreviews";
 import { RECIPES } from "../core/craftRecipes";
@@ -63,6 +63,26 @@ function otherPaths(): void {
   ok("the showcase names an optional step", showcaseStage(preview("shield_armour_fracture"), 11).label.includes("optional"));
 }
 
+const route = (key: string, step: number, misses: number[] = []): StepRoute => {
+  const recipe = RECIPES.find((r) => r.key === key);
+  if (!recipe) throw new Error(`no recipe ${key}`);
+  return stepRoute(preview(key), flattenGuide(recipe.guide).length, step - 1, misses);
+};
+
+/** "Next" after a hit never leads to a step that only repairs a miss. */
+function routes(): void {
+  const k = "helmet_tiara_es";
+  ok("a hit on step 1 goes past its remedy", route(k, 1).next === 2 && route(k, 1).fix === 1);
+  ok("back from step 3 skips the unused remedy", route(k, 3).prev === 0);
+  ok("back from step 3 returns to a used remedy", route(k, 3, [1]).prev === 1);
+  ok("a used remedy is needed and goes on", !route(k, 2, [1]).notNeeded && route(k, 2, [1]).repairs && route(k, 2, [1]).next === 2);
+  ok("a remedy without its miss says so", route(k, 2).notNeeded);
+  ok("a hit before a last remedy finishes", route("wand_ilvl80_perfect_orb_lottery", 2).next === null && route("wand_ilvl80_perfect_orb_lottery", 2).fix === 2);
+  ok("a guide without a preview walks every step", stepRoute(null, 2, 0, []).next === 1 && stepRoute(null, 2, 1, []).next === null);
+  const astray = RECIPES.flatMap((r) => preview(r.key).steps.filter((s) => s.kind === "afterMiss" && !flattenGuide(r.guide)[s.step - 1]).map((s) => `${r.key} ${s.step}`));
+  ok("every remedy is a real guide step", astray.length === 0, astray.join(", "));
+}
+
 /** Across every recipe: a failed step never shows a hit, and a carried miss is where the next starts. */
 function everyRecipe(): void {
   const hitAsFailed: string[] = [];
@@ -96,6 +116,7 @@ function diffs(): void {
 console.log("Item states along a craft");
 helmetPaths();
 otherPaths();
+routes();
 everyRecipe();
 diffs();
 

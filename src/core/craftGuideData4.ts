@@ -120,20 +120,24 @@ export const GUIDES_4: Record<string, CraftGuide> = {
       "Price finished 300+ ES Tiaras with resistances before buying bases. The expensive items (Perfect Exalt, omens) only go on bases that already passed the flat-ES gate.",
     phases: [
       {
-        title: "Land T1 flat ES",
+        title: "Flat Energy Shield",
         steps: [
           {
-            do: "Perfect Orb of Transmutation on each white Tiara.",
-            why: "Its modifier-level floor is 70 (KB §1). Every flat-ES and %ES tier on a Tiara sits at level 65 or below (RePoE), so the soft floor leaves only their TOP tiers: any flat ES it rolls is the T1 +(61–73). The compilation says 'Trans/Aug until T1 +Energy Shield'; the Perfect orbs make each roll T1-or-nothing.",
+            do: "Use a Perfect Orb of Transmutation on a white Tiara.",
+            why: "The Tiara turns magic with one modifier. You want the flat Energy Shield one. A Perfect orb skips every weak tier (its floor is modifier level 70, and all flat ES tiers here sit at 65 or below), so flat ES can only land at its best tier.",
             mats: [MATS.perfectTransmute],
-            check: "Magic Tiara with +(61–73) to maximum Energy Shield.",
+            check: "+(61–73) to maximum Energy Shield. In game that is tier 8, the highest one for a Tiara.",
+            onFail:
+              "Read the modifier you got. A resistance, attribute or another suffix: the prefix is still free, so the next step can add the flat ES. Another prefix, % Energy Shield included: flat ES has no room left, so take the next white Tiara.",
+            retryFrom: { phase: "Flat Energy Shield", step: 1 },
           },
           {
-            do: "No flat ES yet but the prefix is still open → Perfect Orb of Augmentation.",
-            why: "Same floor-70 logic on the second affix. A magic item holds one prefix + one suffix.",
+            do: "Use a Perfect Orb of Augmentation on the same Tiara.",
+            why: "Step 1 gave you a suffix. A magic item holds one prefix and one suffix, and flat ES is a prefix, so this orb can only fill the free prefix. It is a second try at the flat ES, not a sure thing.",
             mats: [MATS.perfectAug],
-            onFail:
-              "Still no flat ES → next base. Rolled T1 %ES instead → the compilation's triple-T1 variant uses a resistance or rarity essence there, not Enhancement; this recipe assumes flat ES.",
+            check: "+(61–73) to maximum Energy Shield next to the suffix from step 1.",
+            onFail: "The prefix came out as something else: this Tiara is out. Take the next white one and start from step 1.",
+            retryFrom: { phase: "Flat Energy Shield", step: 1 },
           },
         ],
       },
