@@ -59,7 +59,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     element: '[data-tour="account"]',
     title: "Your account",
     description:
-      "Market data is shared by everyone here, but your Stash and Flip log are private to you. The gear opens Settings; reopen this guide anytime via 'Guide'.",
+      "Market data is shared by everyone here, but your Stash and Flip log are private to you. The gear opens Settings; reopen this guide anytime with the book button.",
   },
 ];
 

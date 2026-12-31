@@ -1,8 +1,9 @@
+import { changeOf, LIQUID_DIV_PER_HOUR, type OverviewWindow, turnoverDivPerHour } from "../../../lib/marketOverview";
 import type { MarketPriceItem } from "../../../lib/marketPricesContract";
 
 /** Pure list logic of Trade › Prices (no React), so the node test can pin sort + filter rules. */
 
-export const PRICE_SORT_KEYS = ["name", "value", "change", "volume"] as const;
+export const PRICE_SORT_KEYS = ["name", "value", "day", "change", "volume"] as const;
 export type PriceSortKey = (typeof PRICE_SORT_KEYS)[number];
 export type PriceSortDir = "asc" | "desc";
 
@@ -15,9 +16,8 @@ export const DEFAULT_PRICE_SORT: PriceSort = { key: "value", dir: "desc" };
 
 /** |7d| at or above this is a "mover". */
 export const MOVER_PCT = 20;
-/** Units per hour at or above this is "liquid"; below 1/h reads as thin. */
-export const LIQUID_PER_HOUR = 10;
-export const THIN_PER_HOUR = 1;
+/** Less than this changes hands in an hour (Divine): the price is a few sales, not a market. */
+export const THIN_DIV_PER_HOUR = 1;
 
 export interface PriceFilter {
   /** Rail category type to show; ignored while `query` is set (search spans every category). */
@@ -27,10 +27,14 @@ export interface PriceFilter {
   liquid: boolean;
 }
 
+/** Every other change is measured in Divine, so Divine's own (0, or in Chaos) cannot be ranked against them. */
+const comparableChange = (item: MarketPriceItem, window: OverviewWindow): number | null => (item.itemId === "divine" ? null : changeOf(item, window));
+
 function sortValue(item: MarketPriceItem, key: Exclude<PriceSortKey, "name">): number | null {
   if (key === "value") return item.valueDiv;
-  if (key === "change") return item.change7d;
-  return item.volumePerHour;
+  if (key === "day") return comparableChange(item, "24h");
+  if (key === "change") return comparableChange(item, "7d");
+  return turnoverDivPerHour(item);
 }
 
 /** Unknown values sink to the bottom in BOTH directions: an unpriced row never tops a sort. */
@@ -48,19 +52,29 @@ export function matchesQuery(item: MarketPriceItem, query: string): boolean {
   return q === "" || item.name.toLowerCase().includes(q);
 }
 
+const isNamed = (item: MarketPriceItem, query: string): boolean => item.name.toLowerCase() === query.trim().toLowerCase();
+
+/** The row a search opens by itself: the item called exactly that ("Simulacrum", not its Splinter), else a lone match. */
+export function openedBySearch(rows: readonly MarketPriceItem[], query: string): MarketPriceItem | undefined {
+  if (query.trim() === "") return undefined;
+  return rows.find((i) => isNamed(i, query)) ?? (rows.length === 1 ? rows[0] : undefined);
+}
+
 type ChipFilter = Pick<PriceFilter, "movers" | "liquid">;
 
 function passesChips(i: MarketPriceItem, chips: ChipFilter): boolean {
-  if (chips.movers && (i.change7d === null || Math.abs(i.change7d) < MOVER_PCT)) return false;
-  return !chips.liquid || (i.volumePerHour !== null && i.volumePerHour >= LIQUID_PER_HOUR);
+  const change = comparableChange(i, "7d");
+  if (chips.movers && (change === null || Math.abs(change) < MOVER_PCT)) return false;
+  return !chips.liquid || (turnoverDivPerHour(i) ?? 0) >= LIQUID_DIV_PER_HOUR;
 }
 
+/** An item searched by its full name always shows, and first: a chip set earlier must not hide what was asked for. */
 export function visibleItems(items: readonly MarketPriceItem[], filter: PriceFilter, sort: PriceSort): MarketPriceItem[] {
   const searching = filter.query.trim() !== "";
   return items
     .filter((i) => (searching ? matchesQuery(i, filter.query) : i.railCategory === filter.category))
-    .filter((i) => passesChips(i, filter))
-    .sort((a, b) => comparePrices(a, b, sort));
+    .filter((i) => passesChips(i, filter) || (searching && isNamed(i, filter.query)))
+    .sort((a, b) => (searching ? Number(isNamed(b, filter.query)) - Number(isNamed(a, filter.query)) : 0) || comparePrices(a, b, sort));
 }
 
 /**
@@ -71,9 +85,9 @@ export function railCounts(items: readonly MarketPriceItem[], filter: Omit<Price
   const byCategory = new Map<string, number>();
   let matches = 0;
   for (const i of items) {
-    if (!passesChips(i, filter)) continue;
-    byCategory.set(i.railCategory, (byCategory.get(i.railCategory) ?? 0) + 1);
-    if (filter.query.trim() !== "" && matchesQuery(i, filter.query)) matches += 1;
+    const passes = passesChips(i, filter);
+    if (passes) byCategory.set(i.railCategory, (byCategory.get(i.railCategory) ?? 0) + 1);
+    if (filter.query.trim() !== "" && matchesQuery(i, filter.query) && (passes || isNamed(i, filter.query))) matches += 1;
   }
   return { byCategory, matches };
 }

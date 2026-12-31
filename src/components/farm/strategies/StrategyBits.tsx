@@ -7,7 +7,7 @@ import { BUDGET_TIERS, type BudgetTier, type RatingKey } from "../../../core/str
 import type { StrategyView, Trend } from "../../../lib/strategiesContract";
 import { Tooltip } from "../../ui/Tooltip";
 import { BUDGET_LABEL } from "./strategiesView";
-import { draftNote, fmtChange, statusChip, trendTip, trendTone, waystoneRegexHref } from "./strategyCards";
+import { fmtChange, statusChip, trendTip, trendTone, waystoneRegexHref } from "./strategyCards";
 
 // Fits beside "BUDGET" in a third of a 390 px card; the full tier name is in the hover.
 const BUDGET_SHORT: Record<BudgetTier, string> = { league_start: "Start", mid: "Mid", high: "High" };
@@ -115,16 +115,10 @@ export function StatusBadge({ strategy }: { strategy: Pick<StrategyView, "status
 
 /**
  * A card's status, only where it sets the card apart (reviewed, or stale). "draft" on every card says
- * nothing about any of them: DraftNote above the cards and the drawer carry it.
+ * nothing about any of them: the board's "i" and the drawer carry it.
  */
 export function CardStatus({ strategy }: { strategy: Pick<StrategyView, "status" | "patch"> }) {
   return strategy.status === "draft" ? null : <StatusBadge strategy={strategy} />;
-}
-
-/** One line above the cards, so a draft never reads as advice someone has tried. */
-export function DraftNote({ shown, plural }: { shown: ReadonlyArray<Pick<StrategyView, "status">>; plural: string }) {
-  const note = draftNote(shown, plural);
-  return note === null ? null : <p className="text-sm text-neutral-400">{note}</p>;
 }
 
 /** Opens Regex › Waystone with this strategy's waystone totals already selected. */

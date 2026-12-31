@@ -39,7 +39,7 @@ export function WatchTopFlipsButton() {
     seedWatchlist()
       .then((n) => {
         window.dispatchEvent(new Event("watchlist-changed"));
-        setMsg({ text: n === 0 ? "No flip to watch yet. They appear with the next hourly prices." : `Watching ${n} flips — see your watchlist below.`, bad: false });
+        setMsg({ text: n === 0 ? "No flip clears the safety bar right now, so nothing was added." : `Watching ${n} flips — see your watchlist below.`, bad: false });
       })
       .catch((e: unknown) => setMsg({ text: e instanceof Error ? e.message : String(e), bad: true }))
       .finally(() => setBusy(false));
@@ -55,7 +55,7 @@ export function WatchTopFlipsButton() {
         variant="primary"
         onClick={run}
         disabled={busy}
-        title={`Add the ${PER_CATEGORY} best-scoring flips of every category to your watchlist, targets included`}
+        title={`Add the ${PER_CATEGORY} best flips of every category to your watchlist: measured on the exchange, and not falling`}
       >
         {busy ? "Adding…" : `Watch the best ${PER_CATEGORY} per category`}
       </Button>

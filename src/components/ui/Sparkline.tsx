@@ -5,11 +5,14 @@
  */
 export function Sparkline({
   data,
+  up,
   width = 56,
   height = 16,
   className = "",
 }: {
   data: number[];
+  /** The direction of the number printed beside the line, when that is not simply first → last point. */
+  up?: boolean;
   width?: number;
   height?: number;
   className?: string;
@@ -23,7 +26,7 @@ export function Sparkline({
   const points = pts
     .map((v, i) => `${(i * step).toFixed(1)},${(height - 2 - ((v - min) / span) * (height - 4)).toFixed(1)}`)
     .join(" ");
-  const up = pts[pts.length - 1]! >= pts[0]!;
+  const rising = up ?? pts[pts.length - 1]! >= pts[0]!;
   return (
     <svg
       width={width}
@@ -35,7 +38,7 @@ export function Sparkline({
       <polyline
         points={points}
         fill="none"
-        stroke={up ? "#34d399" : "#f87171"}
+        stroke={rising ? "#34d399" : "#f87171"}
         strokeWidth="1.5"
         strokeLinejoin="round"
         strokeLinecap="round"

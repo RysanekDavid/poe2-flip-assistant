@@ -53,11 +53,14 @@ export function ShellHeader() {
         <h1 className="col-start-1 row-start-1 md:row-span-2 md:mb-2 md:self-end md:border-r md:border-line md:pr-[18px]">
           <HomeBrand />
         </h1>
-        <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center justify-between gap-2 py-2">
-          {/* league picker sits with the rates it controls — per account, switchable anytime */}
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 md:min-h-[52px]">
+          {/* league picker sits with the rates it controls — per account, switchable anytime. On a phone
+              the wrapper dissolves: rate and account buttons share the first line, the league the second */}
+          <div className="contents md:flex md:flex-wrap md:items-center md:gap-1.5">
             <MarketStatus />
-            <LeagueSelect />
+            <div className="order-3 md:order-none">
+              <LeagueSelect />
+            </div>
           </div>
           <TopBar />
         </div>

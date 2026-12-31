@@ -11,7 +11,7 @@ type CcyKey = "div" | "ex" | "chaos";
 const CCY_LABEL: Record<CcyKey, string> = { div: "Div", ex: "Ex", chaos: "Chaos" };
 
 /** Inline converter: type an amount in any currency, the other two appear as chips. */
-function Converter({ rates }: { rates: { exaltPerDivine: number; chaosPerDivine: number } }) {
+export function Converter({ rates, className = "" }: { rates: { exaltPerDivine: number; chaosPerDivine: number }; className?: string }) {
   const [amount, setAmount] = useState("");
   const [ccy, setCcy] = useState<CcyKey>("ex");
   const n = Number(amount.replace(",", "."));
@@ -22,7 +22,7 @@ function Converter({ rates }: { rates: { exaltPerDivine: number; chaosPerDivine:
   return (
     <span
       title="currency converter — uses the base rates shown in this strip"
-      className="inline-flex items-center gap-2 rounded-md border border-amber-500/25 bg-neutral-900/80 py-1 pl-2 pr-1.5 text-sm shadow-sm"
+      className={`inline-flex items-center gap-2 rounded-md border border-amber-500/25 bg-neutral-900/80 py-1 pl-2 pr-1.5 text-sm shadow-sm ${className}`}
     >
       <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-amber-500/70" />
       <input
@@ -117,15 +117,18 @@ function RateChip({
   left,
   right,
   inverse,
+  className = "",
 }: {
   left: { qty: string; icon: string; alt: string };
   right: { qty: string; icon: string; alt: string };
   inverse: string;
+  /** Which widths show this rate; Home and Prices always show all three. */
+  className?: string;
 }) {
   return (
     <span
       title={inverse}
-      className="inline-flex items-center gap-1 rounded-md border border-neutral-800 bg-neutral-900/80 px-2 py-1 tabular-nums text-neutral-300 shadow-sm"
+      className={`inline-flex items-center gap-1 rounded-md border border-neutral-800 bg-neutral-900/80 px-2 py-1 tabular-nums text-neutral-300 shadow-sm ${className}`}
     >
       {left.qty} <Ccy icon={left.icon} alt={left.alt} />
       <span className="text-neutral-600">=</span>
@@ -135,7 +138,7 @@ function RateChip({
 }
 
 /**
- * Header rate strip: the three base cross-rates with currency art, both ways (hover a rate for
+ * Header rate strip: up to three base rates with currency art (fewer on narrow screens; hover a rate for
  * the inverse), plus which source produced them and how old it is. The loud red chip is still
  * reserved for stale ninja data (>2h) — the source chip is quiet because "GGG exchange, 20m
  * old" is context, not an alarm, but a rate whose origin is invisible is a rate you can't audit.
@@ -181,14 +184,15 @@ export function MarketStatus() {
             rates={r}
             note={sourceNote(health.ratesSource, minutesSince(health.ratesFetchedAt, now))}
           />
-          <Converter rates={r} />
+          {/* smaller screens have it with the rates on Home and Prices */}
+          <Converter rates={r} className="max-lg:hidden" />
         </>
       )}
     </div>
   );
 }
 
-/** The three base cross-rates, each hoverable for its inverse plus the rates' source and age. */
+/** The base rates, each hoverable for its inverse plus the rates' source and age. */
 function RateChips({
   rates: r,
   note,
@@ -206,11 +210,13 @@ function RateChips({
       <RateChip
         left={{ qty: "1", icon: CCY_ICON.div, alt: "Divine Orb" }}
         right={{ qty: fmtSmart(r.chaosPerDivine), icon: CCY_ICON.chaos, alt: "Chaos Orb" }}
+        className="max-lg:hidden"
         inverse={`1 Ch = ${fmtSmart(1 / r.chaosPerDivine)} Div${note}`}
       />
       <RateChip
         left={{ qty: "1", icon: CCY_ICON.chaos, alt: "Chaos Orb" }}
         right={{ qty: fmtSmart(r.exaltPerDivine / r.chaosPerDivine), icon: CCY_ICON.ex, alt: "Exalted Orb" }}
+        className="max-2xl:hidden"
         inverse={`1 Ex = ${fmtSmart(r.chaosPerDivine / r.exaltPerDivine)} Ch${note}`}
       />
     </>

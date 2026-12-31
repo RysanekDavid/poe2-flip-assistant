@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Loader2, LineChart as LineChartIcon } from "lucide-react";
+import { trendLine } from "../lib/trendLine";
 
 interface DbPoint {
   baseValue: number;
@@ -18,8 +19,8 @@ interface ChartResp {
 interface Plot {
   t: number;
   value: number;
-  label: string;
 }
+type Unit = "Div" | "ex";
 
 const WINDOWS = [
   { id: "6h", hours: 6 },
@@ -35,19 +36,19 @@ type WindowId = (typeof WINDOWS)[number]["id"];
 const HOUR_MS = 3_600_000;
 const AXIS_TICK = { fill: "#a3a3a3", fontSize: 12 }; // neutral-400: readable next to the game client
 
-function fmtClock(t: number): string {
-  const d = new Date(t);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
+const CLOCK = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const fmtMoment = (t: number): string => `${DAY.format(t)}, ${CLOCK.format(t)}`;
+/** Up to a day the hours matter; past that a clock time on the axis is noise. */
+const axisTick = (hours: number) => (t: number): string => (hours <= 24 ? CLOCK.format(t) : DAY.format(t));
+const fmtPrice = (v: number, unit: Unit): string => `${v.toLocaleString("en", { maximumSignificantDigits: 4 })} ${unit}`;
 
 /** Our own tracked snapshots — high-res truth, but only spans as far back as we've been polling. */
 function dbSeries(history: DbPoint[], hours: number, now: number): Plot[] {
   const cutoff = now - hours * HOUR_MS;
   return history
     .map((p) => ({ t: Date.parse(p.fetchedAt.replace(" ", "T") + "Z"), value: p.baseValue }))
-    .filter((p) => Number.isFinite(p.t) && p.t >= cutoff && Number.isFinite(p.value))
-    .map((p) => ({ t: p.t, value: p.value, label: fmtClock(p.t) }));
+    .filter((p) => Number.isFinite(p.t) && p.t >= cutoff && Number.isFinite(p.value));
 }
 
 /** ninja sparkline `data` = cumulative % offsets vs the 7d-ago baseline. Rebuild absolute Div
@@ -56,13 +57,11 @@ function sparkSeries(spark: number[], change7d: number | null, baseValue: number
   if (spark.length === 0 || baseValue <= 0) return [];
   const base7dAgo = change7d != null ? baseValue / (1 + change7d / 100) : baseValue;
   const sevenD = 7 * 24 * HOUR_MS;
-  const step = sevenD / Math.max(spark.length - 1, 1);
+  const line = trendLine(spark);
+  const step = sevenD / Math.max(line.length - 1, 1);
   const cutoff = now - hours * HOUR_MS;
-  return spark
-    .map((pct, i) => {
-      const t = now - sevenD + i * step;
-      return { t, value: base7dAgo * (1 + pct / 100), label: fmtClock(t) };
-    })
+  return line
+    .map((pct, i) => ({ t: now - sevenD + i * step, value: base7dAgo * (1 + pct / 100) }))
     .filter((p) => p.t >= cutoff && Number.isFinite(p.value));
 }
 
@@ -79,11 +78,19 @@ function pickSeries(db: Plot[], spark: Plot[]): { series: Plot[]; source: "track
  * The unit the axis reads in: Div, or Exalted when the whole window sits under 1 Div (a 0.004 Div
  * axis is unreadable; "1.6 ex" is how the exchange quotes it).
  */
-function inDisplayUnit(series: Plot[], exPerDiv: number | null): { plot: Plot[]; unit: "Div" | "ex" } {
+function inDisplayUnit(series: Plot[], exPerDiv: number | null): { plot: Plot[]; unit: Unit } {
   const max = series.reduce((m, p) => Math.max(m, p.value), 0);
   if (max >= 1 || exPerDiv == null || !(exPerDiv > 0)) return { plot: series, unit: "Div" };
   return { plot: series.map((p) => ({ ...p, value: p.value * exPerDiv })), unit: "ex" };
 }
+
+/** Prices are stored in Divine, so Divine itself is always 1: its chart is the Exalted Orb's, turned over. */
+const DIVINE = "divine";
+const seriesItemOf = (itemId: string): string => (itemId === DIVINE ? "exalted" : itemId);
+const exaltedPerDivine = (series: Plot[]): { plot: Plot[]; unit: Unit } => ({
+  plot: series.filter((p) => p.value > 0).map((p) => ({ ...p, value: 1 / p.value })),
+  unit: "ex",
+});
 
 function usePriceHistory(itemId: string) {
   const [data, setData] = useState<ChartResp | null>(null);
@@ -133,16 +140,16 @@ function WindowChips({ value, onChange }: { value: WindowId; onChange: (w: Windo
 }
 
 /** Straight segments between real observations — a smoothed curve invents prices between points. */
-function Chart({ plot, unit }: { plot: Plot[]; unit: "Div" | "ex" }) {
-  const fmt = (v: number) => `${v.toLocaleString("en", { maximumSignificantDigits: 4 })} ${unit}`;
+function Chart({ plot, unit, hours }: { plot: Plot[]; unit: Unit; hours: number }) {
   return (
     <div className="min-h-[240px] flex-1">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={plot} margin={{ top: 8, right: 12, bottom: 4, left: 4 }}>
-          <CartesianGrid stroke="#262626" />
-          <XAxis dataKey="label" tick={AXIS_TICK} minTickGap={32} />
+          <CartesianGrid stroke="#262626" vertical={false} />
+          {/* a real time axis: readings are unevenly spaced, and equal steps would bend the line */}
+          <XAxis dataKey="t" type="number" scale="time" domain={["dataMin", "dataMax"]} tick={AXIS_TICK} tickFormatter={axisTick(hours)} minTickGap={48} />
           <YAxis tick={AXIS_TICK} width={72} domain={["auto", "auto"]} unit={` ${unit}`} />
-          <Tooltip contentStyle={{ background: "#171717", border: "1px solid #404040" }} formatter={(v: number) => [fmt(v), "price"]} />
+          <Tooltip contentStyle={{ background: "#171717", border: "1px solid #404040" }} labelFormatter={(t: number) => fmtMoment(t)} formatter={(v: number) => [fmtPrice(v, unit), "price"]} />
           <Line type="linear" dataKey="value" stroke="#22c55e" dot={false} strokeWidth={2} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
@@ -150,7 +157,34 @@ function Chart({ plot, unit }: { plot: Plot[]; unit: "Div" | "ex" }) {
   );
 }
 
-function ChartBody({ loading, plot, unit }: { loading: boolean; plot: Plot[]; unit: "Div" | "ex" }) {
+/** The window in one line: its lowest and highest price, and the change from its first point to its last. */
+function WindowSummary({ plot, unit }: { plot: Plot[]; unit: Unit }) {
+  const first = plot[0]?.value;
+  const last = plot[plot.length - 1]?.value;
+  if (first === undefined || last === undefined || plot.length < 2 || !(first > 0)) return null;
+  const values = plot.map((p) => p.value);
+  const change = (last / first - 1) * 100;
+  const parts: Array<[string, string]> = [
+    ["low", fmtPrice(Math.min(...values), unit)],
+    ["high", fmtPrice(Math.max(...values), unit)],
+    ["now", fmtPrice(last, unit)],
+  ];
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 text-xs tabular-nums text-neutral-400">
+      {parts.map(([label, value]) => (
+        <span key={label}>
+          {label} <span className="text-neutral-200">{value}</span>
+        </span>
+      ))}
+      <span className={`font-semibold ${change >= 0 ? "text-good" : "text-bad"}`} title="from the first to the last price in this window">
+        {change >= 0 ? "+" : "−"}
+        {Math.abs(change).toFixed(0)}%
+      </span>
+    </span>
+  );
+}
+
+function ChartBody({ loading, plot, unit, hours }: { loading: boolean; plot: Plot[]; unit: Unit; hours: number }) {
   if (loading) {
     return (
       <div className="flex min-h-[240px] flex-1 flex-col items-center justify-center gap-3 py-12" role="status">
@@ -167,21 +201,21 @@ function ChartBody({ loading, plot, unit }: { loading: boolean; plot: Plot[]; un
       </div>
     );
   }
-  return <Chart plot={plot} unit={unit} />;
+  return <Chart plot={plot} unit={unit} hours={hours} />;
 }
 
 export function PriceChart({ itemId, itemName, exPerDiv = null }: { itemId: string; itemName: string; exPerDiv?: number | null }) {
-  const { data, loading, error } = usePriceHistory(itemId);
+  const { data, loading, error } = usePriceHistory(seriesItemOf(itemId));
   const [window, setWindow] = useState<WindowId>("7d");
+  const hours = WINDOWS.find((w) => w.id === window)!.hours;
   const { plot, unit } = useMemo(() => {
     if (!data) return { plot: [] as Plot[], unit: "Div" as const };
     const now = Date.now();
-    const win = WINDOWS.find((w) => w.id === window)!;
-    const db = dbSeries(data.history ?? [], win.hours, now);
-    const spark = data.spark7d ? sparkSeries(data.spark7d, data.change7d, data.baseValue ?? 0, win.hours, now) : [];
-    return inDisplayUnit(pickSeries(db, spark).series, exPerDiv);
-  }, [data, window, exPerDiv]);
-  const change7d = data?.change7d ?? null;
+    const db = dbSeries(data.history ?? [], hours, now);
+    const spark = data.spark7d ? sparkSeries(data.spark7d, data.change7d, data.baseValue ?? 0, hours, now) : [];
+    const { series } = pickSeries(db, spark);
+    return itemId === DIVINE ? exaltedPerDivine(series) : inDisplayUnit(series, exPerDiv);
+  }, [data, hours, exPerDiv, itemId]);
 
   return (
     <section className="flex h-full flex-col rounded-lg border border-line bg-neutral-900/50 p-4">
@@ -189,18 +223,13 @@ export function PriceChart({ itemId, itemName, exPerDiv = null }: { itemId: stri
         <h3 className="text-lg font-semibold text-neutral-100">
           {itemName || "Price"} <span className="text-sm font-normal text-neutral-400">— price history</span>
         </h3>
-        <div className="flex items-center gap-2">
-          {change7d != null && (
-            <span className={`text-xs font-bold tabular-nums ${change7d >= 0 ? "text-good" : "text-bad"}`}>
-              {change7d >= 0 ? "+" : ""}
-              {change7d.toFixed(0)}% 7d
-            </span>
-          )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <WindowSummary plot={plot} unit={unit} />
           <WindowChips value={window} onChange={setWindow} />
         </div>
       </header>
       {error && <p role="alert" className="mb-2 text-sm text-bad">error: {error}</p>}
-      <ChartBody loading={loading} plot={plot} unit={unit} />
+      <ChartBody loading={loading} plot={plot} unit={unit} hours={hours} />
     </section>
   );
 }

@@ -14,7 +14,6 @@ import { DataTable } from "../ui/DataTable";
 import { Panel } from "../ui/Panel";
 import { InfoTip } from "../ui/Tooltip";
 import { LEAGUE_START_COLUMNS } from "./leagueStartColumns";
-import { leagueStartState } from "./leagueStartState";
 
 const ROUTE = "/api/league/start";
 const PRESET_ROUTE = "/api/league/start/presets";
@@ -106,18 +105,9 @@ function ActivePanel({ d }: { d: LeagueStartResponse }) {
   );
 }
 
-/** Flips tab: full panel during a league's first days, one line while its start is unknown, else nothing. */
+/** Flips tab: full panel during a league's first days, else nothing. */
 export function LeagueStartPanel() {
   const { data, error } = useLeagueStart();
   if (error) return <p className="text-xs text-bad">League start: {error}</p>;
-  if (data === null) return null;
-  const state = leagueStartState(data);
-  switch (state.kind) {
-    case "panel":
-      return <ActivePanel d={data} />;
-    case "line":
-      return <p className="text-sm text-neutral-400">{state.text}</p>;
-    case "none":
-      return null;
-  }
+  return data?.active ? <ActivePanel d={data} /> : null;
 }

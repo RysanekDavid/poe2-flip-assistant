@@ -33,7 +33,7 @@ const ModPoolTool = dynamic(() => import("../../craft/modpool/ModPoolTool").then
 
 const RECIPES_LEGEND =
   "Each recipe is a guide: the item from base to finished, every step, the materials at today's exchange price for one, " +
-  "and where the method came from. “Hot” marks items a large share of one class wears. Read-only — you craft by hand.";
+  "and where the method came from. “Hot” marks items a large share of one class wears. Profit is not shown while its calculation is rebuilt. Read-only — you craft by hand.";
 
 const MOVES_LEGEND =
   "Moves are legal by the verified 0.5.x rules. No odds: PoE2 mod weights are not public, so cards rank by what the move does " +
@@ -101,7 +101,6 @@ function RecipesView() {
         art={TAB_ICONS.craft.src}
         action={<RecipesLeague />}
       />
-      <p className="text-sm text-neutral-400">Profit figures are off while the calculation is rebuilt.</p>
       <RecipeGuideList />
       <CraftPnlPanel />
       <MaterialsPanel />

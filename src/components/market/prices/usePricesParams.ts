@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { DEFAULT_CATEGORY_SLUG } from "../../../lib/economyCategories";
+import { DEFAULT_CATEGORY_SLUG, OVERVIEW_SLUG } from "../../../lib/economyCategories";
 import type { MarketPriceCategory } from "../../../lib/marketPricesContract";
 import { isUniqueSlug, UNIQUE_CATEGORIES } from "../../../lib/uniqueCategories";
 import type { RailSection } from "./CategoryRail";
@@ -13,7 +13,7 @@ import type { RailSection } from "./CategoryRail";
  * slow or failed exchange load never rewrites the link.
  */
 const listed = (categories: readonly MarketPriceCategory[] | null, slug: string): boolean =>
-  isUniqueSlug(slug) || categories === null || categories.some((c) => c.slug === slug);
+  slug === OVERVIEW_SLUG || isUniqueSlug(slug) || categories === null || categories.some((c) => c.slug === slug);
 
 const FIRST_UNIQUE_SLUG = UNIQUE_CATEGORIES[0]?.slug ?? DEFAULT_CATEGORY_SLUG;
 
@@ -27,8 +27,8 @@ export const sectionOf = (slug: string): RailSection => (isUniqueSlug(slug) ? "u
 export function usePricesParams(categories: readonly MarketPriceCategory[] | null) {
   const params = useSearchParams();
   const rawCat = params.get("cat");
-  const [picked, setSlug] = useState(() => (rawCat !== null && listed(categories, rawCat) ? rawCat : DEFAULT_CATEGORY_SLUG));
-  const slug = listed(categories, picked) ? picked : DEFAULT_CATEGORY_SLUG;
+  const [picked, setSlug] = useState(() => (rawCat !== null && listed(categories, rawCat) ? rawCat : OVERVIEW_SLUG));
+  const slug = listed(categories, picked) ? picked : OVERVIEW_SLUG;
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const write = useCallback((cat: string, q: string) => {
     const url = new URL(window.location.href);
@@ -39,8 +39,8 @@ export function usePricesParams(categories: readonly MarketPriceCategory[] | nul
   }, []);
   useEffect(() => {
     if (rawCat === null || listed(categories, rawCat)) return;
-    console.warn(`[market] price category cat=${rawCat} is not listed — showing ${DEFAULT_CATEGORY_SLUG}`);
-    write(DEFAULT_CATEGORY_SLUG, params.get("q") ?? "");
+    console.warn(`[market] price category cat=${rawCat} is not listed — showing ${OVERVIEW_SLUG}`);
+    write(OVERVIEW_SLUG, params.get("q") ?? "");
   }, [rawCat, params, write, categories]);
   const selectCategory = (next: string): void => {
     setSlug(next);

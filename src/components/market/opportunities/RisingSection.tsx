@@ -37,7 +37,7 @@ function TrendCell({ r }: { r: RisingUnique }) {
   return (
     <span className="inline-flex flex-col items-end leading-tight" title={tip}>
       <span className="inline-flex items-center gap-1.5">
-        <Sparkline data={r.spark} />
+        <Sparkline data={r.spark} up={r.priceChangePct >= 0} />
         <span className={`text-sm tabular-nums ${changeTone(r.priceChangePct)}`}>{fmtChange(r.priceChangePct)}</span>
       </span>
       <span className="text-xs tabular-nums text-neutral-400">

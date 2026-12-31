@@ -83,7 +83,7 @@ export function SubTabBar() {
       role="tablist"
       aria-label={`${tabMeta(tab).label} tools`}
       onKeyDown={onKeyDown}
-      className="flex h-11 items-stretch overflow-x-auto whitespace-nowrap border-t border-line/70 bg-neutral-900/60 px-4 md:px-6"
+      className="flex h-11 items-stretch overflow-x-auto max-lg:[scrollbar-width:none] whitespace-nowrap border-t border-line/70 bg-neutral-900/60 px-4 md:px-6"
     >
       <Crumb tab={tab} />
       {tools.map((t, i) => (

@@ -9,6 +9,8 @@ export interface RailEntry {
   slug: string;
   label: string;
   icon: string | null;
+  /** A base type whose picture stands in until (or unless) `icon` arrives. */
+  baseName?: string;
   /** Rows a click reveals under the active filters; null until the group's data is ready. */
   count: number | null;
 }
@@ -30,6 +32,8 @@ export interface RailGroup {
 }
 
 interface CategoryRailProps {
+  /** A view above the groups that is not a category (the market overview): no count beside it. */
+  top: { slug: string; label: string; icon: string | null };
   groups: readonly RailGroup[];
   /** Slug on screen; while searching only its section matters. */
   activeSlug: string;
@@ -129,7 +133,7 @@ function SearchRow({ group, current, onClick }: { group: RailGroup; current: boo
       <button type="button" onClick={onClick} aria-current={current ? "true" : undefined} className={`${ROW} ${current ? ROW_ACTIVE : ROW_IDLE}`}>
         <Search aria-hidden className="h-5 w-5 text-neutral-400" />
         <span className="flex-1 whitespace-nowrap">All {group.section === "uniques" ? "uniques" : "exchange"}</span>
-        {count !== "" && <span className="text-xs tabular-nums text-neutral-400">{count} matches</span>}
+        {count !== "" && <span className="text-xs tabular-nums text-neutral-400">{count} {count === "1" ? "match" : "matches"}</span>}
       </button>
     </li>
   );
@@ -140,7 +144,7 @@ function EntryRow({ entry, status, current, onClick }: { entry: RailEntry; statu
   return (
     <li className="shrink-0">
       <button type="button" onClick={onClick} aria-current={current ? "true" : undefined} className={`${ROW} ${current ? ROW_ACTIVE : ROW_IDLE}`}>
-        <ItemArt src={entry.icon} size={6} />
+        <ItemArt src={entry.icon} baseName={entry.icon === null ? entry.baseName : null} size={6} />
         <span className="flex-1 whitespace-nowrap">{entry.label}</span>
         {count !== "" && <span className="text-xs tabular-nums text-neutral-500">{count}</span>}
       </button>
@@ -152,7 +156,7 @@ function EntryRow({ entry, status, current, onClick }: { entry: RailEntry; statu
  * poe.ninja's left rail in our tokens: an EXCHANGE and a UNIQUES group, each row with category art,
  * label and count, a 2px amber bar on the active row. Below lg it becomes one horizontal strip.
  */
-export function CategoryRail({ groups, activeSlug, activeSection, query, onSelect, onSearchSection, onQuery }: CategoryRailProps) {
+export function CategoryRail({ top, groups, activeSlug, activeSection, query, onSelect, onSearchSection, onQuery }: CategoryRailProps) {
   const searching = query.trim() !== "";
   const strip = useRef<HTMLUListElement>(null);
   useStripFollowsActive(strip, `${activeSection}:${activeSlug}:${searching}`);
@@ -160,6 +164,7 @@ export function CategoryRail({ groups, activeSlug, activeSection, query, onSelec
     <nav aria-label="Item categories" className="grid min-w-0 content-start gap-2 lg:sticky lg:top-[calc(var(--shell-h,0px)+1rem)]">
       <SearchBox query={query} onQuery={onQuery} />
       <ul ref={strip} className="flex gap-1 overflow-x-auto pb-1 lg:grid lg:gap-0.5 lg:overflow-visible lg:pb-0">
+        <EntryRow entry={{ ...top, count: null }} status="idle" current={!searching && activeSlug === top.slug} onClick={() => onSelect(top.slug)} />
         {groups.map((g) => (
           <RailGroupRows key={g.section} group={g} searching={searching} activeSlug={activeSlug} activeSection={activeSection} onSelect={onSelect} onSearchSection={onSearchSection} />
         ))}

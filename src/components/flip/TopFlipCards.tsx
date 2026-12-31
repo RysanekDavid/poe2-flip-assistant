@@ -22,12 +22,9 @@ export const pickTopFlips = (rows: readonly Candidate[]): Candidate[] => topFlip
 /** The observed net edge (cards only ever hold exchange-observed rows; targets stay in the table). */
 function Headline({ r, gate }: { r: Candidate; gate: RankGate | null }) {
   return (
-    <span className="flex shrink-0 flex-col items-end gap-1" title={edgeTooltip(r, gate)}>
-      <span className={`text-xl font-bold tabular-nums ${edgeTone(r, r.edgePct)}`}>
-        {r.edgePct >= 0 ? "+" : ""}
-        {r.edgePct.toFixed(1)}%
-      </span>
-      <span className="max-w-[8rem] text-right text-xs text-neutral-400">{feeText(r.feeComplete)}</span>
+    <span className={`shrink-0 text-xl font-bold tabular-nums ${edgeTone(r, r.edgePct)}`} title={edgeTooltip(r, gate)}>
+      {r.edgePct >= 0 ? "+" : ""}
+      {r.edgePct.toFixed(1)}%
     </span>
   );
 }
@@ -109,6 +106,8 @@ export function TopFlipCards({ rows, cx, now, selectedId, onPlan }: Props) {
         Best flips now
         {/* narrower on a phone: the "i" sits mid-screen, so a full-width bubble would run off it */}
         <InfoTip tip={<span className="block max-md:w-[13rem]">{cardsTip(gate, w, now)}</span>} label="About Best flips now" align="start" />
+        {/* once for all three, not on every card */}
+        {top.length > 0 && <span className="text-xs font-normal text-neutral-400">{feeText(top.every((r) => r.feeComplete))}</span>}
       </h3>
       {top.length === 0 ? (
         <EmptyState icon={<TrendingUp className="h-5 w-5" />} sentence="No flip clears the safety bar right now — the full list is below." />

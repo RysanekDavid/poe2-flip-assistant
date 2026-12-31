@@ -105,7 +105,7 @@ export function statusChip(strategy: Pick<StrategyView, "status" | "patch">): St
   }
 }
 
-/** The line above a board: which of its cards no player has reviewed yet; null when all were. */
+/** Behind a board's "i": which of its cards no player has reviewed yet; null when all were. */
 export function draftNote(shown: ReadonlyArray<Pick<StrategyView, "status">>, plural: string): string | null {
   const drafts = shown.filter((s) => s.status === "draft").length;
   if (drafts === 0) return null;

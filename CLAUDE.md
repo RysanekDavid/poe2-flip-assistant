@@ -49,6 +49,15 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
   - Další předměty (M2) až po vyjádření majitele k M1.
 - **Přehlednost appky** (PR #165): srozumitelnější názvy a první kroky v Price check, Flips, Farm, Craft a Stash,
   rozložení na mobilu. Otevřené: cíle ve Flips u levných itemů často nejdou zadat, protože burza bere jen poměry N:1.
+- **Revize UX a ekonomiky** (PR #170, 2026-12-31; rozbor v `docs/research/ux-review-2026-12-31.cs.md`):
+  - Prices se otevírá na přehledu trhu (kurzy, co roste/klesá, nejobchodovanější, kategorie), Home má jeho zkrácenou
+    verzi (`GET /api/market/overview`). Změna za 24 h je z našich snapshotů (24–30 h staré čtení), objem je v Divine za hodinu.
+  - Mini grafy začínají nulou před 7 dny (`src/lib/trendLine.ts`), poe.ninja ten bod neposílá.
+  - Flips ukazují jen flipy změřené na burze; targety až po „Show targets“ nebo při hledání. „Watch the best 2 per
+    category“ přidá jen doporučené flipy.
+  - Hlavička je o třetinu nižší; původ cen a „draft“ jsou pod „i“, žlutý štítek jen u nejistého nebo starého údaje.
+  - Recepty mají v řádku tři nejdražší suroviny (cena za kus). Celkový součet chybí záměrně: závisí na počtu pokusů.
+  - Zbývá: bossové, currency primer a atlas checklist jsou ověřené pro 0.5.5, hra je na 1.0.1.
 - Na později: smazat nepoužívané výpočty (`craftMargin`, `craftValuation`, planner core a jejich testy).
 - Na M1: z `GET /api/craft/attempts` smazat `hitRates: {}` (je tam jen jedno vydání kvůli otevřeným kartám).
 

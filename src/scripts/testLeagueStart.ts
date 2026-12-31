@@ -13,7 +13,6 @@ import { classify, isModeActive, leagueDay } from "../core/cx/leagueStart/signal
 import { loadLeagueStartView } from "../core/cx/leagueStart/view";
 import { CX_MAX_FETCHES_PER_RUN, CX_REQUEST_GAP_MS, ingestCxDigest, type CxHistorySources } from "../core/cx/cxIngest";
 import { clearUserLeagueCache } from "../core/leagueUsers";
-import { leagueStartState } from "../components/exchange/leagueStartState";
 import { getDb } from "../db/database";
 import { getStartMeta, startDays, startIngestCount } from "../db/cxStartQueries";
 import { insertSnapshots } from "../db/marketQueries";
@@ -237,17 +236,12 @@ function testView(): void {
   const late = loadLeagueStartView(LIVE, NOW + 20 * DAY * 1000);
   assert.deepEqual([late.active, late.day, late.items.length], [false, 22, 0]);
   assert.match(late.note ?? "", /on day 23; .*first 14 days/, "1-based day in every text");
-  assert.equal(leagueStartState(view).kind, "panel", "first days → the panel");
-  assert.equal(leagueStartState(late).kind, "none", "past them → nothing");
-  assert.deepEqual([standard.permanent, standard.startHour, leagueStartState(standard).kind], [true, null, "none"], "a permanent league has no start to miss");
+  assert.deepEqual([standard.permanent, standard.startHour, standard.active], [true, null, false], "a permanent league has no start to miss");
   // ANCIENT has been known for months: its first days are over whenever it started
   const known = leagueStartResponseSchema.parse(loadLeagueStartView(`HC ${ANCIENT}`, NOW));
-  assert.deepEqual([known.permanent, known.startHour, leagueStartState(known).kind], [false, null, "none"], "long known, undated → nothing");
-  const line = leagueStartState({ ...known, firstSeenDays: known.curveDays });
-  assert.equal(line.kind, "line", "an unknown start of a new league is said, not hidden");
-  assert.match(line.kind === "line" ? line.text : "", new RegExp(`do not know yet when ${ANCIENT} started, .*first 14 days is off`));
+  assert.deepEqual([known.permanent, known.startHour, known.active], [false, null, false], "long known, undated → inactive");
   const unregistered = leagueStartResponseSchema.parse(loadLeagueStartView("LS Unregistered", NOW));
-  assert.deepEqual([unregistered.firstSeenDays, leagueStartState(unregistered).kind], [null, "line"], "never registered → still said");
+  assert.equal(unregistered.active, false, "never registered → inactive");
   console.log("PASS  view contract, sell-now/rising ranking, strict horizons, null-not-0 prices, inactive early return");
 }
 

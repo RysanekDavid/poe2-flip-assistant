@@ -10,7 +10,7 @@ import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
 import { PhoneScroll } from "./ui/PhoneScroll";
 import { edgeSortTier, MarketSourceBadge } from "./FlipEdge";
-import { discoverColumns } from "./DiscoverColumns";
+import { discoverColumns, flowDiv } from "./DiscoverColumns";
 import { CxRoutesStrip } from "./CxRoutesStrip";
 import { TopFlipCards } from "./flip/TopFlipCards";
 import type { Candidate, FlipSelection } from "./flip/flipTypes";
@@ -19,12 +19,12 @@ const NO_DATA: DiscoverResponse = { rates: null, candidates: [] };
 
 type SortKey = "item" | "edgePct" | "change7d" | "volume" | "worthScore";
 const SORT_KEYS: readonly SortKey[] = ["item", "edgePct", "change7d", "volume", "worthScore"];
-const TOP_SCORE = 50; // worthScore at/above this = a "top flip"
 const PAGE = 20; // rows before "show all" — the flip plan sits below the table
 
 function cmp(a: Candidate, b: Candidate, key: SortKey, dir: SortDir): number {
   // Edge sorts by rank tier first in BOTH directions: an unranked fat number never tops the list.
   if (key === "edgePct" && edgeSortTier(a) !== edgeSortTier(b)) return edgeSortTier(b) - edgeSortTier(a);
+  if (key === "volume") return dir === "asc" ? flowDiv(a) - flowDiv(b) : flowDiv(b) - flowDiv(a);
   const d = key === "item" ? a.item.localeCompare(b.item) : (a[key] ?? -Infinity) - (b[key] ?? -Infinity);
   return dir === "asc" ? d : -d;
 }
@@ -122,29 +122,51 @@ function useNow(): number {
   return now;
 }
 
+/** What the table lists: measured flips, plus targets when asked for; a long list starts cut to a page. */
+function useFlipRows(rows: readonly Candidate[], query: string, sort: { key: SortKey; dir: SortDir }) {
+  const [hideFalling, setHideFalling] = useState(false);
+  const [showTargets, setShowTargets] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const searching = query.trim() !== "";
+  // A name search asks for that item, so it finds targets too.
+  const withTargets = showTargets || searching;
+  const shown = rows
+    .filter((r) => (!hideFalling || r.risk !== "DECLINE") && (withTargets || r.source === "cx"))
+    .sort((a, b) => cmp(a, b, sort.key, sort.dir));
+  const visible = showAll || searching ? shown : shown.slice(0, PAGE);
+  const filters = (
+    <>
+      <FilterCheck
+        label="Show targets"
+        checked={showTargets}
+        onChange={setShowTargets}
+        title="also list items without a measured flip, with suggested orders at a preset distance from the current price"
+      />
+      <FilterCheck label="Hide falling" checked={hideFalling} onChange={setHideFalling} />
+    </>
+  );
+  // what the filters alone would leave out, so an empty table never blames the market for a ticked box
+  const onlyFalling = hideFalling && shown.length === 0 && rows.some((r) => r.risk === "DECLINE" && (withTargets || r.source === "cx"));
+  return { searching, shown, visible, onlyFalling, filters, expand: () => setShowAll(true) };
+}
+
 /** Market-wide flips: the best three as cards, then every liquid item scored; the plan opens on click. */
 export function DiscoverTable({ selectedId, onSelect }: Props) {
   const [query, setQuery] = useState("");
-  const [hideFalling, setHideFalling] = useState(false);
-  const [topOnly, setTopOnly] = useState(false);
-  const [showAll, setShowAll] = useState(false);
   const now = useNow();
   const { sort, onSort } = useSort();
   const { data, loaded, watched, err, mutate } = useDiscover(query);
   // a route chip whose item is not in the list is information, not an error
   const [routeNote, setRouteNote] = useState<string | null>(null);
   const rows = useMemo(() => data.candidates, [data]);
-  const shown = rows
-    .filter((r) => (!hideFalling || r.risk !== "DECLINE") && (!topOnly || r.worthScore >= TOP_SCORE))
-    .sort((a, b) => cmp(a, b, sort.key, sort.dir));
-  const visible = showAll || query.trim() !== "" ? shown : shown.slice(0, PAGE);
+  const { searching, shown, visible, onlyFalling, filters, expand } = useFlipRows(rows, query, sort);
   const cx = data.cx ?? null;
   const columns = discoverColumns({
     watched,
     gate: cx?.rankGate ?? null,
     window: heldWindow(cx),
     now,
-    maxVol: shown.reduce((m, r) => Math.max(m, r.volume), 0),
+    maxVol: shown.reduce((m, r) => Math.max(m, flowDiv(r)), 0),
     onWatch: (r) => mutate(send("POST", { itemId: r.itemId, itemName: r.item, category: r.category })),
     onUnwatch: (r) => mutate(send("DELETE", { itemId: r.itemId })),
   });
@@ -158,11 +180,10 @@ export function DiscoverTable({ selectedId, onSelect }: Props) {
   return (
     <>
       {/* a search narrows the data to its matches, so the market's top three show only unfiltered */}
-      {loaded && query.trim() === "" && <TopFlipCards rows={rows} cx={cx} now={now} selectedId={selectedId} onPlan={select} />}
+      {loaded && !searching && <TopFlipCards rows={rows} cx={cx} now={now} selectedId={selectedId} onPlan={select} />}
       <section className="rounded-lg border border-line bg-neutral-900/50 p-4">
-        <TopFlipsHeader rows={rows} cx={cx} age={ageText(data.fetchedAt, now)} query={query} setQuery={setQuery}>
-          <FilterCheck label={`Score ${TOP_SCORE}+`} checked={topOnly} onChange={setTopOnly} title={`only flips scoring ${TOP_SCORE} or more of 100`} />
-          <FilterCheck label="Hide falling" checked={hideFalling} onChange={setHideFalling} />
+        <TopFlipsHeader rows={rows} noteRows={shown} cx={cx} age={ageText(data.fetchedAt, now)} query={query} setQuery={setQuery}>
+          {filters}
         </TopFlipsHeader>
         <CxRoutesStrip onSelect={selectRoute} />
         {routeNote && <p role="status" className="mb-2 text-sm text-neutral-400">{routeNote}</p>}
@@ -175,13 +196,21 @@ export function DiscoverTable({ selectedId, onSelect }: Props) {
             onRowClick={select}
             selectedKey={selectedId}
             sort={{ key: sort.key, dir: sort.dir, onSort }}
-            emptyState={<EmptyState icon={<SearchX className="h-5 w-5" />} sentence={query ? `No flip matches "${query}".` : "No flips yet. They appear with the next hourly prices."} />}
+            emptyState={<EmptyState icon={<SearchX className="h-5 w-5" />} sentence={loaded ? emptySentence(query, rows.length > 0, onlyFalling) : "Loading flips…"} />}
           />
         </PhoneScroll>
-        {visible.length < shown.length && <ShowAllButton count={shown.length} onClick={() => setShowAll(true)} />}
+        {visible.length < shown.length && <ShowAllButton count={shown.length} onClick={expand} />}
       </section>
     </>
   );
+}
+
+function emptySentence(query: string, hasTargets: boolean, onlyFalling: boolean): string {
+  if (onlyFalling) return "Every flip here is falling in price, and Hide falling is ticked.";
+  if (query.trim() !== "") return `No flip matches "${query}".`;
+  return hasTargets
+    ? "No flip measured on the exchange right now. Tick Show targets for suggested orders."
+    : "No flips yet. They appear with the next hourly prices.";
 }
 
 function ShowAllButton({ count, onClick }: { count: number; onClick: () => void }) {
@@ -194,24 +223,30 @@ function ShowAllButton({ count, onClick }: { count: number; onClick: () => void 
 
 function TopFlipsHeader(props: {
   rows: Candidate[];
+  /** The rows on screen: a note about targets belongs only where targets are listed. */
+  noteRows: Candidate[];
   cx: CxSummary | null;
   age: string | null;
   query: string;
   setQuery: (q: string) => void;
   children: ReactNode;
 }) {
-  const { rows, cx } = props;
-  const notes = [...edgeNotes(rows), ratioListNote(rows)].filter((n): n is string => n !== null);
+  const { rows, noteRows, cx } = props;
+  // only what targets need: the missing item fee of measured flips is said above the best three and in the Edge tip
+  const targets = noteRows.filter((r) => r.source === "estimated");
+  const notes = [...edgeNotes(targets), ratioListNote(targets)].filter((n): n is string => n !== null);
   return (
     <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
       <h3 className="text-lg font-semibold text-neutral-100">All flips</h3>
-      <MarketSourceBadge
-        newestHour={cx?.newestHour ?? null}
-        ranked={rows.filter((r) => r.source === "cx" && r.ranked).length}
-        observed={rows.filter((r) => r.source === "cx").length}
-        total={rows.length}
-        persisted={cx?.persistedNextHour ?? null}
-      />
+      {rows.length > 0 && (
+        <MarketSourceBadge
+          newestHour={cx?.newestHour ?? null}
+          ranked={rows.filter((r) => r.source === "cx" && r.ranked).length}
+          observed={rows.filter((r) => r.source === "cx").length}
+          total={rows.length}
+          persisted={cx?.persistedNextHour ?? null}
+        />
+      )}
       {props.age && <span className="text-xs text-neutral-400" title="poe.ninja refreshes about hourly">data {props.age}</span>}
       <input
         value={props.query}

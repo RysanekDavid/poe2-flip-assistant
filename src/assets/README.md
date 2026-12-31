@@ -77,7 +77,7 @@ One PNG per tab, trimmed to 128 px on a transparent background and wired in
 | `Patches.png` | Learn › Patch notes sub-tab (Patches was its own tab until 2026-10-01) |
 | `Learn.png` | Learn |
 | `Alerts.png` | Alerts page header (the page opens from the header bell) |
-| `settings.png` | Settings button in the profile box, and the Settings page header |
+| `settings.png` | Settings button in the header, and the Settings page header |
 | `Coach.png` | Coach button (the gold owl; it breathes a slow amber glow unless reduced motion is on) |
 
 Swapping one is a file replacement; keep it square, trimmed and around 128 px.

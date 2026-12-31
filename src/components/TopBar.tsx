@@ -47,7 +47,7 @@ function AlertsPopoverHead({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * Header toolbar — Alerts bell (popover; its link opens the Alerts page) and the profile box with
+ * Header toolbar — Alerts bell (popover; its link opens the Alerts page) and the account row with
  * net worth, Settings, Guide and Sign out. Alerts and Settings left the tab strip on 2026-10-01.
  */
 // Phones: pinned under the header across the screen (the bell sits mid-row, so a right-anchored
@@ -68,7 +68,7 @@ export function TopBar() {
   useDismiss(open, close, [popoverRef, bellRef], bellRef);
 
   return (
-    <div className="relative flex items-center gap-3">
+    <div className="relative flex items-center gap-1.5 md:gap-2">
       <span data-tour="alerts">
         <IconButton
           label="Alerts"
@@ -94,7 +94,7 @@ export function TopBar() {
   );
 }
 
-/** The profile box's way into Settings (it left the tab strip): owner art, framed while Settings is open. */
+/** The account row's way into Settings (it left the tab strip): owner art, framed while Settings is open. */
 function SettingsLink() {
   const { tab, go } = useTabRoute();
   const click = tabClickHandler(go);
@@ -143,6 +143,9 @@ function WealthChip() {
   );
 }
 
+const ACCOUNT_BUTTON =
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-700 bg-neutral-800/40 text-neutral-300 transition-colors hover:border-amber-400/60 hover:text-amber-200";
+
 /**
  * Current user + logout. Mirrors who owns the private data shown on the page. The name comes from
  * NavModeProvider's single /api/auth/me read, which also bounces a revoked session to /login.
@@ -162,41 +165,27 @@ function UserMenu() {
   }
 
   return (
-    <div className="relative flex items-center gap-3 rounded-lg border border-neutral-800 px-3 py-1.5" data-tour="account">
-      {/* fieldset-style legend sitting on the border */}
-      <span className="absolute -top-2 left-2.5 bg-neutral-950 px-1.5 text-xs font-medium uppercase tracking-widest text-neutral-500">
-        profile
-      </span>
-      {/* phones: the net worth lives one tap away in Stash; the name and actions must fit */}
+    <div className="flex items-center gap-1.5 md:gap-2" data-tour="account">
+      {/* phones: the net worth lives one tap away in Stash, the name in Settings; the buttons must fit */}
       <span className="hidden md:contents">
         <WealthChip />
-      </span>
-      <span
-        title="signed-in account"
-        className="bg-gradient-to-b from-amber-100 to-amber-300 bg-clip-text text-base font-semibold tracking-wide text-transparent"
-      >
-        {name}
+        <span title="signed-in account" className="px-1 text-sm font-semibold text-neutral-200 max-lg:hidden">
+          {name}
+        </span>
       </span>
       <SettingsLink />
-      {/* compact action stack to the right of the nick */}
-      <div className="flex flex-col gap-1">
-        <button
-          onClick={() => window.dispatchEvent(new CustomEvent("open-guide"))}
-          title="open the setup guide / tour"
-          className="inline-flex items-center gap-1 rounded border border-neutral-700 bg-neutral-800/40 px-2 py-0.5 text-xs font-medium text-neutral-300 transition hover:border-amber-400/60 hover:text-amber-200"
-        >
-          <BookOpen className="h-3 w-3" />
-          <span className="max-md:sr-only">Guide</span>
-        </button>
-        <button
-          onClick={logout}
-          title="sign out"
-          className="inline-flex items-center gap-1 rounded border border-red-900/60 bg-red-950/30 px-2 py-0.5 text-xs font-medium text-red-300 transition hover:border-red-500/70 hover:bg-red-900/40 hover:text-red-200"
-        >
-          <LogOut className="h-3 w-3" />
-          <span className="max-md:sr-only">Sign out</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent("open-guide"))}
+        title="Guide — open the setup guide and tour"
+        aria-label="Guide"
+        className={ACCOUNT_BUTTON}
+      >
+        <BookOpen aria-hidden className="h-4 w-4" />
+      </button>
+      <button type="button" onClick={logout} title="Sign out" aria-label="Sign out" className={ACCOUNT_BUTTON}>
+        <LogOut aria-hidden className="h-4 w-4" />
+      </button>
     </div>
   );
 }

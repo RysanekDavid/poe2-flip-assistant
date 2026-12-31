@@ -36,7 +36,7 @@ export const TABS: readonly TabMeta[] = [
     // Price check first: a newcomer arrives with a drop in hand, not to browse a price table
     tools: [
       { id: "price", label: "Price check", hint: "paste an item: what it is worth and how to sell it" },
-      { id: "prices", label: "Prices", hint: "every exchange item: price, 7-day trend, volume" },
+      { id: "prices", label: "Prices", hint: "what the market is doing, and every item: price, 24-hour and 7-day change, volume" },
       { id: "opportunities", label: "Opportunities", hint: "what to buy on the trade site now: snipes, near-misses, rising uniques" },
       { id: "methods", label: "Methods", hint: "bench ladders, gambles and collections, with the live margin" },
     ],
@@ -119,7 +119,7 @@ export const NAV_ORDER: readonly TabId[] = ["home", "farm", "flips", "craft", "t
 
 /**
  * Pages reached from the header instead of the strip: Alerts behind the bell, Settings in the
- * profile box. They stay ordinary routes (?tab=alerts, ?tab=settings&tool=…) in both nav modes.
+ * account row. They stay ordinary routes (?tab=alerts, ?tab=settings&tool=…) in both nav modes.
  */
 export const HEADER_TABS: readonly TabId[] = ["alerts", "settings"];
 

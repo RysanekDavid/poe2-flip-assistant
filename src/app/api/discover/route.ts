@@ -11,6 +11,7 @@ import { cxRankGate, loadCxMarketView, type CxMarketView } from "../../../core/c
 import { cxPersistedNextHour } from "../../../core/cx/cxOutcomes";
 import type { PricedItem } from "../../../api/types";
 import { DiscoverResponseSchema, type DiscoverResponse } from "../../../lib/discoverContract";
+import { isRecommendedFlip } from "../../../lib/topFlips";
 import { createTtlCache } from "../../../lib/ttlCache";
 
 export const runtime = "nodejs";
@@ -91,7 +92,7 @@ const SCAN_CACHE = createTtlCache<MarketScan>(60_000);
 
 const SeedBody = z.object({ perCategory: z.number().int().positive().max(10).optional() });
 
-/** POST /api/discover { perCategory? } → auto-add top-N flipScore items per category to watchlist. */
+/** POST /api/discover { perCategory? } → auto-add the top-N recommended flips per category to the watchlist. */
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -105,7 +106,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "no exalt/chaos price yet — poll first" }, { status: 409 });
   }
 
-  const scored = scoreAll(prices, resolved.rates, loadCxMarketView(league, prices)); // worthScore desc
+  const scored = scoreAll(prices, resolved.rates, loadCxMarketView(league, prices)).filter(isRecommendedFlip); // worthScore desc
   const perCount = new Map<string, number>();
   const added: Array<{ itemId: string; item: string; category: string }> = [];
 

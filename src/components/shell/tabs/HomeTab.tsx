@@ -1,6 +1,7 @@
 "use client";
 
 import { GOALS, GoalCards, type Goal } from "../../home/GoalCards";
+import { MarketTodayStrip } from "../../home/MarketTodayStrip";
 import { useGoalLines } from "../../home/useGoalLines";
 import { isTabVisible, type NavMode } from "../../../lib/navMode";
 import { PageHeader } from "../../ui/PageHeader";
@@ -31,6 +32,7 @@ export function HomeTab() {
         art={TAB_ICONS.home.src}
       />
       <GoalCards goals={goalsFor(mode)} lines={lines} mode={mode} />
+      <MarketTodayStrip />
     </>
   );
 }

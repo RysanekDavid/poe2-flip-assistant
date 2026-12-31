@@ -9,13 +9,13 @@ import type { CxItemStats } from "../core/cx/cxPersistence";
 import { buildMarketPrices } from "../core/marketPrices";
 import { getDb } from "../db/database";
 import { getCurrencyDivMap, getMaterialPrices } from "../db/craftQueries";
-import { latestPriceRows, latestPriceRowsFor, latestSnapshotRows } from "../db/latestSnapshotQueries";
+import { dayBeforePrices, latestPriceRows, latestPriceRowsFor, latestSnapshotRows } from "../db/latestSnapshotQueries";
 import { insertSnapshots, itemSpark, latestSnapshotPrices, latestSnapshots } from "../db/marketQueries";
 import { toSqliteTime } from "../db/priceAtQueries";
 import { ECONOMY_CATEGORIES, economyCategory, OTHER_CATEGORY } from "../lib/economyCategories";
 import { fmtDivOrExRange } from "../lib/format";
 import { marketPricesResponseSchema, type MarketPriceItem } from "../lib/marketPricesContract";
-import { comparePrices, DEFAULT_PRICE_SORT, fmtChange, nextSort, railCounts, visibleItems, watchPayload } from "../components/market/prices/pricesView";
+import { comparePrices, DEFAULT_PRICE_SORT, fmtChange, nextSort, openedBySearch, railCounts, visibleItems, watchPayload } from "../components/market/prices/pricesView";
 
 if (!/scratchpad|tmp|temp/.test(config.dbPath)) {
   console.error(`refusing to run against ${config.dbPath} — point DB_PATH at a temp file.`);
@@ -151,7 +151,7 @@ function cxView(): CxMarketView {
 function testBuilder(): void {
   seed();
   const rates = { rates: { exaltPerDivine: 200, chaosPerDivine: 40 }, source: "cx" as const, fetchedAt: "2026-09-29 10:00:00" };
-  const body = marketPricesResponseSchema.parse(buildMarketPrices({ league: A, rows: latestPriceRows(A), cx: cxView(), rates }));
+  const body = marketPricesResponseSchema.parse(buildMarketPrices({ league: A, rows: latestPriceRows(A), dayBefore: dayBeforePrices(A), cx: cxView(), rates }));
   const item = (id: string): MarketPriceItem => {
     const found = body.items.find((i) => i.itemId === id);
     assert.ok(found, id);
@@ -173,7 +173,7 @@ function testBuilder(): void {
   assert.equal(body.categories.find((c) => c.type === "Ritual")?.icon, "https://x/omen-of-chance.png", "fallback: priciest item's icon");
   assert.equal(body.categories.length, ECONOMY_CATEGORIES.length, "empty categories stay listed");
   assert.ok(body.fetchedAt !== null && body.fetchedAt >= item("divine").valueAt, "fetchedAt = newest value row");
-  const none = marketPricesResponseSchema.parse(buildMarketPrices({ league: "Empty", rows: [], cx: null, rates: null }));
+  const none = marketPricesResponseSchema.parse(buildMarketPrices({ league: "Empty", rows: [], dayBefore: new Map(), cx: null, rates: null }));
   assert.deepEqual([none.fetchedAt, none.rates, none.cxHour, none.items.length], [null, null, null, 0]);
   testUnlabelledType();
   pass("buildMarketPrices: Divine per item, unknown = null, cx flow wins, curated/fallback art, contract round-trip");
@@ -190,7 +190,7 @@ function testUnlabelledType(): void {
   const realWarn = console.warn;
   console.warn = (...args: unknown[]) => void warnings.push(args.map(String).join(" "));
   try {
-    const twice = [0, 1].map(() => marketPricesResponseSchema.parse(buildMarketPrices({ league: A, rows: strays, cx: null, rates: null })));
+    const twice = [0, 1].map(() => marketPricesResponseSchema.parse(buildMarketPrices({ league: A, rows: strays, dayBefore: new Map(), cx: null, rates: null })));
     const body = twice[1]!;
     assert.deepEqual(body.items.map((i) => [i.category, i.railCategory]), [["Tattoos", "Other"], ["Tattoos", "Other"]], "real type kept");
     assert.deepEqual(body.categories.filter((c) => c.type === OTHER_CATEGORY.type).map((c) => c.label), ["Other"]);
@@ -201,12 +201,33 @@ function testUnlabelledType(): void {
   }
   assert.equal(warnings.length, 1, `one warning per unlabelled type, got ${JSON.stringify(warnings)}`);
   assert.match(warnings[0]!, /"Tattoos"/);
-  const clean = buildMarketPrices({ league: A, rows: latestPriceRows(A), cx: null, rates: null });
+  const clean = buildMarketPrices({ league: A, rows: latestPriceRows(A), dayBefore: new Map(), cx: null, rates: null });
   assert.ok(!clean.categories.some((c) => c.type === OTHER_CATEGORY.type), "Other is hidden while empty");
 }
 
 function row(itemId: string, category: string, valueDiv: number | null, change7d: number | null, volumePerHour: number | null): MarketPriceItem {
-  return { itemId, name: itemId, category, railCategory: category, icon: null, valueDiv, valueAt: "2026-09-29 10:00:00", change7d, spark7d: null, trendAt: null, volumePerHour, volumeSource: volumePerHour === null ? null : "cx", cxMidDiv: null, cxBand: null };
+  return { itemId, name: itemId, category, railCategory: category, icon: null, valueDiv, valueAt: "2026-09-29 10:00:00", change24h: null, change7d, spark7d: null, trendAt: null, volumePerHour, volumeSource: volumePerHour === null ? null : "cx", cxMidDiv: null, cxBand: null };
+}
+
+/** An overview row opens its item by name: the exact name must win over names that contain it, and over old chips. */
+function testNamedSearch(): void {
+  const named = (id: string, name: string, change7d: number) => ({ ...row(id, "Fragments", 5, change7d, 50), name });
+  const items = [named("splinter", "Simulacrum Splinter", 40), named("simulacrum", "Simulacrum", 5)];
+  const filter = { category: "", query: "simulacrum", movers: false, liquid: false };
+  const found = visibleItems(items, filter, DEFAULT_PRICE_SORT);
+  assert.deepEqual(found.map((i) => i.itemId), ["simulacrum", "splinter"], "the exact name comes first");
+  assert.equal(openedBySearch(found, "simulacrum")?.itemId, "simulacrum");
+  assert.equal(openedBySearch(found, "simul"), undefined, "a partial search with two matches opens nothing");
+  assert.equal(openedBySearch(found.slice(1), "splint")?.itemId, "splinter", "a lone match opens");
+  assert.equal(openedBySearch(found, " "), undefined);
+  const chipped = { ...filter, movers: true };
+  assert.equal(visibleItems(items, chipped, DEFAULT_PRICE_SORT).length, 2, "a chip never hides the item asked for by name");
+  assert.equal(railCounts(items, chipped).matches, 2, "and the rail counts the same rows");
+  const divine = { ...row("divine", "Currency", 1, -36, 50), change24h: 0 };
+  const other = { ...row("x", "Currency", 1, -50, 50), change24h: -9 };
+  const all = { category: "Currency", query: "", movers: false, liquid: false };
+  assert.deepEqual(visibleItems([divine, other], all, { key: "day", dir: "desc" }).map((i) => i.itemId), ["x", "divine"], "Divine has no change in Divine to rank");
+  assert.deepEqual(visibleItems([divine, other], { ...all, movers: true }, DEFAULT_PRICE_SORT).map((i) => i.itemId), ["x"]);
 }
 
 function testView(): void {
@@ -216,7 +237,7 @@ function testView(): void {
   assert.deepEqual(ids(visibleItems(items, base, { key: "value", dir: "desc" })), ["a", "c", "b"], "value desc, unpriced last");
   assert.deepEqual(ids(visibleItems(items, base, { key: "value", dir: "asc" })), ["c", "a", "b"], "unpriced last ascending too");
   assert.deepEqual(ids(visibleItems(items, { ...base, movers: true }, { key: "change", dir: "desc" })), ["a", "c"], "movers = |7d| ≥ 20%");
-  assert.deepEqual(ids(visibleItems(items, { ...base, liquid: true }, { key: "volume", dir: "desc" })), ["a"], "liquid = ≥ 10/h");
+  assert.deepEqual(ids(visibleItems(items, { ...base, liquid: true }, { key: "volume", dir: "desc" })), ["a"], "liquid = trades for ≥ 20 div an hour");
   assert.deepEqual(ids(visibleItems(items, { ...base, query: "d" }, { key: "name", dir: "asc" })), ["d"], "search spans every category");
   assert.equal(comparePrices(items[1]!, items[1]!, { key: "volume", dir: "desc" }), 0);
   assert.deepEqual(nextSort({ key: "value", dir: "desc" }, "value"), { key: "value", dir: "asc" });
@@ -229,9 +250,33 @@ function testView(): void {
   assert.deepEqual([moversCounts.byCategory.get("Currency"), moversCounts.byCategory.get("Runes")], [2, undefined], "rail counts follow the chips");
   assert.equal(moversCounts.byCategory.get("Currency"), visibleItems(items, { ...base, movers: true }, DEFAULT_PRICE_SORT).length, "count = rows a click shows");
   assert.equal(railCounts(items, { query: "a", movers: false, liquid: true }).matches, 1, "search matches under the chips");
+  testNamedSearch();
   pass("pricesView: nulls sink both ways, movers/liquid filters, cross-category search, sort toggles, rail counts");
 }
 
+/** Yesterday's price is the last one at least 24 h older than the item's newest, never a guess from further away. */
+function testDayBefore(): void {
+  getDb().exec("DELETE FROM price_snapshots; DELETE FROM item_spark;");
+  const hoursAgo = (h: number): string => minutesAgo(h * 60);
+  putSnapshot("riser", "Currency", 2, hoursAgo(0));
+  putSnapshot("riser", "Currency", 1.9, hoursAgo(23)); // too young to be "a day ago"
+  putSnapshot("riser", "Currency", 1.6, hoursAgo(25));
+  putSnapshot("riser", "Currency", 9, hoursAgo(27)); // older than the one that already answers
+  putSnapshot("stalled", "Currency", 3, hoursAgo(10)); // the poller stopped: still one day apart
+  putSnapshot("stalled", "Currency", 4, hoursAgo(35));
+  putSnapshot("new", "Currency", 5, hoursAgo(0));
+  putSnapshot("gap", "Currency", 6, hoursAgo(0));
+  putSnapshot("gap", "Currency", 1, hoursAgo(40)); // 40 h ago is not "a day ago"
+  assert.deepEqual(dayBeforePrices(A), new Map([["riser", 1.6], ["stalled", 4]]));
+  const body = marketPricesResponseSchema.parse(buildMarketPrices({ league: A, rows: latestPriceRows(A), dayBefore: dayBeforePrices(A), cx: null, rates: null }));
+  const day = new Map(body.items.map((i) => [i.itemId, i.change24h]));
+  assert.ok(Math.abs((day.get("riser") ?? 0) - 25) < 1e-9, "2 against 1.6 = +25%");
+  assert.ok(Math.abs((day.get("stalled") ?? 0) + 25) < 1e-9, "3 against 4 = −25%");
+  assert.deepEqual([day.get("new"), day.get("gap")], [null, null], "no price a day ago → unknown, not 0%");
+  pass("24-hour change: last price ≥ 24 h older than the newest, unknown when there is none");
+}
+
+testDayBefore();
 testCategories();
 testLatestRows();
 testBuilder();

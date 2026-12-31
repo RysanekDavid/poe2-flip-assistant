@@ -3,6 +3,7 @@
 import { Check, Plus, X } from "lucide-react";
 import { ratioNote, TARGET_LABEL, TARGET_MEANING, windowText, type HeldWindow } from "../lib/flipWording";
 import { compact } from "../lib/format";
+import { trendLine } from "../lib/trendLine";
 import { formatPriceDenom } from "../core/treasury";
 import { worthTone } from "../lib/tableStyle";
 import { FlameIcon, ArrowDownIcon } from "./ui/icons";
@@ -60,7 +61,7 @@ export function TrendCell({ r }: { r: Candidate }) {
   const tone = r.change7d == null ? "text-neutral-500" : r.change7d >= 0 ? "text-good" : "text-bad";
   return (
     <span className="inline-flex items-center justify-end gap-1.5">
-      {r.spark && <Sparkline data={r.spark} />}
+      {r.spark && <Sparkline data={trendLine(r.spark)} />}
       <span className={`w-11 text-right tabular-nums ${tone}`}>
         {r.change7d == null ? "—" : `${r.change7d >= 0 ? "+" : ""}${r.change7d.toFixed(0)}%`}
       </span>
@@ -68,12 +69,18 @@ export function TrendCell({ r }: { r: Candidate }) {
   );
 }
 
+/** Divine an hour: the flip's slower side where the exchange shows it, else poe.ninja's volume. */
+export const flowDiv = (r: Candidate): number => (r.flowObserved ? r.slowerLegDivPerHour : r.volume);
+
 function VolumeCell({ r, maxVol }: { r: Candidate; maxVol: number }) {
-  const width = maxVol > 0 ? (Math.log10(r.volume + 1) / Math.log10(maxVol + 1)) * 100 : 0;
+  const width = maxVol > 0 ? (Math.log10(flowDiv(r) + 1) / Math.log10(maxVol + 1)) * 100 : 0;
   const flow = `${compact(r.slowerLegDivPerHour)} ${r.flowObserved ? "Div/h" : "(ninja, unverified)"}`;
   return (
     <span className="inline-flex flex-col items-end gap-0.5" title={`poe.ninja volume ${compact(r.volume)} · traded ${flow} · liquidity ${r.liquidityTier}`}>
-      <span className="tabular-nums text-neutral-300">{compact(r.volume)}</span>
+      <span className="tabular-nums text-neutral-300">
+        {!r.flowObserved && "~"}
+        {compact(flowDiv(r))} div
+      </span>
       <span className="h-0.5 w-12 overflow-hidden rounded bg-neutral-800">
         <span className={`block h-full rounded ${liquidityBar(r.liquidityTier)}`} style={{ width: `${width}%` }} />
       </span>
@@ -154,7 +161,7 @@ export function discoverColumns(ctx: DiscoverColumnCtx): Column<Candidate>[] {
       cell: (r) => <EdgeValue r={r} gate={ctx.gate} />,
     },
     { key: "change7d", header: "7d", tip: "7-day price trend (poe.ninja)", align: "right", sortable: true, cell: (r) => <TrendCell r={r} /> },
-    { key: "volume", header: "Vol", tip: "poe.ninja volume; the bar is liquidity (green safe · amber risky · grey thin)", align: "right", sortable: true, cell: (r) => <VolumeCell r={r} maxVol={ctx.maxVol} /> },
+    { key: "volume", header: "Traded / h", tip: "Divine traded in an hour on the flip's slower side, which limits how much you can move. ~ = poe.ninja volume where the exchange does not show it; the bar is liquidity (green safe · amber risky · grey thin)", align: "right", sortable: true, cell: (r) => <VolumeCell r={r} maxVol={ctx.maxVol} /> },
     {
       key: "worthScore",
       header: "Score",
