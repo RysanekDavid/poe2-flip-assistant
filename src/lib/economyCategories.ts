@@ -28,12 +28,18 @@ export const ECONOMY_CATEGORIES: readonly EconomyCategory[] = [
   { type: "SoulCores", slug: "soul-cores", label: "Soul Cores", iconItemId: "xopecs-soul-core-of-power" },
   { type: "Idols", slug: "idols", label: "Idols", iconItemId: "fox-idol" },
   { type: "Runes", slug: "runes", label: "Runes", iconItemId: "perfect-stone-rune" },
-  { type: "Ritual", slug: "omens", label: "Omens", iconItemId: "omen-of-light" },
+  { type: "Ritual", slug: "omens", label: "Omens", iconItemId: "omen-of-whittling" },
   { type: "Expedition", slug: "expedition", label: "Expedition", iconItemId: "expedition-logbook" },
   { type: "Delirium", slug: "liquid-emotions", label: "Liquid Emotions", iconItemId: "potent-liquid-ferocity" },
   { type: "Breach", slug: "catalysts", label: "Catalysts", iconItemId: "sibilant-catalyst" },
   { type: "Verisium", slug: "verisium", label: "Verisium", iconItemId: "celestial-alloy" },
 ];
+
+/**
+ * Items a player looks for elsewhere than poe.ninja files them: item id → our category type.
+ * Omen of Light works on Desecrated modifiers only, so it sits with the bones that add them.
+ */
+export const ITEM_CATEGORY_OVERRIDES: ReadonlyMap<string, string> = new Map([["omen-of-light", "Abyss"]]);
 
 export const DEFAULT_CATEGORY_SLUG = "currency";
 

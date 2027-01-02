@@ -48,7 +48,7 @@ function ItemCell({ item, ctx }: { item: MarketPriceItem; ctx: PricesColumnCtx }
         >
           {item.name}
         </button>
-        {ctx.categoryLabel && <span className="block text-xs text-neutral-500">{ctx.categoryLabel(item.category)}</span>}
+        {ctx.categoryLabel && <span className="block text-xs text-neutral-500">{ctx.categoryLabel(item.railCategory)}</span>}
       </span>
     </span>
   );
