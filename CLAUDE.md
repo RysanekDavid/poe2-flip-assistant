@@ -49,7 +49,7 @@ Kde se níže píše o EV, rozpočtu, planneru nebo craft alertech, platí M0:
   - Další předměty (M2) až po vyjádření majitele k M1.
 - **Přehlednost appky** (PR #165): srozumitelnější názvy a první kroky v Price check, Flips, Farm, Craft a Stash,
   rozložení na mobilu. Otevřené: cíle ve Flips u levných itemů často nejdou zadat, protože burza bere jen poměry N:1.
-- **Economy jako vlastní tab** (větev `feat/economy-tab`, 2027-01-02; rozhodnutí ownera, ruší „struktura tabů zůstává“):
+- **Economy jako vlastní tab** (PR #171, 2027-01-02; rozhodnutí ownera, ruší „struktura tabů zůstává“):
   ceny už nejsou schované pod Trade, ale hned vedle Home (`?tab=economy`, staré odkazy se přesměrují). Trade se otevírá
   na Opportunities, Price check je až druhý. Podzáložky a kategorie vypadají jako tlačítka, ne jako popisky.
 - **Revize UX a ekonomiky** (PR #170, 2026-12-31; rozbor v `docs/research/ux-review-2026-12-31.cs.md`):
