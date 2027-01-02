@@ -92,8 +92,8 @@ async function testNavModeRoute(user: UserRow): Promise<void> {
 
 function testVisibility(): void {
   const beginner = navTabs("beginner").map((t) => t.id);
-  assert.deepEqual(beginner, ["home", "farm", "trade", "learn", "coach"]);
-  assert.deepEqual(navTabs("advanced").map((t) => t.id), ["home", "farm", "flips", "craft", "trade", "stash", "regex", "learn", "coach"]);
+  assert.deepEqual(beginner, ["home", "economy", "farm", "trade", "learn", "coach"]);
+  assert.deepEqual(navTabs("advanced").map((t) => t.id), ["home", "economy", "farm", "flips", "craft", "trade", "stash", "regex", "learn", "coach"]);
   for (const hidden of ["flips", "craft", "stash", "regex"] as const) assert.ok(!beginner.includes(hidden), `${hidden} not in the beginner strip`);
   for (const [tab, tools] of Object.entries(BEGINNER_TOOLS)) {
     const known = tabMeta(tab as (typeof TAB_IDS)[number]).tools?.map((t) => t.id) ?? [];
@@ -101,7 +101,7 @@ function testVisibility(): void {
   }
   for (const tab of BEGINNER_TABS) assert.ok(TAB_IDS.includes(tab));
   assert.deepEqual(visibleTools("beginner", "farm")?.map((t) => t.id), ["strategies", "bosses"]);
-  assert.deepEqual(visibleTools("beginner", "trade")?.map((t) => t.id), ["price", "prices"]);
+  assert.deepEqual(visibleTools("beginner", "trade")?.map((t) => t.id), ["price"]);
   assert.deepEqual(visibleTools("beginner", "settings")?.map((t) => t.id), ["account", "notify", "mode", "system"]);
   assert.deepEqual(visibleTools("advanced", "farm")?.map((t) => t.id), ["strategies", "bosses"]);
   assert.equal(visibleTools("beginner", "alerts"), undefined);
@@ -114,8 +114,8 @@ function testVisibility(): void {
 function testSubTabs(): void {
   const ids = (mode: "beginner" | "advanced", tab: (typeof TAB_IDS)[number], role: "owner" | "member" = "owner") => subTabsFor(mode, tab, role)?.map((t) => t.id) ?? null;
   assert.deepEqual(ids("beginner", "farm"), ["strategies", "bosses"], "a beginner sees both Farm tools");
-  assert.deepEqual(ids("beginner", "trade"), ["price", "prices"], "a beginner's Trade: Price check (first) + Prices");
-  assert.deepEqual(ids("advanced", "trade"), ["price", "prices", "opportunities", "methods"], "Methods is an advanced Trade tool");
+  assert.equal(ids("beginner", "trade"), null, "a beginner's Trade is Price check alone, no bar");
+  assert.deepEqual(ids("advanced", "trade"), ["opportunities", "price", "methods"], "Methods is an advanced Trade tool");
   assert.ok(ids("advanced", "craft")?.includes("rollsell"), "Roll & sell is a Craft tool");
   assert.ok(!visibleTools("beginner", "craft")?.some((t) => t.id === "rollsell"), "Roll & sell stays hidden from beginners");
   assert.ok(ids("advanced", "craft")?.includes("planner"), "Planner is a Craft tool");
@@ -200,7 +200,7 @@ function testTabRedirects(): void {
   assert.deepEqual(followRenames("market", "board"), { tab: "trade", tool: "opportunities", renamed: ["tab=market", "tool=board"] }, "both renames in one old link");
   assert.deepEqual(followRenames("farm", "board"), { tab: "farm", tool: "strategies", renamed: ["tool=board"] }, "an old Farm board link lands on Strategies");
   assert.deepEqual(followRenames("trade", "board"), { tab: "trade", tool: "opportunities", renamed: ["tool=board"] });
-  assert.deepEqual(followRenames("trade", "prices"), { tab: "trade", tool: "prices", renamed: [] });
+  assert.deepEqual(followRenames("trade", "prices"), { tab: "economy", tool: null, renamed: ["tool=prices"] });
   const oldBoard = followRenames("market", "board");
   assert.deepEqual(parseModeRoute("advanced", oldBoard.tab, oldBoard.tool), { tab: "trade", tool: "opportunities", rejected: [], hidden: [] });
   assert.deepEqual(parseModeRoute("beginner", oldBoard.tab, oldBoard.tool), { tab: "trade", tool: "opportunities", rejected: [], hidden: ["tool=opportunities"] });

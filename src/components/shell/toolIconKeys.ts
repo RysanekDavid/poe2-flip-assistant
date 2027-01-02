@@ -7,7 +7,8 @@ import type { TabId } from "./tabRegistry";
 export const TOOL_ICON_KEYS = {
   home: [],
   flips: [],
-  trade: ["prices", "price", "opportunities", "methods"],
+  economy: [],
+  trade: ["opportunities", "price", "methods"],
   farm: ["strategies", "bosses"],
   craft: ["recipes", "moves", "modpool", "planner", "rollsell"],
   stash: ["worth", "sell"],

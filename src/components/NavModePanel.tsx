@@ -14,8 +14,8 @@ const ADVANCED_ONLY = moreTabs("beginner").map((t) => t.label);
 
 const TIP = (
   <>
-    Beginner: {BEGINNER_LABELS.join(", ")} (Trade without Opportunities), with Alerts and Settings in the header. Advanced adds{" "}
-    {ADVANCED_ONLY.join(", ")}, Trade › Opportunities and the POESESSID trade connection; in Beginner they stay one click away under
+    Beginner: {BEGINNER_LABELS.join(", ")} (of Trade only Price check), with Alerts and Settings in the header. Advanced adds{" "}
+    {ADVANCED_ONLY.join(", ")}, the rest of Trade and the POESESSID trade connection; in Beginner they stay one click away under
     More tools. Coach is in both.
   </>
 );

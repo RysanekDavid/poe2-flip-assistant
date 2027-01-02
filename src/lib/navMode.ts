@@ -30,7 +30,7 @@ export const NAV_MODE_LABEL: Record<NavMode, string> = { beginner: "Beginner", a
  * Beginner strip in display order. Coach is not listed: it is a helper, shown in both modes; nor are
  * Alerts and Settings, which live in the header (HEADER_TABS) for everyone.
  */
-export const BEGINNER_TABS: readonly TabId[] = ["home", "farm", "trade", "learn"];
+export const BEGINNER_TABS: readonly TabId[] = ["home", "economy", "farm", "trade", "learn"];
 
 /**
  * Beginner tools of the tabs above that declare tools; a tab missing here keeps all of its tools.
@@ -38,7 +38,7 @@ export const BEGINNER_TABS: readonly TabId[] = ["home", "farm", "trade", "learn"
  */
 export const BEGINNER_TOOLS: Partial<Record<TabId, readonly string[]>> = {
   farm: ["strategies", "bosses"],
-  trade: ["price", "prices"],
+  trade: ["price"],
   // Craft is not a beginner tab today; Roll & sell and Planner stay advanced even if it becomes one:
   // the first ends in selling on the trade site, the second only says it is being rebuilt.
   craft: ["recipes", "moves", "modpool"],

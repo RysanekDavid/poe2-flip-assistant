@@ -37,6 +37,8 @@ const OLD_LINKS: ReadonlyArray<{ asked: [string, string | null]; lands: [TabId, 
   { asked: ["settings", "mode"], lands: ["settings", "mode"], renamed: [] },
   { asked: ["settings", "system"], lands: ["settings", "system"], renamed: [] },
   { asked: ["exchange", null], lands: ["flips", null], renamed: ["tab=exchange"] },
+  { asked: ["trade", "prices"], lands: ["economy", null], renamed: ["tool=prices"] },
+  { asked: ["market", "prices"], lands: ["economy", null], renamed: ["tab=market", "tool=prices"] },
   { asked: ["market", "board"], lands: ["trade", "opportunities"], renamed: ["tab=market", "tool=board"] },
 ];
 
@@ -71,11 +73,11 @@ function testStrip(): void {
   const strip = [...NAV_ORDER, ...HEADER_TABS, "coach"];
   assert.deepEqual([...strip].sort(), [...TAB_IDS].sort(), "strip + header + Coach cover every tab exactly once");
   assert.equal(new Set(strip).size, strip.length);
-  assert.deepEqual(NAV_ORDER, ["home", "farm", "flips", "craft", "trade", "stash", "regex", "learn"]);
+  assert.deepEqual(NAV_ORDER, ["home", "economy", "farm", "flips", "craft", "trade", "stash", "regex", "learn"]);
   const runs = NAV_ORDER.map((id) => TAB_GROUP[id]).filter((g, i, all) => i === 0 || all[i - 1] !== g);
-  assert.deepEqual(runs, ["home", "earn", "items", "tools"], "Home | Farm Flips Craft | Trade Stash | Regex Learn: each group one run");
+  assert.deepEqual(runs, ["home", "earn", "items", "tools"], "Home Economy | Farm Flips Craft | Trade Stash | Regex Learn: each group one run");
   assert.deepEqual(BEGINNER_TABS, NAV_ORDER.filter((id) => BEGINNER_TABS.includes(id)), "beginner strip keeps the nav order");
-  assert.deepEqual(navTabs("beginner").map((t) => t.id), ["home", "farm", "trade", "learn", "coach"]);
+  assert.deepEqual(navTabs("beginner").map((t) => t.id), ["home", "economy", "farm", "trade", "learn", "coach"]);
   assert.deepEqual(moreTabs("beginner").map((t) => t.id), ["flips", "craft", "stash", "regex"], "More tools lists every strip tab a beginner lacks");
   assert.deepEqual(moreTabs("advanced"), []);
   for (const t of moreTabs("beginner")) assert.ok(t.hint.length > 0, `${t.id} has a one-line hint for More tools`);
@@ -85,8 +87,9 @@ function testStrip(): void {
   for (const tab of TAB_IDS) assert.ok(isTabVisible("advanced", tab), `${tab} visible in advanced`);
   assert.equal(tabMeta("stash").label, "Stash");
   assert.deepEqual(tabMeta("learn").tools?.map((t) => t.id), ["what", "currency", "atlas", "patches"]);
-  assert.equal(tabMeta("trade").tools?.[0]?.id, "price", "Trade opens on Price check");
-  pass("strip: Home first, four job groups, header pages + Coach apart, beginner = Home/Farm/Trade/Learn + More tools");
+  assert.equal(tabMeta("trade").tools?.[0]?.id, "opportunities", "Trade opens on what to buy now");
+  assert.equal(tabMeta("economy").tools, undefined, "Economy is one page, no sub-tab to find");
+  pass("strip: Home first, four job groups, header pages + Coach apart, beginner = Home/Economy/Farm/Trade/Learn + More tools");
 }
 
 function testBannerAndBadge(): void {
@@ -111,6 +114,7 @@ function testCanonicalSearch(): void {
   assert.equal(rewrite("?tab=wealth&tool=sell&item=abc"), "?tab=stash&tool=sell&item=abc");
   assert.equal(rewrite("?tab=farm&tool=board&strategy=x&budget=mid"), "?tab=farm&tool=strategies&strategy=x&budget=mid");
   assert.equal(rewrite("?tab=patches&s=old"), "?tab=learn&tool=patches&s=old");
+  assert.equal(rewrite("?tab=trade&tool=prices&cat=runes&q=Ancient"), "?tab=economy&cat=runes&q=Ancient", "a shared price link keeps its category and search");
   assert.equal(rewrite("?strategy=x&tab=market&tool=board"), "?tab=trade&tool=opportunities&strategy=x", "tab/tool lead, the rest keep their order");
   assert.equal(rewrite("?tab=bogus&q=a%20b"), "?tab=home&q=a+b", "an unknown tab lands on Home, extra params still kept");
   assert.equal(canonicalSearch("", { tab: "flips", tool: null }), "?tab=flips");

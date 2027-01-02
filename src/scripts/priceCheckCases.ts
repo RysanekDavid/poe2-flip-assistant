@@ -198,8 +198,8 @@ async function testLiveGates(ok: Ok): Promise<void> {
 
 export async function runPriceCheckCases(ok: Ok): Promise<void> {
   ok(
-    "pricecheck: Trade opens on Price check (a newcomer has a drop in hand), Prices stays routable",
-    parseTabRoute("trade", null).tool === "price" && parseTabRoute("trade", "prices").tool === "prices" && parseTabRoute("trade", "opportunities").tool === "opportunities",
+    "pricecheck: Price check stays routable beside Trade's default",
+    parseTabRoute("trade", "price").tool === "price" && parseTabRoute("trade", null).tool === "opportunities",
   );
   testClassify(ok);
   await testBase(ok);

@@ -5,8 +5,6 @@ import Link from "next/link";
 import { subTabsFor } from "../../lib/navMode";
 import { ItemArt } from "../ui/ItemArt";
 import { useNavMode } from "./NavModeProvider";
-import { TabArt } from "./TabArt";
-import { TAB_ICONS } from "./tabIcons";
 import { tabMeta, tabRouteHref, type TabId, type ToolMeta } from "./tabRegistry";
 import { toolIcon } from "./toolIcons";
 import { useTabRoute } from "./useTabRoute";
@@ -32,19 +30,9 @@ export function useSubTabs(): SubTabs {
   return { tab, tool, tools, toolShown: tools?.some((t) => t.id === tool) ?? false };
 }
 
-function Crumb({ tab }: { tab: TabId }) {
-  return (
-    <span aria-hidden className="mr-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-      <TabArt src={TAB_ICONS[tab]} className="h-4 w-4 object-contain opacity-85" />
-      {tabMeta(tab).label}
-      <span className="text-neutral-500">›</span>
-    </span>
-  );
-}
-
 function ToolGlyph({ tab, tool, active }: { tab: TabId; tool: string; active: boolean }) {
   const icon = toolIcon(tab, tool);
-  const dim = active ? "opacity-100" : "opacity-60 group-hover:opacity-90";
+  const dim = active ? "opacity-100" : "opacity-85 group-hover:opacity-100";
   if (icon.kind === "glyph") return <icon.Icon aria-hidden strokeWidth={1.75} className={`h-5 w-5 shrink-0 text-amber-200/80 transition-opacity ${dim}`} />;
   return (
     <span className={`inline-flex transition-opacity ${dim}`}>
@@ -56,8 +44,8 @@ function ToolGlyph({ tab, tool, active }: { tab: TabId; tool: string; active: bo
 const isPlainClick = (e: MouseEvent): boolean => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 
 /**
- * The second row of the sticky header: a tab's tools as an underline strip on a full-width band,
- * so it reads as navigation, never as the bordered filter chips inside pages. Each tool is a URL;
+ * The second row of the sticky header: a tab's tools as framed buttons on a full-width band. They
+ * were an underline strip until players took the labels for a heading. Each tool is a URL;
  * arrows/Home/End move between tools (activation follows focus, as in the ARIA tabs pattern).
  */
 export function SubTabBar() {
@@ -83,9 +71,8 @@ export function SubTabBar() {
       role="tablist"
       aria-label={`${tabMeta(tab).label} tools`}
       onKeyDown={onKeyDown}
-      className="flex h-11 items-stretch overflow-x-auto max-lg:[scrollbar-width:none] whitespace-nowrap border-t border-line/70 bg-neutral-900/60 px-4 md:px-6"
+      className="flex h-12 items-center gap-2 overflow-x-auto max-lg:[scrollbar-width:none] whitespace-nowrap border-t border-line/70 bg-neutral-900/60 px-4 md:px-6"
     >
-      <Crumb tab={tab} />
       {tools.map((t, i) => (
         <ToolTab
           key={t.id}
@@ -132,9 +119,8 @@ function ToolTab({ tab, meta, active, focusable, onGo, linkRef }: ToolTabProps) 
         e.preventDefault();
         onGo();
       }}
-      className={`group inline-flex shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400/60 ${
-        // same bone label tones as the tab row; the underline (not a frame) keeps it a level below
-        active ? "border-amber-400 text-brand-bone" : "border-transparent text-brand-bone/60 hover:border-neutral-600 hover:text-brand-bone/90"
+      className={`group inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400/60 ${
+        active ? "border-amber-500/50 bg-amber-950/40 text-brand-bone" : "border-neutral-700 bg-neutral-800/70 text-brand-bone/85 hover:border-neutral-500 hover:bg-neutral-800 hover:text-brand-bone"
       }`}
     >
       <ToolGlyph tab={tab} tool={meta.id} active={active} />

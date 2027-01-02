@@ -14,6 +14,7 @@ import { NavModeProvider, useNavMode } from "./NavModeProvider";
 import { useTabRoute } from "./useTabRoute";
 import { tabRouteHref, type TabId, type TabRoute } from "./tabRegistry";
 import { FlipsTab } from "./tabs/FlipsTab";
+import { EconomyTab } from "./tabs/EconomyTab";
 import { TradeTab } from "./tabs/TradeTab";
 import { FarmTab } from "./tabs/FarmTab";
 import { CraftTab } from "./tabs/CraftTab";
@@ -55,6 +56,8 @@ function ActiveTab({ tab }: { tab: Exclude<TabId, "coach"> }) {
       return <HomeTab />;
     case "flips":
       return <FlipsTab />;
+    case "economy":
+      return <EconomyTab />;
     case "trade":
       return <TradeTab />;
     case "farm":
