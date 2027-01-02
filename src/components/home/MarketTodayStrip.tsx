@@ -18,8 +18,8 @@ const POLL_MS = 15 * 60_000;
 /** Per direction: Home is a glance, the whole list is one click away. */
 const SHOWN = 4;
 
-const PRICES_HREF = tabRouteHref({ tab: "trade", tool: "prices" });
-const overviewHref = `${PRICES_HREF}&cat=${OVERVIEW_SLUG}`;
+const ECONOMY_HREF = tabRouteHref({ tab: "economy", tool: null });
+const overviewHref = `${ECONOMY_HREF}&cat=${OVERVIEW_SLUG}`;
 const itemHref = (item: MarketPriceItem): string => `${overviewHref}&q=${encodeURIComponent(item.name)}`;
 
 function useMarketToday() {
@@ -64,7 +64,7 @@ function Movers({ label, items, window }: { label: string; items: readonly Marke
   );
 }
 
-/** Home's glance at the economy: the three rates and today's biggest moves, each a link into Prices. */
+/** Home's glance at the economy: the three rates and today's biggest moves, each a link into Economy. */
 export function MarketTodayStrip() {
   const { data, error } = useMarketToday();
   if (data === null) {
@@ -77,7 +77,7 @@ export function MarketTodayStrip() {
           Market {data.window === "24h" ? "today" : "this week"}
         </h3>
         <Link href={overviewHref} prefetch={false} className="text-sm text-info hover:underline">
-          All prices →
+          Open Economy →
         </Link>
       </div>
       {error !== null && <p role="alert" className="text-sm text-amber-300">Could not refresh, these numbers may be old: {error}</p>}

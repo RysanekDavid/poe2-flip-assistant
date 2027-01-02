@@ -4,7 +4,7 @@ import { z } from "zod/v3";
  * Plain data (no React, no image imports) so the URL router, the nav and the node test scripts all
  * read one list. Tab art lives in tabIcons.ts because tsx cannot import PNGs outside Next.
  */
-export const TAB_IDS = ["home", "flips", "trade", "farm", "craft", "stash", "regex", "learn", "alerts", "settings", "coach"] as const;
+export const TAB_IDS = ["home", "flips", "economy", "trade", "farm", "craft", "stash", "regex", "learn", "alerts", "settings", "coach"] as const;
 
 export const tabIdSchema = z.enum(TAB_IDS);
 export type TabId = z.infer<typeof tabIdSchema>;
@@ -29,15 +29,14 @@ export interface TabMeta {
 export const TABS: readonly TabMeta[] = [
   { id: "home", label: "Home", hint: "what do you want to do today? · today's top picks" },
   { id: "flips", label: "Flips", hint: "Currency Exchange flips · positions · league start" },
+  { id: "economy", label: "Economy", hint: "what the market is doing, and every item: price, 24-hour and 7-day change, volume" },
   {
     id: "trade",
     label: "Trade",
-    hint: "price check · prices · what to buy now",
-    // Price check first: a newcomer arrives with a drop in hand, not to browse a price table
+    hint: "what to buy now · price check · ways to turn items into more",
     tools: [
-      { id: "price", label: "Price check", hint: "paste an item: what it is worth and how to sell it" },
-      { id: "prices", label: "Prices", hint: "what the market is doing, and every item: price, 24-hour and 7-day change, volume" },
       { id: "opportunities", label: "Opportunities", hint: "what to buy on the trade site now: snipes, near-misses, rising uniques" },
+      { id: "price", label: "Price check", hint: "paste an item: what it is worth and how to sell it" },
       { id: "methods", label: "Methods", hint: "bench ladders, gambles and collections, with the live margin" },
     ],
   },
@@ -115,7 +114,7 @@ export const TABS: readonly TabMeta[] = [
  * The tab strip, left to right, grouped by player job (Coach is drawn apart on the right). Kept
  * apart from TABS so the strip order can change without moving registry entries around.
  */
-export const NAV_ORDER: readonly TabId[] = ["home", "farm", "flips", "craft", "trade", "stash", "regex", "learn"];
+export const NAV_ORDER: readonly TabId[] = ["home", "economy", "farm", "flips", "craft", "trade", "stash", "regex", "learn"];
 
 /**
  * Pages reached from the header instead of the strip: Alerts behind the bell, Settings in the
@@ -127,15 +126,17 @@ export const TAB_GROUPS = ["home", "earn", "items", "tools", "header", "helper"]
 export type TabGroup = (typeof TAB_GROUPS)[number];
 
 /**
- * Which player job a tab serves: earn (Farm, Flips, Craft), prices and my items (Trade, Stash),
- * tools and knowledge (Regex, Learn). The nav draws a thin rule wherever two neighbouring visible
- * tabs belong to different groups, so the strip reads as a few clusters rather than equal items.
+ * Which player job a tab serves: the market at a glance (Home, Economy), earn (Farm, Flips, Craft),
+ * dealing and my items (Trade, Stash), tools and knowledge (Regex, Learn). The nav draws a thin rule
+ * wherever two neighbouring visible tabs belong to different groups, so the strip reads as a few
+ * clusters rather than equal items.
  */
 export const TAB_GROUP: Record<TabId, TabGroup> = {
   home: "home",
   farm: "earn",
   flips: "earn",
   craft: "earn",
+  economy: "home",
   trade: "items",
   stash: "items",
   regex: "tools",
@@ -177,6 +178,20 @@ export const TAB_REDIRECTS: ReadonlyMap<string, TabId> = new Map<string, TabId>(
  */
 export const FOLDED_TABS: ReadonlyMap<string, string> = new Map<string, string>([["patches", "patches"]]);
 
+/**
+ * Tools that became a tab of their own: Economy is Economy since 2027-01-02, because nobody
+ * looked for the economy behind Trade. Keyed by today's tab id, then by the old tool.
+ */
+export const PROMOTED_TOOLS: ReadonlyMap<TabId, ReadonlyMap<string, TabId>> = new Map<TabId, ReadonlyMap<string, TabId>>([
+  ["trade", new Map<string, TabId>([["prices", "economy"]])],
+]);
+
+/** The tab an old tool link now belongs to, or null when the tool still lives where it was. */
+function promotedTab(tab: string | null, tool: string | null): TabId | null {
+  const parsed = tabIdSchema.safeParse(tab);
+  return parsed.success && tool !== null ? (PROMOTED_TOOLS.get(parsed.data)?.get(tool) ?? null) : null;
+}
+
 /** The tab id a raw ?tab= stands for today; unknown and current ids pass through unchanged. */
 export function redirectTab(rawTab: string | null): string | null {
   return rawTab === null ? null : (TAB_REDIRECTS.get(rawTab) ?? rawTab);
@@ -206,6 +221,8 @@ export function followRenames(askedTab: string | null, askedTool: string | null)
   // a folded tab fills in a tool the link never had; that is part of the tab rename, not a tool rename
   const toolRenamed = tool !== askedTool && askedTool !== null;
   const renamed = [...(tab === askedTab ? [] : [`tab=${askedTab}`]), ...(toolRenamed ? [`tool=${askedTool}`] : [])];
+  const promoted = promotedTab(tab, tool);
+  if (promoted !== null) return { tab: promoted, tool: null, renamed: [...renamed, `tool=${tool}`] };
   return { tab, tool, renamed };
 }
 

@@ -46,9 +46,9 @@ interface CategoryRailProps {
 }
 
 const ROW =
-  "flex shrink-0 items-center gap-2 rounded-md border-l-2 px-2 py-1.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 lg:w-full";
-const ROW_ACTIVE = "border-amber-400 bg-neutral-800/70 text-neutral-100";
-const ROW_IDLE = "border-transparent text-neutral-400 hover:bg-neutral-800/40 hover:text-neutral-200";
+  "flex shrink-0 items-center gap-2 rounded-md border px-2 py-1 lg:py-0.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 lg:w-full";
+const ROW_ACTIVE = "border-amber-500/50 bg-amber-950/30 font-semibold text-neutral-100";
+const ROW_IDLE = "border-line bg-surface/70 text-neutral-200 hover:border-neutral-600 hover:bg-neutral-800/70 hover:text-neutral-100";
 
 /** `/` focuses the search from anywhere on the page, as on poe.ninja; typing in a field keeps its slash. */
 function useSlashFocus(target: RefObject<HTMLInputElement | null>) {
@@ -154,16 +154,16 @@ function EntryRow({ entry, status, current, onClick }: { entry: RailEntry; statu
 
 /**
  * poe.ninja's left rail in our tokens: an EXCHANGE and a UNIQUES group, each row with category art,
- * label and count, a 2px amber bar on the active row. Below lg it becomes one horizontal strip.
+ * label and count, framed like a button; the active one in amber. Below lg it becomes one horizontal strip.
  */
 export function CategoryRail({ top, groups, activeSlug, activeSection, query, onSelect, onSearchSection, onQuery }: CategoryRailProps) {
   const searching = query.trim() !== "";
   const strip = useRef<HTMLUListElement>(null);
   useStripFollowsActive(strip, `${activeSection}:${activeSlug}:${searching}`);
   return (
-    <nav aria-label="Item categories" className="grid min-w-0 content-start gap-2 lg:sticky lg:top-[calc(var(--shell-h,0px)+1rem)]">
+    <nav aria-label="Item categories" className="grid min-w-0 content-start gap-2 lg:sticky lg:top-[calc(var(--shell-h,0px)+1rem)] lg:max-h-[calc(100vh-var(--shell-h,0px)-2rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
       <SearchBox query={query} onQuery={onQuery} />
-      <ul ref={strip} className="flex gap-1 overflow-x-auto pb-1 lg:grid lg:gap-0.5 lg:overflow-visible lg:pb-0">
+      <ul ref={strip} className="flex gap-1 overflow-x-auto max-lg:[scrollbar-width:none] lg:grid lg:gap-0.5 lg:overflow-visible lg:pb-0">
         <EntryRow entry={{ ...top, count: null }} status="idle" current={!searching && activeSlug === top.slug} onClick={() => onSelect(top.slug)} />
         {groups.map((g) => (
           <RailGroupRows key={g.section} group={g} searching={searching} activeSlug={activeSlug} activeSection={activeSection} onSelect={onSelect} onSearchSection={onSearchSection} />

@@ -1,11 +1,11 @@
 import type { CxMarketView } from "./cx/cxItemMarkets";
 import type { ResolvedRates } from "./rates";
 import type { LatestPriceRow } from "../db/latestSnapshotQueries";
-import { ECONOMY_CATEGORIES, economyCategory, OTHER_CATEGORY } from "../lib/economyCategories";
+import { ECONOMY_CATEGORIES, economyCategory, ITEM_CATEGORY_OVERRIDES, OTHER_CATEGORY } from "../lib/economyCategories";
 import type { MarketPriceCategory, MarketPriceItem, MarketPricesResponse } from "../lib/marketPricesContract";
 
 /**
- * The Trade › Prices body: poe.ninja's latest value per item, its 7-day trend, and the Currency
+ * The Economy body: poe.ninja's latest value per item, its 7-day trend, and the Currency
  * Exchange's own flow where the exchange has a fresh market. Pure over its inputs so the test can
  * pin the null handling (unknown never becomes 0) and the unit (Divine per item, never inverted).
  */
@@ -57,7 +57,7 @@ function toItem(row: LatestPriceRow, cx: CxMarketView | null, dayBefore: Readonl
     itemId: row.itemId,
     name: row.itemName,
     category: row.category,
-    railCategory: railType(row.category),
+    railCategory: railType(ITEM_CATEGORY_OVERRIDES.get(row.itemId) ?? row.category),
     icon: row.icon,
     valueDiv: positiveOrNull(row.baseValue),
     valueAt: row.fetchedAt,

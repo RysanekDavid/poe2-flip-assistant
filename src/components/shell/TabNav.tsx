@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, type MouseEvent, type RefObject } from "react";
 import Link from "next/link";
 import { defaultToolFor, navTabs, type NavMode } from "../../lib/navMode";
 import { TAB_GROUP, tabMeta, tabRouteHref, type TabId, type TabMeta } from "./tabRegistry";
@@ -29,7 +29,7 @@ const ART_ACTIVE = "[filter:saturate(1.05)_drop-shadow(0_0_6px_rgba(251,191,36,.
 
 const tabClass = (active: boolean): string => `${TAB_BASE} ${active ? TAB_ACTIVE : TAB_IDLE}`;
 const artClass = (active: boolean): string =>
-  `h-8 w-8 object-contain transition-[filter,transform] duration-150 ${active ? ART_ACTIVE : ART_IDLE}`;
+  `h-8 w-8 lg:max-xl:h-6 lg:max-xl:w-6 object-contain transition-[filter,transform] duration-150 ${active ? ART_ACTIVE : ART_IDLE}`;
 
 /** Plain left-click goes through go() (dedupes history); modified clicks keep open-in-new-tab. */
 export function tabClickHandler(go: (tab: TabId) => void): (e: MouseEvent<HTMLAnchorElement>, id: TabId) => void {
@@ -64,6 +64,20 @@ function TabLink({ meta, mode, active, onClick }: TabLinkProps) {
   );
 }
 
+/**
+ * On a narrow screen the strip holds more tabs than fit: bring the open one into view, so the page
+ * never looks like it belongs to no tab. Moves the strip's own scrollLeft only, never the page.
+ */
+function useActiveTabInView(strip: RefObject<HTMLElement | null>, active: TabId): void {
+  useEffect(() => {
+    const nav = strip.current;
+    const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    const left = link.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    nav.scrollLeft = Math.max(0, left - (nav.clientWidth - link.offsetWidth) / 2);
+  }, [strip, active]);
+}
+
 /** A hairline between two tab groups; decorative, the labels already say what each tab is. */
 function GroupRule() {
   return <span aria-hidden className="mx-1 my-2 w-px shrink-0 self-stretch bg-line" />;
@@ -91,16 +105,18 @@ function CoachLink({ active, onClick }: { active: boolean; onClick: TabLinkProps
 }
 
 /**
- * Primary navigation, filtered to the user's nav mode, with a rule between job groups (Home ·
- * earn · prices and my items · tools and knowledge). Coach sits apart on the right in both modes:
+ * Primary navigation, filtered to the user's nav mode, with a rule between job groups (Home and
+ * Economy · earn · dealing and my items · tools and knowledge). Coach sits apart on the right in both modes:
  * it is a secondary helper, not a work area. Alerts and Settings live in the header (TopBar).
  */
 export function TabNav() {
   const { tab, go } = useTabRoute();
   const { mode } = useNavMode();
   const onClick = tabClickHandler(go);
+  const strip = useRef<HTMLElement>(null);
+  useActiveTabInView(strip, tab);
   const tabs = navTabs(mode).filter((t) => t.id !== "coach");
-  // Beginner's four tabs are one per group, so rules there would split every tab apart
+  // Beginner's few tabs are nearly one per group, so rules there would split every tab apart
   const ruled = mode === "advanced";
   return (
     // relative: MoreTools' panel anchors here, outside the strip's scroll box, so it is not clipped
@@ -109,8 +125,9 @@ export function TabNav() {
           Below md it bleeds to the screen edges (-mx-4 against the header's px-4); pt-1.5/px-1.5 leave
           room for the offset focus outline, which the scroll box would otherwise clip. */}
       <nav
+        ref={strip}
         aria-label="Sections"
-        className="-mx-4 flex items-end gap-0.5 overflow-x-auto max-lg:[scrollbar-width:none] overflow-y-hidden px-4 pt-1.5 md:-mx-1.5 md:px-1.5"
+        className="-mx-4 flex items-end gap-0.5 overflow-x-auto max-xl:[scrollbar-width:none] overflow-y-hidden px-4 pt-1.5 md:-mx-1.5 md:px-1.5"
         data-tour="tabs"
       >
         {tabs.map((t, i) => {

@@ -1,4 +1,4 @@
-/* Trade › Prices against a TEMP DB: the latest-row query, the response builder, the contract,
+/* Economy against a TEMP DB: the latest-row query, the response builder, the contract,
  * the category labels and the table's sort/filter rules. No network.
  * Run: npm run test:market-league (runWithTestEnv sets DB_PATH). */
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import { getCurrencyDivMap, getMaterialPrices } from "../db/craftQueries";
 import { dayBeforePrices, latestPriceRows, latestPriceRowsFor, latestSnapshotRows } from "../db/latestSnapshotQueries";
 import { insertSnapshots, itemSpark, latestSnapshotPrices, latestSnapshots } from "../db/marketQueries";
 import { toSqliteTime } from "../db/priceAtQueries";
-import { ECONOMY_CATEGORIES, economyCategory, OTHER_CATEGORY } from "../lib/economyCategories";
+import { ECONOMY_CATEGORIES, ITEM_CATEGORY_OVERRIDES, economyCategory, OTHER_CATEGORY } from "../lib/economyCategories";
 import { fmtDivOrExRange } from "../lib/format";
 import { marketPricesResponseSchema, type MarketPriceItem } from "../lib/marketPricesContract";
 import { comparePrices, DEFAULT_PRICE_SORT, fmtChange, nextSort, openedBySearch, railCounts, visibleItems, watchPayload } from "../components/market/prices/pricesView";
@@ -175,8 +175,22 @@ function testBuilder(): void {
   assert.ok(body.fetchedAt !== null && body.fetchedAt >= item("divine").valueAt, "fetchedAt = newest value row");
   const none = marketPricesResponseSchema.parse(buildMarketPrices({ league: "Empty", rows: [], dayBefore: new Map(), cx: null, rates: null }));
   assert.deepEqual([none.fetchedAt, none.rates, none.cxHour, none.items.length], [null, null, null, 0]);
+  testRegrouped();
   testUnlabelledType();
   pass("buildMarketPrices: Divine per item, unknown = null, cx flow wins, curated/fallback art, contract round-trip");
+}
+
+/** Omen of Light is listed with the bones, while poe.ninja's own type stays for the watchlist. */
+function testRegrouped(): void {
+  const first = latestPriceRows(A)[0]!;
+  const rows = ["omen-of-light", "omen-of-whittling"].map((itemId) => ({ ...first, itemId, category: "Ritual", icon: `https://x/${itemId}.png` }));
+  const body = buildMarketPrices({ league: A, rows, dayBefore: new Map(), cx: null, rates: null });
+  assert.deepEqual(body.items.map((i) => i.railCategory), ["Abyss", "Ritual"]);
+  assert.equal(watchPayload(body.items[0]!).category, "Ritual", "the watchlist keeps the ninja type");
+  for (const c of ECONOMY_CATEGORIES) {
+    const home = c.iconItemId === null ? undefined : ITEM_CATEGORY_OVERRIDES.get(c.iconItemId);
+    assert.ok(home === undefined || home === c.type, `${c.label} takes its picture from an item it still holds`);
+  }
 }
 
 /** An unlabelled stored type must not 500 the route: it lands under Other with one warning per type. */

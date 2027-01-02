@@ -56,7 +56,7 @@ function useRailGroups(exchange: Loaded<MarketPricesResponse>, uniques: UniquesS
   return [
     {
       section: "exchange",
-      title: "Exchange",
+      title: "Exchange items",
       entries: (exchange.data?.categories ?? []).map((c) => ({ slug: c.slug, label: c.label, icon: c.icon, count: ex?.byCategory.get(c.type) ?? 0 })),
       matches: ex?.matches ?? null,
       status: statusOf(exchange.data, exchange.error, true),
@@ -64,7 +64,7 @@ function useRailGroups(exchange: Loaded<MarketPricesResponse>, uniques: UniquesS
     },
     {
       section: "uniques",
-      title: "Uniques",
+      title: "Unique items",
       entries: UNIQUE_CATEGORIES.map((c) => ({ slug: c.slug, label: c.label, icon: icons.get(c.id) ?? null, baseName: c.artBase, count: un ? (un.byCategory.get(c.id) ?? 0) : null })),
       matches: un?.matches ?? null,
       status: statusOf(uniques.data, uniques.error, uniques.requested),
@@ -138,7 +138,7 @@ function Body({ exchange }: { exchange: Loaded<MarketPricesResponse> }) {
   const uniqueCategory = UNIQUE_CATEGORIES.find((c) => c.slug === slug);
   return (
     <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <CategoryRail top={{ slug: OVERVIEW_SLUG, label: "Overview", icon: TAB_ICONS.trade.src }} groups={groups} activeSlug={slug} activeSection={section} query={query} onSelect={onSelect} onSearchSection={selectSection} onQuery={onQuery} />
+      <CategoryRail top={{ slug: OVERVIEW_SLUG, label: "Overview", icon: TAB_ICONS.economy.src }} groups={groups} activeSlug={slug} activeSection={section} query={query} onSelect={onSelect} onSearchSection={selectSection} onQuery={onQuery} />
       {uniqueCategory ? (
         <UniquesPane data={uniques.data} error={uniques.error} categoryId={uniqueCategory.id} query={query} valuableOnly={valuableOnly} onValuableOnly={setValuableOnly} />
       ) : (
@@ -148,7 +148,7 @@ function Body({ exchange }: { exchange: Loaded<MarketPricesResponse> }) {
   );
 }
 
-/** Trade › Prices: every exchange item and unique, poe.ninja-style — category rail, sortable tables, inline charts. */
+/** Economy: every exchange item and unique, poe.ninja-style — category rail, sortable tables, inline charts. */
 export function PricesTool() {
   const exchange = useMarketPrices();
   const { data } = exchange;
@@ -156,10 +156,10 @@ export function PricesTool() {
   return (
     <section className="grid gap-4">
       <PageHeader
-        title="Prices"
+        title="Economy"
         purpose={`What the market${data ? ` in ${data.league}` : ""} is doing, and the price of every exchange item and unique.`}
         legend={LEGEND}
-        art={TAB_ICONS.trade.src}
+        art={TAB_ICONS.economy.src}
         action={data && <StaleBadge ageMin={ageMin} warnAfterMin={180} />}
       />
       <Body exchange={exchange} />

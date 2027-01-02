@@ -114,7 +114,7 @@ interface PaneProps {
   onPickCategory: (slug: string) => void;
 }
 
-/** Trade › Prices › Overview: what the market is doing, before any table. */
+/** Economy › Overview: what the market is doing, before any table. */
 export function MarketOverviewPane({ data, onOpen, onPickCategory }: PaneProps) {
   const dayReady = hasDayChanges(data);
   const [picked, setPicked] = useState<OverviewWindow>("24h");

@@ -3,7 +3,7 @@ import { getDefaultLeague } from "../core/leagueState";
 import { fetchScoutRates, scoutGet, scoutItemsFetchedAt, SCOUT_CACHE_TTL_MS, SCOUT_REALM, type ScoutRates } from "./scoutClient";
 
 /**
- * Unique demand data (Trade › Prices uniques, Opportunities, Wealth competition): every priced unique in the flip-relevant categories (all pages), its recent
+ * Unique demand data (Economy uniques, Opportunities, Wealth competition): every priced unique in the flip-relevant categories (all pages), its recent
  * price/listing history, and when poe2scout last set its price. Split from scoutClient so each
  * stays small.
  */

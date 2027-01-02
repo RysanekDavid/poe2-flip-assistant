@@ -24,9 +24,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
     element: '[data-tour="tabs"]',
     title: "Where things are",
     description:
-      "Grouped by what you want to do: earn (Farm, Flips at Ange's Currency Exchange, Craft), prices and your items (Trade, Stash), tools and knowledge (Regex, Learn). Every tab has its own link — bookmark or share it.",
+      "Grouped by what you want to do: see the market (Economy), earn (Farm, Flips at Ange's Currency Exchange, Craft), deal and manage your items (Trade, Stash), tools and knowledge (Regex, Learn). Every tab has its own link — bookmark or share it.",
     beginnerDescription:
-      "Farm = what to run at your budget. Trade = what a drop is worth. Learn = what an item is and your atlas route. More tools, at the end of the bar, opens the trading tools.",
+      "Farm = what to run at your budget. Economy = what everything costs and what is rising. Trade = what a drop is worth. Learn = what an item is and your atlas route. More tools, at the end of the bar, opens the trading tools.",
   },
   {
     tab: "home",

@@ -1,4 +1,4 @@
-/* Trade › Prices › Overview: rates and their trends, the rise/fall/traded lists, category medians.
+/* Economy › Overview: rates and their trends, the rise/fall/traded lists, category medians.
  * Pure, no DB and no network. Run: npm run test:market-league */
 import assert from "node:assert/strict";
 import { hasDayChanges, marketOverview, median, turnoverDivPerHour } from "../lib/marketOverview";

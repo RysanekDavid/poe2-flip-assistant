@@ -20,7 +20,7 @@ bell and Settings in the header; old `?tab=wealth`, `?tab=patches` links still l
   patch), or a plain sentence saying why there is none.
 - **Flips:** Currency Exchange flips — observed market history, risk-adjusted flip heuristics
   ("Best flips now" and "All flips"), alerts, manual position tracking, and a panel in a league's first days. Item prices live in
-  Trade › Prices; the rate converter sits in the header, and on narrow screens with the rates on Home and in Prices.
+  Economy; the rate converter sits in the header, and on narrow screens with the rates on Home and in Economy.
 - **Trade:** every item's price (exchange items and uniques), a paste-an-item price check, and
   **Opportunities** — what to buy on the trade site now: still-live snipe cards from the read-only
   autosnipe scanner, its closest near-misses, and uniques whose price rises while listings fall,
